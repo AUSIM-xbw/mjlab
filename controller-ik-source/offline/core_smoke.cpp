@@ -65,7 +65,7 @@ void runSmoke(const YAML::Node& config) {
   force_control::AccelerationMpc mpc(mpc_config);
   force_control::ReferenceGrid grid;
   grid.time_ns = force_control::AccelerationMpc::predictionTimeGrid(
-      0, 80'000'000, 20'000'000, control_period_ns);
+      0, 60'000'000, 20'000'000, control_period_ns);
   grid.v.assign(grid.time_ns.size(), 0.0);
   const std::array<float, 2> goals{
       result.candidate.left_joint_cmd[0], result.candidate.right_joint_cmd[0]};

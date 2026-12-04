@@ -1,4 +1,4 @@
-#include "acceleration_execution.hpp"
+#include "distillation_config.hpp"
 #include "force_control/shared_trajectory.hpp"
 #include "common/config/fifo_config.h"
 #include "postprocess/analytic/analytic_postprocess.h"
@@ -22,6 +22,7 @@ using Source = fc::SharedTrajectory::Source;
 using namespace mz2603_offline;
 constexpr TimeNs kOrigin = kNanosPerSecond;
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+constexpr std::size_t kReferenceNodes = 13;  // initial state plus 60 ms / 5 ms
 
 // Arrays at the C boundary use bodyNames() order, with MPC-only arrays ending
 // before the two head joints. Python owns each output buffer for a full call.
@@ -34,6 +35,13 @@ struct TeacherFrame {
   std::int64_t ik_stamp;
   std::int32_t ik_result, ik_admitted, command_valid;
   char ik_reason[160];
+  double previous_acceleration[kMpcJoints];
+  std::int64_t endpoint[kMpcJoints];
+  std::int32_t reference_count[kMpcJoints];
+  std::int64_t reference_stamp[kMpcJoints][kReferenceNodes];
+  double reference_position[kMpcJoints][kReferenceNodes];
+  double reference_velocity[kMpcJoints][kReferenceNodes];
+  std::uint64_t sequence;
 };
 
 // A separate snapshot keeps the teacher tick ABI compatible with older callers.
@@ -56,16 +64,25 @@ struct NativeRuntime {
     // the original SharedTrajectory only supports serialized solver calls.
     workers = 1;
 #endif
-    if (ns(trajectory_config.control_period_sec) != 5'000'000 ||
-        ns(trajectory_config.input_period_sec) != 20'000'000)
-      throw std::invalid_argument("MZ2603 dataset requires 200 Hz control and 50 Hz targets");
+    if (ns(trajectory_config.control_period_sec) != kControlPeriodNs ||
+        ns(trajectory_config.input_period_sec) != 20'000'000 ||
+        ns(trajectory_config.prediction_horizon_sec.value_or(0)) != 60'000'000 ||
+        ns(delay) != 80'000'000 ||
+        ik_config["general_config"]["robot_model"].as<std::string>()!="MZ2603_V1.1" ||
+        ik_config["general_config"]["waist3_enabled"].as<bool>() ||
+        general.reset_home_waist_qpos[2] != 0.0)
+      throw std::invalid_argument("Expected MZ2603 V1.1, zero roll, 5/20/60/80 ms timing");
+    for (const auto& group : trajectory_config.active_groups)
+      if (group.type==fc::GroupType::kAccelerationLimited &&
+          ns(group.playback_delay_sec.value_or(delay))!=80'000'000)
+        throw std::invalid_argument("All controlled groups must share the 80 ms reference clock");
     auto options = std::make_shared<ik::AnalyticOptions>();
     options->config = ik_config;
     const auto result = solver.init({"analytic", options});
     if (result.status != ik::SolverStatus::Ready) throw std::runtime_error(result.message);
     waist = std::dynamic_pointer_cast<const ik::WaistIoDescription>(result.model_description);
-    if (!waist) throw std::runtime_error("Missing Express waist descriptor");
-    integrators = jointMpcAxes(trajectory_config);
+    if (!waist || waist->pose_trajectory_offset_ns != 0)
+      throw std::runtime_error("Expected Express IK with source timestamp passthrough");
     const auto limits = params["whole_body_mpc"]["joint_limits"];
     for (std::size_t i = kMpcJoints; i < kBodyJoints; ++i) {
       const auto joint = limits[bodyNames()[i]];
@@ -75,6 +92,8 @@ struct NativeRuntime {
   }
 
   void reset() {
+    committed_sequence = 0;
+    last_sequence = 0;
     clearIkDiagnostics();
     trajectory = std::make_unique<fc::SharedTrajectory>(trajectory_config, delay, workers);
     trajectory->setSource(Source::Ik, kOrigin, kOrigin);
@@ -102,14 +121,14 @@ struct NativeRuntime {
     for (auto& arm : ik_diagnostics.residual) std::fill_n(arm, 2, kNaN);
   }
 
-  void solveTarget(const double* poses, TimeNs target_time, TimeNs now, TeacherFrame& frame) {
+  void solveTarget(const double* poses, TimeNs target_time, TimeNs available, TimeNs now, TeacherFrame& frame) {
     frame.ik_result = 3;  // Failed until a valid output plan is built.
     auto fail = [&frame](const std::string& reason) {
       reason.copy(frame.ik_reason, sizeof(frame.ik_reason) - 1);
     };
     ik::AnalyticPoseEvent event;
     event.stamp = stamp(target_time);
-    event.received_at = steadyTime(now);
+    event.received_at = steadyTime(available);
     for (int i = 0; i < 3; ++i) {
       const auto* p = poses + 7 * i;
       event.poses.push_back({{p[0], p[1], p[2]}, {p[3], p[4], p[5], p[6]}});
@@ -184,7 +203,9 @@ struct NativeRuntime {
   }
 
   void tick(TimeNs elapsed, const double* q, const double* dq, const double* target,
-            TimeNs target_elapsed, TeacherFrame& frame) {
+            TimeNs target_elapsed, TimeNs available_elapsed, TeacherFrame& frame) {
+    if (target && (target_elapsed > available_elapsed || available_elapsed > elapsed))
+      throw std::invalid_argument("Target is not available on this decision tick");
     const auto now = kOrigin + elapsed;
     frame = {};
     clearIkDiagnostics();
@@ -195,21 +216,32 @@ struct NativeRuntime {
     std::fill_n(frame.velocity, kBodyJoints, kNaN);
     std::fill_n(frame.effort, kBodyJoints, kNaN);
     frame.ik_stamp = -1;
+    std::fill_n(frame.previous_acceleration,kMpcJoints,kNaN);
+    std::fill_n(frame.endpoint,kMpcJoints,-1);
+    for (std::size_t axis=0;axis<kMpcJoints;++axis) {
+      std::fill_n(frame.reference_stamp[axis],kReferenceNodes,-1);
+      std::fill_n(frame.reference_position[axis],kReferenceNodes,kNaN);
+      std::fill_n(frame.reference_velocity[axis],kReferenceNodes,kNaN);
+    }
 
     fc::transport::JointState measured;
     measured.header.stamp = stamp(now);
     measured.name = bodyNames();
     measured.position.assign(q, q + kBodyJoints);
     measured.velocity.assign(dq, dq + kBodyJoints);
+    // Roll is a physically locked axis, not a learned or noisy input.
+    measured.position[kWaistRollAxis] = 0.0;
+    measured.velocity[kWaistRollAxis] = 0.0;
     trajectory->observe(measured, now);
     ik::AnalyticJointEvent feedback;
     feedback.name = measured.name;
     feedback.position = measured.position;
     feedback.received_at = steadyTime(now);
     preprocess->pushDecoded("analytic", feedback);
-    if (target) solveTarget(target, kOrigin + target_elapsed, now, frame);
+    if (target) solveTarget(target,kOrigin+target_elapsed,kOrigin+available_elapsed,now,frame);
 
     auto result = trajectory->process(now, now);
+    frame.sequence = last_sequence = result.reference.sequence;
     frame.command_valid = applyFeedforward(result.command,
         {{result.acceleration.name, result.acceleration.value}, true, result.reference});
     if (frame.command_valid) {
@@ -231,9 +263,36 @@ struct NativeRuntime {
       frame.period[axis] = sample.integration_period_ns;
       frame.feedback[axis] = stampNs(sample.feedback_stamp) - kOrigin;
       frame.status[axis] = static_cast<std::int32_t>(sample.status);
+      frame.previous_acceleration[axis] = sample.previous_acceleration;
+    }
+    for (const auto& diagnostic:trajectory->diagnostics()) {
+      const auto axis=bodyIndex(diagnostic.name);
+      if (axis>=kMpcJoints) continue;
+      frame.endpoint[axis]=diagnostic.state.time_ns-kOrigin;
+      const auto& grid=diagnostic.reference;
+      if (grid.time_ns.size()>kReferenceNodes)
+        throw std::runtime_error("Unexpected reference grid length");
+      frame.reference_count[axis]=static_cast<std::int32_t>(grid.time_ns.size());
+      for (std::size_t i=0;i<grid.time_ns.size();++i) {
+        frame.reference_stamp[axis][i]=grid.time_ns[i]-kOrigin;
+        frame.reference_position[axis][i]=grid.q[i];
+        frame.reference_velocity[axis][i]=grid.v[i];
+      }
     }
   }
 
+  void commit(std::uint64_t sequence,const double* q,const double* v,
+              const double* a,const TimeNs* endpoint) {
+    if (sequence!=last_sequence || sequence==committed_sequence)
+      throw std::invalid_argument("Stale or duplicate execution receipt");
+    std::vector<fc::SharedTrajectory::ExecutedAcceleration> executed;
+    for (std::size_t i=0;i<kMpcJoints;++i)
+      executed.push_back({bodyNames()[i],{kOrigin+endpoint[i],q[i],v[i]},a[i]});
+    trajectory->commitExecutedAcceleration(sequence,executed);
+    committed_sequence=sequence;
+  }
+
+  std::uint64_t last_sequence{}, committed_sequence{};
   YAML::Node ik_config;
   MQ02GeneralConfig general;
   fc::TrajectoryConfig trajectory_config;
@@ -248,7 +307,6 @@ struct NativeRuntime {
   std::unique_ptr<fc::SharedTrajectory> trajectory;
   TeacherIkDiagnostics ik_diagnostics;
   fc::TargetFeedforward force;
-  std::vector<JointMpc> integrators;
 };
 
 thread_local std::string last_error;
@@ -269,6 +327,7 @@ int checked(const Operation& operation) {
 extern "C" {
 
 const char* mz2603_error() { return last_error.c_str(); }
+int mz2603_stream_abi_version() { return 2; }
 const char* mz2603_joint_name(int index) { return bodyNames().at(index).c_str(); }
 
 NativeRuntime* mz2603_create_stream(const char* ik_file, const char* mpc_file, const char* urdf,
@@ -289,33 +348,17 @@ int mz2603_solver_workers(NativeRuntime* runtime) { return static_cast<int>(runt
 
 int mz2603_teacher_tick(NativeRuntime* runtime, TimeNs elapsed, const double* q,
                         const double* dq, const double* target, TimeNs target_elapsed,
-                        TeacherFrame* result) {
-  return checked([&] { runtime->tick(elapsed, q, dq, target, target_elapsed, *result); });
+                        TimeNs available_elapsed, TeacherFrame* result) {
+  return checked([&] { runtime->tick(elapsed,q,dq,target,target_elapsed,available_elapsed,*result); });
+}
+
+int mz2603_commit_execution(NativeRuntime* runtime,std::uint64_t sequence,
+    const double* q,const double* v,const double* a,const TimeNs* endpoint) {
+  return checked([&] { runtime->commit(sequence,q,v,a,endpoint); });
 }
 
 void mz2603_teacher_ik_diagnostics(const NativeRuntime* runtime, TeacherIkDiagnostics* result) {
   *result = runtime->ik_diagnostics;
-}
-
-int mz2603_body_cmd_from_acceleration(NativeRuntime* runtime, const double* q,
-    const double* dq, const double* a, TimeNs start, TimeNs period,
-    Mz2603AccelerationCommand* result) {
-  return checked([&] {
-    integrateAccelerationCommand(runtime->integrators, runtime->force, q, dq, a,
-                                 start, period, *result);
-  });
-}
-
-int mz2603_torque(NativeRuntime* runtime, const double* q, const double* dq, const double* a,
-                  double* out) {
-  return checked([&] {
-    fc::transport::JointState cmd;
-    cmd.name.assign(bodyNames().begin(), bodyNames().begin() + kMpcJoints);
-    cmd.position.assign(q, q + kMpcJoints);
-    cmd.velocity.assign(dq, dq + kMpcJoints);
-    cmd.effort.resize(kMpcJoints);
-    finishAccelerationCommand(runtime->force, cmd, a, out);
-  });
 }
 
 }  // extern "C"

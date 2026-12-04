@@ -120,6 +120,10 @@ inline fc::TrajectoryConfig teleopConfig(const YAML::Node& params,
   result.prediction_horizon_sec = timing["prediction_horizon_sec"].as<double>();
   result.preview_buffer_margin_sec = timing["preview_buffer_margin_sec"].as<double>();
   result.sample_time_mode = timing["sample_time_mode"].as<std::string>();
+  result.stamp_tolerance_sec = timing["stamp_tolerance_sec"].as<double>(0.002);
+  result.missing_sample_policy = timing["missing_sample_policy"].as<std::string>("brake");
+  result.sample_wait_tolerance_sec = timing["sample_wait_tolerance_sec"].as<double>(0.002);
+  result.control_frequency_hz = 1.0 / result.control_period_sec;
   result.body_state_timeout_sec = merged["body_state_timeout_sec"].as<double>();
   result.target_timeout_sec = merged["target_timeout_sec"].as<double>();
   result.connect_time_theshold = merged["connect_time_theshold"].as<double>();

@@ -897,6 +897,66 @@ TrajectoryOutput SharedTrajectory::process(TimeNs absolute_now, TimeNs now) {
   return output_;
 }
 
+void SharedTrajectory::commitExecutedAcceleration(
+    std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed) {
+  if (!sequence || sequence != output_.reference.sequence || source_ != Source::Ik)
+    throw std::invalid_argument("Execution receipt does not match the IK decision");
+  std::size_t count=0;
+  for (const auto& joint : joints_)
+    if (joint.type==GroupType::kAccelerationLimited) ++count;
+  if (executed.size()!=count)
+    throw std::invalid_argument("Incomplete acceleration execution receipt");
+  std::vector<std::pair<std::size_t, const ExecutedAcceleration*>> updates;
+  for (std::size_t i=0;i<joints_.size();++i) {
+    const auto& joint=joints_[i];
+    if (joint.type!=GroupType::kAccelerationLimited) continue;
+    const auto it=std::find_if(executed.begin(),executed.end(),
+        [&](const auto& value){return value.name==joint.name;});
+    const auto& step=joint_steps_[i];
+    if (it==executed.end() || !joint.seeded || !joint.selected ||
+        step.acceleration_status==AccelerationStatus::Invalid ||
+        it->end.time_ns!=joint.state.time_ns ||
+        !std::isfinite(it->end.q) || !std::isfinite(it->end.v) ||
+        !std::isfinite(it->acceleration))
+      throw std::invalid_argument("Invalid execution receipt for "+joint.name);
+    auto expected=joint.state;
+    auto expected_a=joint.acceleration;
+    if (step.acceleration_status==AccelerationStatus::Tracking) {
+      const auto applied=joint.solver->applyAcceleration(step.acceleration_start,
+          it->acceleration,joint.bounds,step.integration_period_ns);
+      if (applied.status!=AccelerationMpcStatus::kSolved)
+        throw std::invalid_argument("Infeasible execution receipt for "+joint.name);
+      expected=applied.next;
+      expected_a=applied.acceleration;
+    }
+    // Non-tracking branches (hold, brake and reuse) remain controller-owned.
+    if (std::abs(expected.q-it->end.q)>1e-10 ||
+        std::abs(expected.v-it->end.v)>1e-10 ||
+        std::abs(expected_a-it->acceleration)>1e-10)
+      throw std::invalid_argument("Execution receipt differs from the applied step: "+joint.name);
+    updates.emplace_back(i,&*it);
+  }
+  for (const auto& update:updates) {
+    auto& joint=joints_[update.first];
+    const auto& value=*update.second;
+    joint.state=value.end;
+    joint.acceleration=value.acceleration;
+    const auto slot=static_cast<std::size_t>(std::find(output_.command.name.begin(),
+        output_.command.name.end(),joint.name)-output_.command.name.begin());
+    output_.command.position[slot]=value.end.q;
+    output_.command.velocity[slot]=value.end.v;
+    output_.acceleration.value[slot]=value.acceleration;
+    output_.reference.position[slot]=value.end.q;
+    output_.reference.velocity[slot]=value.end.v;
+    output_.reference.acceleration[slot]=value.acceleration;
+    for (auto& diagnostic:diagnostics_) if (diagnostic.name==joint.name) {
+      diagnostic.state=value.end;
+      diagnostic.acceleration=value.acceleration;
+      break;
+    }
+  }
+}
+
 std::vector<SharedTrajectory::AccelerationSample> SharedTrajectory::accelerationSamples() const {
   std::vector<AccelerationSample> samples;
   for (std::size_t i=0;i<joints_.size();++i) {

@@ -58,6 +58,15 @@ class SharedTrajectory {
   // Discard every unexecuted target and seed a new hold from feedback on recovery.
   void reset();
   TrajectoryOutput process(TimeNs absolute_now, TimeNs steady_now);
+  // Offline imitation: replace the just-planned endpoint with the executed
+  // acceleration command, without resetting IK, curve or solver history.
+  struct ExecutedAcceleration {
+    std::string name;
+    PlanningState end;
+    double acceleration;
+  };
+  void commitExecutedAcceleration(
+      std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed);
   const std::unordered_set<std::string>& ownedJoints() const { return owned_; }
   const std::vector<JointDiagnostic>& diagnostics() const { return diagnostics_; }
   // Read under the same serialization as process(); copy before releasing it.

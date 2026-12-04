@@ -116,7 +116,8 @@ class HeadFollowHandIntegrationTest(unittest.TestCase):
             yaml.safe_dump(config, sort_keys=False), newline="\n")
         fixture = dict(
             commands=[], trajectories={}, feedback=feedback,
-            trajectory_offset_ns=(20000000 if config.get("analytic_ik", {}).get("implementation") == "express" else 0),
+            trajectory_offset_ns=(20000000 if config.get("analytic_ik", {}).get("implementation") == "express"
+                                  and general.get("robot_model") != "MZ2603_V1.1" else 0),
             body=self.node.create_publisher(JointState, prefix + "/body", 10),
             pose=self.node.create_publisher(PoseArray, prefix + "/pose", 10),
             gripper=self.node.create_publisher(JointState, prefix + "/gripper", 10))

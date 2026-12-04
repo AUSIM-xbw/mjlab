@@ -1,46 +1,37 @@
-"""Task configuration for MZ2603 teleoperation-policy distillation."""
+"""MZ2603 physical rollout, without a policy or RL runner."""
 
-from typing import TYPE_CHECKING
+from dataclasses import replace
 
 import torch
 
 from mjlab.asset_zoo.robots.mz2603 import (
-  get_mz2603_robot_cfg,
+  PUBLIC_JOINT_NAMES, get_mz2603_robot_cfg, get_mz2603_self_collision_sensor_cfg,
   get_mz2603_sim_cfg,
 )
 from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.envs.mdp.events import reset_scene_to_default
+from mjlab.managers.event_manager import EventTermCfg
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
-from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.scene import SceneCfg
 from mjlab.utils.lab_api.math import subtract_frame_transforms
 from mjlab.viewer import ViewerConfig
 
 from .actions import JointAccelerationCfg
-from .commands import (
-  FRAME_BODIES,
-  JOINT_NAMES,
-  POLICY_HZ,
-  TeleopTrajectory,
-  TeleopTrajectoryCfg,
-)
-
-if TYPE_CHECKING:
-  from mjlab.envs import ManagerBasedRlEnv
+from .commands import FRAME_BODIES, POLICY_HZ
 
 
-def _teleop(env: "ManagerBasedRlEnv") -> TeleopTrajectory:
-  term = env.command_manager.get_term("teleop")
-  assert isinstance(term, TeleopTrajectory)
-  return term
+def _reset_joints(env, env_ids, q, v):
+  robot = env.scene["robot"]
+  ids, _ = robot.find_joints(PUBLIC_JOINT_NAMES, preserve_order=True)
+  ids = torch.tensor(ids, device=env.device)
+  q = torch.as_tensor(q, device=env.device, dtype=robot.data.joint_pos.dtype)
+  v = torch.as_tensor(v, device=env.device, dtype=robot.data.joint_vel.dtype)
+  robot.write_joint_state_to_sim(q[env_ids], v[env_ids], ids, env_ids)
 
 
-def target_pose(env: "ManagerBasedRlEnv") -> torch.Tensor:
-  return _teleop(env).command
-
-
-def body_state(env: "ManagerBasedRlEnv", asset_cfg: SceneEntityCfg) -> torch.Tensor:
-  """Measured joints and three FK poses from the current physics state."""
+def body_state(env, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+  """Full model feedback for IK, with hand/head FK in base_link."""
   robot = env.scene[asset_cfg.name]
   bodies = robot.data.body_link_pose_w[:, asset_cfg.body_ids]
   base = bodies[:, :1].expand_as(bodies[:, 1:])
@@ -50,63 +41,40 @@ def body_state(env: "ManagerBasedRlEnv", asset_cfg: SceneEntityCfg) -> torch.Ten
   )
   pose = torch.cat((pos, quat[..., 1:], quat[..., :1]), dim=-1)
   q = robot.data.joint_pos[:, asset_cfg.joint_ids]
-  dq = robot.data.joint_vel[:, asset_cfg.joint_ids]
-  return torch.cat((q, dq, pose.flatten(1)), dim=-1)
+  v = robot.data.joint_vel[:, asset_cfg.joint_ids]
+  return torch.cat((q, v, pose.flatten(1)), dim=-1)
 
 
-def trajectory_finished(env: "ManagerBasedRlEnv", drain_steps: int = 0) -> torch.Tensor:
-  return env.episode_length_buf >= _teleop(env).trajectory_steps + drain_steps
-
-
-def make_mz2603_distillation_env_cfg(
-  trajectory_file: str = "",
-  initial_states_file: str = "",
-  *,
-  num_envs: int = 1,
-  history_steps: int = 4,
-  auto_reset: bool = False,
-  drain_steps: int = 0,
-) -> ManagerBasedRlEnvCfg:
-  """Create a task using the original MZ2603 simulation and robot factories."""
-  if history_steps < 1:
-    raise ValueError("history_steps must include at least the current body state")
-  if drain_steps < 0:
-    raise ValueError("drain_steps must be nonnegative")
+def make_mz2603_distillation_env_cfg(q0, v0) -> ManagerBasedRlEnvCfg:
+  """Keep the team's physical asset and actuator implementations unchanged."""
   sim = get_mz2603_sim_cfg()
   sim.capture_actuator_graphs = True
   robot_cfg = SceneEntityCfg(
-    "robot", joint_names=JOINT_NAMES, body_names=FRAME_BODIES, preserve_order=True
+    "robot", joint_names=PUBLIC_JOINT_NAMES, body_names=FRAME_BODIES, preserve_order=True
+  )
+  sensor = replace(
+    get_mz2603_self_collision_sensor_cfg(history_length=5),
+    fields=("found", "dist"), reduce="mindist"
   )
   return ManagerBasedRlEnvCfg(
     scene=SceneCfg(
-      num_envs=num_envs, entities={"robot": get_mz2603_robot_cfg(hold_roll=True)}
+      num_envs=len(q0), entities={"robot": get_mz2603_robot_cfg(hold_roll=True)},
+      sensors=(sensor,),
     ),
     sim=sim,
     decimation=round(1 / (POLICY_HZ * sim.mujoco.timestep)),
-    episode_length_s=20.0 + drain_steps / POLICY_HZ,
-    auto_reset=auto_reset,
-    commands={
-      "teleop": TeleopTrajectoryCfg(
-        trajectory_file=trajectory_file, initial_states_file=initial_states_file
-      )
+    auto_reset=False,
+    events={
+      "reset_scene_to_default": EventTermCfg(func=reset_scene_to_default, mode="reset"),
+      "episode_initial_state": EventTermCfg(
+        func=_reset_joints, mode="reset", params={"q": q0, "v": v0}
+      ),
     },
     observations={
-      "actor": ObservationGroupCfg(
-        terms={
-          "target_pose": ObservationTermCfg(func=target_pose),
-          "body_state": ObservationTermCfg(
-            func=body_state,
-            params={"asset_cfg": robot_cfg},
-            history_length=history_steps,
-          ),
-        }
-      )
+      "feedback": ObservationGroupCfg(terms={
+        "body_state": ObservationTermCfg(func=body_state, params={"asset_cfg": robot_cfg})
+      })
     },
     actions={"joint_acceleration": JointAccelerationCfg(entity_name="robot")},
-    terminations={
-      "trajectory_finished": TerminationTermCfg(
-        func=trajectory_finished, params={"drain_steps": drain_steps}, time_out=True
-      )
-    },
     viewer=ViewerConfig(body_name="base_link", entity_name="robot"),
   )

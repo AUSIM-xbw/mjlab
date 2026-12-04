@@ -1,356 +1,270 @@
-"""In-process interface to the MZ2603 streaming teacher and command builder."""
+"""Streaming production IK/MPC, with an explicit executed-state receipt."""
 
-import ctypes
+import ctypes as C
 import os
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from operator import index
+from enum import IntEnum
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from mjlab.asset_zoo.robots.mz2603 import POLICY_JOINT_NAMES, PUBLIC_JOINT_NAMES
 
-from .actions import BodyCommand
-from .commands import JOINT_NAMES
+from .commands import AXES, CONTROL_NS, JOINT_NAMES, PoseEvent
 
-CONTROL_NS = 5_000_000
-_MPC_JOINTS = len(POLICY_JOINT_NAMES)
-_BODY_JOINTS = len(PUBLIC_JOINT_NAMES)
-_DoublePtr = ctypes.POINTER(ctypes.c_double)
-
-
-class _TeacherFrame(ctypes.Structure):
-  _fields_ = [
-    ("position", ctypes.c_double * _BODY_JOINTS),
-    ("velocity", ctypes.c_double * _BODY_JOINTS),
-    ("effort", ctypes.c_double * _BODY_JOINTS),
-    ("acceleration", ctypes.c_double * _MPC_JOINTS),
-    ("position_start", ctypes.c_double * _MPC_JOINTS),
-    ("velocity_start", ctypes.c_double * _MPC_JOINTS),
-    ("playback", ctypes.c_int64 * _MPC_JOINTS),
-    ("start", ctypes.c_int64 * _MPC_JOINTS),
-    ("period", ctypes.c_int64 * _MPC_JOINTS),
-    ("feedback", ctypes.c_int64 * _MPC_JOINTS),
-    ("status", ctypes.c_int32 * _MPC_JOINTS),
-    ("ik_stamp", ctypes.c_int64),
-    ("ik_result", ctypes.c_int32),
-    ("ik_admitted", ctypes.c_int32),
-    ("command_valid", ctypes.c_int32),
-    ("ik_reason", ctypes.c_char * 160),
-  ]
+MODEL_AXES = len(POLICY_JOINT_NAMES)
+BODY_AXES = len(PUBLIC_JOINT_NAMES)
+REFERENCE_NODES = 13
+ROLL = POLICY_JOINT_NAMES.index("Waist3_Joint")
+DoublePtr = C.POINTER(C.c_double)
+TimePtr = C.POINTER(C.c_int64)
 
 
-class _AccelerationCommand(ctypes.Structure):
-  _fields_ = [
-    ("position", ctypes.c_double * _MPC_JOINTS),
-    ("velocity", ctypes.c_double * _MPC_JOINTS),
-    ("effort", ctypes.c_double * _MPC_JOINTS),
-    ("acceleration", ctypes.c_double * _MPC_JOINTS),
-  ]
+class Status(IntEnum):
+  INVALID = 0
+  TRACKING = 1
+  HOLD = 2
+  BRAKING = 3
+  REUSED = 4
 
 
-class _TeacherIkDiagnostics(ctypes.Structure):
-  _fields_ = [
-    ("position", ctypes.c_double * _MPC_JOINTS),
-    ("elbow_angle", ctypes.c_double * 2),
-    ("residual", (ctypes.c_double * 2) * 2),
-  ]
-
-
-@dataclass
-class TeacherIkDiagnostics:
-  position: torch.Tensor
-  elbow_angle: torch.Tensor
-  residual: torch.Tensor
-
-
-@dataclass
-class TeacherTick:
-  command: BodyCommand
-  command_valid: torch.Tensor
-  acceleration: torch.Tensor
-  position_start: torch.Tensor
-  velocity_start: torch.Tensor
-  reference_time_ns: torch.Tensor
-  integration_start_ns: torch.Tensor
-  integration_period_ns: torch.Tensor
-  feedback_stamp_ns: torch.Tensor
-  status: torch.Tensor
-  ik_result: torch.Tensor
-  ik_stamp_ns: torch.Tensor
-  ik_admitted: torch.Tensor
-  ik_reason: tuple[str, ...]
-  ik_diagnostics: TeacherIkDiagnostics | None = None
-
-
-def _int64_ns(value: int, name: str) -> int:
-  value = index(value)
-  if not -(1 << 63) <= value < 1 << 63:
-    raise OverflowError(f"{name} must fit int64")
-  return value
-
-
-def _array(value: torch.Tensor, shape: tuple[int, ...]) -> np.ndarray:
-  if tuple(value.shape) != shape:
-    raise ValueError(f"Expected shape {shape}, got {tuple(value.shape)}")
-  return np.ascontiguousarray(value.detach().cpu().numpy(), dtype=np.float64)
-
-
-def _field(results, name: str) -> torch.Tensor:
-  return torch.from_numpy(np.stack([np.asarray(getattr(row, name)) for row in results]))
-
-
-def _command(results) -> BodyCommand:
-  return BodyCommand(
-    *(_field(results, key) for key in ("position", "velocity", "effort"))
+class _TeacherFrame(C.Structure):
+  _fields_ = (
+    [(name, C.c_double * BODY_AXES) for name in ("position", "velocity", "effort")]
+    + [(name, C.c_double * MODEL_AXES) for name in
+       ("acceleration", "position_start", "velocity_start")]
+    + [(name, C.c_int64 * MODEL_AXES) for name in ("playback", "start", "period", "feedback")]
+    + [
+      ("status", C.c_int32 * MODEL_AXES),
+      ("ik_stamp", C.c_int64),
+      ("ik_result", C.c_int32),
+      ("ik_admitted", C.c_int32),
+      ("command_valid", C.c_int32),
+      ("ik_reason", C.c_char * 160),
+      ("previous_acceleration", C.c_double * MODEL_AXES),
+      ("endpoint", C.c_int64 * MODEL_AXES),
+      ("reference_count", C.c_int32 * MODEL_AXES),
+      ("reference_stamp", (C.c_int64 * REFERENCE_NODES) * MODEL_AXES),
+      ("reference_position", (C.c_double * REFERENCE_NODES) * MODEL_AXES),
+      ("reference_velocity", (C.c_double * REFERENCE_NODES) * MODEL_AXES),
+      ("sequence", C.c_uint64),
+    ]
   )
 
 
-def _urdf_bounds(
-  urdf: Path, joint_names: tuple[str, ...] = POLICY_JOINT_NAMES
-) -> np.ndarray:
+class _IkDiagnostics(C.Structure):
+  _fields_ = [
+    ("position", C.c_double * MODEL_AXES),
+    ("elbow_angle", C.c_double * 2),
+    ("residual", (C.c_double * 2) * 2),
+  ]
+
+
+@dataclass(frozen=True)
+class TeacherTick:
+  sequence: int
+  command_valid: bool
+  position: np.ndarray
+  velocity: np.ndarray
+  effort: np.ndarray
+  acceleration: np.ndarray
+  position_start: np.ndarray
+  velocity_start: np.ndarray
+  previous_acceleration: np.ndarray
+  reference_time_ns: np.ndarray
+  start_ns: np.ndarray
+  period_ns: np.ndarray
+  endpoint_ns: np.ndarray
+  feedback_stamp_ns: np.ndarray
+  status: np.ndarray
+  reference_count: np.ndarray
+  reference_stamp_ns: np.ndarray
+  reference_position: np.ndarray
+  reference_velocity: np.ndarray
+  roll_endpoint_ns: int
+  ik_stamp_ns: int
+  ik_result: int
+  ik_admitted: bool
+  ik_reason: str
+  ik_position: np.ndarray
+  ik_elbow_angle: np.ndarray
+  ik_residual: np.ndarray
+
+
+@dataclass(frozen=True)
+class ExecutionReceipt:
+  sequence: int
+  position: np.ndarray
+  velocity: np.ndarray
+  effort: np.ndarray
+  acceleration: np.ndarray
+  endpoint_ns: np.ndarray
+
+
+def bind(dll, name, args, result):
+  fn = getattr(dll, name)
+  fn.argtypes = args
+  fn.restype = result
+  return fn
+
+
+def doubles(value, shape):
+  a = np.ascontiguousarray(value, dtype=np.float64)
+  if a.shape != shape:
+    raise ValueError(f"Expected {shape}, got {a.shape}")
+  return a
+
+
+def double_ptr(value):
+  return value.ctypes.data_as(DoublePtr)
+
+
+def time_ptr(value):
+  return value.ctypes.data_as(TimePtr)
+
+
+def field(raw, name):
+  return np.array(getattr(raw, name), copy=True)
+
+
+def urdf_bounds(urdf: Path, names):
   limits = {
     joint.attrib["name"]: joint.find("limit")
     for joint in ET.parse(urdf).getroot().findall("joint")
   }
-  bounds = []
-  for name in joint_names:
-    limit = limits.get(name)
-    if limit is None or "lower" not in limit.attrib or "upper" not in limit.attrib:
-      raise ValueError(f"Missing position bounds for {name} in {urdf}")
-    bounds.append((float(limit.attrib["lower"]), float(limit.attrib["upper"])))
-  return np.asarray(bounds, dtype=np.float64)
+  return np.array(
+    [(float(limits[name].attrib["lower"]), float(limits[name].attrib["upper"]))
+     for name in names], dtype=np.float64,
+  )
 
 
 class NativeController:
-  def __init__(
-    self,
-    library: Path,
-    ik_config: Path,
-    controller_config: Path,
-    urdf: Path,
-    num_envs: int,
-  ) -> None:
-    if num_envs < 1:
-      raise ValueError("Expected at least one trajectory")
-    self._dll = ctypes.CDLL(str(library.resolve()))
-    ptr = ctypes.c_void_p
-    tick = ctypes.c_int64
-    number = ctypes.c_int
-    signatures = (
-      ("error", (), ctypes.c_char_p),
-      ("joint_name", (number,), ctypes.c_char_p),
-      ("create_stream", (ctypes.c_char_p,) * 3 + (_DoublePtr,), ptr),
+  """One continuous teacher context per episode.
+
+  The reference-only mode is solely for parity tests: the original streaming
+  controller commits its own action. The production pipeline commits the
+  independent executor receipt before the next pose/decision event.
+  """
+
+  def __init__(self, library: Path, ik_config: Path, controller_config: Path,
+               urdf: Path, *, reference_only: bool = False):
+    self.dll = C.CDLL(str(library.resolve()))
+    if bind(self.dll, "mz2603_stream_abi_version", (), C.c_int)() != 2:
+      raise RuntimeError("Rebuild the streaming teacher (ABI 2)")
+    ptr = C.c_void_p
+    for name, args, result in (
+      ("error", (), C.c_char_p),
+      ("joint_name", (C.c_int,), C.c_char_p),
+      ("create_stream", (C.c_char_p,) * 3 + (DoublePtr,), ptr),
       ("destroy", (ptr,), None),
-      ("reset", (ptr,), number),
-      ("playback_delay", (ptr,), ctypes.c_double),
-      ("ik_offset", (ptr,), tick),
-      ("solver_workers", (ptr,), number),
-      (
-        "teacher_tick",
-        (
-          ptr,
-          tick,
-          _DoublePtr,
-          _DoublePtr,
-          _DoublePtr,
-          tick,
-          ctypes.POINTER(_TeacherFrame),
-        ),
-        number,
-      ),
-      (
-        "body_cmd_from_acceleration",
-        (
-          ptr,
-          _DoublePtr,
-          _DoublePtr,
-          _DoublePtr,
-          tick,
-          tick,
-          ctypes.POINTER(_AccelerationCommand),
-        ),
-        number,
-      ),
-      ("torque", (ptr,) + (_DoublePtr,) * 4, number),
-    )
-    for name, arguments, result in signatures:
-      try:
-        function = getattr(self._dll, f"mz2603_{name}")
-      except AttributeError as error:
-        raise RuntimeError(
-          f"{library} is missing mz2603_{name}. Rebuild the offline MZ2603 library."
-        ) from error
-      function.argtypes = arguments
-      function.restype = result
-    self._read_ik_diagnostics = getattr(
-      self._dll, "mz2603_teacher_ik_diagnostics", None
-    )
-    if self._read_ik_diagnostics is not None:
-      self._read_ik_diagnostics.argtypes = (ptr, ctypes.POINTER(_TeacherIkDiagnostics))
-      self._read_ik_diagnostics.restype = None
-    native_names = tuple(
-      self._dll.mz2603_joint_name(i).decode() for i in range(_BODY_JOINTS)
-    )
-    if native_names != PUBLIC_JOINT_NAMES:
-      raise ValueError(f"Native joint order {native_names} differs from the asset")
-    self._handles: list[int] = []
-    self.default_roll = torch.zeros((num_envs, 1))
-    files = tuple(
-      os.fsencode(path.resolve()) for path in (ik_config, controller_config, urdf)
-    )
-    bounds = _urdf_bounds(urdf)
-    try:
-      for _ in range(num_envs):
-        handle = self._dll.mz2603_create_stream(
-          *files, bounds.ctypes.data_as(_DoublePtr)
-        )
-        if not handle:
-          self._fail()
-        self._handles.append(handle)
-      self.playback_delay_ns = round(self._dll.mz2603_playback_delay(handle) * 1e9)
-      self.ik_offset_ns = self._dll.mz2603_ik_offset(handle)
-      self.solver_workers = self._dll.mz2603_solver_workers(handle)
-      offset = self.playback_delay_ns + self.ik_offset_ns
-      if offset < 0 or offset % CONTROL_NS:
-        raise ValueError("The combined target offset must fit the 200 Hz sim clock")
-      self.alignment_steps = offset // CONTROL_NS
-    except BaseException:
-      self.close()
-      raise
-
-  def _fail(self) -> None:
-    raise RuntimeError(self._dll.mz2603_error().decode())
-
-  def close(self) -> None:
-    for handle in self._handles:
-      self._dll.mz2603_destroy(handle)
-    self._handles.clear()
-
-  def reset(self, env_ids: torch.Tensor) -> None:
-    if env_ids.ndim != 1 or env_ids.dtype not in (torch.int32, torch.int64):
-      raise ValueError("env_ids must be a one-dimensional integer tensor")
-    rows = env_ids.tolist()
-    if any(row < 0 or row >= len(self._handles) for row in rows):
-      raise IndexError("env_ids contains an unknown environment")
-    for row in rows:
-      if self._dll.mz2603_reset(self._handles[row]):
-        self._fail()
-
-  def teacher_tick(
-    self,
-    decision_ns: int,
-    position: torch.Tensor,
-    velocity: torch.Tensor,
-    target: torch.Tensor | None = None,
-    *,
-    target_stamp_ns: int | None = None,
-  ) -> TeacherTick:
-    """Advance one control decision. Target contains hands and optional waist."""
-    batch = len(self._handles)
-    q = _array(position, (batch, _BODY_JOINTS))
-    dq = _array(velocity, (batch, _BODY_JOINTS))
-    poses = None if target is None else _array(target, (batch, 21))
-    if target_stamp_ns is None:
-      target_stamp_ns = decision_ns
-    result = (_TeacherFrame * batch)()
-    diagnostics = None
-    if poses is not None and self._read_ik_diagnostics is not None:
-      diagnostics = (_TeacherIkDiagnostics * batch)()
-    for i, handle in enumerate(self._handles):
-      pose = None if poses is None else poses[i].ctypes.data_as(_DoublePtr)
-      if self._dll.mz2603_teacher_tick(
-        handle,
-        decision_ns,
-        q[i].ctypes.data_as(_DoublePtr),
-        dq[i].ctypes.data_as(_DoublePtr),
-        pose,
-        target_stamp_ns,
-        ctypes.byref(result[i]),
-      ):
-        self._fail()
-      if diagnostics is not None and self._read_ik_diagnostics is not None:
-        self._read_ik_diagnostics(handle, ctypes.byref(diagnostics[i]))
-    return TeacherTick(
-      command=_command(result),
-      command_valid=_field(result, "command_valid").bool(),
-      acceleration=_field(result, "acceleration"),
-      position_start=_field(result, "position_start"),
-      velocity_start=_field(result, "velocity_start"),
-      reference_time_ns=_field(result, "playback"),
-      integration_start_ns=_field(result, "start"),
-      integration_period_ns=_field(result, "period"),
-      feedback_stamp_ns=_field(result, "feedback"),
-      status=_field(result, "status"),
-      ik_result=_field(result, "ik_result"),
-      ik_stamp_ns=_field(result, "ik_stamp"),
-      ik_admitted=_field(result, "ik_admitted").bool(),
-      ik_reason=tuple(row.ik_reason.decode() for row in result),
-      ik_diagnostics=TeacherIkDiagnostics(
-        position=_field(diagnostics, "position"),
-        elbow_angle=_field(diagnostics, "elbow_angle"),
-        residual=_field(diagnostics, "residual"),
-      )
-      if diagnostics is not None
-      else None,
-    )
-
-  def body_cmd_from_acceleration(
-    self,
-    acceleration: torch.Tensor,
-    q_ref: torch.Tensor,
-    dq_ref: torch.Tensor,
-    dt_ns: int,
-    *,
-    start_ns: int = 0,
-  ) -> tuple[BodyCommand, torch.Tensor]:
-    """Integrate all 17 axes and return targets plus the acceleration applied."""
-    shape = (len(self._handles), _MPC_JOINTS)
-    q, dq, a = (_array(value, shape) for value in (q_ref, dq_ref, acceleration))
-    result = (_AccelerationCommand * len(self._handles))()
-    for i, handle in enumerate(self._handles):
-      if self._dll.mz2603_body_cmd_from_acceleration(
-        handle,
-        q[i].ctypes.data_as(_DoublePtr),
-        dq[i].ctypes.data_as(_DoublePtr),
-        a[i].ctypes.data_as(_DoublePtr),
-        start_ns,
-        dt_ns,
-        ctypes.byref(result[i]),
-      ):
-        self._fail()
-    return _command(result), _field(result, "acceleration")
-
-  def compute(
-    self,
-    q: torch.Tensor,
-    dq: torch.Tensor,
-    q_ref: torch.Tensor,
-    dq_ref: torch.Tensor,
-    ddq_ref: torch.Tensor,
-  ) -> torch.Tensor:
-    # Torque adapter for the existing 16-axis acceleration action term.
-    del q, dq
-    batch = len(self._handles)
-    shape = (batch, len(JOINT_NAMES))
-    roll = _array(self.default_roll, (batch, 1))
-    zeros = np.zeros_like(roll)
-    inputs = []
-    for value, roll_value in zip(
-      (q_ref, dq_ref, ddq_ref), (roll, zeros, zeros), strict=True
+      ("reset", (ptr,), C.c_int),
+      ("playback_delay", (ptr,), C.c_double),
+      ("ik_offset", (ptr,), C.c_int64),
+      ("solver_workers", (ptr,), C.c_int),
+      ("teacher_tick", (ptr, C.c_int64, DoublePtr, DoublePtr, DoublePtr,
+                        C.c_int64, C.c_int64, C.POINTER(_TeacherFrame)), C.c_int),
+      ("teacher_ik_diagnostics", (ptr, C.POINTER(_IkDiagnostics)), None),
+      ("commit_execution", (ptr, C.c_uint64, DoublePtr, DoublePtr, DoublePtr,
+                            TimePtr), C.c_int),
     ):
-      compact = _array(value, shape)
-      inputs.append(
-        np.concatenate((compact[:, :2], roll_value, compact[:, 2:]), axis=1)
-      )
-    effort = np.empty((batch, _MPC_JOINTS))
-    for i, handle in enumerate(self._handles):
-      if self._dll.mz2603_torque(
-        handle,
-        *(value[i].ctypes.data_as(_DoublePtr) for value in inputs),
-        effort[i].ctypes.data_as(_DoublePtr),
-      ):
-        self._fail()
-    return torch.from_numpy(np.delete(effort, 2, axis=1)).to(q_ref)
+      bind(self.dll, "mz2603_" + name, args, result)
+    names = tuple(self.dll.mz2603_joint_name(i).decode() for i in range(BODY_AXES))
+    if names != PUBLIC_JOINT_NAMES:
+      raise ValueError(f"Teacher joint order differs from MZ2603: {names}")
+    bounds = urdf_bounds(urdf, POLICY_JOINT_NAMES)
+    self.handle = self.dll.mz2603_create_stream(
+      *(os.fsencode(p.resolve()) for p in (ik_config, controller_config, urdf)),
+      double_ptr(bounds),
+    )
+    if not self.handle:
+      self._fail()
+    self.reference_only = reference_only
+    self.pending: TeacherTick | None = None
+    self.playback_delay_ns = round(self.dll.mz2603_playback_delay(self.handle) * 1e9)
+    self.ik_offset_ns = self.dll.mz2603_ik_offset(self.handle)
+    self.solver_workers = self.dll.mz2603_solver_workers(self.handle)
+    self.decision_ns = -CONTROL_NS
+
+  def _fail(self):
+    raise RuntimeError(self.dll.mz2603_error().decode(errors="replace"))
+
+  def close(self):
+    if self.handle:
+      self.dll.mz2603_destroy(self.handle)
+      self.handle = None
+
+  def __enter__(self):
+    return self
+
+  def __exit__(self, *exc):
+    self.close()
+
+  def reset(self):
+    if self.dll.mz2603_reset(self.handle):
+      self._fail()
+    self.pending = None
+    self.decision_ns = -CONTROL_NS
+
+  def teacher_tick(self, decision_ns: int, position, velocity,
+                   event: PoseEvent | None = None) -> TeacherTick:
+    if self.pending is not None:
+      raise RuntimeError("Commit the previous execution before the next teacher tick")
+    if decision_ns != self.decision_ns + CONTROL_NS:
+      raise ValueError("Teacher requires consecutive 5 ms decisions")
+    q = doubles(position, (BODY_AXES,))
+    v = doubles(velocity, (BODY_AXES,))
+    pose = None if event is None else doubles(event.pose, (3, 7))
+    raw, ik = _TeacherFrame(), _IkDiagnostics()
+    if self.dll.mz2603_teacher_tick(
+      self.handle, decision_ns, double_ptr(q), double_ptr(v),
+      None if pose is None else double_ptr(pose),
+      0 if event is None else event.stamp_ns,
+      0 if event is None else event.available_ns, C.byref(raw),
+    ):
+      self._fail()
+    self.dll.mz2603_teacher_ik_diagnostics(self.handle, C.byref(ik))
+    self.decision_ns = decision_ns
+
+    def compact(name):
+      return field(raw, name)[AXES]
+
+    tick = TeacherTick(
+      raw.sequence, bool(raw.command_valid),
+      *(compact(name) for name in (
+        "position", "velocity", "effort", "acceleration", "position_start",
+        "velocity_start", "previous_acceleration", "playback", "start", "period",
+        "endpoint", "feedback", "status", "reference_count", "reference_stamp",
+        "reference_position", "reference_velocity",
+      )),
+      int(raw.endpoint[ROLL]), raw.ik_stamp, raw.ik_result, bool(raw.ik_admitted),
+      raw.ik_reason.decode(errors="replace"), field(ik, "position")[AXES],
+      field(ik, "elbow_angle"), field(ik, "residual"),
+    )
+    if tick.command_valid and (
+      abs(raw.position[ROLL]) > 1e-10 or abs(raw.velocity[ROLL]) > 1e-10
+      or abs(raw.acceleration[ROLL]) > 1e-10
+    ):
+      raise RuntimeError("Teacher produced a nonzero command for the locked roll")
+    if not self.reference_only:
+      self.pending = tick
+    return tick
+
+  def commit(self, receipt: ExecutionReceipt):
+    tick = self.pending
+    if tick is None or tick.sequence != receipt.sequence:
+      raise ValueError("Execution receipt does not belong to the pending teacher tick")
+    def expand(value, roll_value=0, dtype=np.float64):
+      result = np.empty(MODEL_AXES, dtype=dtype)
+      result[AXES] = value
+      result[ROLL] = roll_value
+      return result
+    q, v, a = (expand(value) for value in
+               (receipt.position, receipt.velocity, receipt.acceleration))
+    endpoint = expand(receipt.endpoint_ns, tick.roll_endpoint_ns, np.int64)
+    if self.dll.mz2603_commit_execution(
+      self.handle, receipt.sequence, double_ptr(q), double_ptr(v), double_ptr(a),
+      time_ptr(endpoint),
+    ):
+      self._fail()
+    self.pending = None

@@ -20,7 +20,8 @@ void run(const std::string& modelName, const std::string& section, const std::st
     auto init=solver->init({"analytic",options});
     require(init.status==ik::SolverStatus::Ready, "express init: "+init.message);
     auto io=std::dynamic_pointer_cast<const ik::WaistIoDescription>(init.model_description);
-    require(io && !io->lift && io->pose_trajectory_offset_ns==20000000, "express IO description");
+    const bool passthrough=modelName=="MZ2603_V1.1";
+    require(io && !io->lift && io->pose_trajectory_offset_ns==(passthrough?0:20000000), "express IO description");
     ik::express_core::WholeBodyKinematic oracle(config);
     oracle.pWaistKine->fixRuntimeChassis();
     auto input=std::make_shared<ik::AnalyticInput>();
@@ -121,8 +122,12 @@ void run(const std::string& modelName, const std::string& section, const std::st
     ik::postprocess::AnalyticCommand command;command.left=out->joints[0];command.right=out->joints[1];
     command.pose_driven=true;command.stamp.sec=42;command.stamp.nanosec=990000000;
     auto plan=post.prepare(command);require(bool(plan),"postprocess rejected");
-    require(plan->joints.header.stamp.sec==42 && plan->trajectory.header.stamp.sec==43 &&
-        plan->trajectory.header.stamp.nanosec==10000000 && plan->trajectory.points[0].time_from_start.nanosec==10000000,"20 ms rollover");
+    require(plan->joints.header.stamp.sec==42 &&
+        plan->trajectory.header.stamp.sec==(passthrough?42:43) &&
+        plan->trajectory.header.stamp.nanosec==(passthrough?990000000:10000000) &&
+        plan->trajectory.points[0].time_from_start.sec==plan->trajectory.header.stamp.sec &&
+        plan->trajectory.points[0].time_from_start.nanosec==plan->trajectory.header.stamp.nanosec,
+        "model-specific source timestamp contract");
     command.pose_driven=false;command.gripper_only=true;plan=post.prepare(command);
     require(plan->trajectory.header.stamp==command.stamp,"gripper timestamp shifted");
 }
