@@ -1,0 +1,312 @@
+<mujoco model="MZ2603_V1.1">
+  <!-- Tendon waist is authored here. robot_sim supplies gas force through ctrl with measured-pitch linear engagement; raw XML alone has no gas force. -->
+  <compiler angle="radian" inertiafromgeom="false" balanceinertia="false" fusestatic="false" boundmass="0" boundinertia="0" />
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="discrete" iterations="80" />
+  <visual>
+    <global offwidth="960" offheight="720" />
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.7 0.7 0.7" />
+  </visual>
+  <custom>
+    <!-- Nominal structural metadata only; mjlab does not apply this as a torque clamp. -->
+    <numeric name="waist_structural_effort_limit_nm" data="240 240" />
+    <numeric name="arm_backlash_rad" data="0.0" />
+  </custom>
+  <asset>
+    <mesh name="mesh_0" file="meshes/base_link.STL" scale="1 1 1" />
+    <mesh name="mesh_1" file="meshes/waist01_link.STL" scale="1 1 1" />
+    <mesh name="mesh_2" file="meshes/waist02_link.STL" scale="1 1 1" />
+    <mesh name="mesh_3" file="meshes/waist03_link.STL" scale="1 1 1" />
+    <mesh name="mesh_4" file="meshes/head01_link.STL" scale="1 1 1" />
+    <mesh name="mesh_5" file="meshes/head02_link.STL" scale="1 1 1" />
+    <mesh name="mesh_6" file="meshes/Rarm01_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_7" file="meshes/Rarm02_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_8" file="meshes/Rarm03_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_9" file="meshes/Rarm04_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_10" file="meshes/Rarm05_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_11" file="meshes/Rarm06_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_12" file="meshes/Rarm07_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_13" file="meshes/Larm01_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_14" file="meshes/Larm02_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_15" file="meshes/Larm03_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_16" file="meshes/Larm04_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_17" file="meshes/Larm05_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_18" file="meshes/Larm06_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_19" file="meshes/Larm07_Link.STL" scale="1 1 1" />
+    <mesh name="mesh_20" file="meshes/Rarm08_link.STL" scale="0.001 0.001 0.001" />
+    <mesh name="mesh_21" file="meshes/Larm08_link_mirrored.STL" scale="0.001 0.001 0.001" />
+    <mesh name="mesh_22" file="meshes/waist_left_crank_link.STL" scale="1 1 1" />
+    <mesh name="mesh_23" file="meshes/waist_left_rod_link.STL" scale="1 1 1" />
+    <mesh name="mesh_24" file="meshes/waist_left_spring_cylinder_link.STL" scale="1 1 1" />
+    <mesh name="mesh_25" file="meshes/waist_left_spring_rod_link.STL" scale="1 1 1" />
+    <mesh name="mesh_26" file="meshes/waist_right_crank_link.STL" scale="1 1 1" />
+    <mesh name="mesh_27" file="meshes/waist_right_rod_link.STL" scale="1 1 1" />
+    <mesh name="mesh_28" file="meshes/waist_right_spring_cylinder_link.STL" scale="1 1 1" />
+    <mesh name="mesh_29" file="meshes/waist_right_spring_rod_link.STL" scale="1 1 1" />
+  </asset>
+  <worldbody>
+    <light pos="1 -2 3" dir="-0.3 0.3 -1" />
+    <geom name="floor" type="plane" size="2 2 0.1" pos="0 0 -0.7" rgba="0.16 0.19 0.23 1" contype="0" conaffinity="0" />
+    <body name="base_link">
+      <body name="waist01_link" pos="0.00073908999999999997 0 0.063450000000000006" quat="1 0 0 0">
+        <joint name="Waist1_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.5 0.5" damping="0" armature="0" />
+        <body name="waist02_link" pos="0 0 0.072600635094699995" quat="0.70710678118654624 0.70710678118654879 0 0">
+          <joint name="Waist2_Joint" type="hinge" axis="0 0 -1" limited="true" range="0.025 0.55" damping="0" armature="0" />
+          <body name="waist03_link" pos="0 0.0050000000000000001 0" quat="0.70710678118654624 -0 0.70710678118654879 -0">
+            <joint name="Waist3_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.52 0.52" damping="0" armature="0" />
+            <body name="head01_link" pos="0 0.43149999999999999 0" quat="0.50000367319498407 -0.49999816339070202 -0.50000183659580544 -0.49999632678477723">
+              <joint name="Head1_Joint" type="hinge" axis="0 0 1" limited="true" range="-1.5708 1.5708" damping="0" armature="0" />
+              <body name="head02_link" pos="0 -0.0235 0.036999999999999998" quat="0.70710548251123628 0.70710807985947355 0 0">
+                <joint name="Head2_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.87266999999999995 0.29670999999999997" damping="0" armature="0" />
+                <inertial mass="0.18841019639109899" pos="0.034989110839399103 0.094065181430761299 -0.0224199822560017" diaginertia="6.7835185077425855e-05 8.1654733364847231e-05 9.7832819289666716e-05" quat="0.76286819587486898 -0.54522526725171028 -0.022191949401628591 0.34679827141247305" />
+                <geom name="head02_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" type="mesh" mesh="mesh_5" />
+                <geom name="head02_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_5" />
+              </body>
+              <inertial mass="0.31952269543221801" pos="-8.6115492167332403e-06 -0.00129534368864415 0.034783940869136401" diaginertia="9.6066225419505963e-05 0.0001003633442704381 0.00013059622296601679" quat="-0.46568819894939245 -0.53050083628743838 0.53333885758351074 -0.46610409464959113" />
+              <geom name="head01_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" type="mesh" mesh="mesh_4" />
+              <geom name="head01_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_4" />
+            </body>
+            <body name="Rarm01_Link" pos="-0.12247 0.36564000000000002 0" quat="0.70105932198727017 -0.092291189489033559 -0.7010567468598109 -0.09229085046627003">
+              <joint name="Rarm1_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.063828" frictionloss="0.0" />
+              <body name="Rarm02_Link" pos="0.041500000000000002 -0.014999999999999999 0.098049999999999998" quat="0.70105718689027907 0.092294882670708595 0.70105786492634725 0.092294882670708595">
+                <joint name="Rarm2_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.0944 0.2618" damping="0.0" armature="0.065" frictionloss="0.0" />
+                <body name="Rarm03_Link" pos="0 -0.1449 -0.041500000000000002" quat="0.70710548251123628 0.70710807985947355 0 0">
+                  <joint name="Rarm3_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.093956787375" frictionloss="0.0" />
+                  <body name="Rarm04_Link" pos="-0.042000000000000003 0 0.18509999999999999" quat="0.70710548251123628 0 -0.70710807985947355 0">
+                    <joint name="Rarm4_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.17453 2.1817" damping="0.0" armature="0.065" frictionloss="0.0" />
+                    <body name="Rarm05_Link" pos="0.12124 0 -0.042000000000000003" quat="0.70710548251123628 -0 0.70710807985947355 -0">
+                      <joint name="Rarm5_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                      <body name="Rarm06_Link" pos="0 -0.033000000000000002 0.14280000000000001" quat="0.70710548251123628 0.70710807985947355 0 0">
+                        <joint name="Rarm6_Joint" type="hinge" axis="0 0 1" limited="true" range="-1.0472 1.0472" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                        <body name="Rarm07_Link" pos="0.033799999999999997 0 -0.033000000000000002" quat="-2.5973434669646147e-06 0.70710548250646599 2.5973530075574152e-06 0.70710807985470325">
+                          <joint name="Rarm7_Joint" type="hinge" axis="0 0 1" limited="true" range="-1.5708 1.5708" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                          <body name="Rarm08_link" pos="0 -0.064000000000000001 -0.034000000000000002" quat="0.49999816339744824 0.50000183660255171 0.49999999999662681 -0.49999999999662681">
+                            <body name="Rarm09_link" pos="0 0 0.14999999999999999" quat="1 0 0 0" />
+                            <inertial mass="1.189782037320279" pos="-0.01074486467919292 0.017175107039851228 0.12722331513923241" diaginertia="0.0081743551292106885 0.019819363848587537 0.02749930924932336" quat="0.65878394802350637 -0.037664122022889705 -0.74904213160170086 -0.059338089153487227" />
+                            <geom name="Rarm08_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.35 0.35 0.38 1" type="mesh" mesh="mesh_20" />
+                            <geom name="Rarm08_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_20" />
+                          </body>
+                          <inertial mass="0.57790307784429407" pos="-0.00093491442308977113 -0.021204724651311731 -0.032658422510062589" diaginertia="0.00019387889674507804 0.00043365682424267149 0.00053078406984496636" quat="0.71639808934611982 0.050136213541030678 0.048669861844247923 0.69418396857105469" />
+                          <geom name="Rarm07_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_12" />
+                          <geom name="Rarm07_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_12" />
+                        </body>
+                        <inertial mass="0.6725225228661833" pos="0.00053826296184750525 0.0027370601813434588 -0.031796569435818302" diaginertia="0.00032287488884785135 0.0004378004241815972 0.00057855311121691533" quat="0.64883105933598617 -0.045175059487512326 -0.75957358303103673 0.005044046256162389" />
+                        <geom name="Rarm06_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_11" />
+                        <geom name="Rarm06_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_11" />
+                      </body>
+                      <inertial mass="1.18416015398139" pos="-0.0080261834957533282 -0.00063016781396988309 0.078092351722592185" diaginertia="0.0029945770117940289 0.015277452127143425 0.018161480242622409" quat="0.054372710719415497 0.72817448714132804 -0.029846176069969407 0.68257946817897097" />
+                      <geom name="Rarm05_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" type="mesh" mesh="mesh_10" />
+                      <geom name="Rarm05_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_10" />
+                    </body>
+                    <inertial mass="0.62269104101497696" pos="0.0031034686964163832 -0.02005538991964434 -0.047326152920800377" diaginertia="0.0011160980452363943 0.0051359219800078864 0.0057810485351197267" quat="0.99233092153390878 -0.077548526807058593 0.061027349673134029 -0.074439443506727751" />
+                    <geom name="Rarm04_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" type="mesh" mesh="mesh_9" />
+                    <geom name="Rarm04_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_9" />
+                  </body>
+                  <inertial mass="1.7719072359302519" pos="0.010832969205372691 -0.031692055548867448 0.1435992160823199" diaginertia="0.0028542217695791965 0.030204173381676504 0.032681527823360861" quat="0.32064626346517738 0.64055053016699715 -0.30424645464444267 0.62794513045718103" />
+                  <geom name="Rarm03_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" type="mesh" mesh="mesh_8" />
+                  <geom name="Rarm03_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_8" />
+                </body>
+                <inertial mass="1.3736690289968061" pos="0.03308770046230685 -0.022993669353711228 -0.025166438525002988" diaginertia="0.0029065596112049772 0.015001299568734295 0.017307628943557217" quat="0.37328799112414185 0.47381823149789876 0.57942261117963734 0.54810746832758728" />
+                <geom name="Rarm02_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" type="mesh" mesh="mesh_7" />
+                <geom name="Rarm02_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_7" />
+              </body>
+              <inertial mass="2.3530114963771989" pos="0.01703698754946548 -0.035091159320000939 0.080308833573508126" diaginertia="0.0024218647255759376 0.0067796118195984018 0.007679380154058597" quat="0.6424089708424302 -0.070720841383766248 0.16442409406845787 -0.74516709137273973" />
+              <geom name="Rarm01_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_6" />
+              <geom name="Rarm01_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_6" />
+            </body>
+            <body name="Larm01_Link" pos="0.12247 0.36564000000000002 0" quat="-0.092298914868549756 0.70105830493379073 0.092298575855245174 0.70105572980508601">
+              <joint name="Larm1_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.063828" frictionloss="0.0" />
+              <body name="Larm02_Link" pos="0.041500000000000002 0.014999999999999999 0.098049999999999998" quat="0.70105718689027907 -0.092294882670708595 0.70105786492634725 -0.092294882670708595">
+                <joint name="Larm2_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.2618 2.0944" damping="0.0" armature="0.065" frictionloss="0.0" />
+                <body name="Larm03_Link" pos="0 0.1449 -0.041500000000000002" quat="0.70710548251123628 -0.70710807985947355 0 0">
+                  <joint name="Larm3_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.093956787375" frictionloss="0.0" />
+                  <body name="Larm04_Link" pos="-0.042000000000000003 0 0.18509999999999999" quat="0.70710548251123628 0 -0.70710807985947355 0">
+                    <joint name="Larm4_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.1817 0.17453" damping="0.0" armature="0.065" frictionloss="0.0" />
+                    <body name="Larm05_Link" pos="0.12103999999999999 0 -0.042000000000000003" quat="0.70710548251123628 -0 0.70710807985947355 -0">
+                      <joint name="Larm5_Joint" type="hinge" axis="0 0 1" limited="true" range="-2.8798 2.8798" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                      <body name="Larm06_Link" pos="0 0.033000000000000002 0.14299999999999999" quat="0.70710548251123628 -0.70710807985947355 0 0">
+                        <joint name="Larm6_Joint" type="hinge" axis="0 0 1" limited="true" range="-1.0472 1.0472" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                        <body name="Larm07_Link" pos="-0.033799999999999997 0 -0.033000000000000002" quat="0.70710807984039237 5.1946964744869848e-06 -0.7071054824921551 5.1946964744869848e-06">
+                          <joint name="Larm7_Joint" type="hinge" axis="0 0 1" limited="true" range="-1.5708 1.5708" damping="0.0" armature="0.024624" frictionloss="0.0" />
+                          <body name="Larm08_link" pos="0 -0.064000000000000001 -0.034000000000000002" quat="0.49999816339744824 0.50000183660255171 -0.49999999999662681 0.49999999999662681">
+                            <body name="Larm09_link" pos="0 0 0.14999999999999999" quat="1 0 0 0" />
+                            <inertial mass="1.189782037320279" pos="-0.0082757055596721987 -0.017379318340556161 0.11997234776841589" diaginertia="0.007330326430024188 0.012649284864030151 0.01901716306716374" quat="0.67093095576804485 0.019265780152037289 -0.74002003767287161 -0.043021229061393766" />
+                            <geom name="Larm08_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.35 0.35 0.38 1" type="mesh" mesh="mesh_21" />
+                            <geom name="Larm08_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_21" />
+                          </body>
+                          <inertial mass="0.57790307784429407" pos="-0.00094102053877016085 -0.019894790957678508 -0.035021021490671912" diaginertia="0.00016607282431661818 0.00037273260923767254 0.00047997754615605943" quat="0.69583381558475055 0.011992816651946604 0.019206557896901188 -0.71784579233375279" />
+                          <geom name="Larm07_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_19" />
+                          <geom name="Larm07_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_19" />
+                        </body>
+                        <inertial mass="0.6725225228661833" pos="0.00071094303234900229 -0.0017305232872318779 -0.032259819249708353" diaginertia="0.00029874116930155953 0.00038672640654233902 0.00051928261058306071" quat="0.06053363122157384 0.73816324641451447 0.038865887973419458 -0.67077577765297458" />
+                        <geom name="Larm06_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_18" />
+                        <geom name="Larm06_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_18" />
+                      </body>
+                      <inertial mass="1.1841601539813911" pos="-0.010025376547802429 -0.0014704142675008821 0.078302043092473433" diaginertia="0.0028546979337201149 0.015331354040564875 0.01807280425257534" quat="0.73395846715770507 0.065172009859681149 -0.67537047588737731 0.030533553969674294" />
+                      <geom name="Larm05_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" type="mesh" mesh="mesh_17" />
+                      <geom name="Larm05_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_17" />
+                    </body>
+                    <inertial mass="0.62269104101497719" pos="0.0031043330477080158 0.019691419961010419 -0.042977682771624497" diaginertia="0.0010970055368238237 0.0042534130919925578 0.00466432482397236" quat="0.99615381105209555 0.022203480729801498 0.032174935951151326 0.078417878487029413" />
+                    <geom name="Larm04_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" type="mesh" mesh="mesh_16" />
+                    <geom name="Larm04_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_16" />
+                  </body>
+                  <inertial mass="1.771907235930253" pos="0.0034094838217138749 0.03392659917459015 0.1436034511430688" diaginertia="0.0030405195958894101 0.030741240230145243 0.0325205370109009" quat="0.58948729278979339 0.3764050617189621 -0.62091088342201028 0.35396841101968879" />
+                  <geom name="Larm03_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" type="mesh" mesh="mesh_15" />
+                  <geom name="Larm03_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_15" />
+                </body>
+                <inertial mass="1.3736690289968061" pos="0.027625813906334739 0.023268528235880531 -0.031627515011328267" diaginertia="0.0027157574477205356 0.013315603579866867 0.015445179520215496" quat="-0.49302917975755156 -0.35923718522567644 0.51621866387824722 0.6011565218164785" />
+                <geom name="Larm02_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" type="mesh" mesh="mesh_14" />
+                <geom name="Larm02_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_14" />
+              </body>
+              <inertial mass="2.353011496377198" pos="0.0083613717482680025 0.028910740199268641 0.080312679417464131" diaginertia="0.0026618366110394338 0.0061585796716189939 0.0071129381057505655" quat="-0.0020772646621296307 0.6835854782927353 0.7252100673684142 -0.082322153921747035" />
+              <geom name="Larm01_Link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_13" />
+              <geom name="Larm01_Link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_13" />
+            </body>
+            <inertial mass="6.5354890299011696" pos="-0.0013468917768374199 0.22761747234211799 -0.00887050593134661" diaginertia="0.010996711265114506 0.01241731152291985 0.018783407157715946" quat="0.70789860973838992 -0.0039203837301789689 -0.0042452357563090831 -0.7062904267333916" />
+            <geom name="waist03_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_3" />
+            <geom name="waist03_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_3" />
+            <body name="tendon_motor_left" pos="0.081000000000000003 0.073999999999999996 0">
+              <inertial mass="1e-9" pos="0 0 0" diaginertia="1e-12 1e-12 1e-12" />
+              <joint name="tendon_motor_left" axis="1 0 0" range="-1.02 0.01" limited="true" armature="0.02" solreflimit=".004 1" solimplimit=".999 .999 .001" />
+              <site name="tendon_rod_left_0" pos="-0.021000000000000001 -0.029999999999999999 0.051961524227066298" size=".002" />
+              <site name="tendon_gas_left_0" pos="0.027999999999999997 -0.025499999999999981 0.044167295593006368" size=".002" />
+            </body>
+            <site name="tendon_gas_left_1" pos="0.109 0.26550000000000001 0.051999999999999998" size=".002" />
+            <body name="tendon_motor_right" pos="-0.081000000000000003 0.073999999999999996 0">
+              <inertial mass="1e-9" pos="0 0 0" diaginertia="1e-12 1e-12 1e-12" />
+              <joint name="tendon_motor_right" axis="-1 0 0" range="-0.01 1.02" limited="true" armature="0.02" solreflimit=".004 1" solimplimit=".999 .999 .001" />
+              <site name="tendon_rod_right_0" pos="0.021000000000000001 -0.029999999999999999 0.051961524227066298" size=".002" />
+              <site name="tendon_gas_right_0" pos="-0.027999999999999997 -0.025499999999999981 0.044167295593006368" size=".002" />
+            </body>
+            <site name="tendon_gas_right_1" pos="-0.109 0.26550000000000001 0.051999999999999998" size=".002" />
+          </body>
+          <inertial mass="0.016260230351668601" pos="-1.4931512665183901e-08 0.0025002930136403499 -1.9858609284773e-08" diaginertia="2.1971924593423417e-06 2.1974098099825674e-06 3.084336650950011e-06" quat="0.49598663331842935 0.49598558817614274 0.5039856897611833 -0.50397815469220475" />
+          <geom name="waist02_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" type="mesh" mesh="mesh_2" />
+          <geom name="waist02_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_2" />
+        </body>
+        <inertial mass="0.568121469878901" pos="0.00057004327059771698 -3.2011467920867201e-09 0.034361608057483603" diaginertia="0.00040331244431827978 0.00066448379996756864 0.00096552173408627831" quat="0.010248792980313538 0.70847969965413493 -0.70558229812169526 -0.010251731450855152" />
+        <geom name="waist01_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_1" />
+        <geom name="waist01_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_1" />
+        <site name="tendon_rod_left_1" pos="0.051961524227066298 0.059999999999999998 0.042600635094700003" size=".002" />
+        <site name="tendon_rod_right_1" pos="0.051961524227066298 -0.059999999999999998 0.042600635094700003" size=".002" />
+      </body>
+      <inertial mass="15.4436883027342" pos="0.00075570054786298902 -1.53465164924593e-06 -0.30737032957274102" diaginertia="0.028766530100333827 0.41636795491513268 0.41657953141477572" quat="0.49999368629206853 0.49999049291456982 0.50000950578108383 -0.50000631475179413" />
+      <geom name="base_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" type="mesh" mesh="mesh_0" />
+      <geom name="base_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_0" />
+    </body>
+    <body name="waist_left_crank_link" mocap="true">
+      <geom name="waist_left_crank_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_22" />
+      <geom name="waist_left_crank_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_22" />
+    </body>
+    <body name="waist_left_rod_link" mocap="true">
+      <geom name="waist_left_rod_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_23" />
+      <geom name="waist_left_rod_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_23" />
+    </body>
+    <body name="waist_left_spring_cylinder_link" mocap="true">
+      <geom name="waist_left_spring_cylinder_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_24" />
+      <geom name="waist_left_spring_cylinder_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_24" />
+    </body>
+    <body name="waist_left_spring_rod_link" mocap="true">
+      <geom name="waist_left_spring_rod_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_25" />
+      <geom name="waist_left_spring_rod_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_25" />
+    </body>
+    <body name="waist_left_rod_swing_link" mocap="true" />
+    <body name="waist_left_rod_tip" mocap="true" />
+    <body name="waist_left_rod_base_anchor" mocap="true" />
+    <body name="waist_right_crank_link" mocap="true">
+      <geom name="waist_right_crank_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_26" />
+      <geom name="waist_right_crank_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_26" />
+    </body>
+    <body name="waist_right_rod_link" mocap="true">
+      <geom name="waist_right_rod_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_27" />
+      <geom name="waist_right_rod_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_27" />
+    </body>
+    <body name="waist_right_spring_cylinder_link" mocap="true">
+      <geom name="waist_right_spring_cylinder_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_28" />
+      <geom name="waist_right_spring_cylinder_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_28" />
+    </body>
+    <body name="waist_right_spring_rod_link" mocap="true">
+      <geom name="waist_right_spring_rod_link_visual_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="1" contype="0" conaffinity="0" rgba="0.72 0.76 0.80 1" type="mesh" mesh="mesh_29" />
+      <geom name="waist_right_spring_rod_link_collision_0" pos="0 0 0" quat="1 0 0 0" mass="0" group="2" contype="0" conaffinity="0" rgba="0.9 0.25 0.2 0.15" type="mesh" mesh="mesh_29" />
+    </body>
+    <body name="waist_right_rod_swing_link" mocap="true" />
+    <body name="waist_right_rod_tip" mocap="true" />
+    <body name="waist_right_rod_base_anchor" mocap="true" />
+  </worldbody>
+  <contact>
+    <exclude body1="base_link" body2="waist01_link" />
+    <exclude body1="waist01_link" body2="waist03_link" />
+    <exclude body1="Larm05_Link" body2="Larm07_Link" />
+    <exclude body1="Rarm05_Link" body2="Rarm07_Link" />
+    <exclude body1="waist03_link" body2="head02_link" />
+  </contact>
+  <actuator>
+    <pid name="motor_Waist1_Joint" joint="Waist1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="50.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18 18" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="1" />
+    <pid name="motor_Head1_Joint" joint="Head1_Joint" gear="1" input="pos vel ff" kp="120" kv="12" ki="0" nsample="128" velrange="-18 18" ffrange="-12.5 12.5" forcelimited="true" forcerange="-12.5 12.5" />
+    <pid name="motor_Head2_Joint" joint="Head2_Joint" gear="1" input="pos vel ff" kp="120" kv="12" ki="0" nsample="128" velrange="-18 18" ffrange="-12.5 12.5" forcelimited="true" forcerange="-12.5 12.5" />
+    <pid name="motor_Rarm1_Joint" joint="Rarm1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="0" />
+    <pid name="motor_Rarm2_Joint" joint="Rarm2_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Rarm3_Joint" joint="Rarm3_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Rarm4_Joint" joint="Rarm4_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Rarm5_Joint" joint="Rarm5_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Rarm6_Joint" joint="Rarm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Rarm7_Joint" joint="Rarm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Larm1_Joint" joint="Larm1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="0" />
+    <pid name="motor_Larm2_Joint" joint="Larm2_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Larm3_Joint" joint="Larm3_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Larm4_Joint" joint="Larm4_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
+    <pid name="motor_Larm5_Joint" joint="Larm5_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Larm6_Joint" joint="Larm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Larm7_Joint" joint="Larm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="tendon_motor_left" joint="tendon_motor_left" input="pos vel ff" kp="500.0" kv="50.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
+    <general name="tendon_gas_left" tendon="tendon_gas_left" gear="1" gaintype="fixed" gainprm="1" biastype="affine" biasprm="0 0 0" />
+    <pid name="tendon_motor_right" joint="tendon_motor_right" input="pos vel ff" kp="500.0" kv="50.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
+    <general name="tendon_gas_right" tendon="tendon_gas_right" gear="1" gaintype="fixed" gainprm="1" biastype="affine" biasprm="0 0 0" />
+  </actuator>
+  <equality>
+    <joint name="zero_hold_Waist3" joint1="Waist3_Joint" polycoef="0 0 0 0 0" solref="0.002 1" solimp="0.9999 0.9999 0.001 0.5 2" active="false" />
+    <tendon name="tendon_rod_left" tendon1="tendon_rod_left" polycoef="-2.0816681711721685e-16 0 0 0 0" solref=".004 1" solimp=".9999 .9999 .001" />
+    <tendon name="tendon_rod_right" tendon1="tendon_rod_right" polycoef="2.2204460492503131e-16 0 0 0 0" solref=".004 1" solimp=".9999 .9999 .001" />
+  </equality>
+  <tendon>
+    <spatial name="tendon_rod_left">
+      <site site="tendon_rod_left_0" />
+      <site site="tendon_rod_left_1" />
+    </spatial>
+    <spatial name="tendon_gas_left">
+      <site site="tendon_gas_left_0" />
+      <site site="tendon_gas_left_1" />
+    </spatial>
+    <spatial name="tendon_rod_right">
+      <site site="tendon_rod_right_0" />
+      <site site="tendon_rod_right_1" />
+    </spatial>
+    <spatial name="tendon_gas_right">
+      <site site="tendon_gas_right_0" />
+      <site site="tendon_gas_right_1" />
+    </spatial>
+    <fixed name="waist_limit_0" limited="true" range="-100 0.008" solreflimit=".01 1" solimplimit=".99 .999 .001">
+      <joint joint="Waist2_Joint" coef="-0.89" />
+      <joint joint="Waist3_Joint" coef="1" />
+    </fixed>
+    <fixed name="waist_limit_1" limited="true" range="-100 0.008" solreflimit=".01 1" solimplimit=".99 .999 .001">
+      <joint joint="Waist2_Joint" coef="-0.89" />
+      <joint joint="Waist3_Joint" coef="-1" />
+    </fixed>
+    <fixed name="waist_limit_2" limited="true" range="-100 0.8094" solreflimit=".01 1" solimplimit=".99 .999 .001">
+      <joint joint="Waist2_Joint" coef="0.62" />
+      <joint joint="Waist3_Joint" coef="1" />
+    </fixed>
+    <fixed name="waist_limit_3" limited="true" range="-100 0.8094" solreflimit=".01 1" solimplimit=".99 .999 .001">
+      <joint joint="Waist2_Joint" coef="0.62" />
+      <joint joint="Waist3_Joint" coef="-1" />
+    </fixed>
+  </tendon>
+  <!-- Default pose: Head1=-0.2, Head2=0, waist pitch=0.025, roll=0 rad.
+       Head targets: SMR 1959 comm_proxy 2b04c3bb (MZ2603_V1.1).
+       Pitch starts at SMR full gas-spring engagement; hidden cranks are closed
+       by CAD IK. Other public joints are zero. qpos order follows the joint tree.
+       mjlab imports this keyframe via InitialStateCfg(joint_pos=None). -->
+  <keyframe>
+    <key name="home" qpos="0 0.025000000000000001 0 -0.20000000000000001 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.024999999999996358 0.025000000000004241" />
+  </keyframe>
+</mujoco>

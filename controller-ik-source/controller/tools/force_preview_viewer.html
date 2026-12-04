@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>IK 连续参考与 MPC 对比</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#243447;background:#f8fafc}h1{font-size:26px}svg{background:white;border:1px solid #dce3e9;border-radius:8px;width:100%;height:auto}.controls{display:flex;align-items:center;gap:14px;margin:18px 0}input{flex:1}button,select{padding:7px 12px;font:inherit}p{line-height:1.6}.legend{font-size:14px}.legend span{margin-right:18px}#info{font-variant-numeric:tabular-nums}
+</style>
+<h1>连续 IK 注入：参考窗口与 MPC 输出</h1>
+<p>绿色为冻结段，蓝色和紫色为未来段，灰色虚线为上一版本。黑点为原始 IK 位置；橙色是实际滚动执行的 q_opt，红色点线是该次 MPC 的预测 q_opt。末段刚进入已知范围，因此上一版本没有该段，不能伪造一条旧曲线用于比较。</p>
+<div class="controls"><button id="play">播放</button><input id="event" type="range" min="0" value="1"><select id="field"><option value="q">位置 q</option><option value="v">速度 v</option></select></div>
+<div id="info"></div>
+<svg id="chart" viewBox="0 0 1040 510" role="img" aria-label="每次 IK 更新的参考和 MPC 曲线"></svg>
+<p class="legend"><span style="color:#16856b">━━ 冻结 n→n+1</span><span style="color:#2764a5">━━ 重建 n+1→n+2</span><span style="color:#9254b7">━━ 延伸 n+2→n+3</span><span style="color:#88929c">┄ 上一版本</span><span style="color:#e77824">━━ q_opt / v_opt</span><span style="color:#c04452">┈ 当次 MPC 预测</span></p>
+<p>数据由 C++ 三次 Hermite 插值和 OSQP 求解生成。<span id="timing"></span>；预测终点裁剪到最新已知 IK 点。q_opt 线展示后续滚动执行的离线仿真结果，并非当前窗口一次求解的完整预测。前端参考不设运动上限；<span id="limits"></span>。</p>
+<script>
+const data=__PREVIEW_DATA__;
+const slider=document.getElementById('event'),field=document.getElementById('field'),svg=document.getElementById('chart');
+slider.max=Object.keys(data.snapshots).length-1;
+document.getElementById('timing').textContent=`dt1=${data.config.dt1_sec*1000} ms，dt2=${data.config.dt2_sec*1000} ms`; 
+document.getElementById('limits').textContent=`执行约束为 |v|≤${data.config.max_velocity} rad/s、|a|≤${data.config.max_acceleration} rad/s²`;
+const colors=['#16856b','#2764a5','#9254b7'];
+function draw(){
+ const e=Number(slider.value),knots=data.knots[e],cur=data.snapshots[e],prev=data.snapshots[e-1]||{},index=field.value==='q'?1:2;
+ const start=knots[0][0],end=knots[knots.length-1][0],executed=data.execution.filter(p=>p[0]>=start&&p[0]<=end+1e-10);
+ const prediction=data.predictions[e]||[];
+ const old=Object.values(prev).flat().filter(p=>p[0]>=start-1e-10),all=[...Object.values(cur).flat(),...old,...executed,...prediction];
+ let lo=Math.min(...all.map(p=>p[index])),hi=Math.max(...all.map(p=>p[index]));const pad=Math.max(.002,(hi-lo)*.12);lo-=pad;hi+=pad;
+ const X=t=>75+900*(t-start)/(end-start),Y=q=>445-390*(q-lo)/(hi-lo);
+ let out=`<rect x="75" y="55" width="${X(knots[1][0])-75}" height="390" fill="#16856b" opacity=".07"/>`;
+ for(let i=0;i<=5;i++){const value=lo+(hi-lo)*i/5,y=Y(value);out+=`<path d="M75 ${y} H975" stroke="#e6ebef"/><text x="65" y="${y+5}" text-anchor="end" font-size="13">${value.toFixed(3)}</text>`;}
+ for(let i=0;i<knots.length;i++){const x=X(knots[i][0]);out+=`<path d="M${x} 55 V445" stroke="#dce3e9"/><text x="${x}" y="470" text-anchor="middle" font-size="14">${((knots[i][0]-start)*1000).toFixed(0)} ms</text><text x="${x}" y="35" text-anchor="middle" font-size="14">q[n${i?'+'+i:''}]</text>`;}
+ function line(points,color,dash){if(!points.length)return '';const pointsText=points.map(p=>`${X(p[0])},${Y(p[index])}`).join(' ');return `<polyline points="${pointsText}" fill="none" stroke="${color}" stroke-width="2.7" ${dash?'stroke-dasharray="7 5"':''}/>`;}
+ for(const points of Object.values(prev))out+=line(points.filter(p=>p[0]>=start-1e-10),'#88929c',true);
+ for(const [seg,points] of Object.entries(cur))out+=line(points,colors[Number(seg)],false);
+ out+=line(executed,'#e77824',false);
+ out+=line(prediction,'#c04452',true);
+ if(index===1)for(const k of knots)out+=`<circle cx="${X(k[0])}" cy="${Y(k[1])}" r="4" fill="#243447"/>`;
+ svg.innerHTML=out;
+ let err=0,comparisons=0;
+ for(const p of cur[0]){const match=old.find(o=>Math.abs(o[0]-p[0])<1e-10);if(match){err=Math.max(err,Math.abs(match[index]-p[index]));comparisons++;}}
+ document.getElementById('info').textContent=`更新 ${e} / ${slider.max} · 锚点 ${start.toFixed(3)} s · 已知参考终点 ${end.toFixed(3)} s · 冻结段重叠采样差：${comparisons?err.toExponential(2):'初始窗口'} ${index===1?'rad':'rad/s'}`;
+}
+slider.addEventListener('input',draw);field.addEventListener('change',draw);let timer;
+document.getElementById('play').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;this.textContent='播放';return;}this.textContent='暂停';timer=setInterval(()=>{slider.value=(Number(slider.value)+1)%(Number(slider.max)+1);draw();},350);});draw();
+</script></html>

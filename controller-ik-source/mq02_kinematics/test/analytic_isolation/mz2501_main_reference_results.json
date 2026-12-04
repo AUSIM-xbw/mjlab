@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-26",
+  "core": {
+    "main_commit": "c80ee2c9c34079c34ed31233573544f4982b3863",
+    "current_commit": "ce289453df2c94f66953e251575a373445ed2f47",
+    "comparisons": [
+      {
+        "section": "general_config",
+        "frames": 48,
+        "exact_match": true,
+        "sha256": "db067e9559f0183538a51daa34c1bce62b21898d93369fb4654e7937247962c8"
+      },
+      {
+        "section": "auto_general_config",
+        "frames": 48,
+        "exact_match": true,
+        "sha256": "75d007e0d238597ee85210a3f12ab13f53f00b8fd078b80d02dc06c8c653552f"
+      }
+    ]
+  },
+  "node": {
+    "model": "MZ2501_V1.2",
+    "comparisons": [
+      {
+        "section": "general_config",
+        "events": 37,
+        "exact_match": true,
+        "reachable_tracking_events": 10,
+        "idle_no_republish": true
+      },
+      {
+        "section": "auto_general_config",
+        "events": 37,
+        "exact_match": true,
+        "reachable_tracking_events": 10,
+        "idle_no_republish": true
+      }
+    ],
+    "binary_sha256": {
+      "main/analytic_ik_service_node": "e54f1e66331eff0fb6ba13e1a441367b7bcd16caff2430631f58739d833c1aef",
+      "main/auto_analytic_ik_service_node": "2d8144d00f30ba0283d1d215887bc7353dd15b0b7e569381e00ee4ea495ab0bd",
+      "current/analytic_ik_service_node": "980b06056209a405f9d3e1f0e76829941194b8e0f00ecea47eda0a2fb5e40693",
+      "current/auto_analytic_ik_service_node": "3e07005abd6ab24c5503d7d3692f1bf18b206675c18fa353badb3e26237b248a"
+    },
+    "scope": "Synthetic identical ROS events and feedback; production parameters; no hardware or exhaustive proof."
+  },
+  "original_source": {
+    "main_commit": "c80ee2c9c34079c34ed31233573544f4982b3863",
+    "verified_files": 106,
+    "exact_git_blob_match": true
+  },
+  "solver_backends_test": "passed",
+  "production_changes_this_validation": false,
+  "hashes": {
+    "test/analytic_isolation/compare_hotel_nodes.py": "97845677e8ad3be6ba3de5275ce108fbab1e2f87b9968228af037eaa61e82428",
+    "test/analytic_isolation/core_replay.cpp": "3d9332db0aa2f2187cebf0b9bc5ef637620dc132df0b9bd507b2f80f4ae94b56",
+    "/tmp/ik-mz2501-main-parity/nodes-tracking/general_config/replay.json": "b5498f08485380ac090321c584a7187064ceec060903e2d267ff936a649a5ced",
+    "/tmp/ik-mz2501-main-parity/nodes-tracking/auto_general_config/replay.json": "452a985a407991116b29a7d000afd6d0b16cc98f82fca5e3d038136f06004502",
+    "config/MZ2501_V1.2/analytic_ik_service_node.yaml": "eddba88f9a66fa058250e78ff7b6d05c33a860d341152ff021c1e90cd1858f16"
+  },
+  "limits": [
+    "Finite synthetic regression, not all-input equivalence proof",
+    "No hardware validation",
+    "No full suite rerun",
+    "No independent gripper/chassis, physical reset timing, enabled head control or secondary model source coverage"
+  ]
+}

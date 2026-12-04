@@ -5,6 +5,259 @@ Changelog
 Upcoming version (not yet released)
 -----------------------------------
 
+Added
+^^^^^
+
+- Added ``Mjlab-Distillation-MZ2603`` for 200 Hz policy rollouts with held 50 Hz
+  teleoperation poses, live state history, and a per-trajectory force-control
+  reset hook.
+
+- Added a standalone CMake entry for the existing MZ2603 Express IK and
+  acceleration MPC cores, with a ROS-free integration smoke test.
+
+- Added ROS-free streaming MZ2603 teacher collection using the production Express
+  IK and trajectory buffer, timestamp-aligned labels, and an external
+  acceleration-to-command interface.
+
+- Added a ROS-free MZ2603 preview teacher that solves five waypoints from the
+  latest measured state on every control tick. It advances the MPC nominal state
+  over the preceding applied interval and anchors the acceleration-change cost
+  to its applied acceleration. A separate stateful executor computes the body
+  command and its feedforward. Both accept per-tick durations from 5 to 80 ms in
+  5 ms increments and default to 5 ms. The Python interfaces default to 16 axes
+  with waist roll held at zero. The distillation simulator enables the zero-roll
+  constraint, and the 17-axis native interfaces remain available.
+
+- Added a waist-locked MCAP replay for comparing the MZ2603 preview teacher and
+  executor with recorded arm commands and measured joint states.
+
+- Added standalone MZ2603 data quality checks for recorded teacher trajectories,
+  including IK waypoints, control limits, timing, and end-effector tracking.
+
+- Added YAML-configured MZ2603 target trajectory generation with workspace
+  coverage, separate velocity and acceleration sampling, and asset-based FK.
+
+- Added MZ2603 URDF collision capsules, native MuJoCo contact geometry with IK
+  self-pair filtering, and a tracking-compatible self-collision sensor factory.
+  The lower torso uses a fixed conservative envelope; collisions are now enabled.
+
+- Added joint and endpoint velocity comparisons to the MZ2603 open-loop report,
+  with position/velocity plots and re-scoring from an existing saved trace.
+- Added a consolidated MZ2603 migration change list, file map, and downstream
+  integration guide in ``docs/MZ2603_CHANGES.md``.
+- Aligned the default MZ2603 gas spring with SMR: 505.95 N per strut and
+  beta-CDF engagement, evaluated with a validated GPU lookup table.
+- Added task EventTerm randomization of MZ2603 spring strength with shared or
+  independent strut sampling, nominal scaling, and partial-environment updates.
+
+- Added the MZ2603 V1.1 asset with native PID motors, parallel-waist inverse
+  kinematics, reset closure, and per-environment gas spring parameters.
+- Added multi-input actuator control addressing and the discrete integrator.
+
+- Added ``play --checkpoint-file latest`` to load the last checkpoint of the newest
+  local run. Contribution by @Kaweees.
+- Added ``GridPatternCfg.offset`` to shift the ray grid in frame-local XY.
+- ``GridPatternCfg.resolution`` accepts a per-axis ``(x, y)`` tuple.
+- Added a ``cu126`` extra (``uv sync --extra cu126``) that installs torch built for
+  CUDA 12.6, for machines whose NVIDIA driver is older than 580. It does not include
+  kernels for Blackwell GPUs.
+- Added ``SimulationCfg.graph_conditional`` to toggle MuJoCo Warp's CUDA graph
+  conditional nodes, which require CUDA 12.4 or newer.
+- Added ``SimulationCfg.nccdmax`` to set the number of convex collision detection
+  contacts allocated per world separately from ``nconmax``. Contribution by
+  @bd-pmorais.
+- ``RslRlBaseRunnerCfg.logger`` accepts the import path of an
+  ``rsl_rl.utils.LogWriter`` subclass, e.g. ``"my_pkg.writers:MyLogWriter"``.
+- Added ``RewardManager.term_rewards`` and ``RewardManager.get_term()`` for the
+  per-term reward vector from the last step :issue:`1223`.
+- Added ``MjlabOnPolicyRunner.get_export_metadata()`` so custom runners can add
+  fields to the exported ONNX metadata by overriding it, and
+  ``MjlabOnPolicyRunner.export_onnx_on_save`` to export ONNX on every checkpoint.
+  The velocity, manipulation and tracking runners now share this export path.
+- The Unitree G1 model limits ankle roll and pitch jointly, with fixed tendons that
+  model the coupled mechanical stops of the push-rod ankle.
+
+Changed
+^^^^^^^
+
+- MZ2603 V1.1 ROS IK trajectories carry the source pose timestamp in both the
+  header and the absolute trajectory point time.
+
+- MZ2603 data quality checks load one YAML and apply separate tracking
+  thresholds for each hand based on its target TCP speed.
+
+- MZ2603 teacher collection pairs targets with the acceleration, measured state,
+  and body command recorded 80 ms later. The raw trace keeps the original
+  decision timestamps and MPC references.
+
+- MZ2603 distillation now captures actuator control writes and state updates in
+  CUDA graphs by default on supported GPUs. The control period remains 5 ms.
+
+- Retuned both MZ2603 arms to Kp/Kd values of 500/10 on joints 1–4 and
+  200/5 on joints 5–7.
+
+- MZ2603 now initializes from the XML home keyframe: head angles -0.2/0 rad,
+  waist pitch/roll 0.025/0 rad, with matching crank positions. PID inputs are
+  initialized by mjlab reset.
+  Raised the simulation pitch lower stop to 0.025 rad in MJCF and the parallel
+  command/reset/state projector, at SMR's full spring-engagement threshold.
+  The URDF remains unchanged; the pitch upper state stop remains soft.
+- The MZ2603 V1.1 C++ acceleration command initializes once per trajectory.
+  Each step takes joint accelerations and a duration and returns position,
+  velocity, and feedforward torque targets.
+- The MZ2603 V1.1 teacher mode takes dual-hand targets and publishes timestamped
+  IK results and 17-joint MPC accelerations, including braking.
+
+- Updated MZ2603 structural effort metadata from 160 to 240 N m per axis.
+  This custom numeric is informational; runtime motor torque limits are unchanged.
+- MZ2603 parallel-waist commands are projected into the nominal coupled limits
+  before IK and velocity mapping, with outward target velocity removed. Ordinary
+  joint position commands remain unclipped. Per-substep state stops clip ordinary
+  joints and project the waist with motor closure. The command pitch upper bound
+  is 0.55 rad; the actual-state upper bound remains soft by default.
+
+- ``demo`` downloads its checkpoint and motion from a GitHub release instead of
+  Google Cloud Storage.
+- Upgraded MuJoCo and MuJoCo Warp to 4.0.1. mjlab now depends on ``mujoco-core``
+  instead of ``mujoco``. To upgrade an existing environment, run
+  ``uv sync --reinstall-package mujoco-core``: removing ``mujoco`` deletes files that
+  ``mujoco-core`` shares with it.
+- ``requires_model_fields`` no longer takes ``recompute``: the event manager infers
+  which derived constants to recompute from the listed fields, using MuJoCo Warp's
+  ``set_const`` groups. ``RecomputeLevel`` is removed, and
+  ``sim.recompute_constants()`` takes ``mujoco_warp.SetConstGroup`` flags.
+- ``dr.geom_size`` now recomputes broadphase bounds with ``set_const`` after the event
+  fires. Calling it directly no longer updates ``geom_rbound`` and ``geom_aabb``.
+- Regex keys in ``init_state.joint_pos``/``joint_vel``, ``posture_target`` and spec
+  config ``*_names_expr`` fields now match whole names, so ``"joint1"`` no longer
+  matches ``joint10``. Keys in ``joint_pos``, ``joint_vel`` or ``posture_target`` that
+  match no joint now raise. Contribution by @saikishor.
+- Tracking body velocity rewards rotate the reference by the anchor yaw offset and
+  are renamed from ``motion_global_body_*`` to ``motion_relative_body_*``.
+- Heightfield terrains now lay hfield rows along y and columns along x, as MuJoCo
+  expects. Non-square sub-terrains are no longer stretched with flat patches off the
+  terrain; square ones are mirrored across x=y for a given seed.
+- ``PinholeCameraPatternCfg`` rays now follow MuJoCo's image layout (row 0 at the top,
+  through pixel centers), matching ``CameraSensor``. Previously the image was flipped.
+- Bumped ``mujoco`` and ``mujoco-warp`` from 3.11 to 3.16 and raised the
+  ``warp-lang`` floor to 1.15.
+- ``BuiltinDcMotorActuatorCfg`` PID gains are now in torque space, following
+  MuJoCo 3.14. VELOCITY mode requires ``damping > 0`` and ``stiffness = 0``, and
+  VOLTAGE mode rejects ``voltage_limit`` and ``slew_rate``.
+- Task runners upload exported ONNX policies through the log writer instead of
+  ``wandb.save``, and name the run in the ONNX metadata after the log directory.
+- Bumped ``rsl-rl-lib`` from 5.5.0 to 5.5.1. This removes the need for capping
+  ``wandb`` below 0.29.
+
+- Bumped ``rsl-rl-lib`` from 5.4.2 to 5.5.0. This update removes the ``logger_type``
+  attribute of the ``rsl_rl.utils.Logger``, so code that previously checked
+  ``logger.logger_type`` must instead check the type of ``logger.writer``.
+
+Fixed
+^^^^^
+
+- Corrected MZ2603 right crank motor sign consistently across URDF, MJCF and
+  inverse kinematics: right -X axis with [-0.01, 1.02] rad; left stays +X
+  with [-1.02, 0.01] rad. Jacobian velocity/torque mappings follow this convention.
+
+- Aligned MZ2603 URDF structural pitch/roll limits and separate bounded crank
+  motor joints with the existing MJCF simulation coordinate conventions.
+
+- ``project_points()`` now keeps the leading dimension for a batch of one and
+  returns unbatched projections without an extra dimension.
+- YAM RGB and depth cube-lifting tasks now use separate experiment directories,
+  ``yam_lift_cube_rgb`` and ``yam_lift_cube_depth``.
+- ``EntityData.gravity_vec_w`` now initializes from normalized model gravity, so
+  orientation observations, rewards, and terminations respect tilted gravity
+  :issue:`1318`.
+- Domain randomization of body poses, centers of mass, masses and ``qpos0`` now keeps
+  equality constraint anchors (``eq_data``) and tracking camera and light references
+  per world. Previously every world used world 0's values.
+- Randomizing ``geom_size``, ``geom_pos``, ``geom_quat`` or ``site_pos`` in models
+  with spatial tendons now recomputes tendon rest lengths and inverse weights, and
+  randomizing ``site_pos`` or ``site_quat`` with site transmission actuators now
+  recomputes ``actuator_acc0``.
+- ``dr.cam_pos``, ``dr.cam_quat``, ``dr.light_pos`` and ``dr.light_dir`` now update
+  tracking cameras and lights, and viewers show them at each world's pose.
+- DR terms that list ``jnt_pos`` or ``jnt_axis`` in ``requires_model_fields`` now
+  recompute the derived inertia constants.
+- ``BuiltinPdActuator`` now sends position and velocity targets to the right
+  elements when ``EntityCfg.sort_actuators=True``. Contribution by @saikishor.
+- Observations no longer read sensor data cached before the ``forward()`` at the
+  end of ``step()``, which made contact observations depend on whether another
+  environment reset that step. The simulation now invalidates sensor caches
+  whenever its data changes. Reported by @Chr0mium24 in :issue:`1309`.
+- ``export-scene`` no longer deletes a non-empty ``--output-dir``. Pass
+  ``--overwrite True`` to replace a previous export. Contribution by @saikishor.
+- ``upright`` now uses the root body when ``asset_cfg`` selects no bodies, instead
+  of raising a shape error on multi-body entities. Contribution by @yunyv.
+- Delayed position actuators now hold the post-reset joint positions until the
+  first action arrives, instead of driving toward 0 for their first ``lag``
+  physics steps after every reset. Targets set during the reset are kept.
+- ``posture`` and ``variable_posture`` now pair each joint with its own ``std`` when
+  ``asset_cfg.preserve_order=True``.
+- ``apply_body_impulse`` now applies ``body_point_offset`` in the body frame, as
+  documented, instead of the body's principal inertia frame.
+- ``NoiseModelWithAdditiveBias`` no longer crashes on the first reset when
+  ``bias_noise_cfg`` has per-dimension (tuple) ranges.
+- ``export-scene`` and ``Scene.write`` once again copy entity mesh files into
+  ``assets/``. Exporting an asset_zoo robot wrote only ``scene.xml``, which then
+  failed to load.
+- The cartpole ``small_control`` reward term now matches dm_control, which reaches 0
+  at the control margin (``value_at_margin=0``) instead of 0.1.
+- Partial environment resets now preserve untouched environments' actuator delay
+  histories, lag schedules, and control outputs in both explicit and automatic
+  resets :issue:`1216`.
+- ``VideoRecorder`` now evaluates ``episode_trigger`` only at the start of an episode,
+  so a recording no longer restarts mid-episode and overwrites the video.
+- String-keyed ``dr.geom_size`` and isotropic ``dr.pair_friction`` ranges now
+  post-process only the matched geoms and pairs, not the whole ``asset_cfg`` selection.
+- ``joint_pos=None`` now reads an entity's own slots of the scene keyframe as float32.
+  Previously it read the wrong slots in multi-entity scenes and returned float64.
+- ``Entity.write_mocap_pose_to_sim`` no longer crashes with ``env_ids=None`` when
+  there is more than one environment.
+- The tracking ``evaluate`` script no longer scores each episode's last step,
+  where the robot has already been auto-reset, which inflated the tracking errors.
+- Multi-cube lifting rewards now read the target cube's current position instead of
+  the previous step's.
+- The viewer now resets recurrent policy hidden state for environments that terminate
+  or time out. Previously it only reset the policy when the user pressed the reset
+  button, so each auto-reset environment kept the previous episode's memory :issue:`1222`.
+- ``--agent.wandb-tags`` no longer drops tags with wandb 0.30. Tags were passed through
+  the ``WANDB_TAGS`` env var, which wandb ignores once ``wandb.setup()`` has run, so
+  runs were left untagged (the nightly benchmark filters on its ``nightly`` tag).
+- Capped ``wandb`` below 0.29, which removed the ``start_method`` setting still passed
+  by ``rsl-rl-lib`` and crashed training runs launched with ``--logger wandb``.
+- ``distribution="gaussian"`` domain randomization now draws an independent value per
+  environment. ``sample_gaussian`` ignored its ``size`` argument when ``mean``/``std``
+  were tensors, so every environment received the same sample :issue:`1168`.
+- ``FlatPatchSamplingCfg(patch_radius=0)`` no longer collapses every patch to the
+  sub-terrain center. The edge-exclusion mask sliced ``arr[-0:]``, which is
+  ``arr[0:]``, so it cleared the entire valid mask :issue:`1171`.
+- ``NoiseModelWithAdditiveBias`` now draws a fresh bias on every reset. It applied
+  ``bias_noise_cfg`` to the previous episode's bias instead of to zero, so with the
+  default ``"add"`` operation the per-episode bias performed a random walk and grew
+  well beyond the configured range over the course of training. The first episode's
+  bias with ``sample_bias_per_component=True`` is no longer the sum of two draws.
+- ``feet_swing_height`` now zeroes ``peak_heights`` on environment reset. Previously it
+  defined no ``reset`` method, so an episode ending with a foot in the air carried that
+  swing's peak height into the first landing of the next episode and corrupted the
+  landing penalty and ``Metrics/peak_height_mean``.
+- ``csv_to_npz`` now keeps the last frame of the input motion. Previously the
+  resampled motion stopped one output step short and never reached the final pose.
+- ``DelayBuffer`` now samples a lag on the first step after creation or reset.
+  Previously, with ``update_period > 0`` or ``hold_prob > 0``, environments could run
+  with zero delay at the start of every episode, even with ``min_lag == max_lag``.
+- ``DelayBuffer(per_env=False)`` now draws the ``hold_prob`` decision once for the
+  whole batch. Previously it was drawn per environment, so environments stopped
+  sharing a lag.
+- Envs sampled by ``rel_forward_envs`` now keep their straight command. Previously,
+  if an env was also sampled as a heading or world frame env, its yaw rate was
+  replaced by a heading turn or its velocity by the world frame sample.
+- ``MaterialCfg.geom_names_expr`` now assigns the material to all matching unnamed
+  geoms. Previously it looked up matched names via ``spec.geom(name)``, which always
+  returned the first unnamed geom and left any remaining unnamed geoms unchanged.
+
 Version 1.6.0 (August 8, 2026)
 ------------------------------
 

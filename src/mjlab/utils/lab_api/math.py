@@ -10,6 +10,8 @@
 #     identical functionality.
 #   - 2025-12-29: Fixed NaN in apply_delta_pose() when rotation angle is zero by clamping
 #     the angle to eps before division.
+#   - 2026-08-28: Fixed sample_gaussian() ignoring the size argument when mean/std were
+#     tensors, which collapsed every sample to a single value.
 
 """Sub-module containing utilities for various math operations."""
 
@@ -1247,7 +1249,7 @@ def project_points(points: torch.Tensor, intrinsics: torch.Tensor) -> torch.Tens
     intrinsics_batch = intrinsics.clone()
 
     # check if inputs are batched
-    is_batched = points_batch.dim() == 2
+    is_batched = points_batch.dim() == 3
     # make sure inputs are batched
     if points_batch.dim() == 2:
         points_batch = points_batch[None]  # (P, 3) -> (1, P, 3)
@@ -1268,7 +1270,7 @@ def project_points(points: torch.Tensor, intrinsics: torch.Tensor) -> torch.Tens
 
     # return points in same shape as input
     if not is_batched:
-        points_2d = points_2d.squeeze(0)  # (1, 3, P) -> (3, P)
+        points_2d = points_2d.squeeze(0)  # (1, P, 3) -> (P, 3)
 
     return points_2d
 
@@ -1359,7 +1361,10 @@ def sample_triangle(lower: float, upper: float, size: int | tuple[int, ...], dev
 
 
 def sample_uniform(
-    lower: torch.Tensor | float, upper: torch.Tensor | float, size: int | tuple[int, ...], device: str
+    lower: torch.Tensor | float,
+    upper: torch.Tensor | float,
+    size: int | tuple[int, ...],
+    device: str | torch.device,
 ) -> torch.Tensor:
     """Sample uniformly within a range.
 
@@ -1415,21 +1420,24 @@ def sample_gaussian(
 ) -> torch.Tensor:
     """Sample using gaussian distribution.
 
+    Unlike ``torch.normal``, a negative :attr:`std` is not rejected: it yields the same
+    distribution as its absolute value, and checking would cost a device sync per call.
+
     Args:
-        mean: Mean of the gaussian.
-        std: Std of the gaussian.
+        mean: Mean of the gaussian. Expandable to :attr:`size`.
+        std: Std of the gaussian. Expandable to :attr:`size`.
         size: The shape of the tensor.
         device: Device to create tensor on.
 
     Returns:
-        Sampled tensor.
+        Sampled tensor. Shape is :attr:`size`; a mean or std that cannot be expanded to
+        it raises rather than silently resizing the output.
     """
-    if isinstance(mean, float):
-        if isinstance(size, int):
-            size = (size,)
-        return torch.normal(mean=mean, std=std, size=size).to(device=device)
-    else:
-        return torch.normal(mean=mean, std=std).to(device=device)
+    if isinstance(size, int):
+        size = (size,)
+    mean = torch.as_tensor(mean, device=device).expand(size)
+    std = torch.as_tensor(std, device=device).expand(size)
+    return mean + std * torch.randn(size, device=device)
 
 
 def sample_cylinder(

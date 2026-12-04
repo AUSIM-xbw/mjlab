@@ -1,0 +1,924 @@
+{
+  "topics": {
+    "/body_cmd": {
+      "baseline_count": 1401,
+      "candidate_count": 1401,
+      "first_difference": null,
+      "numeric_error": {
+        "/body_cmd.header.stamp.sec": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/body_cmd.header.stamp.nanosec": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/body_cmd.position[*]": {
+          "samples": 38289,
+          "p50": 0.0,
+          "p95": 2.220446049250313e-16,
+          "p99": 8.881784197001252e-16,
+          "max": 0.3709434414274204,
+          "limits": {
+            "p95": 0.001,
+            "p99": 0.005
+          }
+        },
+        "/body_cmd.velocity[*]": {
+          "samples": 38289,
+          "p50": 0.0,
+          "p95": 1.7763568394002505e-15,
+          "p99": 7.993605777301127e-15,
+          "max": 2.4111323692782327,
+          "limits": {
+            "p95": 0.02,
+            "p99": 0.15
+          }
+        },
+        "/body_cmd.effort[*]": {
+          "samples": 38289,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-05
+          }
+        }
+      }
+    },
+    "/cmd_vel": {
+      "baseline_count": 1401,
+      "candidate_count": 1401,
+      "first_difference": null,
+      "numeric_error": {
+        "/cmd_vel.linear.x": {
+          "samples": 1401,
+          "p50": 6.938893903907228e-18,
+          "p95": 1.1102230246251565e-16,
+          "p99": 6.991629497576923e-13,
+          "max": 0.08007854813941344,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel.linear.y": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 1.6653345369377348e-16,
+          "p99": 3.3306690738754696e-16,
+          "max": 0.02001963703485336,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel.linear.z": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel.angular.x": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel.angular.y": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel.angular.z": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 6.661338147750939e-16,
+          "p99": 4.60945417946057e-09,
+          "max": 0.053335741459241394,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/cmd_vel_stamped": {
+      "baseline_count": 1401,
+      "candidate_count": 1401,
+      "first_difference": null,
+      "numeric_error": {
+        "/cmd_vel_stamped.header.stamp.sec": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.header.stamp.nanosec": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.linear.x": {
+          "samples": 1401,
+          "p50": 6.938893903907228e-18,
+          "p95": 1.1102230246251565e-16,
+          "p99": 6.991629497576923e-13,
+          "max": 0.08007854813941344,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.linear.y": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 1.6653345369377348e-16,
+          "p99": 3.3306690738754696e-16,
+          "max": 0.02001963703485336,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.linear.z": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.angular.x": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.angular.y": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/cmd_vel_stamped.twist.angular.z": {
+          "samples": 1401,
+          "p50": 0.0,
+          "p95": 6.661338147750939e-16,
+          "p99": 4.60945417946057e-09,
+          "max": 0.053335741459241394,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/mpc/Ref_path": {
+      "baseline_count": 670,
+      "candidate_count": 670,
+      "first_difference": null,
+      "numeric_error": {
+        "/mpc/Ref_path.header.stamp.sec": {
+          "samples": 670,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.header.stamp.nanosec": {
+          "samples": 670,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].header.stamp.sec": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].header.stamp.nanosec": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.position.x": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0026666666666666644,
+          "max": 0.07999999999999999,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.position.y": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0006666666666666661,
+          "max": 0.019999999999999997,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.position.z": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.orientation.x": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.orientation.y": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.orientation.z": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0008884463394342283,
+          "max": 0.03524738261230481,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_path.poses[*].pose.orientation.w": {
+          "samples": 20100,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 2.014642225067753e-05,
+          "max": 0.005165564890529106,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/mpc/Ref_velocity": {
+      "baseline_count": 1,
+      "candidate_count": 1,
+      "first_difference": null,
+      "numeric_error": {
+        "/mpc/Ref_velocity.header.stamp.sec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.header.stamp.nanosec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.position.x": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.position.y": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.position.z": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.orientation.x": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.orientation.y": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.orientation.z": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/Ref_velocity.pose.orientation.w": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/mpc/whole_body_base_path": {
+      "baseline_count": 1,
+      "candidate_count": 1,
+      "first_difference": null,
+      "numeric_error": {
+        "/mpc/whole_body_base_path.header.stamp.sec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.header.stamp.nanosec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].header.stamp.sec": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].header.stamp.nanosec": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.position.x": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.position.y": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.position.z": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.orientation.x": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.orientation.y": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.orientation.z": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/mpc/whole_body_base_path.poses[*].pose.orientation.w": {
+          "samples": 46,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/mpc_finish_sign": {
+      "baseline_count": 1,
+      "candidate_count": 1,
+      "first_difference": null,
+      "numeric_error": {
+        "/mpc_finish_sign.data": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/wheel_odom": {
+      "baseline_count": 701,
+      "candidate_count": 701,
+      "first_difference": null,
+      "numeric_error": {
+        "/wheel_odom.header.stamp.sec": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.header.stamp.nanosec": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.position.x": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.position.y": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.position.z": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.orientation.x": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.orientation.y": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.orientation.z": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.pose.orientation.w": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.pose.covariance[*]": {
+          "samples": 25236,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.linear.x": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.linear.y": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.linear.z": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.angular.x": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.angular.y": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.twist.angular.z": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom.twist.covariance[*]": {
+          "samples": 25236,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/wheel_odom_path": {
+      "baseline_count": 1,
+      "candidate_count": 1,
+      "first_difference": null,
+      "numeric_error": {
+        "/wheel_odom_path.header.stamp.sec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.header.stamp.nanosec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].header.stamp.sec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].header.stamp.nanosec": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.position.x": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.position.y": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.position.z": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.orientation.x": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.orientation.y": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.orientation.z": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_odom_path.poses[*].pose.orientation.w": {
+          "samples": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    },
+    "/wheel_velocity": {
+      "baseline_count": 701,
+      "candidate_count": 701,
+      "first_difference": null,
+      "numeric_error": {
+        "/wheel_velocity.header.stamp.sec": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_velocity.header.stamp.nanosec": {
+          "samples": 701,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_velocity.position[*]": {
+          "samples": 3505,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_velocity.velocity[*]": {
+          "samples": 3505,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        },
+        "/wheel_velocity.effort[*]": {
+          "samples": 3505,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0,
+          "limits": {
+            "p99": 1e-09
+          }
+        }
+      }
+    }
+  },
+  "failures": [
+    "/cmd_vel: /cmd_vel.angular.z p99 4.60945e-09 > 1e-09",
+    "/cmd_vel_stamped: /cmd_vel_stamped.twist.angular.z p99 4.60945e-09 > 1e-09",
+    "/mpc/Ref_path: /mpc/Ref_path.poses[*].pose.position.x p99 0.00266667 > 1e-09",
+    "/mpc/Ref_path: /mpc/Ref_path.poses[*].pose.position.y p99 0.000666667 > 1e-09",
+    "/mpc/Ref_path: /mpc/Ref_path.poses[*].pose.orientation.z p99 0.000888446 > 1e-09",
+    "/mpc/Ref_path: /mpc/Ref_path.poses[*].pose.orientation.w p99 2.01464e-05 > 1e-09"
+  ]
+}

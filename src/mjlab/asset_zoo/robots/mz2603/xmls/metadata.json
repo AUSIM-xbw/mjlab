@@ -1,0 +1,2421 @@
+{
+  "model": "MZ2603_V1.1",
+  "source_branch": "br_feature_demo_express",
+  "source_commit": "17edbc41d152b624cb905b6c873223751391ce08",
+  "source_urdf": "/home/hu/ros2_ws_dev/src/robot_urdf/urdf/MZ2603_V1.1/robot_description.urdf",
+  "source_urdf_sha256": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+  "mesh_sha256": {
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/base_link.STL": "7254f34d964f20926f676f3f460dfb45245acc813a483100dbba0e476035fe58",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist01_link.STL": "2e53be52eacf39cdb54a8fda91f256052b7277ee05b02def337ba1f27cffc813",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist02_link.STL": "64dd875ead722d2a232d11e7c0c999fd7f5a9594a36262736da11243d3711a59",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist03_link.STL": "40dbb855f1c8cf65ae7d4dc03064762aca7435b74a6211950a8ace950b93fef4",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/head01_link.STL": "bda7d6b1c0e66275df723eca246b928ef4105055c9556f4522fce4f4b6f4b726",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/head02_link.STL": "8cdb2043b28255de76b4722bad0004a2420646a6f189c3fe2355ba797cbbdd75",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm01_Link.STL": "958cfd6db778126b528300b36901c530dac679607f536e3e686f0233a22a53fb",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm02_Link.STL": "916a78ec36590f7a82f8fedae0a4eb9b33a4d31e1d4b241791c397485539f129",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm03_Link.STL": "1408c78106ec148df738f0dd41907eaa462eba6bc3340f0573afff71598c35b0",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm04_Link.STL": "4638359c590b3f7f3758b9333877a2cb825e460e0e33450edbef580f9a4003e7",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm05_Link.STL": "c019e6ab2a3d0ed7df6457b957bfb8557ef469f2bf752f01e8eb83de732d6a1f",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm06_Link.STL": "fcaa409d6884be9a97b895ac4509b67c8b06e7447250bf4c41b2cb7f5c22c4f7",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm07_Link.STL": "b4a299c7a15bf88b2901ee260798f35aa8d549a3cc819607a95bcb5c5d2d2102",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm01_Link.STL": "f354c830a273eb81a673399b74043427ac80a240f2ccf8d94e1b5028f5639758",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm02_Link.STL": "81bff387add981f11a06858021c9ffae4fadd281d49b611a8a31701ffc3485d8",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm03_Link.STL": "1ba4c21b5d0f09ce285ee6d34d4196bfd9b1f49454cad7d23711824d7f33127d",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm04_Link.STL": "b335614a00a39d11c5626130cf3aed15d57c7e5b88870e820711b0bc8f62107c",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm05_Link.STL": "a40b83452891cce74c046c5b4ec5902f1ec9726e8e034dc9d0518d75598b8341",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm06_Link.STL": "e3839a0caee3ceb2874ef7711ef54c2defbe2b46c9eaad82ae686f5b4d5e318b",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm07_Link.STL": "fb3bcd342da6347d4ceb864b20c39c7300d98e2fe4deebd429bbef70e9411de3",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Rarm08_link.STL": "5a6aa87978c6de76e5cd59ee122812734374ffb70ca9fe1fdb1dbdd3b1d9d3ef",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/Larm08_link_mirrored.STL": "22daa05de03bc8c89f1af53c5cd815d880ecc3d9ffc3d2bb8b1134c7f54a1810",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_left_crank_link.STL": "f8c0fb09e02c05b0dfa9ac116353d2938a3d1656d6ec68f750b704c517e6e3bf",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_left_rod_link.STL": "dfebaba8dfbc20327f23a757e42b3609abce13cdc0365af8a1993fb4840c1b1e",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_left_spring_cylinder_link.STL": "75f1ec0a3cc9314944346b762d84b6ff1ad979bb8e5a07a512bedff3bf08e042",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_left_spring_rod_link.STL": "3c12eac36d8a40975d10067dcbbd9ae92b472538bc9cb5ff7dd79c106c7fd74a",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_right_crank_link.STL": "53318c7df2eac8eedcdcdf8f4c1c01f56415308231d13edb14dbb906042f48b0",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_right_rod_link.STL": "66cf57f9774bb8262ccd50244d9040d3b05780cac18c1b95bf4f6d83cb6bb374",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_right_spring_cylinder_link.STL": "f7cc411967946d247af695de556a93f0685a07a97d2f5e867a20ee550b459128",
+    "/home/hu/ros2_ws_dev/src/robot_urdf/meshes/MZ2603_V1.1/waist_right_spring_rod_link.STL": "819d47f2e11e3d430f2afacac991a27d6bacac48149d9e9f06ff28e5f8d158c3"
+  },
+  "urdf_explicit_mass_kg": 42.562785113352014,
+  "active_joint_names": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Waist3_Joint",
+    "Head1_Joint",
+    "Head2_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint"
+  ],
+  "auxiliary_links": [
+    "waist_left_crank_link",
+    "waist_left_rod_base_anchor",
+    "waist_left_rod_link",
+    "waist_left_rod_swing_link",
+    "waist_left_rod_tip",
+    "waist_left_spring_cylinder_link",
+    "waist_left_spring_rod_link",
+    "waist_right_crank_link",
+    "waist_right_rod_base_anchor",
+    "waist_right_rod_link",
+    "waist_right_rod_swing_link",
+    "waist_right_rod_tip",
+    "waist_right_spring_cylinder_link",
+    "waist_right_spring_rod_link"
+  ],
+  "base": "fixed",
+  "timestep": 0.001,
+  "encos_arm": {
+    "sources": {
+      "mcu": "https://code.morphic.cn/alg/platform/mcu/motor_control/-/blob/ff0a7e0757a0f21346802aac26e5fec2410d63c9/src/device/motor/profiles/mz2603.c#L7",
+      "encos_v3_19eap": "https://www.encos.cn/filedownload/3062532"
+    },
+    "arm_axes": {
+      "1": "EC-A8116-P1-18H",
+      "2": "EC-A6416-P2-25",
+      "3": "EC-A6416-P2-30.25H",
+      "4": "EC-A6416-P2-25",
+      "5": "EC-A4310-P2-36",
+      "6": "EC-A4310-P2-36",
+      "7": "EC-A4310-P2-36"
+    },
+    "motors": {
+      "EC-A8116-P1-18H": {
+        "mcu_model": "A8116_P1_18H",
+        "reduction_ratio": 18,
+        "rotor_inertia_kg_mm2": 197,
+        "status": "matched",
+        "armature_kg_m2": 0.063828
+      },
+      "EC-A6416-P2-25": {
+        "mcu_model": "A6416_P2_25",
+        "reduction_ratio": 25,
+        "rotor_inertia_kg_mm2": 104,
+        "status": "matched",
+        "armature_kg_m2": 0.065
+      },
+      "EC-A6416-P2-30.25H": {
+        "mcu_model": "A6416_P2_30_5H",
+        "reduction_ratio": 30.25,
+        "rotor_inertia_kg_mm2": 102.678,
+        "status": "candidate",
+        "armature_kg_m2": 0.093956787375
+      },
+      "EC-A4310-P2-36": {
+        "mcu_model": "A4310",
+        "reduction_ratio": 36,
+        "rotor_inertia_kg_mm2": 19,
+        "status": "candidate",
+        "armature_kg_m2": 0.024624
+      }
+    },
+    "passive": {
+      "damping_nm_s_per_rad": 0.0,
+      "frictionloss_nm": 0.0,
+      "backlash_rad": 0.0
+    }
+  },
+  "limitations": [
+    "Upper body URDF: no wheel/base mobility or finger actuation",
+    "Parallel waist auxiliary structure is kinematic visualization only",
+    "URDF supplies no actuator gains, friction, rotor inertia, or spring stiffness",
+    "MuJoCo mesh contacts use convex hulls; self-collision is opt-in"
+  ],
+  "motor_alignment": {
+    "source_host": "192.168.66.41",
+    "source_path": "/robot/config/robot/comm_proxy_config.yaml",
+    "document_revision": 581,
+    "configuration_sha256": "cea6a64c4dcc6c1879f4592fe86f68cf4f530013f0e573a2b5dd97eab841ade4",
+    "robot_urdf_sha256": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "comm_proxy_reference_commit": "3c5e17450c0f1c56b300142aabd11be2a0003c5f",
+    "comm_proxy_reference_status": "matching branch source; exact deployed binary commit not established",
+    "current_cap_user_confirmed": false,
+    "waist_pi_status": "User explicitly designated velocity PI gains as pending identification; do not invent gains or substitute outer-loop gains as torque gains.",
+    "changes": [
+      {
+        "joint": "Larm1_Joint",
+        "before": {
+          "name": "motor_Larm1_Joint",
+          "joint": "Larm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm1_Joint",
+          "joint": "Larm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm2_Joint",
+        "before": {
+          "name": "motor_Larm2_Joint",
+          "joint": "Larm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm2_Joint",
+          "joint": "Larm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm3_Joint",
+        "before": {
+          "name": "motor_Larm3_Joint",
+          "joint": "Larm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm3_Joint",
+          "joint": "Larm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm4_Joint",
+        "before": {
+          "name": "motor_Larm4_Joint",
+          "joint": "Larm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm4_Joint",
+          "joint": "Larm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm5_Joint",
+        "before": {
+          "name": "motor_Larm5_Joint",
+          "joint": "Larm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm5_Joint",
+          "joint": "Larm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm6_Joint",
+        "before": {
+          "name": "motor_Larm6_Joint",
+          "joint": "Larm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm6_Joint",
+          "joint": "Larm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Larm7_Joint",
+        "before": {
+          "name": "motor_Larm7_Joint",
+          "joint": "Larm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Larm7_Joint",
+          "joint": "Larm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm1_Joint",
+        "before": {
+          "name": "motor_Rarm1_Joint",
+          "joint": "Rarm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm1_Joint",
+          "joint": "Rarm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm2_Joint",
+        "before": {
+          "name": "motor_Rarm2_Joint",
+          "joint": "Rarm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm2_Joint",
+          "joint": "Rarm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm3_Joint",
+        "before": {
+          "name": "motor_Rarm3_Joint",
+          "joint": "Rarm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm3_Joint",
+          "joint": "Rarm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm4_Joint",
+        "before": {
+          "name": "motor_Rarm4_Joint",
+          "joint": "Rarm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm4_Joint",
+          "joint": "Rarm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm5_Joint",
+        "before": {
+          "name": "motor_Rarm5_Joint",
+          "joint": "Rarm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm5_Joint",
+          "joint": "Rarm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm6_Joint",
+        "before": {
+          "name": "motor_Rarm6_Joint",
+          "joint": "Rarm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm6_Joint",
+          "joint": "Rarm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Rarm7_Joint",
+        "before": {
+          "name": "motor_Rarm7_Joint",
+          "joint": "Rarm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40",
+          "kv": "5",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "after": {
+          "name": "motor_Rarm7_Joint",
+          "joint": "Rarm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        }
+      },
+      {
+        "joint": "Waist1_Joint",
+        "before": {
+          "name": "motor_Waist1_Joint",
+          "joint": "Waist1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500",
+          "kv": "50",
+          "ki": "0",
+          "delay": "0.05",
+          "nsample": "64",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "1"
+        },
+        "after": {
+          "name": "motor_Waist1_Joint",
+          "joint": "Waist1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500.0",
+          "kv": "50.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "1"
+        }
+      },
+      {
+        "joint": "Waist2_Joint",
+        "field": "structural_range",
+        "before": "0 1.0471999999999999",
+        "after": [
+          -0.01,
+          0.55
+        ]
+      },
+      {
+        "joint": "Waist3_Joint",
+        "field": "structural_range",
+        "before": "-0.52359999999999995 0.52359999999999995",
+        "after": [
+          -0.52,
+          0.52
+        ]
+      }
+    ],
+    "motors": [
+      {
+        "name": "Larm1_Joint",
+        "config": {
+          "id": 1,
+          "run_mode": "mit",
+          "kt": 2.35,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 60.0,
+          "current_range": [
+            -70,
+            70
+          ],
+          "torque_range": [
+            -150,
+            150
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 141.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 130.0,
+          "velocity": 14.661
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm1_Joint",
+          "joint": "Larm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm2_Joint",
+        "config": {
+          "id": 2,
+          "run_mode": "mit",
+          "kt": 2.74,
+          "pos_limit": [
+            -0.2118,
+            2.0444
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 82.2,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -0.2618,
+          "upper": 2.0944,
+          "effort": 120.0,
+          "velocity": 12.566
+        },
+        "effective_command_position_range": [
+          -0.2618,
+          2.0944
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm2_Joint",
+          "joint": "Larm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm3_Joint",
+        "config": {
+          "id": 3,
+          "run_mode": "mit",
+          "kt": 2.65,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 79.5,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 132.0,
+          "velocity": 12.462
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm3_Joint",
+          "joint": "Larm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm4_Joint",
+        "config": {
+          "id": 4,
+          "run_mode": "mit",
+          "kt": 2.74,
+          "pos_limit": [
+            -2.1317,
+            0.12453
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 82.2,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.1817,
+          "upper": 0.17453,
+          "effort": 120.0,
+          "velocity": 12.566
+        },
+        "effective_command_position_range": [
+          -2.1817,
+          0.17453
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm4_Joint",
+          "joint": "Larm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm5_Joint",
+        "config": {
+          "id": 5,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm5_Joint",
+          "joint": "Larm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm6_Joint",
+        "config": {
+          "id": 6,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -0.9972,
+            0.9972
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invert_direction": false,
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -1.0472,
+          "upper": 1.0472,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -1.0472,
+          1.0472
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm6_Joint",
+          "joint": "Larm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Larm7_Joint",
+        "config": {
+          "id": 7,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -1.5208,
+            1.5208
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "invert_direction": false,
+          "motor_type": "Encos",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -1.5708,
+          "upper": 1.5708,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -1.5708,
+          1.5708
+        ],
+        "sim_actuator": {
+          "name": "motor_Larm7_Joint",
+          "joint": "Larm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Lgripper_Joint",
+        "config": {
+          "id": 8,
+          "run_mode": "pvt",
+          "kt": 1.0,
+          "pos_limit": [
+            0.0,
+            1.0
+          ],
+          "vel_limit": 90,
+          "gripper_spi_closed": 0.0,
+          "gripper_spi_open": 2.7,
+          "current_limit": 10.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "DaMiao",
+          "controller": "left_arm_controller"
+        },
+        "derived_current_torque_Nm": 10.0,
+        "simulated": false
+      },
+      {
+        "name": "Rarm1_Joint",
+        "config": {
+          "id": 11,
+          "run_mode": "mit",
+          "kt": 2.35,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 60.0,
+          "current_range": [
+            -70,
+            70
+          ],
+          "torque_range": [
+            -150,
+            150
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 141.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 130.0,
+          "velocity": 14.661
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm1_Joint",
+          "joint": "Rarm1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm2_Joint",
+        "config": {
+          "id": 12,
+          "run_mode": "mit",
+          "kt": 2.74,
+          "pos_limit": [
+            -2.0444,
+            0.2118
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 82.2,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.0944,
+          "upper": 0.2618,
+          "effort": 120.0,
+          "velocity": 12.566
+        },
+        "effective_command_position_range": [
+          -2.0944,
+          0.2618
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm2_Joint",
+          "joint": "Rarm2_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm3_Joint",
+        "config": {
+          "id": 13,
+          "run_mode": "mit",
+          "kt": 2.65,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 79.5,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 132.0,
+          "velocity": 12.462
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm3_Joint",
+          "joint": "Rarm3_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm4_Joint",
+        "config": {
+          "id": 14,
+          "run_mode": "mit",
+          "kt": 2.74,
+          "pos_limit": [
+            -0.12453,
+            2.1317
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 30.0,
+          "current_range": [
+            -60,
+            60
+          ],
+          "torque_range": [
+            -120,
+            120
+          ],
+          "mit_kp": 250.0,
+          "mit_kd": 10.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 82.2,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -0.17453,
+          "upper": 2.1817,
+          "effort": 120.0,
+          "velocity": 12.566
+        },
+        "effective_command_position_range": [
+          -0.17453,
+          2.1817
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm4_Joint",
+          "joint": "Rarm4_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "250.0",
+          "kv": "10.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-120 120",
+          "forcelimited": "true",
+          "forcerange": "-120 120",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm5_Joint",
+        "config": {
+          "id": 15,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -2.8298,
+            2.8298
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -2.8798,
+          "upper": 2.8798,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -2.8798,
+          2.8798
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm5_Joint",
+          "joint": "Rarm5_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm6_Joint",
+        "config": {
+          "id": 16,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -0.9972,
+            0.9972
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -1.0472,
+          "upper": 1.0472,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -1.0472,
+          1.0472
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm6_Joint",
+          "joint": "Rarm6_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rarm7_Joint",
+        "config": {
+          "id": 17,
+          "run_mode": "mit",
+          "kt": 1.4,
+          "pos_limit": [
+            -1.5208,
+            1.5208
+          ],
+          "vel_limit": 6.28,
+          "velocity_servo_kp": 0.01,
+          "velocity_servo_kd": 0.0,
+          "current_limit": 10.0,
+          "current_range": [
+            -30,
+            30
+          ],
+          "torque_range": [
+            -30,
+            30
+          ],
+          "mit_kp": 40.0,
+          "mit_kd": 5.0,
+          "calibration_kp": 0.0,
+          "calibration_kd": 5.0,
+          "kp_range": [
+            0.0,
+            500.0
+          ],
+          "kd_range": [
+            0.0,
+            50.0
+          ],
+          "pos_range": [
+            -12.5,
+            12.5
+          ],
+          "vel_range": [
+            -18.0,
+            18.0
+          ],
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "Encos",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 14.0,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -1.5708,
+          "upper": 1.5708,
+          "effort": 36.0,
+          "velocity": 9.3201
+        },
+        "effective_command_position_range": [
+          -1.5708,
+          1.5708
+        ],
+        "sim_actuator": {
+          "name": "motor_Rarm7_Joint",
+          "joint": "Rarm7_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "40.0",
+          "kv": "5.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18.0 18.0",
+          "ffrange": "-30 30",
+          "forcelimited": "true",
+          "forcerange": "-30 30",
+          "group": "0"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      },
+      {
+        "name": "Rgripper_Joint",
+        "config": {
+          "id": 8,
+          "run_mode": "pvt",
+          "kt": 1.0,
+          "pos_limit": [
+            0.0,
+            1.0
+          ],
+          "vel_limit": 90,
+          "gripper_spi_closed": 0.0,
+          "gripper_spi_open": 2.7,
+          "current_limit": 10.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "DaMiao",
+          "controller": "right_arm_controller"
+        },
+        "derived_current_torque_Nm": 10.0,
+        "simulated": false
+      },
+      {
+        "name": "Head1_Joint",
+        "config": {
+          "id": 1,
+          "run_mode": "velocity",
+          "kt": 2.35,
+          "pos_limit": [
+            -0.9,
+            0.9
+          ],
+          "vel_limit": 3.14,
+          "velocity_servo_kd": 0.0,
+          "velocity_servo_kp": 1.0,
+          "current_limit": 2.5,
+          "pvt_max_current": 10.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "DaMiao",
+          "controller": "head_controller"
+        },
+        "derived_current_torque_Nm": 5.875,
+        "simulated": false,
+        "board_urdf_limit": {
+          "lower": -1.5708,
+          "upper": 1.5708,
+          "effort": 12.5,
+          "velocity": 47.124
+        }
+      },
+      {
+        "name": "Head2_Joint",
+        "config": {
+          "id": 2,
+          "run_mode": "velocity",
+          "kt": 2.35,
+          "pos_limit": [
+            -1.471,
+            1.471
+          ],
+          "vel_limit": 3.14,
+          "velocity_servo_kd": 0.0,
+          "velocity_servo_kp": 1.0,
+          "current_limit": 2.5,
+          "pvt_max_current": 10.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "motor_type": "DaMiao",
+          "controller": "head_controller"
+        },
+        "derived_current_torque_Nm": 5.875,
+        "simulated": false,
+        "board_urdf_limit": {
+          "lower": -0.87267,
+          "upper": 0.29671,
+          "effort": 12.5,
+          "velocity": 47.124
+        }
+      },
+      {
+        "name": "Waist3_Joint",
+        "config": {
+          "id": 1,
+          "run_mode": "velocity",
+          "kt": 2.35,
+          "pos_limit": [
+            -1.02,
+            0.01
+          ],
+          "vel_limit": 1.57,
+          "velocity_servo_kp": 1.0,
+          "velocity_servo_kd": 0.1,
+          "velocity_servo_position_deadband": 0.002,
+          "velocity_servo_target_delta_threshold": 1e-06,
+          "velocity_servo_max_target_step": 1.0,
+          "velocity_servo_acceleration_limit": 0.0,
+          "current_limit": 30.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gear_ratio": 2.0,
+          "position_resolution": 10000,
+          "motor_type": "Encos",
+          "controller": "trunk_controller"
+        },
+        "derived_current_torque_Nm": 70.5,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -0.5236,
+          "upper": 0.5236,
+          "effort": 160.0,
+          "velocity": 6.28
+        },
+        "effective_command_position_range": [
+          -0.52,
+          0.52
+        ]
+      },
+      {
+        "name": "Waist2_Joint",
+        "config": {
+          "id": 2,
+          "run_mode": "velocity",
+          "kt": 2.35,
+          "pos_limit": [
+            -0.01,
+            1.02
+          ],
+          "vel_limit": 1.57,
+          "velocity_servo_kp": 1.0,
+          "velocity_servo_kd": 0.1,
+          "velocity_servo_position_deadband": 0.002,
+          "velocity_servo_target_delta_threshold": 1e-06,
+          "velocity_servo_max_target_step": 1.0,
+          "velocity_servo_acceleration_limit": 0.0,
+          "current_limit": 30.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "position_resolution": 262144,
+          "motor_type": "Encos",
+          "controller": "trunk_controller"
+        },
+        "derived_current_torque_Nm": 70.5,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": 0.0,
+          "upper": 1.0472,
+          "effort": 160.0,
+          "velocity": 6.28
+        },
+        "effective_command_position_range": [
+          -0.01,
+          0.55
+        ]
+      },
+      {
+        "name": "Waist1_Joint",
+        "config": {
+          "id": 3,
+          "run_mode": "mit",
+          "mit_kp": 500.0,
+          "mit_kd": 50.0,
+          "kt": 2.35,
+          "pos_limit": [
+            -0.5,
+            0.5
+          ],
+          "vel_limit": 3.14,
+          "velocity_servo_kp": 6.0,
+          "velocity_servo_kd": 0.2,
+          "current_limit": 30.0,
+          "pos_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vel_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cur_pid": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "position_resolution": 262144,
+          "motor_type": "Encos",
+          "controller": "trunk_controller"
+        },
+        "derived_current_torque_Nm": 70.5,
+        "simulated": true,
+        "board_urdf_limit": {
+          "lower": -0.5,
+          "upper": 0.5,
+          "effort": 130.0,
+          "velocity": 14.661
+        },
+        "effective_command_position_range": [
+          -0.5,
+          0.5
+        ],
+        "sim_actuator": {
+          "name": "motor_Waist1_Joint",
+          "joint": "Waist1_Joint",
+          "gear": "1",
+          "input": "pos vel ff",
+          "kp": "500.0",
+          "kv": "50.0",
+          "ki": "0",
+          "delay": "0",
+          "nsample": "0",
+          "interp": "zoh",
+          "velrange": "-18 18",
+          "ffrange": "-150 150",
+          "forcelimited": "true",
+          "forcerange": "-150 150",
+          "group": "1"
+        },
+        "torque_cap_status": "protocol_range_proxy_not_verified_total_current_cap"
+      }
+    ],
+    "pending": [
+      "User confirms Waist2/3 position outer loop and velocity PI inner loop; PI gains, integral limits/anti-windup and physical transmission/spring dynamics are unavailable. Baseline direct torque PD remains an approximation.",
+      "Historical effort exceeds current_limit*kt; do not impose that universal feedback cap. Exact MCU total torque saturation and omitted Waist1 protocol ranges remain unverified."
+    ],
+    "notes": [
+      "Head and gripper parameters are inventoried only, excluded from alignment per user scope.",
+      "vel_limit is inventoried separately; arm vel_range remains the explicitly configured MIT encoding range, not mislabeled as a measured speed limit.",
+      "body_command_prediction_period_seconds=0.07 and waist1_prediction_period_seconds=0.05 are position-limit prediction horizons, not command delays.",
+      "MIT native PID outputs current-state PD + feedforward, with configured input/output saturation.",
+      "No claim is made that present robot configuration equals the historical TEST-041 recording configuration."
+    ],
+    "recorded_effort_evidence": {
+      "current_limit_A": 30.0,
+      "kt_Nm_per_A": 2.35,
+      "candidate_cap_Nm": 70.5,
+      "finite_effort_frames": 716433,
+      "nonfinite_effort_frames": 0,
+      "min_Nm": -137.42477416992188,
+      "max_Nm": 89.78205871582031,
+      "max_abs_Nm": 137.42477416992188,
+      "exceed_frames": 7,
+      "exceed_fraction": 9.770627539490783e-06,
+      "bags_with_exceedance": 5,
+      "exceed_plus_0_5Nm_frames": 6
+    },
+    "current_cap_policy": "Do not impose current_limit*kt as a universal cap; recorded exceedances exist, but cannot independently identify MCU current limiting."
+  },
+  "delay_identification": {
+    "delay_ms": 58,
+    "only_delay_history_changed": true,
+    "base_model": "/home/robot/Documents/WorkSpace_moqi/物流2.0/Sim-Real/20261128_aligned_evaluation/models/MZ2603_V1.1"
+  },
+  "selected_delay": {
+    "best_delay_ms": 58,
+    "selection_metric": "Validation pooled arms14 position RMSE on candidate-common timestamps",
+    "validation_bags": 58,
+    "validation_common_frames": 85627,
+    "validation_candidates_ms": [
+      50,
+      57,
+      58,
+      59
+    ],
+    "validation_summary_sha256": "113ff1549b1d11a9acfe21a6e78ffaed608eb5bf3288069df6f88da3cc7e374d",
+    "train_summary_sha256": "1a561ab17505cd379b70b9a4a6c36b2ec5e4f25ce4baafd8893cb4ba967d57dd",
+    "locked_at_utc": "2026-11-28T09:41:52.482554+00:00",
+    "client_date": "2026-11-28",
+    "no_test_results_consulted_for_this_search": true,
+    "test_previously_seen_in_prior_diagnostic_tasks": true,
+    "local_grid_step_ms": 1,
+    "local_minimum_bracket_ms": [
+      57,
+      59
+    ],
+    "position_RMSE_at_57_58_59": [
+      0.02301905988029969,
+      0.023003684478497103,
+      0.02300603302396727
+    ],
+    "fixed_gains": "arm1-4:250/10; arm5-7:40/5; Waist1:500/50",
+    "delay_applies_to": "15 MIT pos/vel/ff target channels; current p/v feedback is not delayed",
+    "preserve_current_default_model": true
+  },
+  "ideal_zero_hold": {
+    "joint": "Waist3_Joint",
+    "position_rad": 0,
+    "method": "native joint equality constraint, finite solver compliance",
+    "not_a_servo_identification": true,
+    "mit_delay_ms": 58,
+    "parent_delay_not_reoptimized": true,
+    "effort_note": "Holding reaction is a constraint force, not the direct motor actuator effort; do not interpret Waist3 effort RMSE as motor accuracy."
+  },
+  "waist2_position_surrogate": {
+    "network": "2-32-32-1 Tanh residual MLP",
+    "input": [
+      "simulated Waist2 position",
+      "commanded Waist2 position"
+    ],
+    "output": "next 20 ms position",
+    "period_s": 0.02,
+    "physics_step_s": 0.001,
+    "pd": [
+      128000,
+      1000
+    ],
+    "force_limit_Nm": 160,
+    "weights_sha256": "27aee322b29efc375a30f4b55db3a314965e8788928053fa47d0f45800e8b11f",
+    "selection_split": "validation",
+    "real_PI_identified": false,
+    "report": "../../experiments/waist2_mlp_20261128/RESULTS.md"
+  },
+  "simulation_variant": {
+    "name": "static_tendon_waist",
+    "motor_joints": [
+      "tendon_motor_left",
+      "tendon_motor_right"
+    ],
+    "integrator": "discrete",
+    "timestep_s": 0.005,
+    "spring_force_per_strut_n": 550.0,
+    "scene_sha256": "ca7f7ed6eba1951d8726cd60f1a05a8f9f431591e626e3abbc8475fd92c9d5cc"
+  }
+}

@@ -57,6 +57,10 @@ from mjlab.actuator.learned_actuator import LearnedMlpActuator as LearnedMlpActu
 from mjlab.actuator.learned_actuator import (
   LearnedMlpActuatorCfg as LearnedMlpActuatorCfg,
 )
+from mjlab.actuator.native_pid_actuator import NativePidActuator as NativePidActuator
+from mjlab.actuator.native_pid_actuator import (
+  NativePidActuatorCfg as NativePidActuatorCfg,
+)
 from mjlab.actuator.pd_actuator import IdealPdActuator as IdealPdActuator
 from mjlab.actuator.pd_actuator import IdealPdActuatorCfg as IdealPdActuatorCfg
 from mjlab.actuator.xml_actuator import XmlActuator as XmlActuator

@@ -1,0 +1,359 @@
+# Original SMPL mapping and body calibration. The PICO adapter first converts
+# raw controllers 28/29 via pico_controller_T_link8; this core receives arm08:
+# EE local transforms are identity; no rigid CSV/TCP or 0.22 m offset.
+human_model:
+  name: SMPL BVH Z-up (20260830)
+chassis_placement:
+  hip_projection_to_base_xy_m:
+  - -0.1
+  - 0.0
+coordinate_transforms:
+# Fixed ground alignment for PICO recording 0922_skeleton_raw_moving1 (414 frames).
+# URDF v1.2 wheel bottom Z=-0.552000 m; median lower ToeBase (indices 10/11)
+# after the PICO axis conversion is Z=-1.530227 m. Translation = +0.978 m.
+# Keep human_world_T_pico_world's Z translation at 0 to avoid double correction.
+# Toe joints approximate sole contact; recalibrate if the tracking origin changes.
+- robot: robot_world
+  human: human_world
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.978
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: hip
+  human: Hips
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: leftTorsoAnchor
+  human: LeftShoulder
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: leftShoulder
+  human: LeftArm
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: leftElbow
+  human: LeftForeArm
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: leftWrist
+  human: LeftHand
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: leftEE
+  human: RobotLeftEETarget
+  matrix:
+  - - 1
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 1
+    - 0
+  - - 0
+    - 0
+    - 0
+    - 1
+- robot: rightTorsoAnchor
+  human: RightShoulder
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: rightShoulder
+  human: RightArm
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: rightElbow
+  human: RightForeArm
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: rightWrist
+  human: RightHand
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- robot: rightEE
+  human: RobotRightEETarget
+  matrix:
+  - - 1
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 1
+    - 0
+  - - 0
+    - 0
+    - 0
+    - 1
+robot_transforms:
+- parent: robotBase
+  child: waistZero
+  matrix:
+  - - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.117
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+- parent: waist
+  child: leftShoulder
+  matrix:
+  - - 0.0
+    - -1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0
+    - 0.2125
+  - - -1.0
+    - 0.0
+    - 0.0
+    - 0.3675
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+# Legacy entries required by the unchanged Skill core. Final PICO IK targets
+# are rebuilt from adapted arm08 poses using the unified IK YAML's
+# left_arm/right_arm.target_pose_link8_T_ee; configure calibration there.
+- parent: leftEE
+  child: leftAnalyticEE
+  matrix:
+  - - 0
+    - 0
+    - 1
+    - 0
+  - - 0
+    - -1
+    - 0
+    - 0
+  - - 1
+    - 0
+    - 0
+    - -0.064
+  - - 0
+    - 0
+    - 0
+    - 1
+- parent: waist
+  child: rightShoulder
+  matrix:
+  - - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - -1.0
+    - -0.2125
+  - - -1.0
+    - 0.0
+    - 0.0
+    - 0.3675
+  - - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+# Legacy Skill entry; final calibration comes from right_arm in the IK YAML.
+- parent: rightEE
+  child: rightAnalyticEE
+  matrix:
+  - - 0
+    - 0
+    - -1
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+  - - 1
+    - 0
+    - 0
+    - -0.064
+  - - 0
+    - 0
+    - 0
+    - 1
+diagnostic_limits:
+  waistHeight:
+  - 0.03
+  - 1.0
+  waistPitch:
+  - 0
+  - 1.570796327
+  waistYaw:
+  - -1.57
+  - 1.57
+  leftTheta:
+  - 0.0
+  - 1.57079632679
+  rightTheta:
+  - 1.57079632679
+  - 3.14159265359

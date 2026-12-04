@@ -1,0 +1,522 @@
+# 唯一运行配置：launch 与板端均只加载本文件。
+# IK/MPC 参数位于 viservo.force_control，力矩参数位于 forcectrl_processor。
+/**:
+  ros__parameters:
+    # 总开关：遥操 force、WB jerk MPC、双臂和腰部前馈力矩。仅启动时选择。
+    force_mode: true
+    urdf_path: /robot/config/robot_description.urdf
+    # Waist2/3 feedback already uses joint-side angular velocity; no ingress conversion.
+    waist_velocity_reduction_enabled: false
+    # controller_stage1: mpc_controller3ms_real.yaml + car3ms_real.yaml
+    # controller_stage2: chassis_control.yaml
+
+    # ==================== 线性 MPC 控制器参数（真机） ====================
+    #
+    # 代价函数结构:
+    #   min Σ_{k=0}^{T-1} [
+    #     Q[0]*(x_k - x_ref)²  +  Q[1]*(y_k - y_ref)²  +  Q[3]*(θ_k - θ_ref)²   — 状态跟踪
+    #   + Q[2]*(v_k - v_ref)²                                                      — 速度跟踪
+    #   + R[0]*v_k²  +  R[1]*ω_k²                                                  — 控制量惩罚
+    #   + Rd[0]*(v_k - v_{k-1})²  +  Rd[1]*(ω_k - ω_{k-1})²                       — 控制变化率惩罚
+    #   ]
+    #
+    # 约束:
+    #   |v|   ≤ max_vel       （来自 car3ms.yaml）
+    #   |ω|   ≤ max_omega     （来自 car3ms.yaml）
+    #   |Δv|  ≤ max_acc * dt  （每步线速度最大变化量）
+    #   |Δω|  ≤ max_domega * dt（每步角速度最大变化量）
+    #
+
+    # --- 求解器迭代控制 ---
+
+    # 收敛阈值：每次迭代后计算 Σ|u_new - u_old|，小于此值则停止迭代
+    # ↑增大: 更快退出迭代，省算力但解可能不够优  ↓减小: 解更优但耗时增加
+    du_threshold: 0.01
+
+    # 预测时间步长(秒)，预测时域 = dt × predict_steps
+    # ↑增大: 每步跨度更大，预测更远但模型线性化误差增大  ↓减小: 更精细但时域缩短
+    dt: 0.0333 #0.01
+
+    # 最大迭代次数（线性化→QP求解→重新线性化 的循环上限）
+    # ↑增大: 允许更多迭代求更优解  ↓减小: 计算更快但解可能次优
+    max_iter: 150
+
+    # 预测步数，预测时域 = dt × predict_steps = 0.3s
+    # ↑增大: MPC看得更远，平滑性更好，弯道提前减速更好，但计算量增大
+    # ↓减小: 响应更快但缺乏前瞻性，容易在弯道处震荡
+    predict_steps: 30
+
+    # 控制延迟补偿步数：MPC求解需要时间，实际发送第 delay_num 步的控制量来补偿计算延迟
+    # = 0: 不补偿  = 1: 补偿 1×dt 的延迟(当前=10ms)
+    delay_num: 1
+
+    # --- 代价函数权重（核心调参参数）---
+
+    # 状态跟踪权重 [Q_x, Q_y, Q_v, Q_theta]
+    # Q[0]=15.0 — x位置跟踪权重    Q[1]=15.0 — y位置跟踪权重
+    # Q[2]=0.0  — 速度跟踪权重(当前=0，不跟踪参考速度)
+    # Q[3]=1.0  — 航向角跟踪权重
+    # 整体↑增大: 跟踪更紧但控制更激进，容易震荡  ↓减小: 跟踪更松弛但更平滑
+    #matrix_q: [50.0, 50.0, 0.0, 3.0] #纯底盘参数 #[150.0, 150.0, 0.0, 10.0] [15.0, 15.0, 0.0, 1.0]
+    matrix_q: [200.0, 200.0, 0.0, 10.0]
+    # 控制量惩罚权重 [R_v, R_omega]
+    # R[0] — 惩罚线速度v本身的大小    R[1] — 惩罚角速度ω本身的大小
+    # R[0] — 惩罚线速度v本身的大小    R[1] — 惩罚角速度ω本身的大小
+    # ↑增大R[0]: 抑制线速度幅值，整体更保守  ↑增大R[1]: 抑制角速度幅值，转弯更柔和
+    #matrix_r: [30.0, 1.5] #纯底盘参数 #[60.0, 5.0] [60.0, 7.5] #这个参数还行[30.0, 7.5] # [0.0, 0.0]                                                   # ！！ 这个是左右摇头震荡的主要原因（设置过小如0就会震荡）   另外如果设置过大如25，在拐弯时容易出现在弯外侧；设置过小如5，就太早拐弯，出现在弯内侧
+    matrix_r: [40.0, 0.0]
+
+    # 控制变化率惩罚权重 [Rd_v, Rd_omega]  ⚠️ 平滑性最直接的参数
+    # Rd[0] — 惩罚相邻步线速度变化 (v_k - v_{k-1})²
+    # Rd[1] — 惩罚相邻步角速度变化 (ω_k - ω_{k-1})²
+    # ↑增大Rd[0]: 线速度变化更平缓，加减速更顺滑
+    # ↑增大Rd[1]: 角速度变化更平缓，转向更柔和
+    # 注意: Rd过大会导致响应迟钝、跟踪误差变大
+    #matrix_rd: [100.0, 0.05] #纯底盘参数 #[400.0, 0.05] # [400.0, 2.5] #[400.0, 5.0] #[1.0, 0.05]
+    matrix_rd: [40.0, 0.05]
+
+    # ==================== 整身 MPC 独立权重参数（与 traj 旧链路隔离） ====================
+    whole_body_mpc:
+      jerk_mpc:
+        # Input timing only; first point is immediate. false forces the default period.
+        use_trajectory_time_intervals: true
+        default_point_dt_sec: 0.03333333333333333
+        min_point_dt_sec: 0.001
+        max_point_dt_sec: 1.0
+        position_weight: 2500.0
+        terminal_position_weight: 3000.0
+        jerk_weight: 0.0001
+        max_jerk: 200.0
+      wb_dt: 0.0333
+      wb_predict_steps: 30
+      wb_max_mpc_time: -1.0
+      wb_max_iter: -1
+      wb_du_threshold: -1.0
+      wb_max_accel_x: 0.5       # WB 底盘 x 方向线加速度上限 (delta-vx per step)
+      wb_max_accel_y: 0.5       # WB 底盘 y 方向线加速度上限 (delta-vy per step)
+      wb_max_domega: 0.8       # WB 底盘角加速度上限 (delta-ω per step)
+      wb_vx_limit: 1.5          # WB 底盘前进线速度限幅，单位 m/s
+      wb_vy_limit: 1.5          # WB 底盘横移线速度限幅，单位 m/s
+      wb_omega_z_limit: 2.5     # WB 底盘角速度限幅，单位 rad/s
+      relative_mode:
+        enabled: false          # true 时以每次 WB 轨迹接收时的 odom 为局部原点
+      direct_cmd_vel_smoothing:
+        enabled: true           # 仅作用于无底盘 QP 维度时的 rm_ctrl_cmd_vel 直通分支
+        tau_sec: 0.22
+        dt_cap_sec: 0.05
+        max_accel_x: 0.25
+        max_accel_y: 0.25
+        max_domega: 0.20
+      cmd_vel_linear_deadband: 0.01   # WB 底盘速度进入 8 电机逆解前的线速度死区，|vx/vy| 低于该值置 0 (m/s)
+      cmd_vel_angular_deadband: 0.05  # WB 底盘速度进入 8 电机逆解前的角速度死区，|wz| 低于该值置 0 (rad/s)
+      wb_finish_sign_time_offset: -0.0       # finish_sign 发布时机偏置（相对轨迹时长，可为负），单位 s
+      wb_state_transition_time_offset: 50000000.5  # 状态机切回 IDLE 的时机偏置（相对轨迹时长，可为负），单位 s
+      wb_deadzone_scale_switch_time_offset: 1.0  # 底盘死区放大触发时机偏置（相对轨迹时长），单位 s
+      immediate_control:
+        enabled: false
+        trajectory_lookahead_points: 6
+        wb_plan_extra_lookahead_steps: 0
+      chassis:
+        matrix_q: [200.0, 200.0, 10.0]
+        matrix_r: [10.0, 10.0, 0.5]
+        matrix_rd: [60.0, 60.0, 10.05]
+      arm:
+        matrix_q: [500.0]
+        matrix_q_terminal: [500.0]   # terminal cost: last prediction step only
+        matrix_r: [1.5]
+        matrix_rd: [0.05]
+      gripper:
+        # === Three-stage weights (enabled by default) ===
+        enable_staged_weights: false
+        stage_boundaries: [10, 12]        # Stage boundaries: [0~9, 10~19, 20~29]
+        matrix_q_stage_0: [1.0]     # Stage 0 (early phase): 1M
+        matrix_q_stage_1: [1.0]     # Stage 1 (middle phase): 1M
+        matrix_q_stage_2: [0.0]     # Stage 2 (late phase): 1M
+
+        # === Two-stage weights (backward-compatible, used when enable_staged_weights=false) ===
+        matrix_q: [1000000.0]             # Middle steps: 1M
+        matrix_q_terminal: [10000000.0]   # Terminal step: 10M
+
+        # === Common weights (all modes) ===
+        matrix_r: [1.5]          # Control penalty
+        matrix_rd: [0.05]        # Control rate penalty
+      # 夹爪预瞄步数：在当前步基础上向后读取未来 N 步的速度指令
+      # 用于补偿夹爪执行器延迟，提高抓取时序精度
+      # 取值范围：[0, wb_predict_steps-delay_num]，0 表示关闭预瞄
+      gripper_lookahead_steps: 0
+      gripper_profile: legacy
+      gripper_mapping:
+        enabled: true
+        input_min: 0.0
+        input_max: 1.0
+        output_min: 0.0
+        output_max: 1.0
+      gripper_command:
+        # 共享轨迹：位置取各自线性插值；发布速度/力矩固定取此配置。
+        velocity: 90.0
+        effort: 0.015
+        # 可按左右独立覆盖；未配置时继承上面的公共值。
+        # left: {velocity: 90.0, effort: 0.015}
+        # right: {velocity: 90.0, effort: 0.015}
+      # Waist2/3 are omitted because comm_proxy constrains their transformed
+      # parallel actuators, while this URDF describes structural roll/pitch.
+      trajectory_position_clamp:
+        use_comm_proxy_limits: true
+        delta:
+          Waist1_Joint: {lower: 0.0, upper: 0.0}
+          Larm1_Joint: {lower: 0.05, upper: 0.05}
+          Larm2_Joint: {lower: 0.05, upper: 0.05}
+          Larm3_Joint: {lower: 0.05, upper: 0.05}
+          Larm4_Joint: {lower: 0.05, upper: 0.05}
+          Larm5_Joint: {lower: 0.05, upper: 0.05}
+          Larm6_Joint: {lower: 0.05, upper: 0.05}
+          Larm7_Joint: {lower: 0.05, upper: 0.05}
+          Rarm1_Joint: {lower: 0.05, upper: 0.05}
+          Rarm2_Joint: {lower: 0.05, upper: 0.05}
+          Rarm3_Joint: {lower: 0.05, upper: 0.05}
+          Rarm4_Joint: {lower: 0.05, upper: 0.05}
+          Rarm5_Joint: {lower: 0.05, upper: 0.05}
+          Rarm6_Joint: {lower: 0.05, upper: 0.05}
+          Rarm7_Joint: {lower: 0.05, upper: 0.05}
+          Head1_Joint: {lower: 0.6708, upper: 0.6708}
+          Head2_Joint: {lower: -0.59833, upper: -1.17429}
+      joint_limits:
+        Waist1_Joint: {q_min: -0.5, q_max: 0.5, dq_max: 0.30, ddq_max: 0.50}
+        Waist2_Joint: {q_min: -0.05, q_max: 0.88, dq_max: 1.5, ddq_max: 40.0}
+        Waist3_Joint: {q_min: -0.54, q_max: 0.54, dq_max: 1.5, ddq_max: 40.0}
+
+        Larm1_Joint: {q_min: -2.361, q_max: 2.361, dq_max: 5.0, ddq_max: 10.0}
+        Larm2_Joint: {q_min: -0.261, q_max: 2.091, dq_max: 2.0, ddq_max: 5.0}
+        Larm3_Joint: {q_min: -2.621, q_max: 2.621, dq_max: 2.0, ddq_max: 5.0}
+        Larm4_Joint: {q_min: -2.181, q_max: 0.101, dq_max: 5.0, ddq_max: 5.0}
+        Larm5_Joint: {q_min: -2.621, q_max: 2.621, dq_max: 5.0, ddq_max: 5.0}
+        Larm6_Joint: {q_min: -0.791, q_max: 0.791, dq_max: 2.0, ddq_max: 5.0}
+        Larm7_Joint: {q_min: -1.571, q_max: 1.571, dq_max: 5.0, ddq_max: 5.0}
+        Lgripper_Joint: {q_min: -1000000000.0, q_max: 1000000000.0, dq_max: 100.0, ddq_max: 10000.0}
+
+        Rarm1_Joint: {q_min: -2.361, q_max: 2.361, dq_max: 5.0, ddq_max: 10.0}
+        Rarm2_Joint: {q_min: -2.091, q_max: 0.261, dq_max: 2.0, ddq_max: 5.0}
+        Rarm3_Joint: {q_min: -2.621, q_max: 2.621, dq_max: 2.0, ddq_max: 5.0}
+        Rarm4_Joint: {q_min: -0.101, q_max: 2.181, dq_max: 5.0, ddq_max: 5.0}
+        Rarm5_Joint: {q_min: -2.621, q_max: 2.621, dq_max: 5.0, ddq_max: 5.0}
+        Rarm6_Joint: {q_min: -0.791, q_max: 0.791, dq_max: 2.0, ddq_max: 5.0}
+        Rarm7_Joint: {q_min: -1.571, q_max: 1.571, dq_max: 5.0, ddq_max: 5.0}
+        Rgripper_Joint: {q_min: -1000000000.0, q_max: 1000000000.0, dq_max: 100.0, ddq_max: 10000.0}
+        Head1_Joint: {q_min: -1.0, q_max: 1.0, dq_max: 1.0, ddq_max: 1.0}
+        Head2_Joint: {q_min: -1.571, q_max: 1.571, dq_max: 1.0, ddq_max: 1.0}
+
+    forcectrl_processor:
+      enabled: true
+      dynamics_mode: target_feedforward
+      waist_feedforward:
+        enabled: true
+        spring_total_force_n: 1011.9 # 两根氮气弹簧合计轴向推力，单位 N
+      # 双臂辨识惯性来源：robot_urdf/urdf/MZ2603_V1.0.2/robot_description.urdf（2026-11-10 同步）。
+      # URDF SHA-256: e67c7aa03a61e9039f730cc519390736ab74bfaff7928a256fd233860224fabc
+      # 按 Pinocchio 模型导出；各侧 fixed 夹爪的质量、质心和惯量已变换并合入同侧 J7。
+      # Pinocchio 关节坐标系，顺序 [m, mx, my, mz, Ixx, Ixy, Iyy, Ixz, Iyz, Izz]；惯性矩相对关节原点。
+      dynamics_calibration:
+        enabled: true
+        inertial_parameters:
+          Larm1_Joint: [2.353011496377198, 0.01967440384915812, 0.06802730405765352, 0.18897665797414948, 0.02330030389871163, -0.00032908250499852224, 0.018073446087995174, -0.001496367289516186, -0.004973834387597987, 0.009176497337377134]
+          Larm2_Joint: [1.373669028996806, 0.0379487249639613, 0.031963256587966775, -0.04344573783519321, 0.016625599278415584, -0.004029204102554323, 0.006045658267210956, 0.0009905839251393696, 0.0019170795651803003, 0.015137649157827714]
+          Larm3_Joint: [1.771907235930253, 0.006041289054481948, 0.06011478656796163, 0.2544519941849602, 0.06969360105970622, 0.0004967326955491447, 0.0686208298683025, -0.00022369854376995846, -0.007161189414776024, 0.005188410830621215]
+          Larm4_Joint: [0.6226910410149772, 0.0019330403771345012, 0.01226167079458468, -0.026761818025474306, 0.0025805513525264706, -0.0005296453474736555, 0.005331746798811547, 0.0002993562740243434, 0.0005410909718771716, 0.004897668172762507]
+          Larm5_Joint: [1.184160153981391, -0.011871651436567147, -0.0017412059854202784, 0.09272215940544083, 0.025175062090559364, 0.0003994512197913291, 0.02273879806855468, -0.0003515540425421613, 0.0006432093866175941, 0.0031088212505692393]
+          Larm6_Joint: [0.6725225228661833, 0.0004781252017294856, -0.0011638158870078633, -0.021695455029020927, 0.001216562835342761, 1.9518245185984324e-05, 0.0010895621924034223, 3.6047318573491035e-05, -3.789014149597134e-05, 0.00030311593478411384]
+          Larm7_Joint: [1.7676851151645732, 0.020134306433287532, -0.23038414354359002, -0.07053815551534837, 0.056324463837613734, 0.0042185177411116995, 0.010842702002447505, 0.0011408367145748371, -0.010800070131889222, 0.06023436734003293]
+          Rarm1_Joint: [2.353011496377199, 0.040088227567527474, -0.0825699013011661, 0.18896760865910778, 0.02482498067663557, 0.000659320845212519, 0.018468929062909593, -0.003028718595110869, 0.006048873757313175, 0.011099395819952127]
+          Rarm2_Joint: [1.373669028996806, 0.04545154936579422, -0.03158569145418612, -0.03457035717194867, 0.01779095000323234, 0.004819078109736148, 0.00645112554909421, 0.0011653023161035901, -0.0018793967210434762, 0.01717375450141852]
+          Rarm3_Joint: [1.771907235930252, 0.019195016521609456, -0.056155382548541695, 0.25444449005017433, 0.06942291425040638, -0.0005978599133678939, 0.06850298408480543, -0.0034823584091328934, 0.0077217712040647, 0.004865320306689104]
+          Rarm4_Joint: [0.622691041014977, 0.0019325021533289112, -0.01248831162702461, -0.02946957142948718, 0.0029201948953163793, 0.00067136688842783, 0.006450791239355138, 0.000607679186914831, -0.0005686570863340245, 0.005964356151770448]
+          Rarm5_Joint: [1.18416015398139, -0.009504286684214151, -0.0007462196156246926, 0.09247385124059362, 0.025276653890014184, -0.00037378356959197584, 0.022605095152359672, -0.0002489556284112609, -0.00029701214460213716, 0.0031482681566475557]
+          Rarm6_Joint: [0.6725225228661833, 0.0003619939650671084, 0.001840734618393676, -0.021383909095466298, 0.0012569236589996013, -6.733880309734039e-06, 0.0011176462939176384, 5.087028658783231e-05, 4.8884307501029964e-05, 0.00033499447080003315]
+          Rarm7_Joint: [1.7676851151645732, 0.019893787916367634, -0.23976846312731318, -0.04654250117210494, 0.06542223933045713, 0.0037701211322523913, 0.01029948855205735, 0.0015488391651667717, -0.003257530015209563, 0.07168397856779998]
+      body_state_timeout_sec: 0.1 # 有效反馈容忍 100 ms；NaN/缺失关节不刷新计时
+      context_joints: [Waist1_Joint, Waist2_Joint, Waist3_Joint]
+      momentum_observer:
+        observer_bandwidth_hz: 1.0
+        reset_dt_sec: 0.10
+      residual_compensation:
+        enabled: false
+        compensation_gain: 0.8
+        max_torque_fraction_of_effort_limit: 0.10
+        max_rate_fraction_of_effort_limit_per_sec: 1.0
+
+    # ==================== VISERVO（视觉伺服）第三链路参数 ====================
+    # 上肢：直接接收上游已解好的关节角（5路输入：manual_ik + auto_ik）+ 发布线程 PD；
+    # 底盘直接 v/w 逆解 8 电机（3路输入：manual_cmd_vel + model_cmd_vel + auto_cmd_vel）。
+    # 本链路不再做 IK 求解（IK 已移到上游）。
+    # 底盘逆解/舵轮/限位参数复用 controller_stage2 与 whole_body_mpc.joint_limits。
+    # MODEL 独立底盘速度：逐轴清零死区内速度，0 表示关闭。
+    model_chassis:
+      cmd_vel_linear_deadband: 0.01   # vx/vy，单位 m/s
+      cmd_vel_angular_deadband: 0.05  # wz，单位 rad/s
+
+    viservo:
+      # 上肢 PD 增益（发布线程 q_ref 跟踪）
+      # kp 提高 → 位置误差转速度指令的增益更大 → 收敛更快
+      # kd 提供阻尼 → 配合高 kp 防止过冲，提升平滑性
+      body_velocity_feedback_kp: 6.25   # 对齐 Planner（原 3.0）
+      body_velocity_feedback_kd: 1.0    # 对齐 Planner（原无 D 项）
+      # 底盘 cmd_vel 超时（秒）：超过则强制线/角速度归零，上肢不受影响
+      chassis_cmd_timeout_sec: 0.3
+      direct_cmd_vel_smoothing:
+        enabled: true
+        tau_sec: 0.25
+        dt_cap_sec: 0.05
+        max_accel_x: 0.25
+        max_accel_y: 0.25
+        max_domega: 0.20
+      cmd_vel_linear_deadband: 0.0001
+      cmd_vel_angular_deadband: 0.0001
+
+      # VIservo 多信源话题配置（5路）
+      manual_ik_topic: "ik_joint_trajectory_cmd"
+      auto_ik_topic: "/auto/ik_joint_trajectory_cmd"
+      manual_cmd_vel_topic: "cmd_vel_viservo"
+      model_cmd_vel_topic: "/model/cmd_vel_viservo"
+      auto_cmd_vel_topic: "/auto/cmd_vel_viservo"
+
+    shared_trajectory:
+      parallelism: 4  # 关节 MPC 总并行度，包含发布线程
+
+    # 两路共用执行状态与 /body_cmd；common 为公共配置，模式中只保留独立调参项。
+    # teleop: 所有 IK 单点流（含模型 EEF）；model: /mpc_trajectory 批量轨迹窗口。
+    # delay 为有符号时间偏移：参考时间 = ROS now - delay；负值要求上游提供未来轨迹。
+    trajectory_mpc:
+      common:
+        timing:
+          control_period_sec: 0.005  # 200 Hz 求解和发布
+          sample_time_mode: timestamp_buffered
+          stamp_tolerance_sec: 0.002
+          missing_sample_policy: brake
+          sample_wait_tolerance_sec: 0.002
+        body_state_timeout_sec: 0.1 # 有效反馈容忍 100 ms；NaN/缺失关节不刷新计时
+        acceleration_mpc:
+          max_horizon_steps: 128
+          max_iterations: 1000
+          tolerance: 1.0e-06
+          time_limit_sec: 0.0025
+        active_joint_groups: [left_arm, right_arm, left_gripper, right_gripper, waist1, waist2, waist3, head1, head2]
+        groups:
+          left_arm:
+            type: acceleration_limited
+            joints: [Larm1_Joint, Larm2_Joint, Larm3_Joint, Larm4_Joint, Larm5_Joint, Larm6_Joint, Larm7_Joint]
+            playback_delay_sec: -1.0
+          right_arm:
+            type: acceleration_limited
+            joints: [Rarm1_Joint, Rarm2_Joint, Rarm3_Joint, Rarm4_Joint, Rarm5_Joint, Rarm6_Joint, Rarm7_Joint]
+            playback_delay_sec: -1.0
+          left_gripper: {type: passthrough, joints: [Lgripper_Joint], playback_delay_sec: -1.0}
+          right_gripper: {type: passthrough, joints: [Rgripper_Joint], playback_delay_sec: -1.0}
+          waist1: {type: acceleration_limited, joints: [Waist1_Joint], playback_delay_sec: -1.0}
+          waist2: {type: acceleration_limited, joints: [Waist2_Joint], playback_delay_sec: -1.0}
+          waist3: {type: acceleration_limited, joints: [Waist3_Joint], playback_delay_sec: -1.0}
+          head1: {type: linear_position, joints: [Head1_Joint], playback_delay_sec: 0.01}
+          head2: {type: linear_position, joints: [Head2_Joint], playback_delay_sec: 0.01}
+        joints:
+          Larm1_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm2_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm3_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm4_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm5_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm6_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm7_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm1_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm2_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm3_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm4_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm5_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm6_Joint: {max_velocity: 8.0, max_acceleration: 80.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Rarm7_Joint: {max_velocity: 8.0, max_acceleration: 80.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Waist1_Joint: {max_velocity: 4.0, max_acceleration: 30.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Waist2_Joint: {max_velocity: 4.0, max_acceleration: 30.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Waist3_Joint: {max_velocity: 4.0, max_acceleration: 40.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+        max_points: 4096
+        reference_trace:
+          path: ''
+          max_rows: 20000
+          stride: 1
+      teleop:
+        timing:
+          input_period_sec: 0.02
+          prediction_period_sec: 0.02
+          prediction_horizon_sec: 0.06
+          preview_buffer_margin_sec: 0.0
+        target_timeout_sec: 0.15
+        acceleration_mpc:
+          position_weight: 3000.0
+          velocity_weight: 20.0
+          acceleration_weight: 0.012
+          acceleration_change_weight: 0.1
+        playback_delay_sec: 0.08
+        connect_time_theshold: 0.02
+        groups:
+          left_gripper: {type: linear_position, playback_delay_sec: 0.0}
+          right_gripper: {type: linear_position, playback_delay_sec: 0.0}
+      model:
+        timing:
+          input_period_sec: 0.02
+          prediction_period_sec: 0.02
+          prediction_horizon_sec: 0.06
+          preview_buffer_margin_sec: 0.0
+        target_timeout_sec: 0.09
+        acceleration_mpc:
+          position_weight: 3000.0
+          velocity_weight: 20.0
+          acceleration_weight: 0.003
+          acceleration_change_weight: 0.06
+        playback_delay_sec: -0.04  # 预瞄 40 ms；预测点再叠加 prediction horizon
+        # MODEL 夹爪独立播放延迟。
+        groups:
+          left_gripper: {playback_delay_sec: 0.0}
+          right_gripper: {playback_delay_sec: 0.0}
+        connect_time_theshold: 0.02
+    max_mpc_time: 0.0097
+
+    # OSQP 解算线程频率(Hz)
+    # ↑增大: 控制更精细但MPC计算压力更大  ↓减小: 降低计算负载但控制更新变慢
+    osqp_solve_rate_limit: 100.0 #100
+
+    # 发布线程频率(Hz)，发布线程按 time-index 从 ControlPlan 取当前步控制量并发布
+    # 与解算线程(osqp_solve_rate_limit)解耦，通常设为解算频率的整数倍，默认 200
+    publish_rate: 50.0
+
+    # --- 轨迹采样参数 ---
+
+    # 轨迹状态序列的空间分辨率(米)，用于多项式轨迹的弧长参数化采样
+    state_seq_res: 0.1
+
+    # 积分近似的细分数，用于多项式轨迹弧长积分的数值精度
+    Integral_appr_resInt: 4
+
+    # Body velocity feedback gain (WB 链路上肢 PD 增益)
+    # kp 提高 → 位置误差转速度指令的增益更大 → 收敛更快
+    # kd 提供阻尼 → 配合高 kp 防止过冲，提升平滑性
+    body_velocity_feedback_kp: 0.0   # 对齐 Planner（原 3.0）
+    body_velocity_feedback_kd: 0.0    # 对齐 Planner（原无 D 项）
+
+    # MPC-specific overrides (MPC controller uses these instead of the above)
+    # 2楼测试的纯底盘mpc参数组
+    max_vel_mpc: 1.0
+    min_vel_mpc: -0.001
+    max_acc_mpc: 0.4
+    max_omega_mpc: 1.0
+    max_domega_mpc: 0.15
+
+
+    # ==================== MPC 话题名配置 ====================
+    # C++ 默认值保持历史硬编码相对名: traj / odom / cmd_vel
+    # 真机配置在 YAML 中覆盖为实际接线话题，避免依赖 launch remap。
+    controller_stop_request_topic: /controller_stop_request
+    traj_topic: /planner/traj_poly
+    # Batch target splice: preserve committed curve; require a strictly longer connection interval.
+    batch_trajectory:
+      enabled: true
+    wb_traj_topic: /mpc_trajectory
+    wb_ik_override_topic: /auto/ik_joint_trajectory_cmd  # WB执行期上肢IK覆盖（一次性改写[now-1s,末尾]区间）
+    body_state_topic: /body_state
+    gripper_ctrl_topic: /mpc_gripper_ctrl
+    odom_topic: /LIO/global_vehicle
+    fsm_state_topic: /fsm_state
+    body_cmd_topic: /body_cmd
+    mpc_finish_sign_topic: /mpc_finish_sign
+    ref_path_topic: /mpc/Ref_path
+    whole_body_base_path_topic: /mpc/whole_body_base_path
+    cmd_path_topic: /mpc/cmd_path
+    ref_velocity_topic: /mpc/Ref_velocity
+    real_velocity_topic: /mpc/Real_velocity
+    emergency_stop_topic: /planner/emergency_stop
+    sequence_topic: /mpc/sequence
+    cmd_vel_topic: /cmd_vel
+    cmd_vel_stamped_topic: cmd_vel_stamped
+
+    # ==================== 轮式里程计线程参数 ====================
+    # 从 8 电机反馈（4×steer + 4×hub）正向运动学推算底盘 twist 并中点法积分里程计的独立线程。
+    # 底盘几何参数（chassis_length/width、wheel_radius、hub_velocity_direction_signs、
+    # omega_z_direction_sign）为公用参数，复用下方 controller_stage2，本块不重复。
+    wheel_odom:
+      rate_hz: 100.0                          # 循环目标节奏（dt 仍按 wall-clock 实测）
+      wheel_odom_topic: /wheel_odom           # nav_msgs/Odometry 话题（frame_id=wheel_odom）
+      wheel_velocity_topic: /wheel_velocity   # sensor_msgs/JointState 话题（5 行：4 轮组 + center）
+                                              # ┌──────┬─────────────────┬─────────────────┬──────────────────┐
+                                              # │ name │ position        │ velocity        │ effort           │
+                                              # ├──────┼─────────────────┼─────────────────┼──────────────────┤
+                                              # │ LF   │ 左前轮朝向 θ      │ 前进速度 v       │ 转向角速度 ω       │
+                                              # │ RF   │ 右前轮朝向 θ      │ 前进速度 v       │ 转向角速度 ω       │
+                                              # │ RR   │ 右后轮朝向 θ      │ 前进速度 v       │ 转向角速度 ω       │
+                                              # │ LR   │ 左后轮朝向 θ      │ 前进速度 v       │ 转向角速度 ω       │
+                                              # │      │ (steer 角, rad) │ (沿朝向, m/s)    │ (steer 速度,rad/s)│
+                                              # ├──────┼─────────────────┼─────────────────┼──────────────────┤
+                                              # │center│ 底盘 vx (m/s)    │ 底盘 vy (m/s)   │ 底盘 ωz (rad/s)  │
+                                              # └──────┴─────────────────┴─────────────────┴──────────────────┘
+      wheel_odom_path_topic: /wheel_odom_path # nav_msgs/Path 话题（历史轨迹，条件记录）
+      wheel_odom_clean_sign_topic: /wheel_odom_clean_sign  # std_msgs/Int8 话题（清零信号）
+      path_max_size: 200                      # 路径最大长度（超出删除最旧）
+      path_min_distance: 0.1                  # 记录阈值：距上次位姿 >10cm 才记录 (m)
+      hub_velocity_deadband_rad_s: 0.03       # hub 角速度死区，静止噪声内置零 (rad/s)
+      body_vx_deadband: 0.002                 # center vx 死区，抑制静止积分漂移 (m/s)
+      body_vy_deadband: 0.002                 # center vy 死区，抑制静止积分漂移 (m/s)
+      body_omega_deadband: 0.005              # center wz 死区，抑制静止 yaw 漂移 (rad/s)
+
+    # body_state 订阅的 QoS 可靠性策略
+    # false (默认): BEST_EFFORT — 匹配 rosbag 回放或实时发布者，避免 QoS 不兼容
+    # true: RELIABLE — 保证消息可靠传输，但需上游发布者也使用 RELIABLE
+    body_state_qos_reliable: false
+
+    # auto_ik_topic 订阅的 QoS 可靠性策略
+    # false (默认): BEST_EFFORT — 匹配 rosbag 回放或实时发布者，避免 QoS 不兼容
+    # true: RELIABLE — 保证消息可靠传输，但需上游发布者也使用 RELIABLE
+    auto_ik_qos_reliable: false
+
+    # ==================== 底盘四轮转向逆解参数 ====================
+    #
+    # 四轮独立转向底盘的运动学逆解配置。
+    # 将整车速度指令 (vx, omega_z) 分解为 4 个舵机目标角 + 4 个轮毂角速度。
+    #
+    # 轮序: [LF, RF, RR, LR] (左前, 右前, 右后, 左后)
+
+    # --- 底盘几何参数 ---
+    chassis_length: 0.320   # 前后轮心距，单位 m
+    chassis_width: 0.250    # 左右轮心距，单位 m
+    model_x_steer:
+      enabled: true         # MODEL 模式下将四个舵轮覆盖为 X 形驻车目标
+    wheel_radius: 0.075     # 轮毂半径，hub 角速度与轮线速度的换算基准，单位 m
+
+    # --- 速度限幅 ---
+    vx_limit: 1.5           # 前进线速度限幅，单位 m/s
+    vy_limit: 1.5           # 横移线速度限幅，单位 m/s（当前未使用）
+    omega_z_limit: 2.5      # 角速度限幅，单位 rad/s
+
+    # --- 方向补偿 ---
+    # omega_z 到底盘逆解的整车 yaw 方向补偿。
+    # 1 表示输入 omega 正值即为逆解正方向；-1 表示翻转。
+    omega_z_direction_sign: 1
+
+    # 按 [LF, RF, RR, LR] 配置 4 个轮毂速度方向补偿，只作用于 Hub 速度。
+    # 取值只能是 1 或 -1，用于补偿电机安装方向。
+    hub_velocity_direction_signs: [-1, 1, 1, -1] #[1, -1, -1, 1]
+
+    # --- 转向关节限位 ---
+    steer_joint_limits:
+      LFSteer_Joint: {min: -2.3, max: 2.3}
+      RFSteer_Joint: {min: -2.3, max: 2.3}
+      RRSteer_Joint: {min: -2.3, max: 2.3}
+      LRSteer_Joint: {min: -2.3, max: 2.3}
+
+    # --- 转向伺服控制 ---
+    steer_vel_ctrl_kp: 6.0                       # 转向速度伺服的位置环比例增益
+    steer_vel_ctrl_kd: 0.5                       # 转向速度伺服的位置环微分增益
+    steer_max_velocity_rad_s: 6.283              # 转向速度伺服输出限幅，单位 rad/s
+    steer_static_hold_error_deadband: 0.001      # 静止保持误差死区，单位 rad
+    steer_static_hold_target_delta_threshold: 0.000001  # 判断目标不变的阈值，单位 rad
+    pure_rotation_steer_lock_enabled: true       # 连续 5 帧原地旋转后锁定唯一舵轮物理解
+
+    # --- 底盘到位死区强制冻结 ---
+    # odom 落入轨迹终点 (x,y) 方圆 radius_xy 米且航向差小于 yaw_deg 度时，发布前强制
+    # 让 8 个底盘电机 position=反馈值、velocity=0，避免到位后底盘抖动。
+    chassis_goal_deadzone_radius_xy: 0.02        # 平面到位半径，单位 m
+    chassis_goal_deadzone_yaw_deg: 5.0           # 航向到位容差，单位 度
+    upper_body_velocity_deadzone: 0.0005           # 上肢关节速度死区：|v|<该值(rad/s)时置0，非nan生效
+    last_body_point_trust_delay_sec: 0.3         # body_state 新增上肢关节进入 last_cmd 前的可信等待时间，单位秒

@@ -1,0 +1,1240 @@
+analytic_ik:
+  implementation: hotel
+
+# 链路选择：两个可执行入口读取同一份机型 YAML；列表表示并行链路，不表示执行顺序。
+# analytic_ik / skeleton_wbc 二选一；jacobian_wbc 可单独运行或与其中一个并行。
+# Skeleton/WBC 各自只允许一个入口拥有，避免共享输出被两个进程重复发布。
+# [] 禁用该入口。旧 run_whole_body / retarget.enabled 不得与 pipelines 混用。
+pipelines:
+  general:                       # analytic_ik_service_node
+    solvers: [analytic_ik]
+  auto:                          # auto_analytic_ik_service_node
+    solvers: [analytic_ik]
+
+# Preprocess 唯一输入 FIFO 容量（条）；历史不足时报告缺失，不读取外部最新值缓存。
+# Solver 声明所需目标窗口，容量必须容纳历史＋锚点＋未来帧。ESDF 资源固定保留最新 1 项。
+preprocess:
+  target_capacity: 64
+  feedback_capacity: 64
+
+# 配置索引（所有参数仍在本文件，Skeleton 映射/参考数据通过路径引用）：
+# analytic_ik：general_config / auto_general_config + solver_params
+# skeleton_wbc：retarget + 共享解析模型及 solver_params
+# jacobian_wbc：whole_body.deploy_config + 顶层 activeJoints/jointLimits/links 等
+# 启用未提供配置的后端会拒绝启动；不同机型不能直接互换模型与限位参数。
+# 完整规则与组合样例：docs/ik_refactor/pipeline_configuration.md
+
+# ── 解析链路：普通入口的输入、输出、初始化与腰部控制 ──
+general_config:
+  node_name: "analytic_ik_service_node"
+  main_loop_rate_hz: 50.0  # 普通 IK 主循环频率；仅新目标触发求解发布，重启生效
+  target_pose_resync_timeout_sec: 0.3  # 接收中断超过此秒数后，从 <=100 ms 的真实反馈重新同步
+  # 腰部补偿与头看手独立开关；均关闭时两头固定发零。
+  enable_head_compensation: false
+  enable_head_follow_hand: false  # 仅跟随本帧有效手目标，默认关闭
+
+  # 初始手段
+  initial_from_body_state: true
+
+  initial_at_qpos: false
+  waist_joint_cmd: [0.16, 0.0, 0.0]
+  left_joint_cmd: [0.21953869, 0.01621246, 0.06809425, -0.53807163, -0.06923771, -0.02269745, 0.31681538]
+  right_joint_cmd: [-0.21953869, -0.01621246, -0.06809425, -0.53807163, 0.06923771, 0.02269745, 0.31681538]
+
+  # Reset to home 参数
+  reset_home_left_qpos: [0.21953869, 0.01621246, 0.06809425, -0.53807163, -0.06923771, -0.02269745, 0.31681538]
+  reset_home_right_qpos: [-0.21953869, -0.01621246, -0.06809425, -0.53807163, 0.06923771, 0.02269745, 0.31681538]
+  reset_home_waist_qpos: [0.16, 0.0, 0.0]  # [height, pitch, yaw]
+
+  # Reset to home 参数
+  reset_default_duration_sec: 2.7  # 插值结束后继续发布 home，等待真实反馈到位
+  reset_timeout_sec: 4.0  # 从 reset 开始计时，包含插值和等待
+  reset_joint_tolerance_rad: 0.01
+  reset_lift_tolerance_m: 0.002  # 仅 lift 腰部第一个关节使用
+
+  initial_from_rosbag: false
+  rosbag_path: "/robot/bags/initial"
+  rosbag_topic: "/body_state"
+
+  # 腰部的固定值
+  waist_height: 0.16
+  # 腰部高度的偏差导致 手柄使能一下跳高一下
+  target_pose_z_offset: 0.0
+
+  # 手臂目标坐标系：false = body 系（默认，与酒店实机基准一致）；
+  # true = Larm_base_link / Rarm_base_link 系。该路径硬编码 MZ2501 常量，
+  # 且绕过 bodyTwaist 与 waistTshoulder，与操作员被动控制腰互斥。
+  target_pose_arms_in_arm_base_link: false
+
+  # 腰部控制来源：operator_active=操作员用 /target_pose[2] 主动控制；
+  # operator_passive=被动求解（升降来源由 waist1_mode 独立选择）；hold=全部固定 reset。
+  waist_control_mode: "operator_active"
+  # active=position.z；passive=参与被动采样（仅全局被动）；hold/disabled=reset 高度。
+  # 全局 operator_active 时禁止设为 passive，否则节点拒绝启动；全局 hold 时本参数不生效，统一固定 reset 值。
+  waist1_mode: "active"
+  waist2_enabled: true  # false 时固定发布 reset_home_waist_qpos[1]。
+  waist3_enabled: true  # false 时固定发布 reset_home_waist_qpos[2]。
+
+  # operator_passive 的独立吸引目标，与 reset 相同的最终关节命令空间，单位 m/rad/rad。
+  # 建议与 reset_home_waist_qpos 逐位一致。
+  attraction_target_waist1: 0.16
+  attraction_target_waist2: 0.0
+  attraction_target_waist3: 0.0
+
+  target_pose_topic: "/target_pose"
+  target_gripper_topic: "/target_gripper"
+  body_state_topic: "/body_state"
+  ik_joint_cmd_topic: "/ik_joint_cmd" # /body_state 是调试用, /ik_joint_cmd 是实际用
+  ik_joint_trajectory_cmd_topic: "/ik_joint_trajectory_cmd"
+  ik_result_topic: "/ik_result"
+  reset_action_name: "/reset_to_home"
+
+# ── 解析链路：auto 入口（与普通入口独立） ──
+auto_general_config:
+  node_name: "auto_analytic_ik_service_node"
+  main_loop_rate_hz: 50.0  # 普通 IK 主循环频率；仅新目标触发求解发布，重启生效
+  target_pose_resync_timeout_sec: 0.3  # 接收中断超过此秒数后，从 <=100 ms 的真实反馈重新同步
+  enable_head_compensation: false
+  enable_head_follow_hand: false  # auto/model 各自维护头控状态
+
+  initial_from_body_state: true
+
+  initial_at_qpos: false
+  waist_joint_cmd: [0.1, 0.001, 0.0]
+  left_joint_cmd: [0.139, 0.203, 0.073, -1.425, -0.285, -0.035, -0.364]
+  right_joint_cmd: [0.0, -0.146, -0.021, -1.446, 0.182, -0.076, -0.157]
+
+  reset_home_left_qpos: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  reset_home_right_qpos: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  reset_home_waist_qpos: [0.16, 0.0, 0.0]
+
+  reset_default_duration_sec: 2.7
+  reset_timeout_sec: 4.0
+  reset_joint_tolerance_rad: 0.01
+  reset_lift_tolerance_m: 0.002
+
+  initial_from_rosbag: false
+  rosbag_path: "/robot/bags/initial"
+  rosbag_topic: "/body_state"
+
+  waist_height: 0.16
+  target_pose_z_offset: 0.0
+
+  # 手臂目标坐标系：false = body 系（默认，与酒店实机基准一致）；
+  # true = Larm_base_link / Rarm_base_link 系。该路径硬编码 MZ2501 常量，
+  # 且绕过 bodyTwaist 与 waistTshoulder，与操作员被动控制腰互斥。
+  target_pose_arms_in_arm_base_link: false
+
+  # 腰部控制来源：operator_active=操作员用 /target_pose[2] 主动控制；
+  # operator_passive=被动求解（升降来源由 waist1_mode 独立选择）；hold=全部固定 reset。
+  waist_control_mode: "operator_passive"
+  # active=position.z；passive=参与被动采样（仅全局被动）；hold/disabled=reset 高度。
+  # 全局 operator_active 时禁止设为 passive，否则节点拒绝启动；全局 hold 时本参数不生效，统一固定 reset 值。
+  waist1_mode: "hold"
+  waist2_enabled: true  # false 时固定发布 reset_home_waist_qpos[1]。
+  waist3_enabled: true  # false 时固定发布 reset_home_waist_qpos[2]。
+
+  # operator_passive 的独立吸引目标，与 reset 相同的最终关节命令空间，单位 m/rad/rad。
+  # 建议与 reset_home_waist_qpos 逐位一致。
+  attraction_target_waist1: 0.16
+  attraction_target_waist2: 0.0
+  attraction_target_waist3: 0.0
+
+  target_pose_topic: "/auto/target_pose"
+  target_gripper_topic: "/auto/target_gripper"
+  enable_model_input: true
+  target_pose_topics: ["/auto/target_pose"]
+  target_gripper_topics: ["/auto/target_gripper"]
+  body_state_topic: "/body_state"
+  ik_joint_cmd_topic: "/auto/ik_joint_cmd"
+  ik_joint_trajectory_cmd_topic: "/auto/ik_joint_trajectory_cmd"
+  ik_result_topic: "/auto/ik_result"
+  reset_action_name: ""
+
+# 共享头部基准位置及最终关节限位，固定顺序 [Head1/pitch, Head2/yaw]，单位 rad。
+# ── 解析输出：头部控制 ──
+head_control:
+  pitch_base_position: -0.2  # 腰部零位时 Head1 位置；补偿/看手共享
+  yaw_base_position: 0.0    # 腰部零位时 Head2 位置；零位只叠加一次
+  joint_lower_bound: [-0.6, -0.65]
+  joint_upper_bound: [0.15, 0.65]
+
+head_follow_hand:
+  center_y_range: [-0.15, 0.15]  # 头部保持零位的目标 Y 范围，m
+  negative_y_yaw_position: -0.325  # 负 Y 区域头部 yaw 位置，rad；腰补偿前的绝对位置
+  positive_y_yaw_position: 0.325   # 正 Y 区域头部 yaw 位置，rad；腰补偿前的绝对位置
+  switch_y_hysteresis: 0.03     # 切换跟踪目标 Y 绝对值差的阈值，m
+  switch_confirm_sec: 0.20      # 切换跟踪目标前需持续满足阈值的时间，s
+  zone_y_hysteresis: 0.03       # 切换区域前需超出边界的距离，m
+  zone_confirm_sec: 0.20        # 切换区域前需持续满足条件的时间，s
+  yaw_max_velocity: 0.5         # 头部最终 yaw 指令最大变化速度，rad/s
+
+# ── 共享解析模型：腰部、双臂及几何约束 ──
+waist_shoulder:
+  left_waist_T_shoulder:
+    x: [0, 0, -1]
+    y: [-1, 0, 0]
+    z: [0, 1, 0]
+    p: [0, 0.2125, 0.3675]
+
+  right_waist_T_shoulder:
+    x: [0, 0, -1]
+    y: [1, 0, 0]
+    z: [0, -1, 0]
+    p: [0, -0.2125, 0.3675]
+
+  #  target_pose 中 chest位姿对齐到 analytic_ik
+  target_pose_link8_T_ee:
+    - [0, 1, 0, 0]
+    - [-1, 0, 0, 0]
+    - [0, 0, 1, 0]
+    - [0, 0, 0, 1]
+
+  waist_type: "lift"  # "lift" = 升降+pitch+yaw, "rotation" = roll+pitch+yaw
+
+  # 以下限位为最终关节位置范围，与 reset/吸引目标同号；height 单位 m，pitch/yaw 单位 rad。
+  # reset_home_waist_qpos 必须在范围内，超限会拒绝启动。
+  height:
+    lower_bound: 0.03
+    upper_bound: 0.27
+
+  pitch:
+    lower_bound: -1.57
+    upper_bound: 0.0
+
+  yaw:
+    lower_bound: -1.57
+    upper_bound: 1.57
+
+  # 腰部离 base_link 的 z轴距离
+  base_link_Z_waist: 0.117
+
+  joint_names: ["Waist1_Joint", "Waist2_Joint", "Waist3_Joint"]
+
+  # 平移 + 两个旋转关节。参与「物理量 <-> 关节值」双向换算，会影响手臂 IK 的腰部参考帧。
+  waist_joint_direction: [1, -1, 1]
+
+  # 发布边界的输出符号修正（Waist1/Waist2/Waist3），只作用于 /ik_joint_cmd 的最终发布值，
+  # 不参与任何运动学换算。缺省 [1, 1, 1]。
+  # 酒店版 MZ2501 的 Waist3 硬件「指令方向」与「反馈方向」相反：main 分支通过
+  # publish_joint_cmd 里一处索引错位无意间实现了对 Waist3 的全局取反，并以此形态通过了
+  # 长期实机验证。这里把该行为显式化，使净发布值与 main 逐位一致。
+  # 一般换算关系 sign = [1, waist_joint_direction[0], waist_joint_direction[1]]。
+  # 不是冗余项，禁止当作「多余的符号」清理掉。
+  waist_joint_output_sign: [1, 1, -1]
+
+left_arm:
+  # V1.0
+  l1: 0.340
+  l2: 0.235
+  length_upper: 0.555
+  length_lower: 0.302
+  coupled_joint6_with_joint7: false
+  elbow_direction: -1
+  num_joints: 7
+  joint_names: ["Larm1_Joint","Larm2_Joint","Larm3_Joint", "Larm4_Joint", "Larm5_Joint", "Larm6_Joint", "Larm7_Joint"]
+
+  # V1.0， 2关节限位到 3度了，1,2耦合限位
+  #joint_lower_bound: [-135, -3, -150, -125, -150, -45, -90]
+  #joint_upper_bound: [ 135, 120, 150, 0, 150, 45, 90]
+  # 限位单位为度；J4 物理关节区间 [-122, 8] deg，约 [-2.12930, 0.13963] rad。
+  joint_lower_bound: [-132, -3, -147, -122, -147, -42, -87]
+  joint_upper_bound: [ 132, 117, 147, 8, 147, 42, 87]
+
+  # shoulder
+  shoulder_sequence: [2, 1, 0] # 对应 getEulerZYX 本来想做成可选的，这个后面没有用到了
+  shoulder_joint_id: [0, 1, 2]
+  # elbow
+  elbow_joint_id: 3
+  # wrist
+  wrist_sequence: [0, 1, 2] # 对应 getEulerXYZ 本来想做成可选的，这个后面没有用到了
+  wrist_joint_id: [4, 5, 6]
+
+  # joint direction
+  joint_direction: [1, -1, 1, -1, 1, 1, 1]
+
+  # 左手 link8_T_analytic ik 求解位姿的变化
+  target_pose_link8_T_ee:
+    - [0, 0, 1, 0]
+    - [0, -1, 0, 0]
+    - [1, 0, 0, -0.064]
+    - [0, 0, 0, 1]
+
+  approximate_ik:
+    position_weight: 1.0
+    orientation_weight: 0.2
+
+  # gripper (open rate: 0.0=fully closed, 1.0=fully open)
+  gripper_lower_bound: 0.0
+  gripper_upper_bound: 1.0
+  gripper_name: "Lgripper_Joint"
+
+right_arm:
+  # V1.0
+  l1: 0.340
+  l2: 0.235
+  length_upper: 0.555
+  length_lower: 0.302
+  coupled_joint6_with_joint7: false
+  elbow_direction: 1
+  num_joints: 7
+  joint_names: ["Rarm1_Joint", "Rarm2_Joint", "Rarm3_Joint", "Rarm4_Joint", "Rarm5_Joint", "Rarm6_Joint", "Rarm7_Joint"]
+
+  # V1.0， 2关节限位到 3度了，1,2耦合限位
+  #joint_lower_bound: [-135, -120, -150, -125, -150, -45, -90]
+  #joint_upper_bound: [ 135,  3, 150, 0, 150, 45, 90]
+  # 限位单位为度；J4 物理关节区间 [-122, 8] deg，约 [-2.12930, 0.13963] rad。
+  joint_lower_bound: [-132, -117, -147, -122, -147, -42, -87]
+  joint_upper_bound: [ 132,  3, 147, 8, 147, 42, 87]
+
+
+  # shoulder
+  shoulder_sequence: [2, 1, 0] # 对应 getEulerZYX 本来想做成可选的，这个后面没有用到了
+  shoulder_joint_id: [0, 1, 2]
+  # elbow
+  elbow_joint_id: 3
+  # wrist
+  wrist_sequence: [0, 1, 2] # 对应 getEulerXYZ 本来想做成可选的，这个后面没有用到了
+  wrist_joint_id: [4, 5, 6]
+
+  # joint direction
+  joint_direction: [1, 1, 1, -1, 1, -1, -1]
+
+  # 右手 link8_T_analytic_IK
+  target_pose_link8_T_ee:
+    - [0, 0, -1, 0]
+    - [0, 1, 0, 0]
+    - [1, 0, 0, -0.064]
+    - [0, 0, 0, 1]
+
+  approximate_ik:
+    position_weight: 1.0
+    orientation_weight: 0.2
+
+  # gripper (open rate: 0.0=fully closed, 1.0=fully open)
+  gripper_lower_bound: 0.0
+  gripper_upper_bound: 1.0
+  gripper_name: "Rgripper_Joint"
+
+self_collision_check:
+  # 普通/auto 解析 IK 复用下方 WBC links 中的固定底盘球，不复制几何参数。
+  chassis_spheres_link: base_link
+  body_capsule:
+    radius: 0.07
+
+  arm_capsule:
+    radius: 0.05
+
+  # 用户可视化调整的末端简化包络，单位 m；端点是球心，不是外表面。
+  # 同侧手臂豁免；不依赖夹爪开合反馈，不改变 WBC 球组。
+  gripper_capsules:
+    left:
+      p1: [0.0, 0.0, 0.01]
+      p2: [0.0, 0.0, 0.20]
+      radius: 0.025
+    right:
+      p1: [0.0, 0.0, 0.01]
+      p2: [0.0, 0.0, 0.20]
+      radius: 0.025
+
+# ── 解析求解参数（Analytic/Skeleton 共用，非链路选择开关） ──
+solver_params:
+  # Analytic IK solver parameters.
+  #
+  # Units:
+  # - theta parameters are in radians.
+  # - joint distance and approximate error thresholds are in radians or weighted
+  #   radians according to their use in the solver.
+
+  solver_params:
+    # Left arm theta lower clamp after each solve.
+    # The online target-pose solver keeps the next left theta seed inside this
+    # recommended range to avoid drifting into mirrored or uncomfortable arm
+    # shape branches. Default: 0.0 rad.
+    recommended_left_theta_min: -0.1
+
+    # Left arm theta upper clamp after each solve.
+    # Default is pi/2, keeping the left arm in the preferred local branch.
+    recommended_left_theta_max: 1.57079632679
+
+    # Right arm theta lower clamp after each solve.
+    # Default is pi/2, symmetric with the left arm preferred branch.
+    recommended_right_theta_min: 1.47
+
+    # Right arm theta upper clamp after each solve.
+    # Default is pi, keeping the right arm in the preferred local branch.
+    recommended_right_theta_max: 3.14159265359
+
+    # 全部腰部模式：每个新目标相对上一发布指令的逐关节最大差值(rad)。
+    # 限位/步长内优化真实末端误差；被动 held arm 仍要求联合解析精确。
+    # 必须显式配置有限的 (0, pi] 值；缺省/0/非法值启动报错。不是速度/加速度限幅。
+    arm_continuity_max_joint_step: 0.1
+
+    # Compare tracking error only within this tolerance of the global minimum
+    # weighted joint distance. The tolerance applies to sqrt(weighted sum dq^2),
+    # not squared distance or the per-joint continuity limit.
+    joint_distance_tie_break_epsilon: 0.03
+
+    # Weight applied to shoulder joints in the candidate joint-distance metric.
+    # Shoulder joints are indices 0, 1, 2: Rarm/Larm1, Rarm/Larm2, Rarm/Larm3.
+    # Increasing this value makes branch selection prefer smaller shoulder
+    # changes, which improves shoulder smoothness but can move residual motion
+    # to elbow/wrist joints.
+    shoulder_joint_weight: 8.0
+
+    # 操作员被动控制腰的求解参数。是否运行由 waist_control_mode 决定；
+    # 哪些关节参与采样由 general_config.waist*_enabled 决定。
+    waist_ik:
+      sample_range_waist1: 0.001
+      sample_step_waist1: 0.0005
+      sample_range_waist2: 0.04
+      sample_step_waist2: 0.005
+      sample_range_waist3: 0.04
+      sample_step_waist3: 0.005
+      max_samples_per_cycle: 6
+
+      # 精确候选按腰臂联合运动评分；主动回零逐轴趋向吸引目标。不限制速度/加速度。
+      # 全部几何不可达时，允许比最佳伸展欠缺多 0.5 mm，但仍须改善当前中心。
+      reach_deficit_equivalence: 0.0005
+      zero_return_confirm_frames: 3  # 与时间确认同时满足；恢复可达不等待
+      zero_return_confirm_sec: 0.30
+      # 额外回零许可：任一操作手回收，或全部求解手臂通过参考零腰位球壳检查。
+      # 关闭时保持旧行为；开启也不绕过原确认/平滑/安全条件，不限制非精确恢复。
+      return_gate:
+        enabled: true
+        retract_window_frames: 50
+        retract_noise_tolerance_m: 0.0005
+        retract_min_distance_m: 0.100
+        retract_max_wait_frames: 500
+      # 联合候选评分的软权重，不是关节速度/加速度限幅。
+      smooth_mean_weight: 0.25
+      smooth_delta_weight: 0.5
+      smooth_return_reward: 1.5
+      smooth_return_hysteresis: 0.05
+      smooth_refine_samples: 3  # 与粗搜索共用 max_samples_per_cycle，不能叠加预算
+      direction_history_timeout_sec: 0.20  # 目标中断失效时间，普通零位移帧保留方向
+      # movementCost 用于粗搜索及代价平局；joint_smooth_return 最终比较腰臂联合指令。
+      motion_weight_waist1: 1600.0  # 0.5 mm 与 0.02 rad 各走一步时 cost 相同
+      motion_weight_waist2: 1.0
+      motion_weight_waist3: 1.0
+      # zeroCost = sqrt(1600*(height-target1)² + (pitch-target2)² + (yaw-target3)²)。
+      # target1/2/3 为当前 general/auto 配置的 attraction_target_waist1/2/3 除以 direction 后的运动学目标。
+      zero_weight_waist1: 1600.0   # 软吸引到配置目标，可达性优先；0 可关闭高度吸引
+      zero_weight_waist2: 1.0
+      zero_weight_waist3: 1.0
+      zero_tolerance: 0.01         # 进入该零位代价后停止继续采样
+      zero_improve_epsilon: 0.015  # 回零候选相对当前中心必须改善的门槛
+
+
+    # Human2Robot offline search. The arm shape angles and world-frame hand
+    # targets stay fixed; only planar chassis and lift-waist state are sampled.
+    chassis_waist_ik:
+      base_x_range_m: 0.15
+      base_x_step_m: 0.05
+      base_y_range_m: 0.10
+      base_y_step_m: 0.05
+      base_yaw_range_rad: 0.174532925
+      base_yaw_step_rad: 0.087266463
+      waist_height_range_m: 0.04
+      waist_height_step_m: 0.02
+      # Human2Robot pitch search is centered on each frame's input waistPitch.
+      # 0.523598776 rad = 30 deg, so candidates cover input +/- 30 deg before
+      # intersecting with the physical waist limits above.
+      waist_pitch_range_rad: 0.523598776
+      waist_pitch_step_rad: 0.087266463
+      waist_yaw_range_rad: 0.174532925
+      waist_yaw_step_rad: 0.087266463
+      max_geometry_candidates: 100000
+      max_ik_candidates: 64
+      base_translation_weight: 1.0
+      base_yaw_weight: 0.2
+      waist_height_weight: 1.0
+      waist_pitch_weight: 0.2
+      waist_yaw_weight: 0.2
+      # After per-frame candidate selection, advance from the last committed
+      # body state in 10% steps and keep the earliest state in the same solve tier.
+      temporal_smoothing_alpha: 0.10
+
+velocity_control:
+  Control:
+    # whole body
+    velCtrl_qpos_kp: 3.0
+    velCtrl_qpos_kd: 0.1
+
+    # base position
+    velCtrl_pos_kp: 1.0
+    velCtrl_pos_kd: 0.3
+
+    # base yaw
+    velCtrl_yaw_kp: 1.0
+    velCtrl_yaw_kd: 0.3
+
+    # ierror 累积误差
+    error_bound: [0.1, 0.1,  0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1,  0.3, 0.3, 0.3, 0.3, 0.1, 0.1, 0.1, 0, 0, 0]
+
+    max_accumulate_error: [1, 1,  1, 1, 1, 1, 1, 1, 1,  3, 1, 3, 3, 1, 1, 1,  0, 0, 0]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# whole-body (WBC) chain  [V1.1]
+#
+# 由 pipelines.<入口>.solvers 中的 jacobian_wbc 选择。
+# [jacobian_wbc] 仅运行 WBC；[analytic_ik, jacobian_wbc] 显式并行两条链路。
+# WBC 发布 /mpc_trajectory 及诊断；不会关闭并行解析链路的输出。
+#
+# 下面六个顶层键由 vendored 的 embodied_robot_model 直接从文件根读取，
+# 因此必须留在顶层、不能缩进到 whole_body 之内。
+# ═══════════════════════════════════════════════════════════════════════════
+# WBC: stable internal names; structural bindings accept pure URDF joint renames.
+activeJoints:
+- urdfName: Waist1_Joint
+  urdfParentLink: base_link
+  urdfChildLink: waist01_link
+  urdfJointType: prismatic
+  bodyStateName: Waist1_Joint
+- urdfName: Waist2_Joint
+  urdfParentLink: waist01_link
+  urdfChildLink: waist02_link
+  urdfJointType: revolute
+  bodyStateName: Waist2_Joint
+- urdfName: Waist3_Joint
+  urdfParentLink: waist02_link
+  urdfChildLink: waist03_link
+  urdfJointType: revolute
+  bodyStateName: Waist3_Joint
+- urdfName: Larm1_Joint
+  urdfParentLink: Larm_base_link
+  urdfChildLink: Larm1_Link
+  urdfJointType: revolute
+  bodyStateName: Larm1_Joint
+- urdfName: Larm2_Joint
+  urdfParentLink: Larm1_Link
+  urdfChildLink: Larm2_Link
+  urdfJointType: revolute
+  bodyStateName: Larm2_Joint
+- urdfName: Larm3_Joint
+  urdfParentLink: Larm2_Link
+  urdfChildLink: Larm3_Link
+  urdfJointType: revolute
+  bodyStateName: Larm3_Joint
+- urdfName: Larm4_Joint
+  urdfParentLink: Larm3_Link
+  urdfChildLink: Larm4_Link
+  urdfJointType: revolute
+  bodyStateName: Larm4_Joint
+- urdfName: Larm5_Joint
+  urdfParentLink: Larm4_Link
+  urdfChildLink: Larm5_Link
+  urdfJointType: revolute
+  bodyStateName: Larm5_Joint
+- urdfName: Larm6_Joint
+  urdfParentLink: Larm5_Link
+  urdfChildLink: Larm6_Link
+  urdfJointType: revolute
+  bodyStateName: Larm6_Joint
+- urdfName: Larm7_Joint
+  urdfParentLink: Larm6_Link
+  urdfChildLink: Larm7_Link
+  urdfJointType: revolute
+  bodyStateName: Larm7_Joint
+- urdfName: Rarm1_Joint
+  urdfParentLink: Rarm_base_link
+  urdfChildLink: Rarm1_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm1_Joint
+- urdfName: Rarm2_Joint
+  urdfParentLink: Rarm1_Link
+  urdfChildLink: Rarm2_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm2_Joint
+- urdfName: Rarm3_Joint
+  urdfParentLink: Rarm2_Link
+  urdfChildLink: Rarm3_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm3_Joint
+- urdfName: Rarm4_Joint
+  urdfParentLink: Rarm3_Link
+  urdfChildLink: Rarm4_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm4_Joint
+- urdfName: Rarm5_Joint
+  urdfParentLink: Rarm4_Link
+  urdfChildLink: Rarm5_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm5_Joint
+- urdfName: Rarm6_Joint
+  urdfParentLink: Rarm5_Link
+  urdfChildLink: Rarm6_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm6_Joint
+- urdfName: Rarm7_Joint
+  urdfParentLink: Rarm6_Link
+  urdfChildLink: Rarm7_Link
+  urdfJointType: revolute
+  bodyStateName: Rarm7_Joint
+
+command_limits:
+  max_base_linear_velocity_mps: 1.0
+  max_base_angular_velocity_radps: 1.0
+
+jointLimits:
+- jointName: Waist1_Joint
+  lower: 0.0
+  upper: 0.3
+  maxVelocityRadps: 0.1
+- jointName: Waist2_Joint
+  lower: -1.5708
+  upper: 0.0
+  maxVelocityRadps: 0.8
+- jointName: Waist3_Joint
+  lower: -1
+  upper: 1
+  maxVelocityRadps: 0.8
+- jointName: Larm1_Joint
+  lower: -2.3562
+  upper: 2.3562
+  maxVelocityRadps: 3.0
+- jointName: Larm2_Joint
+  lower: -0.2618
+  upper: 2.0944
+  maxVelocityRadps: 3.0
+- jointName: Larm3_Joint
+  lower: -2.618
+  upper: 2.618
+  maxVelocityRadps: 3.0
+- jointName: Larm4_Joint
+  lower: -2.12930
+  upper: 0.13963
+  maxVelocityRadps: 3.0
+- jointName: Larm5_Joint
+  lower: -2.618
+  upper: 2.618
+  maxVelocityRadps: 3.0
+- jointName: Larm6_Joint
+  lower: -0.7854
+  upper: 0.7854
+  maxVelocityRadps: 3.0
+- jointName: Larm7_Joint
+  lower: -1.5708
+  upper: 1.5708
+  maxVelocityRadps: 3.0
+- jointName: Rarm1_Joint
+  lower: -2.3562
+  upper: 2.3562
+  maxVelocityRadps: 3.0
+- jointName: Rarm2_Joint
+  lower: -2.0944
+  upper: 0.2618
+  maxVelocityRadps: 3.0
+- jointName: Rarm3_Joint
+  lower: -2.618
+  upper: 2.618
+  maxVelocityRadps: 3.0
+- jointName: Rarm4_Joint
+  lower: -2.12930
+  upper: 0.13963
+  maxVelocityRadps: 3.0
+- jointName: Rarm5_Joint
+  lower: -2.618
+  upper: 2.618
+  maxVelocityRadps: 3.0
+- jointName: Rarm6_Joint
+  lower: -0.7854
+  upper: 0.7854
+  maxVelocityRadps: 3.0
+- jointName: Rarm7_Joint
+  lower: -1.5708
+  upper: 1.5708
+  maxVelocityRadps: 3.0
+
+links:
+- linkName: Larm1_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 1.1284659669084315e-08
+    - -3.831574555492195e-09
+    - 0.09075444937253227
+    radius: 0.053000000000000005
+- linkName: Larm2_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 4.698119534111941e-09
+    - 2.9094255534154624e-09
+    - -0.04057773947990989
+    radius: 0.059000000000000004
+  - center:
+    - 1.5901736581349732e-08
+    - -0.06934114557940996
+    - -0.040577742773146394
+    radius: 0.061
+- linkName: Larm3_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -7.431713936991474e-10
+    - 8.974143426175029e-11
+    - 0.0023830831054020398
+    radius: 0.06
+  - center:
+    - -7.825904039004282e-09
+    - 2.950412011459984e-10
+    - 0.06229683012604606
+    radius: 0.06
+  - center:
+    - -2.5602496225105854e-08
+    - 4.815896971842966e-10
+    - 0.20860442521983005
+    radius: 0.06
+  - center:
+    - -1.515425444896669e-08
+    - 5.257963789863711e-10
+    - 0.12148337067800763
+    radius: 0.06
+- linkName: Larm4_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.1959509604389077e-08
+    - -0.0019144040594197037
+    - -0.037549274652426
+    radius: 0.067
+  - center:
+    - -4.7454578632733e-09
+    - -0.06605720866324345
+    - -0.037549269947495856
+    radius: 0.05500000000000001
+- linkName: Larm5_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.7896593214290143e-09
+    - -1.2199336479658213e-10
+    - -0.0017814487223117915
+    radius: 0.05999999999999999
+  - center:
+    - -4.793099893632641e-09
+    - -2.2966479355185632e-10
+    - 0.04412947596126824
+    radius: 0.05499999999999999
+  - center:
+    - -1.161992354906735e-08
+    - 6.018122939504228e-11
+    - 0.09632457794955447
+    radius: 0.049999999999999996
+- linkName: Larm6_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 0.0006671358732319397
+    - -0.0014461235575044466
+    - 0.005501757791695278
+    radius: 0.045000000000000005
+- linkName: Larm7_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.2871538257647515e-09
+    - -0.01699855934514389
+    - -7.740874353092855e-10
+    radius: 0.049999999999999996
+- linkName: Rarm4_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.1959509604389077e-08
+    - -0.0019144040594197037
+    - -0.037549274652426
+    radius: 0.067
+  - center:
+    - -4.7454578632733e-09
+    - -0.06605720866324345
+    - -0.037549269947495856
+    radius: 0.05500000000000001
+- linkName: Rarm5_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.7896593214290143e-09
+    - -1.2199336479658213e-10
+    - -0.0017814487223117915
+    radius: 0.05999999999999999
+  - center:
+    - -4.793099893632641e-09
+    - -2.2966479355185632e-10
+    - 0.04412947596126824
+    radius: 0.05499999999999999
+  - center:
+    - -1.161992354906735e-08
+    - 6.018122939504228e-11
+    - 0.09632457794955447
+    radius: 0.049999999999999996
+- linkName: Rarm6_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 0.0006671358732319397
+    - -0.0014461235575044466
+    - 0.005501757791695278
+    radius: 0.045000000000000005
+- linkName: Rarm7_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 0.01699855934514389
+    - -1.2871538257647515e-09
+    - -7.740874353092855e-10
+    radius: 0.049999999999999996
+- linkName: base_link
+  isEndEffector: false
+  collisionSpheres:
+  # 底盘周缘十一球相对原始模型沿 base_link -X 后移 0.05 m。
+  - center:
+    - -0.26341730654239655
+    - 0.09349137544631958
+    - -0.33556222915649414
+    radius: 0.085
+  - center:
+    - -0.26341729164123535
+    - -0.016506068408489227
+    - -0.33556222915649414
+    radius: 0.085
+  - center:
+    - -0.26341727674007416
+    - -0.11999999731779099
+    - -0.33556222915649414
+    radius: 0.085
+  - center:
+    - -0.15506150871515274
+    - -0.1621801257133484
+    - -0.33556222915649414
+    radius: 0.09000000000000001
+  - center:
+    - -0.15506154596805573
+    - 0.1505359709262848
+    - -0.33556222915649414
+    radius: 0.09000000000000001
+  - center:
+    - -0.01791213005781174
+    - -0.1621801257133484
+    - -0.33556222915649414
+    radius: 0.09000000000000001
+  - center:
+    - -0.01791216731071472
+    - 0.14163851737976074
+    - -0.33556222915649414
+    radius: 0.09000000000000001
+  - center:
+    - 0.1309893697500229
+    - -0.11999999731779099
+    - -0.33556222915649414
+    radius: 0.085
+  - center:
+    - 0.13423967063426971
+    - -0.03999999910593033
+    - -0.33990007638931274
+    radius: 0.085
+  - center:
+    - 0.13778713047504425
+    - 0.03999999910593033
+    - -0.33933794498443604
+    radius: 0.085
+  - center:
+    - 0.1349469095468521
+    - 0.11999999731779099
+    - -0.34279072284698486
+    radius: 0.085
+  # 固定立柱四球保持原位。
+  - center:
+    - 9.313225746154785e-10
+    - 0
+    - -0.0063517093658447266
+    radius: 0.045000000000000005
+  - center:
+    - 1.909211277961731e-08
+    - 0
+    - -0.16021022200584412
+    radius: 0.045000000000000005
+  - center:
+    - 5.587935447692871e-09
+    - 0
+    - -0.04724838584661484
+    radius: 0.045000000000000005
+  - center:
+    - 1.30385160446167e-08
+    - 0
+    - -0.10698045790195465
+    radius: 0.045000000000000005
+- linkName: waist03_link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -0.001517867559369103
+    - -0.019999999565730144
+    - 3.9797656812622015e-10
+    radius: 0.1
+  - center:
+    - 0.06265678266019437
+    - -0.02000000154417082
+    - 0.11130166776515837
+    radius: 0.1
+  - center:
+    - -0.05746082207394148
+    - -0.020000003637111567
+    - 0.11130166939750953
+    radius: 0.1
+  - center:
+    - 0.05823410566372459
+    - -0.020000005098542613
+    - 0.23166874908425486
+    radius: 0.1
+  - center:
+    - -0.05045648400413121
+    - -0.020000008187077485
+    - 0.2316687459957426
+    radius: 0.1
+  - center:
+    - 0.047784867914333576
+    - -0.02000000359444886
+    - 0.29464946912508366
+    radius: 0.098
+  - center:
+    - -0.044911560385938486
+    - -0.02000000582822572
+    - 0.2946494519902167
+    radius: 0.098
+- linkName: Rarm3_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -7.431713936991474e-10
+    - 8.974143426175029e-11
+    - 0.0023830831054020398
+    radius: 0.06
+  - center:
+    - -7.825904039004282e-09
+    - 2.950412011459984e-10
+    - 0.06229683012604606
+    radius: 0.06
+  - center:
+    - -2.5602496225105854e-08
+    - 4.815896971842966e-10
+    - 0.20860442521983005
+    radius: 0.06
+  - center:
+    - -1.515425444896669e-08
+    - 5.257963789863711e-10
+    - 0.12148337067800763
+    radius: 0.06
+- linkName: Rarm1_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - -1.1284659669084315e-08
+    - 3.831574555492195e-09
+    - 0.09075444937253227
+    radius: 0.053000000000000005
+- linkName: Rarm2_Link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 4.698119534111941e-09
+    - 2.9094255534154624e-09
+    - -0.04057773947990989
+    radius: 0.059000000000000004
+  - center:
+    - 1.5901736581349732e-08
+    - -0.06934114557940996
+    - -0.040577742773146394
+    radius: 0.061
+- linkName: waist02_link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 8.064670603663792e-09
+    - -0.004009784739146023
+    - -0.06197154877446189
+    radius: 0.07500000000000001
+- linkName: waist01_link
+  isEndEffector: false
+  collisionSpheres:
+  - center:
+    - 0
+    - 0
+    - 0
+    radius: 0.07
+  - center:
+    - 2.607703208905748e-08
+    - -9.578628735790691e-14
+    - -0.2148929834365845
+    radius: 0.07
+  - center:
+    - 1.2572854757224143e-08
+    - -4.618267426184797e-14
+    - -0.10540424287319186
+    radius: 0.07
+
+
+reference_state:
+  enabled: true
+  jointPositions:
+  - jointName: Waist1_Joint
+    position: 0.15
+    followReference: false
+  - jointName: Waist2_Joint
+    position: 0.0
+  - jointName: Waist3_Joint
+    position: 0.0
+  - jointName: Larm1_Joint
+    position: -0.7
+  - jointName: Larm2_Joint
+    position: 0.2
+  - jointName: Larm3_Joint
+    position: 0.0
+  - jointName: Larm4_Joint
+    position: -1.0
+  - jointName: Larm5_Joint
+    position: 0.0
+  - jointName: Larm6_Joint
+    position: 0.0
+  - jointName: Larm7_Joint
+    position: 0.0
+  - jointName: Rarm1_Joint
+    position: 0.7
+  - jointName: Rarm2_Joint
+    position: -0.2
+  - jointName: Rarm3_Joint
+    position: 0.0
+  - jointName: Rarm4_Joint
+    position: -1.0
+  - jointName: Rarm5_Joint
+    position: 0.0
+  - jointName: Rarm6_Joint
+    position: 0.0
+  - jointName: Rarm7_Joint
+    position: 0.0
+
+selfCollision:
+  ignoreParentChildLinks: true
+  disabledLinkPairs:
+  - - Larm5_Link
+    - Larm7_Link
+  - - Larm3_Link
+    - Larm5_Link
+  - - Rarm5_Link
+    - Rarm7_Link
+  - - Rarm3_Link
+    - Rarm5_Link
+  - - base_link
+    - waist03_link
+  - - base_link
+    - waist02_link
+  - - waist01_link
+    - waist03_link
+  - - waist03_link
+    - Larm2_Link
+  - - waist03_link
+    - Rarm2_Link
+
+# ── Jacobian WBC 链路：输入、求解、后处理与输出 ──
+whole_body:
+  node_name: whole_body_ik_deploy_node  # 独立名称，避免与并行解析节点重名
+  deploy_config:
+    urdf_path: /robot/config/robot_description.urdf
+    end_effector_links:
+      left: Larm7_Link
+      right: Rarm7_Link
+    frames:
+      map: map
+      base: base_link
+
+    # ========== 全局参数（物理/输出，三组共用）==========
+    ik_options:
+      # Published point spacing/integration dt; 0 follows time_step. Timer/filter dt stay unchanged.
+      publish_period_s: 0.0
+      time_step: 0.02
+      publish_velocity: true
+      publish_iteration_inputs: true
+      use_rm_ctrn_base_joints: true    # replace base_x/y/yaw with rm_ctrn_cmd_vel_x/y/yaw
+      cmd_vel_deadzone: 0.01
+      # 底盘 yaw 参考：为 true 时 reference 任务驱动 base_yaw，使底盘从自身位置(B)
+      # 转向双手中点(A)。参考 yaw = atan2(A.y-B.y, A.x-B.x)。
+      # 仅一只手有效、或中点到 B 距离 < 0.05m 时，该周期不产生 yaw 参考。
+      chassis_yaw_follow_hand_midpoint: false
+      # 实时 reference 输入（默认关闭）：/reference_state 使用 JointState 的 name/position。
+      # 普通 name 是 URDF 关节名；保留 base_x/base_y/base_yaw 表示 map 坐标系的
+      # 底盘 X/Y/yaw（弧度）。有任一底盘字段时 frame_id 必须为 map。每条消息只覆盖
+      # 携带字段；超过 timeout 未更新时整体回退到本 YAML reference_state，不影响
+      # target_pose 跟踪，也不发送 hold。动态 yaw 开启时优先于双手中点 yaw。
+      realtime_reference_enable: false
+      realtime_reference_stale_timeout_s: 0.5
+      realtime_reference_overrides_yaw: true
+      realtime_reference_max_xy_jump_m: 0.0  # 0 = 不检查相邻消息的 XY 跳变
+      realtime_reference_require_map_frame: true
+      # target_pose 流看门狗：最新输入源超过该秒数没有新消息（源挂了/bag 结束/
+      # 发布暂停）即判定为断流，本周期直接跳过求解，并在"刚进入断流"的那一帧
+      # 发一帧全零速度的保持指令，之后静默；消息恢复时重置 lazy_base 滤波器状态，
+      # 避免把断流前累积的需求在恢复第一帧一次性释放。
+      # <= 0 表示关闭该看门狗。
+      target_stale_timeout_s: 3.0
+      # 懒惰底盘：对 IK 输出的底盘位姿做「位姿级死区 + 二阶临界阻尼低通」。
+      # 迭代循环变为交替解算：奇数次带底盘（产生并累积新的底盘需求），
+      # 偶数次钉住底盘只解上半身（让机械臂吸收死区挡下的位移）。
+      # 每个 50Hz 周期从实测底盘位姿重置滤波器，因此没有跨周期状态。
+      # 有效速度阈值 ≈ delta_xy_m / (首发布点前的累积步数 × time_step)。
+      # refinement_iterations=30 + publish_last_m_points=10 时首发布点是第 21 次
+      # 迭代，其前有 11 个累积步 => 阈值 ≈ delta_xy_m / 0.22。
+      # 实测 scale=0.5 时底盘需求量级约 0.06 m/s，0.05 的死区会把底盘基本挡住。
+      lazy_base:
+        enable: true               # 先接入不打开；改 true 前请在仿真里确认
+        # true  = 逐迭代交替全身/固定底盘解算（当前方案）
+        # false = 全程带底盘，只把底盘积分换成滤波器 —— 用于隔离
+        #         "收敛变化来自死区" 还是 "来自交替"
+        alternate: false
+        # 两个阈值构成滞回带：误差越过 enter 才启动，缩回 delta 才停止。
+        # 带宽为 0（enter == delta）等价于关闭滞回。底盘需求方向会来回翻，
+        # 没有这条带子会在边界上每拍抖动。
+        # 等效阈值 = 阈值 / (累积步数 × time_step)；当前 alternate=false、
+        # refinement_iterations=30、publish_last_m_points=10 时反馈点前有
+        # 21 个累积步 => 除以 0.42。
+        delta_xy_m: 0.01            # 停止阈值（滞回带下沿）
+        delta_theta_rad: 0.1
+        xy_enter_m: 0.04             # 启动阈值（滞回带上沿），必须 >= 对应 delta
+        yaw_enter_rad: 0.3
+        damping_ratio: 1.0          # 1.0 = 临界阻尼
+        # 4.0 时响应快但对目标噪声敏感：persist_across_ticks 打开后，需求不再每
+        # tick 清零，弹簧越快越容易连累积的小噪声一起追，导致底盘绕路、跟踪误差
+        # 变大。降到 1.2 是仿真调参找到的值：稳态末端误差比 4.0Hz 及"不开
+        # persist_across_ticks"均更低（同一条 bag 上验证）。
+        natural_freq_hz: 1.2
+        max_gap_m: 0.1              # q_d 相对 q_b 的牵引绳，只约束平移
+        max_input_vel_mps: 3.0
+        max_output_vel_mps: 1.0
+        # 跨真实控制周期持久化：为 true 时不再每 tick 用 InitFrom 清零 q_d/速度/
+        # TRACKING-BRAKING 状态，而是恢复上个 tick 第一次内部迭代后的快照，让持续
+        # 的小需求能按真实时间累积（而不是只能在单个 tick 的 30 次假想迭代内攒）。
+        # 消除了"每 22ms 归零重来"的锯齿，必须配合 drift_correction_gain 使用，
+        # 否则 q_b（同时是 WBC 自己算雅可比/误差用的底盘位姿）会脱离测量值漂移，
+        # 引发正反馈跑飞（仿真实测：末端误差放大 35~46 倍，底盘净位移冲到 14 米）。
+        # 已打开，配合 natural_freq_hz=1.2、drift_correction_gain=1.0：
+        # 仿真里排除冷启动后，末端误差 mean/p95/max 六项指标全面优于关闭状态。
+        # ⚠️ 仅在单条 bag（grasp_bottle_10_vmax3_00）上验证过，尚未跨其余任务/bag
+        # 交叉验证；上机前建议先用更多 bag 复核，或先在仿真里跑一遍目标任务。
+        persist_across_ticks: true
+        # q_b（滤波输出位姿）向测量位姿的每 tick 修正增益，0~1，仅在
+        # persist_across_ticks=true 时生效。1.0 = 每 tick 硬对齐测量值（等价于
+        # InitFrom 对 q_b 的效果，但不清空 q_d/速度/状态）——这是唯一验证过安全
+        # 的取值；仿真测过 0.05 会跑飞，务必保持 >= 1.0 附近，除非重新验证。
+        drift_correction_gain: 1.0
+      # 显式底盘目标位姿：/baselink_target_pose（geometry_msgs/PoseArray，恰好 1 个
+      # pose，map 系或 base_link 系均可，base_link 系会自动经 TF 转 map）。开启后：
+      # - 双臂求解在整个 tick 内始终固定底盘（enable_chassis=false），不再像原来
+      #   那样由双臂任务的解算结果驱动底盘；
+      # - lazy_base 的 q_d（期望位姿）不再由底盘速度累积（Update），而是直接绝对
+      #   赋值为该话题的最新值（UpdateTarget）；单次 /target_pose 求解（本 tick 的
+      #   30 次迭代内）该目标保持不变——在求解前一次性锁存，和 target_pose 的
+      #   targets_snapshot 是同一模式。
+      # 断流（超过 stale_timeout_s 没收到新消息，或从未收到过）时自动回退到原有的
+      # 双臂驱动底盘路径，等价于该功能完全关闭；因此打开这个开关本身不会影响任何
+      # 尚未接入 /baselink_target_pose 发布者的部署。
+      # 必须 lazy_base.enable=true 才能打开（本功能替换的是 lazy_base 的输入源，
+      # 没有 lazy_base 就没有滤波器可喂）。
+      baselink_target_pose:
+        enable: false
+        topic: /baselink_target_pose
+        stale_timeout_s: 1.0
+      enable_trajectory_smoothing: true
+      smoothing_max_iterations: 100
+
+      # Environment collision avoidance (global, shared by all input sources)
+      cloud_topic: ""                 # Dynamic point cloud topic; empty = disable (no real-time updates)
+      static_pcd_path: "/home/mq/Downloads/pi3_selected_50_metric - Cloud.pcd"
+                                      # Static PCD map loaded at startup. Downsampled to ~2934 points @ 0.05m.
+                                      # IMPORTANT: PCD must be in map frame. Current file is at x~3m (front wall).
+      esdf_voxel_resolution: 0.05     # ESDF voxel size (m); 0.05m gives 2934 points, ~10ms query overhead/solve
+      acceleration_limits:
+        base_x: 0.5
+        base_y: 0.5
+        base_yaw: 0.8
+        Waist1: 0.1
+        Waist2: 0.8
+        Waist3: 0.5
+        Larm1: 2.0
+        Larm2: 2.0
+        Larm3: 2.0
+        Larm4: 2.0
+        Larm5: 2.0
+        Larm6: 2.0
+        Larm7: 2.0
+        Rarm1: 2.0
+        Rarm2: 2.0
+        Rarm3: 2.0
+        Rarm4: 2.0
+        Rarm5: 2.0
+        Rarm6: 2.0
+        Rarm7: 2.0
+        Lgripper: 2.0
+        Rgripper: 2.0
+
+    # ========== 输出 topic（全局唯一）==========
+    topic_names:
+      mpc_trajectory: /mpc_trajectory
+      # 未裁剪的完整迭代轨迹，与 /mpc_trajectory 同格式、同 stamp。
+      # 点数 = 该输入源的 refinement_iterations（default 源 30），不过平滑，
+      # 因此第 i 个点严格对应第 i 次迭代，time_from_start = (i+1) * time_step。
+      # /mpc_trajectory 保持裁剪 + 平滑，两者行为互不影响。
+      full_wbc_mpc_trajectory: /full_wbc_mpc_trajectory
+      body_state: /body_state
+      reference_state: /reference_state
+
+    # ========== 输入源（精简后仅此一路）==========
+    # 原先的 model / auto / default 三路输入已收敛为单路，话题固定为
+    # /model/target_pose + /model/target_gripper。
+    # target_gripper 的类型是 std_msgs/Float64MultiArray [left, right]，与 auto 节点
+    # 在 /model/target_gripper 上使用的类型一致，避免同话题类型冲突。
+    input_source:
+      name: default
+      target_pose_topic: /model/target_pose
+      target_gripper_topic: /model/target_gripper
+      base_x_jacobian_scale: 0.02
+      base_y_jacobian_scale: 0.02
+      base_yaw_jacobian_scale: 0.01
+      # 逐关节 scale（"越小越懒"），键名用 URDF 关节名；未列出的关节默认 1.0。
+      joint_jacobian_scale:
+        Waist1_Joint: 0.001
+        Waist2_Joint: 1.0
+        Waist3_Joint: 1.0
+      safety_distance: 0.01
+      enable_self_collision: true
+      enable_environment_collision: false
+      iteration_step_scale: 1.0
+      velocity_gain: 1.0
+      enable_iterative_refinement: true
+      refinement_iterations: 30
+      max_iteration_time_ms: 1500.0
+      task_weights:
+        collision_avoidance: 1.0
+        tracking: 3.0
+        reference: 1.0
+      keep_unspecified_hand_at_current_pose: false
+      publish_iteration_trajectory: true
+      publish_last_m_points: 12
+      # 0-based chassis-velocity sample; -1 keeps the original velocity window.
+      chassis_vel_start_iter: -1
+      # 目标速度前馈：把 track 任务的瞄准点从「目标现在在哪」改成「目标 lead 秒后
+      # 会在哪」，用于抵消纯比例跟踪环对移动目标必然产生的稳态滞后。纯 P 环里速度
+      # 指令只能由误差产生，所以机器人要以速度 v 运动，误差就必须停在 v/Kp —— 这个
+      # 误差就是滞后本身，加 Kp 只能压小它，前馈则可以直接消掉它。
+      # 标称值 = 1/(tracking_weight × velocity_gain) = 1/(3.0 × 2.0) ≈ 0.17 s，
+      # 未计入「发布后 12 个点」自带的前瞻和限幅节流，所以以实测为准。
+      # 0 = 关闭前馈（此时求解与加此功能前完全一致，便于 A/B）。
+      feedforward_lead_time_s: 0.0
+      # /target_pose 是阶跃式的，直接差分会在每一步给出单帧尖峰，所以先限幅再低通。
+      # 限幅用物理上限；alpha=1.0 表示不过滤。
+      feedforward_max_linear_mps: 1.0
+      feedforward_max_angular_radps: 3.0
+      feedforward_filter_alpha: 0.5
+
+    vehicle_offset:
+      x: -0.04
+      y: 0.0

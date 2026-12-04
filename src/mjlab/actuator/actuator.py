@@ -146,6 +146,12 @@ class ActuatorCmd:
   """Current positions (joint positions, tendon lengths, or site positions)."""
   vel: torch.Tensor
   """Current velocities (joint velocities, tendon velocities, or site velocities)."""
+  reset_env_ids: torch.Tensor | None = None
+  """Environments being initialized after a reset, or None for a physics step.
+
+  Tensors still contain the full batch. Stateful actuators must only backfill
+  these rows, preserving other environments' history and update schedules.
+  """
 
 
 def delay_command(
@@ -153,6 +159,7 @@ def delay_command(
   position_target: torch.Tensor,
   velocity_target: torch.Tensor,
   effort_target: torch.Tensor,
+  env_ids: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
   """Delay the three command-target fields through one shared channel.
 
@@ -167,13 +174,19 @@ def delay_command(
     position_target: Position targets, shape (num_envs, num_targets).
     velocity_target: Velocity targets, shape (num_envs, num_targets).
     effort_target: Feedforward effort targets, shape (num_envs, num_targets).
+    env_ids: Reset environments to backfill without advancing time. None advances
+      the full batch by one physics step.
 
   Returns:
     The delayed (position_target, velocity_target, effort_target) tuple.
   """
   stacked = torch.stack((position_target, velocity_target, effort_target), dim=-1)
-  buffer.append(stacked)
-  delayed = buffer.compute()
+  if env_ids is None:
+    buffer.append(stacked)
+    delayed = buffer.compute()
+  else:
+    buffer.backfill(stacked, env_ids)
+    delayed = buffer.peek()
   return delayed[..., 0], delayed[..., 1], delayed[..., 2]
 
 
@@ -214,6 +227,7 @@ class Actuator(ABC, Generic[ActuatorCfgT]):
     self._target_ids: torch.Tensor | None = None
     self._ctrl_ids: torch.Tensor | None = None
     self._global_ctrl_ids: torch.Tensor | None = None
+    self._global_actuator_ids: torch.Tensor | None = None
     self._mjs_actuators: list[mujoco.MjsActuator] = []
     self._site_zeros: torch.Tensor | None = None
     self._delay_buffer: DelayBuffer | None = None
@@ -251,6 +265,12 @@ class Actuator(ABC, Generic[ActuatorCfgT]):
     assert self._global_ctrl_ids is not None
     return self._global_ctrl_ids
 
+  @property
+  def global_actuator_ids(self) -> torch.Tensor:
+    """Actuator element IDs (distinct from control addresses for multi-input PID)."""
+    assert self._global_actuator_ids is not None
+    return self._global_actuator_ids
+
   @abstractmethod
   def edit_spec(self, spec: mujoco.MjSpec, target_names: list[str]) -> None:
     """Edit the MjSpec to add actuators.
@@ -283,11 +303,18 @@ class Actuator(ABC, Generic[ActuatorCfgT]):
       data: The mjwarp data arrays.
       device: Device for tensor operations (e.g., "cuda", "cpu").
     """
-    del mj_model, model  # Unused.
+    del model  # Unused.
     self._target_ids = torch.tensor(
       self._target_ids_list, dtype=torch.long, device=device
     )
-    global_ctrl_ids_list = [act.id for act in self._mjs_actuators]
+    self._global_actuator_ids = torch.tensor(
+      [act.id for act in self._mjs_actuators], dtype=torch.long, device=device
+    )
+    global_ctrl_ids_list = [
+      int(mj_model.actuator_ctrladr[act.id]) + channel
+      for act in self._mjs_actuators
+      for channel in range(int(mj_model.actuator_ctrlnum[act.id]))
+    ]
     self._global_ctrl_ids = torch.tensor(
       global_ctrl_ids_list, dtype=torch.long, device=device
     )
@@ -335,6 +362,7 @@ class Actuator(ABC, Generic[ActuatorCfgT]):
       cmd.position_target,
       cmd.velocity_target,
       cmd.effort_target,
+      cmd.reset_env_ids,
     )
     return dataclasses.replace(
       cmd,

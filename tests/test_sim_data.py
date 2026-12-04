@@ -1,6 +1,7 @@
 """Tests for sim data bridge."""
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -43,7 +44,7 @@ def test_torch_array_ops_work(device):
     wp_arr = wp.array([1.0, 2.0], dtype=wp.float32)
   torch_arr = TorchArray(wp_arr)
   assert torch.allclose(torch_arr * 2, torch.tensor([2.0, 4.0], device=device))
-  assert torch.sum(torch_arr).item() == 3.0  # type: ignore
+  assert torch.sum(torch_arr).item() == 3.0  # ty: ignore[invalid-argument-type]
 
 
 def test_torch_array_expands_batched_singleton_world_dim(device):
@@ -98,3 +99,19 @@ def test_bridge_caches_wrappers(mock_data):
   arr1 = bridge.arr
   arr2 = bridge.arr
   assert arr1 is arr2  # Same cached object.
+
+
+def test_rotation_views_follow_quaternion_updates(device):
+  """Native PID MJWarp dropped matrices; derived reads must never become stale."""
+  raw = SimpleNamespace()
+  for name in ("xquat", "xiquat", "geom_xquat", "site_xquat"):
+    setattr(raw, name, wp.array([[[1.0, 0.0, 0.0, 0.0]]], dtype=wp.quat, device=device))
+  bridge = WarpBridge(raw)
+  identity = torch.eye(3, device=device).reshape(1, 1, 3, 3)
+  for name in ("xmat", "ximat", "geom_xmat", "site_xmat"):
+    torch.testing.assert_close(getattr(bridge, name), identity)
+  bridge.site_xquat[:] = torch.tensor([[[0.0, 0.0, 0.0, 1.0]]], device=device)
+  expected = torch.diag(torch.tensor([-1.0, -1.0, 1.0], device=device)).reshape(
+    1, 1, 3, 3
+  )
+  torch.testing.assert_close(bridge.site_xmat, expected)

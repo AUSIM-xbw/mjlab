@@ -1,0 +1,804 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="MZ2603_V1.1">
+  <!-- Collision source: mq02_kinematics br_feature_demo_express f5298f689870375b92326be6eaa4d716895cec11. Standard URDF: each capsule is one cylinder plus two spheres. mjlab merges each named triplet into one native capsule. Lower body is a fixed conservative envelope; see docs/mz2603_collision.md. -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.000755700547862989 -1.53465164924593E-06 -0.307370329572741" rpy="0 0 0" />
+      <mass value="15.4436883027342" />
+      <inertia ixx="0.416367954527085" ixy="-1.35082048584819E-09" ixz="-1.22642231228674E-05" iyy="0.416579531414767" iyz="-9.49794575882619E-10" izz="0.0287665304883901" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+    <collision name="ik_lower_body_cylinder">
+      <origin xyz="0.000369545 0 0.06802531754735" rpy="0 0.0054324092572291 0" />
+      <geometry>
+        <cylinder radius="0.145" length="0.136052642619316" />
+      </geometry>
+    </collision>
+    <collision name="ik_lower_body_cap0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.145" />
+      </geometry>
+    </collision>
+    <collision name="ik_lower_body_cap1">
+      <origin xyz="0.00073909 0 0.1360506350947" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.145" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="waist01_link">
+    <inertial>
+      <origin xyz="0.000570043270597717 -3.20114679208672E-09 0.0343616080574836" rpy="0 0 0" />
+      <mass value="0.568121469878901" />
+      <inertia ixx="0.000664732397247057" ixy="1.0705039504774E-06" ixz="8.72319538877798E-06" iyy="0.000403316830256534" iyz="2.50746189718669E-11" izz="0.000965268750868536" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist01_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Waist1_Joint" type="revolute">
+    <origin xyz="0.00073909 0 0.06345" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="waist01_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.5" upper="0.5" effort="130" velocity="14.661" />
+  </joint>
+  <link name="waist02_link">
+    <inertial>
+      <origin xyz="-1.49315126651839E-08 0.00250029301364035 -1.9858609284773E-08" rpy="0 0 0" />
+      <mass value="0.0162602303516686" />
+      <inertia ixx="2.19740975446711E-06" ixy="-7.56372947231564E-12" ixz="-3.47528356811108E-12" iyy="3.08433665084735E-06" iyz="5.81814991123708E-12" izz="2.19719251496046E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist02_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Waist2_Joint" type="revolute">
+    <origin xyz="0 0 0.0726006350947" rpy="1.5707963267949 0 0" />
+    <parent link="waist01_link" />
+    <child link="waist02_link" />
+    <axis xyz="0 0 -1" />
+    <!-- Structural pitch range; upper 0.55 is a soft state stop in mjlab.
+         Coupled pitch/roll bounds are implemented by the parallel actuator. -->
+    <limit lower="-0.01" upper="0.55" effort="240" velocity="6.28" />
+  </joint>
+  <link name="waist03_link">
+    <inertial>
+      <origin xyz="-0.00134689177683742 0.227617472342118 -0.00887050593134661" rpy="0 0 0" />
+      <mass value="6.53548902990117" />
+      <inertia ixx="0.012417305613718" ixy="3.19210723409687E-06" ixz="-3.04526262192113E-06" iyy="0.0109977568924711" iyz="8.99100291012822E-05" izz="0.0187823674395612" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist03_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+    <collision name="ik_upper_body_cylinder">
+      <origin xyz="0 0.1955044435 0" rpy="-1.5707963267949 0 0" />
+      <geometry>
+        <cylinder radius="0.14" length="0.391008887" />
+      </geometry>
+    </collision>
+    <collision name="ik_upper_body_cap0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.14" />
+      </geometry>
+    </collision>
+    <collision name="ik_upper_body_cap1">
+      <origin xyz="0 0.391008887 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.14" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Waist3_Joint" type="revolute">
+    <origin xyz="0 0.005 0" rpy="0 1.5707963267949 0" />
+    <parent link="waist02_link" />
+    <child link="waist03_link" />
+    <axis xyz="0 0 1" />
+    <!-- Structural roll range, distinct from the two crank motor ranges. -->
+    <limit lower="-0.52" upper="0.52" effort="240" velocity="6.28" />
+  </joint>
+  <link name="head01_link">
+    <inertial>
+      <origin xyz="-8.61154921673324E-06 -0.00129534368864415 0.0347839408691364" rpy="0 0 0" />
+      <mass value="0.319522695432218" />
+      <inertia ixx="0.000100363440992257" ixy="6.40634276628196E-08" ixz="2.32832388709085E-08" iyy="0.000129996593621006" iyz="4.51005993212948E-06" izz="9.66657580426979E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/head01_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Head1_Joint" type="revolute">
+    <origin xyz="0 0.4315 0" rpy="1.5708 -1.5708 3.1416" />
+    <parent link="waist03_link" />
+    <child link="head01_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="12.5" velocity="47.124" />
+  </joint>
+  <link name="head02_link">
+    <inertial>
+      <origin xyz="0.0349891108393991 0.0940651814307613 -0.0224199822560017" rpy="0 0 0" />
+      <mass value="0.188410196391099" />
+      <inertia ixx="7.64509948781496E-05" ixy="-1.12422785342203E-05" ixz="9.12828456411463E-07" iyy="8.82085623502745E-05" iyz="7.97551502900941E-06" izz="8.26631805035157E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/head02_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.611764705882353 0.658823529411765 0.670588235294118 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Head2_Joint" type="revolute">
+    <origin xyz="0 -0.0235 0.037" rpy="1.5708 0 0" />
+    <parent link="head01_link" />
+    <child link="head02_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.87267" upper="0.29671" effort="12.5" velocity="47.124" />
+  </joint>
+  <link name="Rarm01_Link">
+    <inertial>
+      <origin xyz="0.01703698754946548 -0.03509115932000094 0.08030883357350813" rpy="0 0 0" />
+      <mass value="2.353011496377199" />
+      <inertia ixx="0.006751738880451498" ixy="-0.0007474215352160413" ixz="0.0001907202008666151" iyy="0.002610178194373386" iyz="-0.0005822187044631656" izz="0.00751893962440805" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm01_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rarm1_Joint" type="revolute">
+    <origin xyz="-0.12247 0.36564 0" rpy="2.8798 -1.5708 3.1416" />
+    <parent link="waist03_link" />
+    <child link="Rarm01_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="130" velocity="14.661" />
+  </joint>
+  <link name="Rarm02_Link">
+    <inertial>
+      <origin xyz="0.03308770046230685 -0.02299366935371123 -0.02516643852500299" rpy="0 0 0" />
+      <mass value="1.373669028996806" />
+      <inertia ixx="0.0161946662890712" ixy="0.003773980212005193" ixz="2.14486931231913e-05" iyy="0.004077225529575816" iyz="-0.001084497358791989" izz="0.01494359630484947" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm02_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rarm2_Joint" type="revolute">
+    <origin xyz="0.0415 -0.015 0.09805" rpy="1.5708 1.309 1.5708" />
+    <parent link="Rarm01_Link" />
+    <child link="Rarm02_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.0944" upper="0.2618" effort="120" velocity="12.566" />
+  </joint>
+  <link name="Rarm03_Link">
+    <inertial>
+      <origin xyz="0.01083296920537269 -0.03169205554886745 0.1435992160823199" rpy="0 0 0" />
+      <mass value="1.771907235930252" />
+      <inertia ixx="0.03110520543963942" ixy="-0.001206189443232169" ixz="-0.0007259690839425976" iyy="0.03175701575425955" iyz="-0.0003420977087086729" izz="0.002877701780717605" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm03_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rarm3_Joint" type="revolute">
+    <origin xyz="0 -0.1449 -0.0415" rpy="1.5708 0 0" />
+    <parent link="Rarm02_Link" />
+    <child link="Rarm03_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="132" velocity="12.462" />
+  </joint>
+  <link name="Rarm04_Link">
+    <inertial>
+      <origin xyz="0.003103468696416383 -0.02005538991964434 -0.04732615292080038" rpy="0 0 0" />
+      <mass value="0.622691041014977" />
+      <inertia ixx="0.001275055492216013" ixy="0.0006326098042222664" ixz="0.000516221294486611" iyy="0.005050112335434165" iyz="2.236665944915154e-05" izz="0.005707900732713828" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm04_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" />
+      </material>
+    </visual>
+    <collision name="ik_right_forearm_cylinder">
+      <origin xyz="0.13202 0 -0.042" rpy="-0 1.5707963267949 0" />
+      <geometry>
+        <cylinder radius="0.07" length="0.26404" />
+      </geometry>
+    </collision>
+    <collision name="ik_right_forearm_cap0">
+      <origin xyz="0 0 -0.042" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.07" />
+      </geometry>
+    </collision>
+    <collision name="ik_right_forearm_cap1">
+      <origin xyz="0.26404 0 -0.042" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Rarm4_Joint" type="revolute">
+    <origin xyz="-0.042 0 0.1851" rpy="0 -1.5708 0" />
+    <parent link="Rarm03_Link" />
+    <child link="Rarm04_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.17453" upper="2.1817" effort="120" velocity="12.566" />
+  </joint>
+  <link name="Rarm05_Link">
+    <inertial>
+      <origin xyz="-0.008026183495753328 -0.0006301678139698831 0.07809235172259218" rpy="0 0 0" />
+      <mass value="1.18416015398139" />
+      <inertia ixx="0.01805468313020716" ixy="-0.0003677942740288415" ixz="-0.0009911677270272618" iyy="0.01530731148721282" iyz="-0.0003552861892877982" izz="0.003071514764139888" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm05_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rarm5_Joint" type="revolute">
+    <origin xyz="0.12124 0 -0.042" rpy="0 1.5708 0" />
+    <parent link="Rarm04_Link" />
+    <child link="Rarm05_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Rarm06_Link">
+    <inertial>
+      <origin xyz="0.0005382629618475053 0.002737060181343459 -0.0317965694358183" rpy="0 0 0" />
+      <mass value="0.6725225228661833" />
+      <inertia ixx="0.0005719505072079548" ixy="-5.743081042062222e-06" ixz="3.936012034222881e-05" iyy="0.0004375164956106096" iyz="-9.644738605639057e-06" izz="0.0003297614214277994" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm06_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rarm6_Joint" type="revolute">
+    <origin xyz="0 -0.033 0.1428" rpy="1.5708 0 0" />
+    <parent link="Rarm05_Link" />
+    <child link="Rarm06_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.0472" upper="1.0472" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Rarm07_Link">
+    <inertial>
+      <origin xyz="-0.0009349144230897711 -0.02120472465131173 -0.03265842251006259" rpy="0 0 0" />
+      <mass value="0.5779030778442941" />
+      <inertia ixx="0.0004353050386769639" ixy="-7.602101028189647e-06" ixz="1.340265584577738e-05" iyy="0.0001941182794063194" iyz="-3.797268580744387e-07" izz="0.0005288964727494325" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm07_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+    <collision name="ik_right_gripper_cylinder">
+      <origin xyz="0 -0.09 -0.0338" rpy="1.5707963267949 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.18" />
+      </geometry>
+    </collision>
+    <collision name="ik_right_gripper_cap0">
+      <origin xyz="0 0 -0.0338" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+    <collision name="ik_right_gripper_cap1">
+      <origin xyz="0 -0.18 -0.0338" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Rarm7_Joint" type="revolute">
+    <origin xyz="0.0338 0 -0.033" rpy="3.1416 -1.5708 0" />
+    <parent link="Rarm06_Link" />
+    <child link="Rarm07_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Larm01_Link">
+    <inertial>
+      <origin xyz="0.008361371748268003 0.02891074019926864 0.08031267941746413" rpy="0 0 0" />
+      <mass value="2.353011496377198" />
+      <inertia ixx="0.006156362435382524" ixy="0.000239719073259979" ixz="8.373679955097236e-05" iyy="0.002731719334225176" iyz="0.0004896206748186971" izz="0.007045272618801293" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm01_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Larm1_Joint" type="revolute">
+    <origin xyz="0.12247 0.36564 0" rpy="0.2618 -1.5708 3.1416" />
+    <parent link="waist03_link" />
+    <child link="Larm01_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="130" velocity="14.661" />
+  </joint>
+  <link name="Larm02_Link">
+    <inertial>
+      <origin xyz="0.02762581390633474 0.02326852823588053 -0.03162751501132827" rpy="0 0 0" />
+      <mass value="1.373669028996806" />
+      <inertia ixx="0.01450778061442698" ixy="-0.003146193124214725" ixz="-0.0002096399433190843" iyy="0.003623213127813076" iyz="0.0009061611876334439" izz="0.01334554680556284" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm02_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Larm2_Joint" type="revolute">
+    <origin xyz="0.0415 0.015 0.09805" rpy="-1.5708 1.309 -1.5708" />
+    <parent link="Larm01_Link" />
+    <child link="Larm02_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.2618" upper="2.0944" effort="120" velocity="12.566" />
+  </joint>
+  <link name="Larm03_Link">
+    <inertial>
+      <origin xyz="0.003409483821713875 0.03392659917459015 0.1436034511430688" rpy="0 0 0" />
+      <mass value="1.771907235930253" />
+      <inertia ixx="0.03111392627615259" ixy="0.0007016930877983924" ixz="0.0006438514138064962" iyy="0.03206004767581259" iyz="0.001471501401112263" izz="0.003128322884970391" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm03_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.698039215686274 0.698039215686274 0.698039215686274 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Larm3_Joint" type="revolute">
+    <origin xyz="0 0.1449 -0.0415" rpy="-1.5708 0 0" />
+    <parent link="Larm02_Link" />
+    <child link="Larm03_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="132" velocity="12.462" />
+  </joint>
+  <link name="Larm04_Link">
+    <inertial>
+      <origin xyz="0.003104333047708016 0.01969141996101042 -0.0429776827716245" rpy="0 0 0" />
+      <mass value="0.6226910410149772" />
+      <inertia ixx="0.00118894071799587" ixy="-0.0004915810376059101" ixz="0.0002162786779111154" iyy="0.004175585072195478" iyz="1.41127742174183e-05" izz="0.004650217662597392" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm04_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision name="ik_left_forearm_cylinder">
+      <origin xyz="0.13202 0 -0.042" rpy="-0 1.5707963267949 0" />
+      <geometry>
+        <cylinder radius="0.07" length="0.26404" />
+      </geometry>
+    </collision>
+    <collision name="ik_left_forearm_cap0">
+      <origin xyz="0 0 -0.042" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.07" />
+      </geometry>
+    </collision>
+    <collision name="ik_left_forearm_cap1">
+      <origin xyz="0.26404 0 -0.042" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Larm4_Joint" type="revolute">
+    <origin xyz="-0.042 0 0.1851" rpy="0 -1.5708 0" />
+    <parent link="Larm03_Link" />
+    <child link="Larm04_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.1817" upper="0.17453" effort="120" velocity="12.566" />
+  </joint>
+  <link name="Larm05_Link">
+    <inertial>
+      <origin xyz="-0.01002537654780243 -0.001470414267500882 0.07830204309247343" rpy="0 0 0" />
+      <mass value="1.184160153981391" />
+      <inertia ixx="0.01791216727504373" ixy="0.0004169074654424548" ixz="-0.001281128604907066" iyy="0.01535944577126682" iyz="0.0005068694005143428" izz="0.002987243180549774" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm05_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Larm5_Joint" type="revolute">
+    <origin xyz="0.12104 0 -0.042" rpy="0 1.5708 0" />
+    <parent link="Larm04_Link" />
+    <child link="Larm05_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8798" upper="2.8798" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Larm06_Link">
+    <inertial>
+      <origin xyz="0.0007109430323490023 -0.001730523287231878 -0.03225981924970835" rpy="0 0 0" />
+      <mass value="0.6725225228661833" />
+      <inertia ixx="0.0005146573670718522" ixy="1.869083839017901e-05" ixz="2.062308598696749e-05" iyy="0.000389330814846271" iyz="-3.456513411586657e-07" izz="0.0003007620045088363" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm06_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Larm6_Joint" type="revolute">
+    <origin xyz="0 0.033 0.143" rpy="-1.5708 0 0" />
+    <parent link="Larm05_Link" />
+    <child link="Larm06_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.0472" upper="1.0472" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Larm07_Link">
+    <inertial>
+      <origin xyz="-0.0009410205387701608 -0.01989479095767851 -0.03502102149067191" rpy="0 0 0" />
+      <mass value="0.5779030778442941" />
+      <inertia ixx="0.0003725392923393412" ixy="-6.513034232602645e-06" ixz="7.343177511410221e-07" iyy="0.0001668851071735504" iyz="-1.381116147752961e-05" izz="0.0004793585801974585" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm07_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+    <collision name="ik_left_gripper_cylinder">
+      <origin xyz="0 -0.09 -0.0338" rpy="1.5707963267949 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.18" />
+      </geometry>
+    </collision>
+    <collision name="ik_left_gripper_cap0">
+      <origin xyz="0 0 -0.0338" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+    <collision name="ik_left_gripper_cap1">
+      <origin xyz="0 -0.18 -0.0338" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Larm7_Joint" type="revolute">
+    <origin xyz="-0.0338 0 -0.033" rpy="3.1416 -1.5708 3.1416" />
+    <parent link="Larm06_Link" />
+    <child link="Larm07_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="36" velocity="9.3201" />
+  </joint>
+  <link name="Rarm08_link">
+    <inertial>
+      <origin xyz="-0.01074486467919292 0.01717510703985123 0.1272233151392324" rpy="0 0 0" />
+      <mass value="1.189782037320279" />
+      <inertia ixx="0.02703772211792867" ixy="-0.001077866225031815" ixz="0.002434106635664636" iyy="0.01996120899426622" iyz="0.0001182481891219811" izz="0.008494097114926696" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Rarm08_link.STL" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="gripper_material">
+        <color rgba="0.35 0.35 0.38 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Rgripper_Joint" type="fixed">
+    <origin xyz="0 -0.064 -0.034" rpy="0 1.5708 -1.5708" />
+    <parent link="Rarm07_Link" />
+    <child link="Rarm08_link" />
+  </joint>
+  <link name="Rarm09_link" />
+  <joint name="Rarm09_Joint" type="fixed">
+    <origin xyz="0 0 0.15" rpy="0 0 0" />
+    <parent link="Rarm08_link" />
+    <child link="Rarm09_link" />
+  </joint>
+  <link name="Larm08_link">
+    <inertial>
+      <origin xyz="-0.008275705559672199 -0.01737931834055616 0.1199723477684159" rpy="0 0 0" />
+      <mass value="1.189782037320279" />
+      <inertia ixx="0.01889727581881728" ixy="-0.0002849503053998021" ixz="0.001129878399484953" iyy="0.01261883237249901" iyz="0.0004316308339607929" izz="0.007480666169901791" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/Larm08_link_mirrored.STL" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="gripper_material">
+        <color rgba="0.35 0.35 0.38 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="Lgripper_Joint" type="fixed">
+    <origin xyz="0 -0.064 -0.034" rpy="0 -1.5708 1.5708" />
+    <parent link="Larm07_Link" />
+    <child link="Larm08_link" />
+  </joint>
+  <link name="Larm09_link" />
+  <joint name="Larm09_Joint" type="fixed">
+    <origin xyz="0 0 0.15" rpy="0 0 0" />
+    <parent link="Larm08_link" />
+    <child link="Larm09_link" />
+  </joint>
+  <link name="waist_left_crank_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_left_crank_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_left_rod_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_left_rod_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_left_spring_cylinder_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_left_spring_cylinder_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_left_spring_rod_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_left_spring_rod_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_left_rod_swing_link" />
+  <!-- Same geometric angle convention as MJCF tendon_motor_left (+X axis).
+       Velocity and effort match the current simulation motor envelope. -->
+  <joint name="waist_left_crank_joint" type="revolute">
+    <origin xyz="0.081 0.074 0" rpy="0 0 0" />
+    <parent link="waist03_link" />
+    <child link="waist_left_crank_link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-1.02" upper="0.01" effort="120" velocity="18" />
+  </joint>
+  <joint name="waist_left_rod_swing_x_joint" type="continuous">
+    <origin xyz="-0.021 -0.03 0.0519615242270663" rpy="0 0 0" />
+    <parent link="waist_left_crank_link" />
+    <child link="waist_left_rod_swing_link" />
+    <axis xyz="1 0 0" />
+  </joint>
+  <joint name="waist_left_rod_swing_z_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="waist_left_rod_swing_link" />
+    <child link="waist_left_rod_link" />
+    <axis xyz="0 0 1" />
+  </joint>
+  <joint name="waist_left_spring_upper_joint" type="continuous">
+    <origin xyz="0.109 0.2655 0.052" rpy="0 0 0" />
+    <parent link="waist03_link" />
+    <child link="waist_left_spring_cylinder_link" />
+    <axis xyz="1 0 0" />
+  </joint>
+  <joint name="waist_left_spring_slide_joint" type="prismatic">
+    <origin xyz="0 -0.217 -0.00783270440699363" rpy="0 0 0" />
+    <parent link="waist_left_spring_cylinder_link" />
+    <child link="waist_left_spring_rod_link" />
+    <axis xyz="0 -0.999349196485337 -0.0360719209927938" />
+    <limit lower="-0.1" upper="0.1" effort="0" velocity="1" />
+  </joint>
+  <link name="waist_left_rod_tip" />
+  <joint name="waist_left_rod_tip_joint" type="fixed">
+    <origin xyz="0 -0.079 0" rpy="0 0 0" />
+    <parent link="waist_left_rod_link" />
+    <child link="waist_left_rod_tip" />
+  </joint>
+  <link name="waist_left_rod_base_anchor" />
+  <joint name="waist_left_rod_base_anchor_joint" type="fixed">
+    <origin xyz="0.0519615242270663 0.06 0.0426006350947" rpy="0 0 0" />
+    <parent link="waist01_link" />
+    <child link="waist_left_rod_base_anchor" />
+  </joint>
+  <link name="waist_right_crank_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_right_crank_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_right_rod_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_right_rod_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_right_spring_cylinder_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_right_spring_cylinder_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_right_spring_rod_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/waist_right_spring_rod_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.72 0.76 0.80 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="waist_right_rod_swing_link" />
+  <!-- Right motor uses the opposite angle convention to the left motor.
+       Reverse axis and range together; matched by MJCF and WaistKinematics. -->
+  <joint name="waist_right_crank_joint" type="revolute">
+    <origin xyz="-0.081 0.074 0" rpy="0 0 0" />
+    <parent link="waist03_link" />
+    <child link="waist_right_crank_link" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-0.01" upper="1.02" effort="120" velocity="18" />
+  </joint>
+  <joint name="waist_right_rod_swing_x_joint" type="continuous">
+    <origin xyz="0.021 -0.03 0.0519615242270663" rpy="0 0 0" />
+    <parent link="waist_right_crank_link" />
+    <child link="waist_right_rod_swing_link" />
+    <axis xyz="1 0 0" />
+  </joint>
+  <joint name="waist_right_rod_swing_z_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="waist_right_rod_swing_link" />
+    <child link="waist_right_rod_link" />
+    <axis xyz="0 0 1" />
+  </joint>
+  <joint name="waist_right_spring_upper_joint" type="continuous">
+    <origin xyz="-0.109 0.2655 0.052" rpy="0 0 0" />
+    <parent link="waist03_link" />
+    <child link="waist_right_spring_cylinder_link" />
+    <axis xyz="1 0 0" />
+  </joint>
+  <joint name="waist_right_spring_slide_joint" type="prismatic">
+    <origin xyz="0 -0.217 -0.00783270440699363" rpy="0 0 0" />
+    <parent link="waist_right_spring_cylinder_link" />
+    <child link="waist_right_spring_rod_link" />
+    <axis xyz="0 -0.999349196485337 -0.0360719209927938" />
+    <limit lower="-0.1" upper="0.1" effort="0" velocity="1" />
+  </joint>
+  <link name="waist_right_rod_tip" />
+  <joint name="waist_right_rod_tip_joint" type="fixed">
+    <origin xyz="0 -0.079 0" rpy="0 0 0" />
+    <parent link="waist_right_rod_link" />
+    <child link="waist_right_rod_tip" />
+  </joint>
+  <link name="waist_right_rod_base_anchor" />
+  <joint name="waist_right_rod_base_anchor_joint" type="fixed">
+    <origin xyz="0.0519615242270663 -0.06 0.0426006350947" rpy="0 0 0" />
+    <parent link="waist01_link" />
+    <child link="waist_right_rod_base_anchor" />
+  </joint>
+</robot>

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "profiles": {
+    "MZ2501_V0.5": {
+      "status": "PASS",
+      "parameters": {
+        "odom": "/LIO/global_vehicle",
+        "wb": "False",
+        "model": "False",
+        "relative": "False",
+        "backend": "pd",
+        "force": "False"
+      },
+      "parameter_manifest_sha256": "68bd8e54b18a67033b12729305f0f6663f90c9539fc55abc193dd3dcb3905fc3",
+      "parameter_count": 251
+    },
+    "MZ2501_V1.0": {
+      "status": "PASS",
+      "parameters": {
+        "odom": "/LIO/global_vehicle",
+        "wb": "True",
+        "model": "True",
+        "relative": "False",
+        "backend": "pd",
+        "force": "False"
+      },
+      "parameter_manifest_sha256": "68bd8e54b18a67033b12729305f0f6663f90c9539fc55abc193dd3dcb3905fc3",
+      "parameter_count": 251
+    },
+    "MZ2501_V1.2": {
+      "status": "PASS",
+      "parameters": {
+        "odom": "/LIO/global_vehicle",
+        "wb": "True",
+        "model": "True",
+        "relative": "False",
+        "backend": "pd",
+        "force": "False"
+      },
+      "parameter_manifest_sha256": "68bd8e54b18a67033b12729305f0f6663f90c9539fc55abc193dd3dcb3905fc3",
+      "parameter_count": 251
+    },
+    "MZ2603_V1.0": {
+      "status": "PASS",
+      "parameters": {
+        "odom": "/LIO/global_vehicle",
+        "wb": "True",
+        "model": "True",
+        "relative": "False",
+        "backend": "force",
+        "force": "True"
+      },
+      "parameter_manifest_sha256": "f72aa64ce6477900be4c404fa3482ced519662aa6b7360ccbf33933eb4155d12",
+      "parameter_count": 357
+    }
+  },
+  "default_launch": {
+    "status": "PASS",
+    "parameters": {
+      "odom": "/LIO/global_vehicle",
+      "wb": "True",
+      "model": "True",
+      "relative": "False",
+      "backend": "force",
+      "force": "True"
+    },
+    "parameter_manifest_sha256": "f72aa64ce6477900be4c404fa3482ced519662aa6b7360ccbf33933eb4155d12",
+    "parameter_count": 357
+  },
+  "failures": []
+}

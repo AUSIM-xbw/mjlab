@@ -1,0 +1,49 @@
+{
+  "source": "embodied_ws/embodied_robot_model",
+  "description": "Pinocchio-based floating-base robot model + whole-body IK core, vendored from the embodied_robot_model package (commit 057cd98 / prune-single-io). Headers keep their embodied_robot_model/ include prefix so existing includes resolve unchanged. The package's config/, test/ and CMakeLists are not copied. Local joint-selection/name-compatibility patch is recorded below.",
+  "sha256": {
+    "include/embodied_robot_model/collision_avoidance_task.hpp": "b2fb15fa3d807b0497007f0d4a51676d10d9e5980e634ca02494eb03551f2808",
+    "include/embodied_robot_model/esdf_map.hpp": "7fc7c6341e168b0cf565b2f6ba84169513734709e979d03a00f839835fb3d940",
+    "include/embodied_robot_model/ik_types.hpp": "5ef70dd794f5a5d02852e80df1be9f687d6ea8de0fa4e27ee457f3caf577de21",
+    "include/embodied_robot_model/lazy_base_filter.hpp": "568034933eea1eb3af64b75fee1337839dd718676e3b12de1ca030da27216cb7",
+    "include/embodied_robot_model/nullspace_solver.hpp": "dd745fcad72ba726d5985bf76b121f66360d48c083eefd10385d2022411f360d",
+    "include/embodied_robot_model/reference_task.hpp": "8cfc7b99331215d1c7e19ecab83946c04f3ddfe41c34841e80a99c0998dec9d4",
+    "include/embodied_robot_model/robot_model.hpp": "a6e5ec19be6e299e1d8fcd921fb6ef0f451d84ccdcfe521cfe6ddb4d41902312",
+    "include/embodied_robot_model/robot_state.hpp": "7f5eff65df234c4dbef63f8dd9e5018e1c424444ce2b115a4c735c58aa5d621c",
+    "include/embodied_robot_model/robot_types.hpp": "bbb07636bd04c668d9bc62cf58a8e6e092989796ec8d06dab3e7ed994a756e83",
+    "include/embodied_robot_model/tracking_task.hpp": "ac523ef2db06320f5b199aff703494f56a78dccb29f7804fad64159f271209fc",
+    "include/embodied_robot_model/utility.hpp": "849fa9ffb95d4c0480a9d12101babefc16a22c207f08b925f3204baa25e22131",
+    "include/embodied_robot_model/whole_body_ik.hpp": "29a746578c73dfdf450083841f807ab8854ad186177fa5536fa2ecab80a319d0",
+    "src/collision_avoidance_task.cpp": "6cf1a87d93080db9c8241d26233133d1d250f40ecf0aa47c874e8c750c95aadc",
+    "src/esdf_map.cpp": "72006d8dbb6eb11b69fbb83f68e31b5c44db8770af70471c7d0f428ffb68f751",
+    "src/lazy_base_filter.cpp": "0cd41c4c6154809ee811d737753800eb30cd2d69542b0c3866bbb9895021798a",
+    "src/nullspace_solver.cpp": "19daf06fbed72fb7fc6ac300ff76e9c75a5d7a99bde162608ace676348951cf9",
+    "src/reference_task.cpp": "37c5550252ea85001f71c87f8ff579e88099a0c7879453fcff70c9f6b957eec3",
+    "src/robot_model.cpp": "c4ab963f3c343ba001e8881fed809801d282d76ceeaf3f274e8eee69bacda657",
+    "src/tracking_task.cpp": "3ce19cb03d6dae47d88310e86e8fea30953d2d33fce5c9a9f9f092925272133a",
+    "src/utility.cpp": "50884f96f70db912166eff31f422264028cb6c57730ec47ab6f05257aa61a9f2",
+    "src/whole_body_ik.cpp": "db1049fcc2d45d7f3d0394a8ca866bec3d33e211e789a17fbfca29eb6bb2ab9a"
+  },
+  "local_patches": [
+    {
+      "file": "src/robot_model.cpp, include/embodied_robot_model/robot_model.hpp",
+      "summary": "Select functional WBC joints before building state/Jacobian mappings; retain stable internal names with explicit URDF parent/child/type binding for joint renames. Reject ambiguous identities and unselected movable ancestors of functional links.",
+      "reason": "Head/wheel labels must not gate a waist/arm-only WBC; stale URDF-order mappings silently misassign selected or reordered state coordinates.",
+      "commits": []
+    },
+    {
+      "file": "src/whole_body_ik.cpp",
+      "summary": "Allow bounded inward recovery from existing joint-limit violations in both active-set solve and state integration. Preserve masked/zero commands instead of synthesizing motion during final clamping.",
+      "commits": [
+        "69d23a3e2b9440aa04fbe374af0f45d91f8532a2"
+      ]
+    },
+    {
+      "file": "include/embodied_robot_model/ik_types.hpp, src/whole_body_ik.cpp",
+      "summary": "Apply validated iteration_step_scale after task solve and before all velocity/position clamps, including active-set recomputation.",
+      "commits": [
+        "313030a2a43771eae5177a8f54d2367605b6c11f"
+      ]
+    }
+  ]
+}

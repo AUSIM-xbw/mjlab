@@ -1,0 +1,25 @@
+{
+  "source": "/home/robot/Documents/gitlab/kimodo/Human2RobotRetarget",
+  "description": "Core snapshot reused by PICO streaming adapter, with local per-arm activation extensions. sha256 preserves original source hashes; upstream directory is untracked in its workspace.",
+  "sha256": {
+    "include/human2robot/analytic_ik_adapter.h": "2d0d7ceadde79985a2ab71289afd48190bcc5ae421d7f7735e968deaf43bd28a",
+    "include/human2robot/retarget_types.h": "c2f6b7512d3823a85d9e6a9224219d87a99772f6c20f742e807d7fd4aada2b96",
+    "include/human2robot/human2robot_transform.h": "81818c0e664b55d2a44e3d0d1b8d24d387e881c596785fd61a319c91e4eaf04e",
+    "include/human2robot/human2robot_constraint.h": "76a9dd7261c3f80cccaf39db25fe84549c1cbc849a1f8f563a32d933c2d06d7b",
+    "src/human2robot_constraint.cpp": "edb27af02e33ee2947f20b4d264ff7094b1561e5ec850e6deb1da101805fe478",
+    "src/human2robot_transform.cpp": "aa6b176d3252b18ad48df23a50d3e341615392bd2cc5f2a5cc6a1c5affb59e6a",
+    "src/analytic_ik_adapter.cpp": "c43a768e3157f0f41cf844ac6080809f20b4838510ef40160d337c504e5dc9f6",
+    "src/retarget_types.cpp": "348f1b6fa3a9fc3c3a0598aa0b52676f9fb7a9e2d3078e7772682b84b3ad8381",
+    "src/geometry.h": "428fe0fc6061f5033b1b518638c7d810a9f62538e346ce0aafdeb605030bc553"
+  },
+  "local_patch": {
+    "description": "Carry independent left/right activation through motion, constraints and analytic input; skip disabled EE and SEW mapping; default dual-arm activation preserves the original API behavior. Also carry an optional measured base pose into the constraints: when the base is driven outside this chain (e.g. by a joystick) it replaces the hip-derived chassis pose, so the waist peels the true base yaw and the arm targets use the true base frame; absent reproduces the original hip-derived behaviour bit for bit.",
+    "sha256": {
+      "include/human2robot/retarget_types.h": "880f5295c00443b8def1c2f73bfa6216ec312908c859920e6f93a8d166701c8a",
+      "include/human2robot/human2robot_constraint.h": "99ef9c103bc5c970a5414701ae767260146b737543a0ab761b6194638ba01cb1",
+      "src/human2robot_constraint.cpp": "7fd210a2251d92a433f9988586915efd87ed6ee8845f23a227bb9fc75a4ba5a0",
+      "src/human2robot_transform.cpp": "6d2569f3d7aecd30cb3b70c3d62963b2ace89461c3f2f54dd5350f619fb6af25",
+      "src/analytic_ik_adapter.cpp": "6016fab276274981a8a862939ee4a5b749dfd1bd2ddc8f83ba0b13af3088d65d"
+    }
+  }
+}

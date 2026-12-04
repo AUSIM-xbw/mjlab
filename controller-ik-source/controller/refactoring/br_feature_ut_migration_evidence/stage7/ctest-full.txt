@@ -1,0 +1,16 @@
+Stage 7 full regression
+Date: 2026-09-20 Asia/Shanghai
+Workspace: /home/echo/workspace/Hotel_dipan/CODE/REAL_Robot/controller_migration_phase7
+Command: ctest --test-dir build/mpc_controller --output-on-failure
+Result: PASS
+Targets: 26/26 passed
+Elapsed: 6.26 s
+
+Force-specific targets:
+- test_force_config: PASS
+- test_force_trajectory_processor: PASS
+- test_forcectrl_processor: PASS
+- test_viservo_force_integration: PASS
+
+The complete CTest XML files remain in the stage workspace under
+build/mpc_controller/test_results/mpc_controller/.

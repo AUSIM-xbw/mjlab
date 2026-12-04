@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING, Sequence, cast
 
 import mujoco_warp as mjwarp
 import torch
@@ -15,6 +15,7 @@ from mjlab.utils.lab_api.math import (
 
 if TYPE_CHECKING:
   from mjlab.entity.entity import EntityIndexing
+  from mjlab.sim.sim import DataBridge
 
 
 def compute_velocity_from_cvel(
@@ -51,8 +52,8 @@ class EntityData:
   default_joint_vel: torch.Tensor
 
   default_joint_pos_limits: torch.Tensor
-  joint_pos_limits: torch.Tensor
-  soft_joint_pos_limits: torch.Tensor
+  joint_unlimited: torch.Tensor
+  soft_joint_pos_limit_factor: float
 
   gravity_vec_w: torch.Tensor
   forward_vec_b: torch.Tensor
@@ -228,9 +229,11 @@ class EntityData:
       raise ValueError("Cannot write mocap pose for non-mocap entity.")
     assert pose.shape[-1] == self.ROOT_POSE_DIM
 
-    env_ids = self._resolve_env_ids(env_ids)
-    self.data.mocap_pos[env_ids, self.indexing.mocap_id] = pose[:, 0:3].unsqueeze(1)
-    self.data.mocap_quat[env_ids, self.indexing.mocap_id] = pose[:, 3:7].unsqueeze(1)
+    # Bypass _resolve_env_ids since mocap is always a single body.
+    if env_ids is None:
+      env_ids = slice(None)
+    self.data.mocap_pos[env_ids, self.indexing.mocap_id] = pose[:, 0:3]
+    self.data.mocap_quat[env_ids, self.indexing.mocap_id] = pose[:, 3:7]
 
   def clear_state(self, env_ids: torch.Tensor | slice | None = None) -> None:
     if self.is_actuated:
@@ -345,7 +348,7 @@ class EntityData:
   def geom_pose_w(self) -> torch.Tensor:
     """Geom pose in world frame. Shape (num_envs, num_geoms, 7)."""
     pos_w = self.data.geom_xpos[:, self.indexing.geom_ids]
-    xmat = self.data.geom_xmat[:, self.indexing.geom_ids]
+    xmat = cast("DataBridge", self.data).geom_xmat[:, self.indexing.geom_ids]
     quat_w = quat_from_matrix(xmat)
     return torch.cat([pos_w, quat_w], dim=-1)
 
@@ -364,7 +367,7 @@ class EntityData:
   def site_pose_w(self) -> torch.Tensor:
     """Site pose in world frame. Shape (num_envs, num_sites, 7)."""
     pos_w = self.data.site_xpos[:, self.indexing.site_ids]
-    mat_w = self.data.site_xmat[:, self.indexing.site_ids]
+    mat_w = cast("DataBridge", self.data).site_xmat[:, self.indexing.site_ids]
     quat_w = quat_from_matrix(mat_w)
     return torch.cat([pos_w, quat_w], dim=-1)
 
@@ -399,6 +402,36 @@ class EntityData:
     """Joint accelerations. Shape (num_envs, nv)."""
     return self.data.qacc[:, self.indexing.joint_v_adr]
 
+  @property
+  def joint_pos_limits(self) -> torch.Tensor:
+    """Joint position limits, read from the model so they follow domain
+    randomization. Unlimited joints are [-inf, inf]. Shape (num_envs, num_joints, 2).
+    """
+    return self._unlimited_to_inf(self._jnt_range)
+
+  @property
+  def soft_joint_pos_limits(self) -> torch.Tensor:
+    """Joint position limits scaled about their midpoint by the soft limit factor.
+    Shape (num_envs, num_joints, 2)."""
+    limits = self._jnt_range
+    mean = limits.mean(dim=-1, keepdim=True)
+    soft = mean + (limits - mean) * self.soft_joint_pos_limit_factor
+    return self._unlimited_to_inf(soft)
+
+  @property
+  def _jnt_range(self) -> torch.Tensor:
+    # A model without joints has an empty jnt_range that Warp can't convert.
+    if not self.is_articulated:
+      return self.default_joint_pos_limits
+    return self.model.jnt_range[:, self.indexing.joint_ids]
+
+  def _unlimited_to_inf(self, limits: torch.Tensor) -> torch.Tensor:
+    # Unlimited joints have jnt_range [0, 0] in MuJoCo; widen them so clamps are
+    # no-ops.
+    lower = limits[..., 0].masked_fill(self.joint_unlimited, -torch.inf)
+    upper = limits[..., 1].masked_fill(self.joint_unlimited, torch.inf)
+    return torch.stack((lower, upper), dim=-1)
+
   # Tendon properties
 
   @property
@@ -428,7 +461,7 @@ class EntityData:
     This is not the same as joint-space generalized force. Use ``qfrc_actuator`` for
     the actuator contribution projected into DoF space.
     """
-    return self.data.actuator_force[:, self.indexing.ctrl_ids]
+    return self.data.actuator_force[:, self.indexing.actuator_ids]
 
   @property
   def qfrc_actuator(self) -> torch.Tensor:

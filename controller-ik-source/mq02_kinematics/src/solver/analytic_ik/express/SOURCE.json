@@ -1,0 +1,82 @@
+{
+  "commit": "db58fd554e5a6343b50ee88fbf15e32221aaa81c",
+  "changes": "Namespace and MQ02 prefix isolation; owned YAML constructors; numerical algorithm unchanged.",
+  "files": {
+    "include/analytic_ik_config.h": {
+      "sha256": "ef59d250c35b13c12b1ee686b2a0073fee665950d599cd262c41551c25519f61",
+      "destination": "src/solver/analytic_ik/express/core/analytic_ik_config.h"
+    },
+    "include/arm67_joint_limit.hpp": {
+      "sha256": "e3d49eefe36a5ed9bc6856425d1b9fe821d45db6cb860135d3402b0a40929082",
+      "destination": "src/solver/analytic_ik/express/core/arm67_joint_limit.hpp"
+    },
+    "include/ik_config_sections.h": {
+      "sha256": "39e6bdddb8ee7822a492316161e61c24040888d7e5f2ec627769a4d6e2dd71cc",
+      "destination": "src/solver/analytic_ik/express/core/ik_config_sections.h"
+    },
+    "include/kinematic.h": {
+      "sha256": "7eadefc1ad33f12b8cbca943102889aa2e988a60cdd6a748b1f8f1c6f0e4cd9b",
+      "destination": "src/solver/analytic_ik/express/core/kinematic.h"
+    },
+    "include/kinematic_utils.h": {
+      "sha256": "cd2542c1551b5386456dd46a5c1ce911c16fa4546c3b0233412b8af5e5f2bd24",
+      "destination": "src/solver/analytic_ik/express/core/kinematic_utils.h"
+    },
+    "include/kinematic_waist.h": {
+      "sha256": "bbf89adb4f4f9276dc2d7b33200e0e2fa96e4581f90bb8990d8ea64c9a196ae5",
+      "destination": "src/solver/analytic_ik/express/core/kinematic_waist.h"
+    },
+    "include/self_collision_check.h": {
+      "sha256": "0ac49194c89faef0874d83bb61707c0a855b17290d53a7a1056bade099c6c250",
+      "destination": "src/solver/analytic_ik/express/core/self_collision_check.h"
+    },
+    "include/waist_heuristic_sample.h": {
+      "sha256": "c9af4f823e289e443f1e60be8066ec741769a498ec07cae1da3febea9c971635",
+      "destination": "src/solver/analytic_ik/express/core/waist_heuristic_sample.h"
+    },
+    "include/waist_motion_sampling.h": {
+      "sha256": "a805b7a683661a3a9b81c34bde8ed81e55aaf75cfd71a98ed124c2bfe13c40c2",
+      "destination": "src/solver/analytic_ik/express/core/waist_motion_sampling.h"
+    },
+    "include/waist_sampling_utils.h": {
+      "sha256": "70fc514009b5ac83f2644e738a80ca42f00c33fe57b7dfb1a699ca95d6d8fde2",
+      "destination": "src/solver/analytic_ik/express/core/waist_sampling_utils.h"
+    },
+    "include/whole_body_manipulability.h": {
+      "sha256": "cddd4f6fa8dfa0f032fbd3467b2d3f84293ee5bbbd54d669b0da26bf81ca0173",
+      "destination": "src/solver/analytic_ik/express/core/whole_body_manipulability.h"
+    },
+    "include/whole_body_sampling.h": {
+      "sha256": "29a9e0e0be2c337ceeaa97adedae1803883e93f51128b1f7d33afc5273cd3d54",
+      "destination": "src/solver/analytic_ik/express/core/whole_body_sampling.h"
+    },
+    "src/kinematic.cpp": {
+      "sha256": "6425433a8af67c6b9954e5937e6dfc46dd8f0a215d45db5a9c2f39301996fe3c",
+      "destination": "src/solver/analytic_ik/express/core/kinematic.cpp"
+    },
+    "src/kinematic_waist.cpp": {
+      "sha256": "b90697c7cb46082b6a357eb6511a7283df42e5b098ef9df8ef4c15436b895d04",
+      "destination": "src/solver/analytic_ik/express/core/kinematic_waist.cpp"
+    },
+    "src/parallel_waist_sampling.cpp": {
+      "sha256": "75daa4a4054d56e5ea5cb125c9cc8eda0c1c97c02bf4f134f01821c42b719365",
+      "destination": "src/solver/analytic_ik/express/core/parallel_waist_sampling.cpp"
+    },
+    "src/self_collision_check.cpp": {
+      "sha256": "24a058e2d579a5dbb4768ea9f124b63456252414d0821ef11edb7cef2bc057e6",
+      "destination": "src/solver/analytic_ik/express/core/self_collision_check.cpp"
+    },
+    "src/waist_heuristic_sample.cpp": {
+      "sha256": "72da68af4687f687d2659730058a8912bc12f4a1e20cc64b82f701091b6d2544",
+      "destination": "src/solver/analytic_ik/express/core/waist_heuristic_sample.cpp"
+    },
+    "src/whole_body_manipulability.cpp": {
+      "sha256": "e49984b5fa74462eff48ac6b3410e37e4f7e068e885fdc9db6c965dac63db764",
+      "destination": "src/solver/analytic_ik/express/core/whole_body_manipulability.cpp"
+    },
+    "src/whole_body_sampling.cpp": {
+      "sha256": "8fd9045e6d382488cf59581cc629ba6edbc83c099ba916f5f774c22c14e7c611",
+      "destination": "src/solver/analytic_ik/express/core/whole_body_sampling.cpp"
+    }
+  }
+}

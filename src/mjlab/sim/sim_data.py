@@ -9,6 +9,8 @@ from typing import Any, Dict, Generic, Optional, Tuple, TypeVar
 import torch
 import warp as wp
 
+from mjlab.utils.lab_api.math import matrix_from_quat
+
 T = TypeVar("T")
 
 
@@ -19,7 +21,8 @@ class TorchArray:
     """Initialize the tensor proxy with a Warp array."""
     self._wp_array = wp_array
     # Workaround for Warp bug: wp.to_torch fails on empty CPU arrays.
-    if wp_array.device.is_cpu and wp_array.size == 0:  # type: ignore[union-attr]
+    assert wp_array.device is not None
+    if wp_array.device.is_cpu and wp_array.size == 0:
       self._tensor = torch.zeros(
         wp_array.shape, dtype=wp.dtype_to_torch(wp_array.dtype)
       )
@@ -36,7 +39,7 @@ class TorchArray:
       new_shape = (nworld,) + self._tensor.shape[1:]
       self._tensor = self._tensor.expand(new_shape)
 
-    self._is_cuda = not self._wp_array.device.is_cpu  # type: ignore
+    self._is_cuda = not wp_array.device.is_cpu
     self._torch_stream = self._setup_stream()
 
   def _setup_stream(self) -> Optional[torch.cuda.Stream]:
@@ -200,6 +203,16 @@ class WarpBridge(Generic[T]):
 
   def __getattr__(self, name: str) -> Any:
     """Get attribute from the wrapped data, wrapping Warp arrays as TorchArray."""
+    # Native PID-capable MJWarp stores derived orientations as quaternions.
+    # Preserve mjlab's matrix read interface without caching stale derived values.
+    rotation_fields = {
+      "xmat": "xquat",
+      "ximat": "xiquat",
+      "geom_xmat": "geom_xquat",
+      "site_xmat": "site_xquat",
+    }
+    if name in rotation_fields and not hasattr(self._struct, name):
+      return matrix_from_quat(getattr(self, rotation_fields[name])[:])
     # Check cache first to avoid recreating wrappers.
     if name in self._wrapped_cache:
       return self._wrapped_cache[name]

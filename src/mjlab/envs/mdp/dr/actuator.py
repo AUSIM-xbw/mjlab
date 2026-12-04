@@ -68,7 +68,7 @@ def pd_gains(
     actuators = [asset.actuators[asset_cfg.actuator_ids]]
 
   for actuator in actuators:
-    ctrl_ids = actuator.global_ctrl_ids
+    ctrl_ids = actuator.global_actuator_ids
     # Each target needs one kp draw and one kd draw. For single-element
     # actuators that's len(ctrl_ids) of each; for BuiltinPd the ctrl tensor
     # has 2*N entries but only N independent kp/kd values, so we sample
@@ -228,7 +228,7 @@ def effort_limits(
     actuators = [actuators]
 
   for actuator in actuators:
-    ctrl_ids = actuator.global_ctrl_ids
+    ctrl_ids = actuator.global_actuator_ids
     # One effort sample per target. For single-element actuators this matches
     # ctrl_ids; for BuiltinPd the limit lives on the joint/tendon, so one
     # sample per target is sufficient regardless of the two-element ctrl.

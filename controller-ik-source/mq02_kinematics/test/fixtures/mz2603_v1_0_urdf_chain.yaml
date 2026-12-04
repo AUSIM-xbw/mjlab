@@ -1,0 +1,134 @@
+# Kinematic-only snapshot of robot_urdf/urdf/MZ2603_V1.0/robot_description.urdf.
+# SHA256 of source: 5e349a1013605e1cf6c42fcb8df932dac89c6ebd10b508af8d199f55c7578833
+# Preserve original URDF xyz/rpy/axis values; never derive these from IK YAML.
+# Units: metres and radians. Fixed joints have no angle input.
+# Includes the two link9 target frames; the original 19 joints are unchanged.
+joints:
+  - name: Waist1_Joint
+    parent: base_link
+    child: waist01_link
+    xyz: [0.00073909, 0, 0.06345]
+    rpy: [0, 0, 0]
+    axis: [0, 0, 1]
+  - name: Waist2_Joint
+    parent: waist01_link
+    child: waist02_link
+    xyz: [0, 0, 0.072651]
+    rpy: [1.5708, 0, 0]
+    axis: [0, 0, -1]
+  - name: Waist3_Joint
+    parent: waist02_link
+    child: waist03_link
+    xyz: [0, 0.005, 0]
+    rpy: [0, 1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Rarm1_Joint
+    parent: waist03_link
+    child: Rarm01_Link
+    xyz: [-0.12247, 0.33564, 0]
+    rpy: [2.8798, -1.5708, 3.1416]
+    axis: [0, 0, 1]
+  - name: Rarm2_Joint
+    parent: Rarm01_Link
+    child: Rarm02_Link
+    xyz: [0.0415, -0.015, 0.09805]
+    rpy: [1.5708, 1.309, 1.5708]
+    axis: [0, 0, 1]
+  - name: Rarm3_Joint
+    parent: Rarm02_Link
+    child: Rarm03_Link
+    xyz: [0, -0.1449, -0.0415]
+    rpy: [1.5708, 0, 0]
+    axis: [0, 0, 1]
+  - name: Rarm4_Joint
+    parent: Rarm03_Link
+    child: Rarm04_Link
+    xyz: [-0.042, 0, 0.1851]
+    rpy: [0, -1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Rarm5_Joint
+    parent: Rarm04_Link
+    child: Rarm05_Link
+    xyz: [0.12124, 0, -0.042]
+    rpy: [0, 1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Rarm6_Joint
+    parent: Rarm05_Link
+    child: Rarm06_Link
+    xyz: [0, -0.033, 0.1428]
+    rpy: [1.5708, 0, 0]
+    axis: [0, 0, 1]
+  - name: Rarm7_Joint
+    parent: Rarm06_Link
+    child: Rarm07_Link
+    xyz: [0.0338, 0, -0.033]
+    rpy: [3.1416, -1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Larm1_Joint
+    parent: waist03_link
+    child: Larm01_Link
+    xyz: [0.12247, 0.33564, 0]
+    rpy: [0.2618, -1.5708, 3.1416]
+    axis: [0, 0, 1]
+  - name: Larm2_Joint
+    parent: Larm01_Link
+    child: Larm02_Link
+    xyz: [0.0415, 0.015, 0.09805]
+    rpy: [-1.5708, 1.309, -1.5708]
+    axis: [0, 0, 1]
+  - name: Larm3_Joint
+    parent: Larm02_Link
+    child: Larm03_Link
+    xyz: [0, 0.1449, -0.0415]
+    rpy: [-1.5708, 0, 0]
+    axis: [0, 0, 1]
+  - name: Larm4_Joint
+    parent: Larm03_Link
+    child: Larm04_Link
+    xyz: [-0.042, 0, 0.1851]
+    rpy: [0, -1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Larm5_Joint
+    parent: Larm04_Link
+    child: Larm05_Link
+    xyz: [0.12104, 0, -0.042]
+    rpy: [0, 1.5708, 0]
+    axis: [0, 0, 1]
+  - name: Larm6_Joint
+    parent: Larm05_Link
+    child: Larm06_Link
+    xyz: [0, 0.033, 0.143]
+    rpy: [-1.5708, 0, 0]
+    axis: [0, 0, 1]
+  - name: Larm7_Joint
+    parent: Larm06_Link
+    child: Larm07_Link
+    xyz: [-0.0338, 0, -0.033]
+    rpy: [3.1416, -1.5708, 3.1416]
+    axis: [0, 0, 1]
+  - name: Rgripper_Joint
+    parent: Rarm07_Link
+    child: Rarm08_link
+    xyz: [0, -0.064, -0.034]
+    rpy: [0, 1.5708, -1.5708]
+    axis: [0, 0, 0]
+  - name: Lgripper_Joint
+    parent: Larm07_Link
+    child: Larm08_link
+    xyz: [0, -0.064, -0.0336151]
+    rpy: [0, -1.5708, 1.5708]
+    axis: [0, 0, 0]
+  - name: Rarm09_Joint
+    type: fixed
+    parent: Rarm08_link
+    child: Rarm09_link
+    xyz: [0, 0, 0.15]
+    rpy: [0, 0, 0]
+    axis: [0, 0, 0]
+  - name: Larm09_Joint
+    type: fixed
+    parent: Larm08_link
+    child: Larm09_link
+    xyz: [0, 0, 0.15]
+    rpy: [0, 0, 0]
+    axis: [0, 0, 0]

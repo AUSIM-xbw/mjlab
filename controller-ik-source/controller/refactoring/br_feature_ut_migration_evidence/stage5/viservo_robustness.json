@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "oracle_body_cmd_count": 1401,
+  "candidate_body_cmd_count": 1401,
+  "assertions": {
+    "steady_samples": 180,
+    "inactive_samples": 10,
+    "reentry_samples": 91,
+    "max_candidate_delta_dq": 0.01665,
+    "max_allowed_delta_dq_with_fallback": 0.01665,
+    "reentry_first_waist_velocity": 0.0,
+    "reentry_min_waist_velocity": -0.1,
+    "arm_velocity_during_gripper_nan": 0.6
+  },
+  "oracle_comparison": {
+    "samples": 281,
+    "p95_error": 0.016649999999999998,
+    "p99_error": 0.016649999999999998,
+    "max_error": 0.01665,
+    "limit": 0.016650001,
+    "note": "limit is one documented invalid-dt fallback increment"
+  },
+  "failures": []
+}

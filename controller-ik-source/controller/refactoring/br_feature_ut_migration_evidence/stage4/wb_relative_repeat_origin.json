@@ -1,0 +1,66 @@
+{
+  "baseline": "/home/echo/workspace/Hotel_dipan/CODE/REAL_Robot/controller_migration_phase4/results/oracle/wb_relative_repeat_origin.mpcout",
+  "candidate": "/home/echo/workspace/Hotel_dipan/CODE/REAL_Robot/controller_migration_phase4/results/candidate/wb_relative_repeat_origin.mpcout",
+  "limits": {
+    "body_position_p99": 1e-05,
+    "body_velocity_p99": 0.0001,
+    "cmd_vel_p99": 0.0001,
+    "ref_path_position_p99": 0.005,
+    "ref_path_orientation_p99": 0.002,
+    "whole_body_path_max": 1e-09
+  },
+  "checks": {
+    "body_position_p99": 3.373392676309095e-10,
+    "body_velocity_p99": 5.365498978449068e-08,
+    "cmd_vel_p99": 1.6423115342112382e-06,
+    "ref_path_position_p99": 0.003918325665455136,
+    "ref_path_orientation_p99": 0.0010029934614664837,
+    "whole_body_path_max": 1.1102230246251565e-16
+  },
+  "metrics": {
+    "body_position": {
+      "samples": 40629,
+      "p95": 4.996003610813204e-16,
+      "p99": 3.373392676309095e-10,
+      "max": 0.7348698156225606
+    },
+    "body_velocity": {
+      "samples": 40629,
+      "p95": 1.715960706860642e-12,
+      "p99": 5.365498978449068e-08,
+      "max": 27.22499449036136
+    },
+    "cmd_vel": {
+      "samples": 4203,
+      "p95": 3.9972591903136845e-10,
+      "p99": 1.6423115342112382e-06,
+      "max": 1.4999999999999978
+    },
+    "ref_path_position": {
+      "samples": 40200,
+      "p95": 0.0,
+      "p99": 0.003918325665455136,
+      "max": 1.5039700853922098
+    },
+    "ref_path_orientation": {
+      "samples": 40200,
+      "p95": 0.0,
+      "p99": 0.0010029934614664837,
+      "max": 0.22727013427093837
+    },
+    "whole_body_path_position": {
+      "samples": 184,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "whole_body_path_orientation": {
+      "samples": 184,
+      "p95": 0.0,
+      "p99": 5.551115123125783e-17,
+      "max": 1.1102230246251565e-16
+    }
+  },
+  "failures": [],
+  "passed": true
+}

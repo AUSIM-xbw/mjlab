@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "profiles": {
+    "MZ2501_V0.5": {"leaf_keys": 223, "joint_limits": 21, "odom_topic": "/LIO/global_vehicle", "wb_smoothing": false, "viservo_smoothing": false, "model_x": false, "relative_mode": false},
+    "MZ2501_V1.0": {"leaf_keys": 228, "joint_limits": 21, "odom_topic": "/LIO/global_vehicle", "wb_smoothing": true, "viservo_smoothing": true, "model_x": true, "relative_mode": false},
+    "MZ2501_V1.2": {"leaf_keys": 228, "joint_limits": 21, "odom_topic": "/LIO/global_vehicle", "wb_smoothing": true, "viservo_smoothing": true, "model_x": true, "relative_mode": false},
+    "MZ2603_V1.0": {"leaf_keys": 228, "joint_limits": 21, "odom_topic": "/LIO/global_vehicle", "wb_smoothing": true, "viservo_smoothing": true, "model_x": true, "relative_mode": false}
+  },
+  "declared_literal_parameters": 146,
+  "failures": [],
+  "mz2603_urdf": {
+    "sha256": "bdf74ed74ea132367777cdc83a300ff3e2a66538d780f496ad457107e2ad6d47",
+    "robot_name": "MQ03",
+    "joint_count": 21,
+    "missing_force_required_joints": [],
+    "missing_profile_joints": ["Head1_Joint", "Head2_Joint"],
+    "note": "deployment URDF spells head joints Head01/Head02; force owns arms/waist only"
+  }
+}

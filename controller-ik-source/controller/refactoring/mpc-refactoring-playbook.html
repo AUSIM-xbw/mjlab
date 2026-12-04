@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPC Controller 重构经验与门禁手册</title>
+  <style>
+    :root {
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #edf3f8;
+      --foreground: #142235;
+      --muted: #5d6b7b;
+      --border: #cbd6e2;
+      --blue: #2264a5;
+      --blue-soft: #dcecfb;
+      --orange: #b5671e;
+      --orange-soft: #faead7;
+      --green: #247451;
+      --green-soft: #dff2e8;
+      --purple: #684b9a;
+      --purple-soft: #eee7fa;
+      --red: #a53b3b;
+      --red-soft: #f8e1e1;
+      --shadow: 0 10px 24px rgba(27, 55, 86, .08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    code, pre { font-family: Consolas, "SFMono-Regular", monospace; }
+    code { color: var(--purple); }
+    a { color: var(--blue); }
+    .app { min-height: 100vh; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner, .content {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+    .topbar-inner {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; flex: none;
+      display: grid; place-items: center;
+      border-radius: 8px;
+      color: #fff; background: var(--blue);
+      font-weight: 600;
+    }
+    .brand strong { display: block; font-size: 17px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; }
+    .tab {
+      border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      padding: 9px 11px; white-space: nowrap;
+    }
+    .tab[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab:focus-visible, .filter:focus-visible, .stage-button:focus-visible,
+    .copy-button:focus-visible, input:focus-visible { outline: 3px solid #8cc1f0; outline-offset: 2px; }
+
+    .hero { padding: 54px 0 34px; }
+    .eyebrow { color: var(--blue); font-weight: 600; letter-spacing: .04em; font-size: 13px; }
+    h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 500; }
+    h1 { margin-top: 9px; font-size: clamp(30px, 5vw, 52px); max-width: 760px; }
+    h2 { font-size: 28px; margin-bottom: 18px; }
+    h3 { font-size: 19px; margin-bottom: 8px; }
+    .hero p { max-width: 760px; color: var(--muted); font-size: 17px; margin: 18px 0 0; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; color: var(--muted); font-size: 13px; }
+    .hero-meta strong { color: var(--foreground); font-weight: 500; }
+
+    .tab-panel[hidden] { display: none; }
+    .band { padding: 34px 0; border-top: 1px solid var(--border); }
+    .band.alt { background: var(--surface-alt); margin-left: calc((1180px - 100vw) / 2); margin-right: calc((1180px - 100vw) / 2); padding-left: max(16px, calc((100vw - 1180px) / 2)); padding-right: max(16px, calc((100vw - 1180px) / 2)); }
+    .section-intro { max-width: 760px; color: var(--muted); margin: -5px 0 22px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .stat {
+      padding: 17px; background: var(--surface); border: 1px solid var(--border);
+      border-top: 3px solid var(--blue); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .stat:nth-child(2) { border-top-color: var(--orange); }
+    .stat:nth-child(3) { border-top-color: var(--green); }
+    .stat:nth-child(4) { border-top-color: var(--purple); }
+    .stat:nth-child(5) { border-top-color: var(--red); }
+    .stat b { display: block; font-size: 28px; font-weight: 500; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .split { display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .panel + .panel { margin-top: 12px; }
+    .callout { border-left: 4px solid var(--orange); padding: 13px 16px; background: var(--orange-soft); color: #5c3718; }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #184e38; }
+    .callout.red { border-left-color: var(--red); background: var(--red-soft); color: #5d2323; }
+    .key-list { margin: 0; padding-left: 20px; }
+    .key-list li + li { margin-top: 7px; }
+
+    .architecture { display: grid; grid-template-columns: 1fr 36px 1fr; gap: 12px; align-items: stretch; }
+    .arch-column { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .arch-column.before { border-top: 4px solid var(--orange); }
+    .arch-column.after { border-top: 4px solid var(--green); }
+    .arch-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .arch-title small { color: var(--muted); font-size: 12px; }
+    .arch-node { border: 1px solid var(--border); padding: 11px 12px; border-radius: 6px; background: var(--surface-alt); }
+    .arch-node strong { display: block; font-size: 14px; }
+    .arch-node span { color: var(--muted); font-size: 12px; }
+    .arch-node + .arch-node { margin-top: 9px; }
+    .arch-node.hot { background: var(--orange-soft); border-color: #e8c59e; }
+    .arch-node.new { background: var(--green-soft); border-color: #afd9c1; }
+    .arch-arrow { display: grid; place-items: center; color: var(--blue); font-size: 25px; }
+
+    .stage-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .stage-button, .filter {
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+      color: var(--muted); padding: 7px 12px;
+    }
+    .stage-button[aria-pressed="true"], .filter[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .stage-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .stage-summary { border-left: 4px solid var(--blue); padding-left: 16px; }
+    .stage-summary .stage-status { color: var(--green); font-weight: 600; font-size: 13px; }
+    .stage-evidence { display: grid; gap: 10px; }
+    .evidence-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .evidence-row span { color: var(--muted); font-size: 13px; }
+    .evidence-row b { font-weight: 500; text-align: right; }
+    .stage-uml { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 16px; }
+    .stage-uml h4 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--muted); }
+    .uml-grid { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+    .uml-lane { display: grid; align-content: start; gap: 8px; }
+    .uml-lane-label { color: var(--muted); font-size: 12px; margin-bottom: 1px; }
+    .uml-class { min-height: 76px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); padding: 7px 10px; }
+    .uml-class.before { border-left: 3px solid var(--orange); }
+    .uml-class.after { border-left: 3px solid var(--green); }
+    .uml-stereotype { color: var(--muted); font-size: 10px; text-align: center; }
+    .uml-class strong { display: block; font-size: 13px; font-weight: 500; text-align: center; }
+    .uml-compartment { border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 6px; padding-top: 5px; }
+    .uml-source { margin-top: 10px; }
+    .uml-source summary { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .uml-source pre { font-size: 11px; margin-top: 8px; }
+    .uml-arrow { display: grid; place-items: center; color: var(--blue); font-size: 24px; }
+    .uml-relation { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    .flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+    .flow-step { position: relative; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--blue); border-radius: var(--radius); padding: 14px; }
+    .flow-step:nth-child(2) { border-top-color: var(--orange); }
+    .flow-step:nth-child(3) { border-top-color: var(--green); }
+    .flow-step:nth-child(4) { border-top-color: var(--purple); }
+    .flow-step:nth-child(5) { border-top-color: #9b771a; }
+    .flow-step:nth-child(6) { border-top-color: var(--red); }
+    .flow-step b { display: block; margin-bottom: 5px; }
+    .flow-step span { display: block; color: var(--muted); font-size: 13px; }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -17px; top: 38%; color: var(--blue); font-size: 20px; z-index: 1; }
+
+    .test-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .search { flex: 1 1 240px; min-width: 200px; border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; background: var(--surface); color: var(--foreground); }
+    .test-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); }
+    .test-table th, .test-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .test-table th { color: var(--muted); font-size: 13px; font-weight: 500; background: var(--surface-alt); }
+    .test-table tr:last-child td { border-bottom: 0; }
+    .test-table td:first-child { width: 28%; }
+    .test-table td:nth-child(2) { width: 10%; text-align: center; }
+    .test-table code { font-size: 12px; overflow-wrap: anywhere; }
+    .test-table small { color: var(--muted); }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; line-height: 1.4; }
+    .tag.gate { background: var(--green-soft); color: var(--green); }
+    .tag.manual { background: var(--orange-soft); color: var(--orange); }
+    .tag.tool { background: var(--purple-soft); color: var(--purple); }
+
+    .scenario-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .scenario { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--green); border-radius: var(--radius); padding: 14px; }
+    .scenario.diagnostic { border-left-color: var(--orange); }
+    .scenario.coverage { border-left-color: var(--purple); }
+    .scenario b { display: block; }
+    .scenario span { display: block; color: var(--muted); font-size: 13px; margin-top: 5px; }
+
+    .metric-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); }
+    .metric-table th, .metric-table td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    .metric-table th { color: var(--muted); font-weight: 500; font-size: 13px; background: var(--surface-alt); }
+    .metric-table tr:last-child td { border-bottom: 0; }
+    .pass { color: var(--green); font-weight: 600; }
+    .diagnostic { color: var(--orange); }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px; }
+    details + details { margin-top: 9px; }
+    summary { cursor: pointer; font-weight: 500; }
+    details p { color: var(--muted); margin: 11px 0 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #172332; color: #e7eef7; padding: 14px; border-radius: 6px; font-size: 12px; margin: 12px 0 0; }
+    .copy-line { display: flex; gap: 8px; align-items: stretch; }
+    .copy-line pre { flex: 1; margin: 0; }
+    .copy-button { border: 1px solid var(--border); background: var(--surface); color: var(--blue); border-radius: 6px; padding: 8px 10px; white-space: nowrap; }
+    .copy-status { color: var(--green); font-size: 12px; align-self: center; }
+    .command-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .command-block { border-left: 3px solid var(--blue); padding-left: 14px; min-width: 0; }
+    .command-block:nth-child(2) { border-left-color: var(--green); }
+    .command-block:nth-child(3) { border-left-color: var(--purple); }
+    .command-block:nth-child(4) { border-left-color: var(--orange); }
+    .command-block:nth-child(5) { border-left-color: var(--red); }
+    .command-block h3 { font-size: 16px; margin-bottom: 4px; }
+    .command-block p { color: var(--muted); font-size: 12px; margin: 0; }
+
+    .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .ledger-item { display: flex; gap: 11px; align-items: flex-start; }
+    .ledger-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 600; }
+    .ledger-item strong { display: block; }
+    .ledger-item span { color: var(--muted); font-size: 13px; }
+    .footer { border-top: 1px solid var(--border); padding: 24px 0 42px; color: var(--muted); font-size: 13px; }
+    .footer code { color: var(--foreground); }
+
+    @media (max-width: 900px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding: 12px 0 0; }
+      .tabs { width: 100%; }
+      .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .split, .stage-detail, .ledger { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flow-step:nth-child(3)::after, .flow-step:nth-child(6)::after { display: none; }
+      .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner, .content { width: min(100% - 22px, 1180px); }
+      .hero { padding-top: 36px; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 24px; }
+      .stat-grid, .flow, .scenario-grid { grid-template-columns: 1fr; }
+      .command-grid { grid-template-columns: 1fr; }
+      .uml-grid { grid-template-columns: 1fr; }
+      .uml-arrow { transform: rotate(90deg); height: 22px; }
+      .flow-step:not(:last-child)::after { content: "↓"; right: 48%; top: auto; bottom: -19px; }
+      .architecture { grid-template-columns: 1fr; }
+      .arch-arrow { transform: rotate(90deg); height: 25px; }
+      .band.alt { margin-left: -11px; margin-right: -11px; padding-left: 11px; padding-right: 11px; }
+      .test-table, .metric-table { display: block; overflow-x: auto; white-space: nowrap; }
+      .test-table td, .test-table th { white-space: normal; min-width: 150px; }
+      .test-table td:first-child { min-width: 230px; }
+      .copy-line { display: block; }
+      .copy-button { margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">MPC</div>
+        <div><strong>重构经验与门禁手册</strong><span>mpc_controller · P1-7 → P1-10</span></div>
+      </div>
+      <nav class="tabs" aria-label="内容导航" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="overview">总览</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="refactor">重构地图</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="tests">测试资产</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gates">门禁与证据</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="playbook">后续流程</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="tab-panel" id="overview" role="tabpanel">
+      <div class="hero">
+        <div class="eyebrow">ENGINEERING PLAYBOOK · VERIFIED ON FEATURE BRANCH</div>
+        <h1>mpc_controller 节点重构</h1>
+        <p>这份手册把 P1-7 的 4WIS 运动学提取、P1-10 的 MpcController/WbChain 拆分、测试分层、离线差分、性能基线和证据归档串成一条可审阅、可恢复、可继续扩展的路径。</p>
+        <div class="hero-meta">
+          <span>固定累计基线：<strong><code>dae668d</code></strong></span>
+          <span>最终生产态：<strong><code>7386c76</code></strong></span>
+          <span>发布分支：<strong><code>refactoring_20260809_p1_10_large_class</code></strong></span>
+        </div>
+      </div>
+
+      <div class="band">
+        <div class="stat-grid" aria-label="项目结果摘要">
+          <div class="stat"><b>2</b><span>重构主题：4WIS + 巨型类</span></div>
+          <div class="stat"><b>7</b><span>P1-10 阶段全部收口</span></div>
+          <div class="stat"><b>12</b><span>CTest target</span></div>
+          <div class="stat"><b>67</b><span>GTest case（另有 12 个 wrapper）</span></div>
+          <div class="stat"><b>5 轮</b><span>B-C/C-B 在线性能门禁</span></div>
+        </div>
+      </div>
+
+      <div class="band alt">
+        <h2>先看结论</h2>
+        <div class="split">
+          <div class="panel">
+            <h3>业务等价性</h3>
+            <ul class="key-list">
+              <li>P1-7 把 4WIS 逆解从 4 个调用点的重复实现收敛为可复用运动学类，保留角度连续化、轮子反转、舵轮限位和 hub 符号。</li>
+              <li>P1-10 保留 ROS topic、线程频率、激活优先级、plan 锁交换、PD/舵角历史和发布后处理顺序，只改变职责边界。</li>
+              <li>固定 P1-7 → Stage 6/7 的离线 typed CDR 业务差分通过；real-WB bag 未覆盖的 DDR/stop 输出由确定性离线归档补齐。</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>性能与风险边界</h3>
+            <div class="callout green">CPU、RSS、topic 周期和 deadline 门禁通过；没有向生产路径加入永久计时埋点。</div>
+            <div class="callout" style="margin-top:10px">在线全长回放受 DDS、Executor、wall-clock 线程相位影响，候选自差分不稳定时只作为调度诊断，不覆盖离线业务结论。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="refactor" role="tabpanel" hidden>
+      <div class="hero">
+        <div class="eyebrow">REFACTORING MAP</div>
+        <h1>从重复算法到窄职责对象</h1>
+        <p>选择阶段查看提取内容、保留的不变量和对应验证结果。阶段按钮既是时间线，也是后续重构的切片模板。</p>
+      </div>
+      <div class="band">
+        <div class="architecture" aria-label="重构前后结构对比">
+          <div class="arch-column before">
+            <div class="arch-title"><h3>P1-7 / P1-10 基线</h3><small>职责集中</small></div>
+            <div class="arch-node hot"><strong>4WIS 重复实现 × 4</strong><span>DDR / WB / VISERVO / MpcController</span></div>
+            <div class="arch-node hot"><strong>MpcController</strong><span>回调、inbox、调度、状态、发布后处理混在一起</span></div>
+            <div class="arch-node hot"><strong>WbChain</strong><span>轨迹生命周期、MPC/OSQP、plan、PD、4WIS 全部耦合</span></div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-column after">
+            <div class="arch-title"><h3>P1-10 最终态</h3><small>所有权清晰</small></div>
+            <div class="arch-node new"><strong>FourWISKinematics</strong><span>纯运动学：连续化、flip、限位、符号</span></div>
+            <div class="arch-node new"><strong>ControllerInbox / Coordinator / StateMachine</strong><span>输入快照、solve tick 编排、状态准入与转换</span></div>
+            <div class="arch-node new"><strong>WB Validator / Manager / Solver / Publisher</strong><span>按校验、生命周期、solve-thread、publish-thread 拆分</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="band alt">
+        <h2>阶段演进</h2>
+        <div class="stage-nav" role="toolbar" aria-label="选择重构阶段">
+          <button class="stage-button" aria-pressed="true" data-stage="p17">P1-7</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s1">Stage 1</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s2">Stage 2</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s3">Stage 3</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s4">Stage 4</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s5">Stage 5a/5b</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s6">Stage 6</button>
+          <button class="stage-button" aria-pressed="false" data-stage="s7">Stage 7</button>
+        </div>
+        <div class="panel stage-detail" id="stage-detail"></div>
+      </div>
+      <div class="band">
+        <h2>不可改变的不变量</h2>
+        <div class="flow">
+          <div class="flow-step"><b>输入契约</b><span>topic 名称、消息类型、参数和 FSM 门控不变</span></div>
+          <div class="flow-step"><b>线程归属</b><span>solve 100 Hz / publish 200 Hz / odom 100 Hz</span></div>
+          <div class="flow-step"><b>所有权</b><span>OSQP 属于 solve thread，PD/舵角历史属于 publish thread</span></div>
+          <div class="flow-step"><b>交换边界</b><span>plan 在 mutex 内复制 shared_ptr，锁外只读消费</span></div>
+          <div class="flow-step"><b>输出顺序</b><span>hold、死区、夹爪、4WIS、过滤、补齐顺序不变</span></div>
+          <div class="flow-step"><b>判定证据</b><span>固定基线差分、全量输出、性能五轮和哈希齐全</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tests" role="tabpanel" hidden>
+      <div class="hero">
+        <div class="eyebrow">TEST ASSET MAP</div>
+        <h1>测试用例在哪里？</h1>
+        <p>生产测试资产都在仓库 <code>controller/test/</code> 下，并由 Git 跟踪。下表把 CTest 硬门禁、集成驱动、离线工具和未注册的历史/手工测试分开，避免把“文件存在”误写成“已纳入门禁”。</p>
+      </div>
+      <div class="band">
+        <div class="callout green"><strong>不会丢：</strong>当前分支的 23 个测试源/fixture/runner 文件均为 tracked；当前工作区的 <code>coverage_data/</code>、<code>coverage_report.html</code> 等是生成的 untracked 产物，不是测试源，也不应被清理命令误删后当作测试丢失。</div>
+        <div class="panel" style="margin-top:14px">
+          <h3>离线 CDR 输入资产在哪里？</h3>
+          <p><strong>代码和运行数据分开保存。</strong><code>test/offline/</code> 只有 <code>mpc_offline_runner.cpp</code> 和 <code>mpc_offline_archive.hpp</code>：前者驱动完整节点的虚拟 solve/publish/odom 步进，后者读取/写出 CDR 归档格式。输入归档现已复制到本地 <code>controller/refactoring/P1-10_LargeClass/offline_inputs/</code>；Docker 中的副本仍可用于复现，但不再是唯一副本。</p>
+          <table class="metric-table" style="margin-top:12px">
+            <thead><tr><th>资产</th><th>实际位置</th><th>来源/用途</th><th>可追溯信息</th></tr></thead>
+            <tbody>
+              <tr><td>原始 bag</td><td><code>D:/projects/mpc_project/data/0807_wb_f_xxx4</code><br>容器内：<code>/workspace/p1_10_inputs/0807_wb_f_xxx4</code></td><td>122.628 s real-WB 输入；由 rosbag2 SQLite 数据组成</td><td>本地目录含 <code>0807_wb_f_xxx4_0.db3</code> 和 <code>metadata.yaml</code></td></tr>
+              <tr><td>real-WB CDR</td><td>本地：<code>refactoring/P1-10_LargeClass/offline_inputs/real_wb.mpcbin</code><br>Docker：<code>/workspace/p1_10_inputs/real_wb.mpcbin</code></td><td><code>tools/mpc_offline_input_archive.py</code> 从 bag 保留原始 CDR，不做浮点转换</td><td>13,876 records；archive SHA-256 <code>7287cde6…</code>；manifest SHA-256 <code>5879c1af…</code></td></tr>
+              <tr><td>DDR CDR</td><td>本地：<code>refactoring/P1-10_LargeClass/offline_inputs/ddr.mpcbin</code><br>Docker：<code>/workspace/p1_10_inputs/deterministic/ddr.mpcbin</code></td><td><code>tools/create_mpc_deterministic_scenarios.py --scenario ddr</code> 生成；补齐 real-WB 未覆盖的 DDR 输出</td><td>1,804 records；SHA-256 <code>60596da7…</code></td></tr>
+              <tr><td>stop CDR</td><td>本地：<code>refactoring/P1-10_LargeClass/offline_inputs/stop.mpcbin</code><br>Docker：<code>/workspace/p1_10_inputs/deterministic/stop.mpcbin</code></td><td>同一生成器的 <code>--scenario stop</code>；补齐 stop 边界和相关输出</td><td>1,805 records；SHA-256 <code>09e09d50…</code></td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top:12px">复现关系：原始 bag/确定性场景 → <code>*.mpcbin</code> 输入归档 → 临时 offline overlay runner → <code>*.mpcout</code> 输出 → <code>tools/compare_mpc_offline_outputs.py</code> typed 差分报告。输入、manifest、runner/harness、输出和报告都应单独记录 SHA-256；本地目录中的 <code>README.md</code> 保存了生成、运行和校验命令。</div>
+        </div>
+        <div class="test-controls" style="margin-top:18px">
+          <input class="search" id="test-search" type="search" placeholder="搜索文件、target 或职责…" aria-label="搜索测试资产">
+          <button class="filter" aria-pressed="true" data-test-filter="all">全部</button>
+          <button class="filter" aria-pressed="false" data-test-filter="gate">CTest 硬门禁</button>
+          <button class="filter" aria-pressed="false" data-test-filter="integration">集成/离线</button>
+          <button class="filter" aria-pressed="false" data-test-filter="manual">手工/历史</button>
+        </div>
+        <div class="table-responsive">
+          <table class="test-table" id="test-table">
+            <thead><tr><th>路径 / target</th><th>规模</th><th>类型与职责</th><th>注册和运行说明</th></tr></thead>
+            <tbody>
+              <tr data-kind="gate" data-search="test/unit/test_four_wis_kinematics.cpp test_four_wis_kinematics fourwis 8"><td><code>test/unit/test_four_wis_kinematics.cpp</code><br><small>target: test_four_wis_kinematics</small></td><td>8</td><td><span class="tag gate">CTest</span><br>4WIS 纯算法、连续化、flip、限位</td><td><code>CMakeLists.txt</code> 通过 <code>ament_add_gtest</code> 注册</td></tr>
+              <tr data-kind="gate" data-search="test/integration/test_four_wis_integration.cpp test_four_wis_integration 2 300 frames"><td><code>test/integration/test_four_wis_integration.cpp</code><br><small>target: test_four_wis_integration</small></td><td>2</td><td><span class="tag gate">CTest</span><br>真实数据 300 帧 4WIS 调用点集成</td><td>fixture：<code>test/integration/test_data/</code>；验证 steer/hub 300/300</td></tr>
+              <tr data-kind="gate" data-search="test/traj_anal_copy_test.cpp test_traj_anal_copy 3"><td><code>test/traj_anal_copy_test.cpp</code><br><small>target: test_traj_anal_copy</small></td><td>3</td><td><span class="tag gate">CTest</span><br>轨迹对象复制/移动语义</td><td>既有基础回归</td></tr>
+              <tr data-kind="gate" data-search="test_wb_command_publisher 8 test/unit/test_wb_command_publisher.cpp"><td><code>test/unit/test_wb_command_publisher.cpp</code><br><small>target: test_wb_command_publisher</small></td><td>8</td><td><span class="tag gate">CTest</span><br>有限输出、hold、PD 历史、lookahead、坐标变换、NaN、Waist、维度</td><td>P1-10 Stage 1，发布线程职责</td></tr>
+              <tr data-kind="gate" data-search="test_wb_mpc_solver 5 test/unit/test_wb_mpc_solver.cpp"><td><code>test/unit/test_wb_mpc_solver.cpp</code><br><small>target: test_wb_mpc_solver</small></td><td>5</td><td><span class="tag gate">CTest</span><br>OSQP 配置、状态/速度/Δu/底盘约束、重配置</td><td>P1-10 Stage 2，solve-thread 所有权</td></tr>
+              <tr data-kind="gate" data-search="test_wb_chain_characterization 4 test/unit/test_wb_chain_characterization.cpp"><td><code>test/unit/test_wb_chain_characterization.cpp</code><br><small>target: test_wb_chain_characterization</small></td><td>4</td><td><span class="tag gate">CTest</span><br>轨迹规范化、纯手臂、缺 odom、失败降级 plan</td><td>表征旧行为，不把现有语义误改成理想设计</td></tr>
+              <tr data-kind="gate" data-search="test_wb_trajectory_validator 6 test/unit/test_wb_trajectory_validator.cpp"><td><code>test/unit/test_wb_trajectory_validator.cpp</code><br><small>target: test_wb_trajectory_validator</small></td><td>6</td><td><span class="tag gate">CTest</span><br>维度、规范化、限幅、base path、IK override</td><td>P1-10 Stage 3a</td></tr>
+              <tr data-kind="gate" data-search="test_wb_trajectory_manager 6 test/unit/test_wb_trajectory_manager.cpp"><td><code>test/unit/test_wb_trajectory_manager.cpp</code><br><small>target: test_wb_trajectory_manager</small></td><td>6</td><td><span class="tag gate">CTest</span><br>pending/running/holding、时间门控、激活、goal、override</td><td>P1-10 Stage 3b</td></tr>
+              <tr data-kind="gate" data-search="test_controller_command_pipeline 4 test/unit/test_controller_command_pipeline.cpp"><td><code>test/unit/test_controller_command_pipeline.cpp</code><br><small>target: test_controller_command_pipeline</small></td><td>4</td><td><span class="tag gate">CTest</span><br>上肢死区、夹爪映射/修正、未知关节过滤</td><td>P1-10 Stage 4；纯转换对象</td></tr>
+              <tr data-kind="gate" data-search="test_controller_inbox 9 test/unit/test_controller_inbox.cpp"><td><code>test/unit/test_controller_inbox.cpp</code><br><small>target: test_controller_inbox</small></td><td>9</td><td><span class="tag gate">CTest</span><br>latest slot、FSM、body-state、夹爪、命令历史</td><td>P1-10 Stage 5a；跨线程快照边界</td></tr>
+              <tr data-kind="gate" data-search="test_controller_coordinator 6 test/unit/test_controller_coordinator.cpp"><td><code>test/unit/test_controller_coordinator.cpp</code><br><small>target: test_controller_coordinator</small></td><td>6</td><td><span class="tag gate">CTest</span><br>激活优先级、清理、consume/ingest、tick 顺序</td><td>P1-10 Stage 5b；WB→DDR→VISERVO</td></tr>
+              <tr data-kind="gate" data-search="test_work_chain_state_machine 6 test/unit/test_work_chain_state_machine.cpp"><td><code>test/unit/test_work_chain_state_machine.cpp</code><br><small>target: test_work_chain_state_machine</small></td><td>6</td><td><span class="tag gate">CTest</span><br>初始状态、准入、激活、DDR hold、结束转换</td><td>P1-10 Stage 6；状态所有权</td></tr>
+              <tr data-kind="integration" data-search="test/integration/p1_10_scenario_driver.py wb_full wb_arm wb_hold ddr viservo stop invalid"><td><code>test/integration/p1_10_scenario_driver.py</code></td><td>7 场景</td><td><span class="tag integration">集成驱动</span><br>全节点合成输入</td><td>与 <code>tools/p1_10_differential_test.py</code> 组合，独立 domain 运行</td></tr>
+              <tr data-kind="integration" data-search="test/offline/mpc_offline_runner.cpp mpc_offline_archive.hpp"><td><code>test/offline/mpc_offline_runner.cpp</code><br><code>test/offline/mpc_offline_archive.hpp</code></td><td>runner</td><td><span class="tag integration">离线 CDR</span><br>虚拟 solve/publish/odom 调度，采集全量输出</td><td>只在临时 overlay 构建，不修改生产节点源</td></tr>
+              <tr data-kind="integration" data-search="test/integration/test_data four_wis json generated h"><td><code>test/integration/test_data/</code><br><code>four_wis_test_data.json</code><br><code>four_wis_test_data_generated.h</code></td><td>fixture</td><td><span class="tag integration">集成 fixture</span><br>300 帧输入及可读归档</td><td>由 <code>tools/extract_integration_test_data.py</code> 生成</td></tr>
+              <tr data-kind="manual" data-search="test/unit/test_ddr_chain_smoke.cpp ddr smoke"><td><code>test/unit/test_ddr_chain_smoke.cpp</code></td><td>2</td><td><span class="tag manual">未注册</span><br>DDR 基础 smoke</td><td>文件已 tracked，但当前 <code>CMakeLists.txt</code> 未注册为 Stage 6 CTest target</td></tr>
+              <tr data-kind="manual" data-search="test/test_gripper_weights.cpp gripper"><td><code>test/test_gripper_weights.cpp</code></td><td>手工</td><td><span class="tag manual">未注册</span><br>夹爪权重辅助检查</td><td>文件已 tracked；不计入 12 target / 67 case 汇总</td></tr>
+              <tr data-kind="manual" data-search="test/test_fix_gripper_values.py test_gripper_params.py test_gripper_trajectory.py verify_trajectory_logic.py"><td><code>test/test_*.py</code><br><code>test/verify_trajectory_logic.py</code></td><td>脚本</td><td><span class="tag manual">手工</span><br>夹爪、轨迹和参数检查</td><td>文件已 tracked；按脚本命令单独运行，不计入 CTest</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="band alt">
+        <h2>测试规模如何读</h2>
+        <div class="split">
+          <div class="panel"><h3>67 vs 79</h3><p><strong>67</strong> 是底层 GTest case；<strong>12</strong> 是 CTest/ament wrapper。<code>colcon test-result --verbose</code> 将两者都列入终端汇总，因此最终显示 <strong>79 tests</strong>。这不是重复执行 79 个业务用例。</p></div>
+          <div class="panel"><h3>文件存在 ≠ 已注册</h3><p>要把新用例算进硬门禁，必须同时更新源文件、<code>CMakeLists.txt</code> 的 target/dependency、<code>add_test</code> 入口、fixture、阶段矩阵和证据报告。未注册文件仍可保留，但不能被写成“全量 CTest 已覆盖”。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="gates" role="tabpanel" hidden>
+      <div class="hero">
+        <div class="eyebrow">GATE SYSTEM & EVIDENCE LEDGER</div>
+        <h1>用分层门禁回答两个问题</h1>
+        <p>候选版本是否仍然做同一件事？是否在实时约束下完成同一件事？业务门禁与性能门禁必须分开运行、分开判定、分开归档。</p>
+      </div>
+      <div class="band">
+        <div class="flow">
+          <div class="flow-step"><b>1 · UT/CTest</b><span>最便宜、最确定；先锁纯算法、边界、状态和所有权 API</span></div>
+          <div class="flow-step"><b>2 · 合成全节点</b><span>七场景覆盖 ROS callback、链路选择、生命周期、stop、invalid</span></div>
+          <div class="flow-step"><b>3 · 离线 CDR</b><span>固定输入、虚拟时间、全量关键输出；最终业务等价硬门禁</span></div>
+          <div class="flow-step"><b>4 · 真实 bag</b><span>真实时序和消息分布；记录 bag 未产出的 topic 覆盖缺口</span></div>
+          <div class="flow-step"><b>5 · 性能</b><span>真实 bag、五轮交替、100 ms 外部采样、CPU/RSS/period/deadline</span></div>
+          <div class="flow-step"><b>6 · 在线全长</b><span>若自差分不稳定，仅保留 DDS/Executor/线程调度诊断</span></div>
+        </div>
+      </div>
+      <div class="band alt">
+        <h2>最终场景矩阵</h2>
+        <div class="scenario-grid">
+          <div class="scenario"><b>wb_full</b><span>WB 手臂 + base + 4WIS，合成业务差分通过</span></div>
+          <div class="scenario"><b>wb_arm</b><span>无 odom 的纯手臂 WB，合成业务差分通过</span></div>
+          <div class="scenario"><b>wb_hold</b><span>WB 完成与 upper hold，合成业务差分通过</span></div>
+          <div class="scenario diagnostic"><b>ddr</b><span>在线相位不稳定；Stage 7 固定 CDR 自差分/累计差分通过</span></div>
+          <div class="scenario"><b>viservo</b><span>视觉伺服 IK + Twist，合成业务差分通过</span></div>
+          <div class="scenario diagnostic"><b>stop</b><span>在线相位不稳定；Stage 7 固定 CDR 自差分/累计差分通过</span></div>
+          <div class="scenario"><b>invalid</b><span>NaN/非法轨迹拒绝和安全输出，合成业务差分通过</span></div>
+          <div class="scenario coverage"><b>real_wb</b><span>122.628 s、85,807 条消息；离线全输出 typed 差分通过</span></div>
+        </div>
+      </div>
+      <div class="band">
+        <h2>性能指标与含义</h2>
+        <table class="metric-table">
+          <thead><tr><th>指标</th><th>含义</th><th>门限</th><th>最终结果</th></tr></thead>
+          <tbody>
+            <tr><td>CPU p50 / p95</td><td>典型与尾部 CPU 占用，p95 反映调度尖峰</td><td>候选 ≤ 基线 × 1.05</td><td class="pass">通过：p95 109.5870% → 109.6266%</td></tr>
+            <tr><td>RSS p50 / max</td><td>稳态/峰值常驻内存，观察缓存增长和泄漏</td><td>候选 ≤ 基线 × 1.10</td><td class="pass">通过：max 33,932 → 32,132 KiB</td></tr>
+            <tr><td>topic period p95</td><td>相邻消息间隔，反映发布周期稳定性</td><td>20 Hz ≤ 22 ms；100 Hz ≤ 11 ms</td><td class="pass">通过：body_cmd 20.246586 → 20.242747 ms</td></tr>
+            <tr><td>deadline miss ratio</td><td>超过目标周期 110% 的间隔比例</td><td>≤ 0.5%</td><td class="pass">通过</td></tr>
+            <tr><td>paired ratio / p95 / p99</td><td>连续输出的有效配对覆盖和物理误差尾部</td><td>real-WB body/wheel ≥ 80%，按 topic 阈值</td><td class="pass">固定 P1-7 → Stage 6 typed 差分通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="band alt">
+        <h2>证据账本</h2>
+        <div class="ledger">
+          <div class="ledger-item"><div class="ledger-icon">1</div><div><strong>输入归档</strong><span><code>/workspace/p1_10_inputs/real_wb.mpcbin</code>；13,876 条记录，SHA-256 <code>7287cde6…</code></span></div></div>
+          <div class="ledger-item"><div class="ledger-icon">2</div><div><strong>确定性 DDR/stop</strong><span><code>tools/create_mpc_deterministic_scenarios.py</code> 生成固定 CDR，避免 wall-clock 回放相位</span></div></div>
+          <div class="ledger-item"><div class="ledger-icon">3</div><div><strong>输出比较器</strong><span><code>tools/compare_mpc_offline_outputs.py</code>；JointState 按 joint name 归一化</span></div></div>
+          <div class="ledger-item"><div class="ledger-icon">4</div><div><strong>性能汇总</strong><span><code>tools/p1_10_performance_summary.py</code>；五轮交替结果取中位数</span></div></div>
+          <div class="ledger-item"><div class="ledger-icon">5</div><div><strong>最终报告</strong><span><code>refactoring/P1-10_LargeClass/P1-10_test_and_performance_report.md</code></span></div></div>
+          <div class="ledger-item"><div class="ledger-icon">6</div><div><strong>恢复文档</strong><span><code>skills/ros2-refactoring-gates/references/recovery-and-evidence.md</code> 记录中断后如何续跑</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="playbook" role="tabpanel" hidden>
+      <div class="hero">
+        <div class="eyebrow">REUSABLE WORKFLOW</div>
+        <h1>下一次重构应该怎么开始</h1>
+        <p>下面是从冻结契约到提交发布的最小闭环。每一步都对应现有仓库文件或 gate skill 规则，适合在上下文中断后从证据账本继续。</p>
+      </div>
+      <div class="band">
+        <h2>八步标准流程</h2>
+        <details open><summary>1 · Resume：先恢复上下文</summary><p>读 <code>CLAUDE.md</code>、计划/进展/最新报告、gate metrics、recovery ledger；检查 <code>git status</code>、commit、容器、workspace、结果目录和残留进程。</p></details>
+        <details><summary>2 · Freeze：冻结业务契约</summary><p>记录 topic/type/field、参数、状态转移、线程归属、锁、周期、fallback 和关键输出；未明确的行为先写 characterization UT。</p></details>
+        <details><summary>3 · Baseline：建立两条基线</summary><p>固定累计基线始终是 P1-7 <code>dae668d</code>；上一条已验证提交只作为相邻归因基线。两者不能互换。</p></details>
+        <details><summary>4 · Slice：一次只迁移一个职责</summary><p>先补 seam 对应的最低层 UT，再迁移一个窄职责；保留调用顺序、锁边界、线程所有权、消息生命周期和热点性能。</p></details>
+        <details><summary>5 · Gate：按确定性从低到高执行</summary><p>目标 GTest → 全量 CTest → 七个合成全节点场景 → 固定离线 CDR 业务差分 → 真实 bag 业务/性能 → 在线全长诊断。</p></details>
+        <details><summary>6 · Compare：比较全量关键输出</summary><p>去 header timestamp；JointState 按 joint name 归一化；连续量按轨迹进度配对；报告帧数、覆盖率、事件偏移、p95/p99/max。topic 缺失是覆盖缺口，不是零差异。</p></details>
+        <details><summary>7 · Archive：及时写证据</summary><p>每个 gate 保存命令、commit、容器/镜像、参数/输入/runner 哈希、原始输出、报告和 exit marker。长命令中断后先读 marker，不要重复启动。</p></details>
+        <details><summary>8 · Review：同步文档再提交</summary><p>同步 plan、progress、gate design、offline design、stage report 和测试矩阵；只提交当前职责和必要测试，不把 coverage、draw.io、bag、临时日志混入。</p></details>
+      </div>
+      <div class="band alt">
+        <h2>执行命令与结果校验</h2>
+        <p class="section-intro">以下命令默认在复用的编译机 Docker 中执行。先替换 workspace、可执行文件和参数路径；每个阶段使用独立结果目录，并把命令、exit marker、报告和 SHA-256 写入阶段进展文档。</p>
+        <div class="command-grid">
+          <div class="command-block">
+            <h3>1 · 编译重构代码</h3>
+            <p>先编译消息，再编译依赖和 mpc_controller；测试开关必须打开。</p>
+            <div class="copy-line" style="margin-top:10px"><pre id="build-command">CONTAINER_ID=9e8356f9265b
+docker exec "$CONTAINER_ID" bash -lc '
+set -e
+cd /workspace/ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select morphi_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+colcon build --packages-select mpc_base traj_opt osqp-eigen mpc_controller \
+  --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+'</pre><button class="copy-button" data-copy="build-command">复制命令</button></div>
+          </div>
+          <div class="command-block">
+            <h3>2 · 运行节点冒烟</h3>
+            <p>确认参数、节点进程和 ROS topic 正常；不要把冒烟结果当作业务差分。</p>
+            <div class="copy-line" style="margin-top:10px"><pre id="run-command">docker exec "$CONTAINER_ID" bash -lc '
+source /opt/ros/humble/setup.bash
+source /workspace/ws/install/setup.bash
+ros2 run mpc_controller mpc --ros-args \
+  --params-file /workspace/ws/install/mpc_controller/share/mpc_controller/config/MZ2501_V1.0/controller.yaml
+'</pre><button class="copy-button" data-copy="run-command">复制命令</button></div>
+          </div>
+          <div class="command-block">
+            <h3>3 · UT / CTest 门禁</h3>
+            <p>先跑包级测试，再查看底层 GTest 与 CTest wrapper 的完整结果。</p>
+            <div class="copy-line" style="margin-top:10px"><pre id="test-command">docker exec "$CONTAINER_ID" bash -lc '
+set -e
+source /opt/ros/humble/setup.bash
+cd /workspace/ws
+source install/setup.bash
+colcon test --packages-select mpc_controller --event-handlers console_direct+
+colcon test-result --verbose
+'</pre><button class="copy-button" data-copy="test-command">复制命令</button></div>
+          </div>
+          <div class="command-block">
+            <h3>4 · 合成与离线业务差分</h3>
+            <p>合成场景验证 ROS wiring；离线 CDR 验证固定输入下的全量关键输出。</p>
+            <div class="copy-line" style="margin-top:10px"><pre id="offline-command">python3 tools/p1_10_differential_test.py \
+  --baseline-executable /workspace/p1_10_p1_7_offline/install/mpc_controller/lib/mpc_controller/mpc \
+  --candidate-executable /workspace/ws/install/mpc_controller/lib/mpc_controller/mpc \
+  --params-file /workspace/ws/install/mpc_controller/share/mpc_controller/config/MZ2501_V1.0/controller.yaml \
+  --output-dir /workspace/p1_10_results/stageN_synthetic \
+  --scenarios wb_full wb_arm wb_hold ddr viservo stop invalid
+
+/workspace/p1_10_p1_7_offline/build/mpc_controller/mpc_offline_runner \
+  /workspace/p1_10_inputs/real_wb.mpcbin \
+  /workspace/p1_10_results/p1_7.mpcout \
+  --ros-args --params-file /workspace/ws/install/mpc_controller/share/mpc_controller/config/MZ2501_V1.0/controller.yaml \
+  -p use_sim_time:=true
+/workspace/p1_10_stageN_offline/build/mpc_controller/mpc_offline_runner \
+  /workspace/p1_10_inputs/real_wb.mpcbin \
+  /workspace/p1_10_results/candidate.mpcout \
+  --ros-args --params-file /workspace/ws/install/mpc_controller/share/mpc_controller/config/MZ2501_V1.0/controller.yaml \
+  -p use_sim_time:=true
+
+# 两个 runner 输出后再做 typed 比较
+python3 tools/compare_mpc_offline_outputs.py \
+  /workspace/p1_10_results/p1_7.mpcout \
+  /workspace/p1_10_results/candidate.mpcout \
+  --report /workspace/p1_10_results/stageN_offline/report.json</pre><button class="copy-button" data-copy="offline-command">复制命令</button></div>
+          </div>
+          <div class="command-block">
+            <h3>5 · 真实 bag 性能与汇总</h3>
+            <p>业务差分与性能采样分开运行；性能至少五轮交替，最后由汇总脚本判定。</p>
+            <div class="copy-line" style="margin-top:10px"><pre id="performance-command">for round in 1 2 3 4 5; do
+  order=baseline-first
+  if (( round % 2 == 0 )); then order=candidate-first; fi
+  python3 tools/p1_10_differential_test.py \
+  --baseline-executable /workspace/p1_10_p1_7_offline/install/mpc_controller/lib/mpc_controller/mpc \
+  --candidate-executable /workspace/ws/install/mpc_controller/lib/mpc_controller/mpc \
+  --params-file /workspace/ws/install/mpc_controller/share/mpc_controller/config/MZ2501_V1.0/controller.yaml \
+  --input-bag /workspace/p1_10_inputs/0807_wb_f_xxx4 \
+  --scenarios real_wb --performance-only \
+  --variant-order "$order" \
+  --output-dir "/workspace/p1_10_results/stageN_performance_round${round}"
+done
+
+python3 tools/p1_10_performance_summary.py \
+  /workspace/p1_10_results/stageN_performance_round{1,2,3,4,5}/report.json \
+  --output /workspace/p1_10_results/stageN_performance_summary.json</pre><button class="copy-button" data-copy="performance-command">复制命令</button></div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:16px">校验顺序：检查每个命令的退出码和 <code>gate.exit</code> → 检查报告中的 <code>failures: []</code>、topic 帧数、覆盖率和 p95/p99 → 核对输入/参数/runner/输出哈希 → 更新 progress、gate design 和 stage report。性能通过不代表业务通过；在线全长差分不稳定时只能作为调度诊断。</div>
+      </div>
+      <div class="band">
+        <h2>当前分支的安全边界</h2>
+        <div class="split">
+          <div class="panel"><h3>可以复用</h3><ul class="key-list"><li>容器/镜像和独立 workspace 模式</li><li><code>ros2-refactoring-gates</code> skill 与两个 references</li><li>固定输入归档、offline runner、typed comparator</li><li>现有 12 个 CTest target 和职责级测试</li></ul></div>
+          <div class="panel"><h3>不要误操作</h3><ul class="key-list"><li>不要用 <code>git clean -fd</code> 清理前未确认 untracked</li><li>不要覆盖已验证 workspace 或删除复用容器</li><li>不要把 online replay 的相位差写成业务失败/通过</li><li>不要把未注册测试写进硬门禁统计</li></ul></div>
+        </div>
+      </div>
+      <div class="band alt">
+        <h2>原始资料索引</h2>
+        <div class="split">
+          <div class="panel"><h3>重构与验证</h3><ul class="key-list"><li><a href="P1-7_FourWISKinematics/P1-7_progress.md">P1-7_progress.md</a></li><li><a href="P1-10_LargeClass/P1-10_refactoring_plan.md">P1-10_refactoring_plan.md</a></li><li><a href="P1-10_LargeClass/P1-10_test_and_performance_report.md">P1-10_test_and_performance_report.md</a></li><li><a href="P1-10_LargeClass/P1-10_P1-7_vs_Final_UML.md">P1-7 vs Final UML</a></li></ul></div>
+          <div class="panel"><h3>可复用门禁</h3><ul class="key-list"><li><a href="../skills/ros2-refactoring-gates/SKILL.md">ros2-refactoring-gates/SKILL.md</a></li><li><a href="../skills/ros2-refactoring-gates/references/gate-metrics.md">gate-metrics.md</a></li><li><a href="../skills/ros2-refactoring-gates/references/recovery-and-evidence.md">recovery-and-evidence.md</a></li><li><a href="../CMakeLists.txt">CMakeLists.txt 测试注册</a></li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>来源：当前特性分支的生产代码、<code>CMakeLists.txt</code>、<code>test/</code>、<code>tools/</code>、P1-7/P1-10 重构文档及 <code>skills/ros2-refactoring-gates</code>。本页面是经验索引，不替代各阶段原始报告。</div>
+      <div style="margin-top:8px">生成状态：测试源均保留在仓库；本 HTML 为独立分享材料，覆盖率目录等生成物不属于测试资产。</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  const stageData = {
+    p17: {
+      title: "P1-7 · 提取 FourWISKinematics",
+      status: "已完成 · 固定基线 dae668d",
+      summary: "把 DDR、WB、VISERVO 和 MpcController 中约 4 处重复的 4WIS 逆解实现收敛为可复用、无状态的运动学类。",
+      uml: {before: [["MpcController / WbChain", "各自持有 4WIS 逆解"], ["DDR / WB / VISERVO", "重复调用点 ×4"]], after: [["FourWISKinematics", "统一逆解、flip、限位"], ["四条业务链路", "只保留薄调用适配"]], relation: "调用点把运动学算法依赖收敛到一个无状态类"},
+      items: [
+        ["生产变化", "include/four_wis_kinematics.h + src/four_wis_kinematics.cpp"],
+        ["关键行为", "角度连续化、轮子反转、舵轮限位、hub 符号"],
+        ["验证", "8 个 UT + 300 帧真实数据集成，steer/hub 300/300"],
+        ["收益", "重复算法约 720 行 → 单一实现，调用点变薄"]
+      ]
+    },
+    s1: {
+      title: "Stage 1 · WbCommandPublisher",
+      status: "已完成 · 7efd764 / dfa8047",
+      summary: "从 WbChain 提取发布线程的 plan 解码、PD/限位、坐标变换、4WIS 和舵角历史。",
+      uml: {before: [["WbChain", "solve + publish + 历史状态"], ["publishLoop", "转换与发布混合"]], after: [["WbCommandPublisher", "publish-thread 专属状态"], ["WbChain", "保留 plan 与编排"]], relation: "WbChain 将发布职责委托给线程专属 publisher"},
+      items: [["保留", "WbChain 持有 plan 与 plan_mutex_；solver 和生命周期不迁移"], ["线程", "publisher 状态仍只由 publish thread 访问"], ["验证", "Release、CTest、300 帧回放、节点存活"], ["性能", "无新增热点锁、虚函数、逐拍分配"]]
+    },
+    s2: {
+      title: "Stage 2 · WbMpcSolver",
+      status: "已完成 · c7e34e0 / df58311",
+      summary: "先拆参考点/参考序列准备，再把 MPC/OSQP 实例、关节签名缓存和约束构造移到 solve-thread 专属对象。",
+      uml: {before: [["WbChain", "参考序列 + QP + OSQP"], ["OSQP workspace", "与门面生命周期耦合"]], after: [["WbMpcSolver", "solve-thread 专属 QP"], ["WbChain", "准备输入并编排调用"]], relation: "求解器所有权下沉，门面只传递已准备的输入"},
+      items: [["保留", "WbChain 继续编排 active joints、QP 顺序和 plan 交换"], ["线程", "OSQP/QP workspace 仍 solve-thread exclusive"], ["验证", "5 个 solver UT；最终 6 targets / 30 GTest"], ["风险控制", "不引入虚函数、锁、Eigen 大矩阵深拷贝"]]
+    },
+    s3: {
+      title: "Stage 3 · Validator + Manager",
+      status: "已完成 · 6bef504 / e864de0",
+      summary: "把消息维度/NaN/限位/规范化交给 Validator，把 pending/running/holding、时间门控和 IK override 交给 Manager。",
+      uml: {before: [["WbChain", "校验 + 生命周期 + IK"], ["共享状态", "裸标志分散读写"]], after: [["WbInputValidator", "输入契约与规范化"], ["WbTrajectoryManager", "生命周期与 goal"]], relation: "输入合法性和轨迹生命周期形成两个清晰边界"},
+      items: [["Validator", "只处理输入合法性、canonical joint、base path 和 IK override"], ["Manager", "只处理生命周期、激活条件和 goal 传递"], ["验证", "Validator 6 case + Manager 6 case；最终 8 targets / 42 GTest"], ["性能", "值成员、inline wrapper；无额外锁/虚调用/逐拍分配"]]
+    },
+    s4: {
+      title: "Stage 4 · ControllerCommandPipeline",
+      status: "已完成 · 44d93aa",
+      summary: "将 publishLoop 中可证明为纯转换的上肢死区、夹爪映射/修正和未知关节过滤提取为无状态 pipeline。",
+      uml: {before: [["MpcController", "publishLoop 内联转换"], ["命令历史", "与转换逻辑交错"]], after: [["ControllerCommandPipeline", "纯转换与过滤"], ["MpcController", "保留历史和发布时序"]], relation: "纯函数式转换从时序敏感的发布循环中分离"},
+      items: [["不迁移", "跨线程命令历史、夹爪 inbox、底盘死区连续状态"], ["顺序", "record → hold → deadzone → gripper → chassis IK → filter → fill → publish"], ["验证", "4 个新增 UT；9 targets / 55 GTest"], ["业务", "固定 P1-7 → Stage 4 离线 real-WB typed 差分通过"]]
+    },
+    s5: {
+      title: "Stage 5a/5b · Inbox + Coordinator",
+      status: "已完成 · 513ce79 / b390f52",
+      summary: "先集中跨线程 latest slots 和命令历史，再把单次 solve tick 的消费、激活优先级、清理和 tick 编排集中到 Coordinator。",
+      uml: {before: [["MpcController", "回调直接改共享成员"], ["WbChain", "同时消费多路输入"]], after: [["ControllerInbox", "typed slots 与快照"], ["ControllerCoordinator", "单次 solve tick 编排"]], relation: "输入写入与 solve 消费通过明确的快照边界连接"},
+      items: [["Inbox", "typed slot、body-state merge、FSM/夹爪快照、body/chassis history"], ["Coordinator", "WB → DDR → VISERVO 激活、非活动链清理、hold/active tick"], ["验证", "Inbox 9 case + Coordinator 6 case；最终 11 targets / 61 GTest"], ["性能", "五轮 B-C/C-B 通过；固定 P1-7 离线业务差分通过"]]
+    },
+    s6: {
+      title: "Stage 6 · WorkChainStateMachine",
+      status: "已完成 · 7386c76",
+      summary: "集中 WorkChainState 与 UpperHoldState 的快照、准入和带锁转换，清理门面类对裸枚举和共享 mutex 的直接访问。",
+      uml: {before: [["MpcController / WbChain", "直接读写枚举与 mutex"], ["WorkChainState", "状态规则分散"]], after: [["WorkChainStateMachine", "snapshot / accepts / transition"], ["MpcController", "通过 API 获取状态"]], relation: "状态转换规则集中，调用方不再持有裸状态写权限"},
+      items: [["语义", "WB/VISERVO 激活关闭 upper hold；DDR 激活保留 upper hold"], ["接口", "snapshot / accepts / withLock + LockedState 转换 API"], ["验证", "6 个状态机 UT；12 targets / 67 GTest / 79 wrapper 汇总"], ["最终", "real-WB typed 差分、自差分、五轮性能门禁通过"]]
+    },
+    s7: {
+      title: "Stage 7 · 回归收口",
+      status: "已完成 · 23c6f58",
+      summary: "不改生产控制算法，补齐确定性 DDR/stop CDR 归档和 runner 分派，覆盖真实 WB bag 未产出的关键输出。",
+      uml: {before: [["生产节点", "在线 DDS / wall-clock 调度"], ["测试输入", "bag 覆盖不完整"]], after: [["mpc_offline_runner", "虚拟时间 + 全量采集"], ["CDR archive / comparator", "固定输入与 typed 差分"]], relation: "测试能力放在临时 overlay，生产类图保持不变"},
+      items: [["输入", "固定 ddr.mpcbin / stop.mpcbin，虚拟调度，不依赖 DDS wall-clock"], ["输出", "补齐 /mpc/cmd_path、/mpc/Real_velocity、/mpc/sequence"], ["验证", "Stage 6 自差分 + P1-7 累计差分共 4 份报告 failures: []"], ["发布", "feature branch 已推送，未合并"]]
+    }
+  };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>\"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[character]));
+  }
+
+  function plantUmlSource(data) {
+    const classes = (items, prefix, stereotype) => items.map((item, index) =>
+      `class "${item[0]}" as ${prefix}${index} <<${stereotype}>> {\n  +responsibility : ${item[1]}\n}`
+    ).join("\n");
+    const links = data.uml.before.map((item, index) =>
+      `${index < data.uml.after.length ? `B${index} ..> A${index} : extract / delegate` : ""}`
+    ).filter(Boolean).join("\n");
+    return `@startuml\nleft to right direction\nskinparam classAttributeIconSize 0\nhide empty members\npackage "Refactoring stage" {\n${classes(data.uml.before, "B", "legacy")}\n\n${classes(data.uml.after, "A", "extracted")}\n}\n${links}\n@enduml`;
+  }
+
+  function renderUmlClass(item, kind) {
+    return `<div class="uml-class ${kind}"><div class="uml-stereotype">&lt;&lt;class&gt;&gt;</div><strong>${escapeHtml(item[0])}</strong><div class="uml-compartment">+responsibility : ${escapeHtml(item[1])}</div></div>`;
+  }
+
+  function renderStage(key) {
+    const data = stageData[key];
+    const detail = document.getElementById("stage-detail");
+    const source = plantUmlSource(data);
+    detail.innerHTML = `<div class="stage-summary"><div class="stage-status">${data.status}</div><h3>${data.title}</h3><p>${data.summary}</p></div><div class="stage-evidence">${data.items.map(item => `<div class="evidence-row"><span>${item[0]}</span><b>${item[1]}</b></div>`).join("")}</div><div class="stage-uml"><h4>标准 UML 类图 · ${data.title}</h4><div class="uml-grid"><div class="uml-lane"><div class="uml-lane-label">重构前 · legacy classes</div>${data.uml.before.map(item => renderUmlClass(item, "before")).join("")}</div><div class="uml-arrow" aria-hidden="true">→</div><div class="uml-lane"><div class="uml-lane-label">重构后 · extracted classes</div>${data.uml.after.map(item => renderUmlClass(item, "after")).join("")}</div></div><div class="uml-relation">${escapeHtml(data.uml.relation)}</div><details class="uml-source"><summary>查看本阶段 PlantUML 源码</summary><pre>${escapeHtml(source)}</pre></details></div>`;
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.tab;
+      document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-selected", tab === button ? "true" : "false"));
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.hidden = panel.id !== id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-stage]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-stage]").forEach(item => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+      renderStage(button.dataset.stage);
+    });
+  });
+  renderStage("p17");
+
+  let testFilter = "all";
+  const search = document.getElementById("test-search");
+  function updateTestRows() {
+    const query = search.value.trim().toLowerCase();
+    document.querySelectorAll("#test-table tbody tr").forEach(row => {
+      const matchesFilter = testFilter === "all" || row.dataset.kind === testFilter;
+      const matchesSearch = !query || row.dataset.search.includes(query);
+      row.hidden = !(matchesFilter && matchesSearch);
+    });
+  }
+  search.addEventListener("input", updateTestRows);
+  document.querySelectorAll("[data-test-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      testFilter = button.dataset.testFilter;
+      document.querySelectorAll("[data-test-filter]").forEach(item => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+      updateTestRows();
+    });
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const source = document.getElementById(button.dataset.copy);
+      const status = document.createElement("span");
+      status.className = "copy-status";
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        status.textContent = "已复制";
+      } catch (error) {
+        status.textContent = "请手动选择复制";
+      }
+      button.parentElement.appendChild(status);
+      setTimeout(() => status.remove(), 1800);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "report_count": 5,
+  "baseline": {
+    "process": {
+      "sample_count": 201.0,
+      "cpu_p50": 79.7674,
+      "cpu_p95": 109.0949,
+      "rss_p50_kib": 35200.0,
+      "rss_max_kib": 35520.0
+    },
+    "topics": {
+      "/body_cmd": {
+        "period_p50_ms": 20.098179,
+        "period_p95_ms": 20.23576,
+        "period_p99_ms": 20.384167,
+        "period_max_ms": 60.365443,
+        "miss_ratio": 0.0008038585209003215
+      },
+      "/cmd_vel": {
+        "period_p50_ms": 20.10201,
+        "period_p95_ms": 20.23669,
+        "period_p99_ms": 20.411846,
+        "period_max_ms": 60.345103,
+        "miss_ratio": 0.0008038585209003215
+      },
+      "/cmd_vel_stamped": {
+        "period_p50_ms": 20.10017,
+        "period_p95_ms": 20.26676,
+        "period_p99_ms": 20.458331,
+        "period_max_ms": 60.343043,
+        "miss_ratio": 0.0008045052292839903
+      },
+      "/wheel_odom": {
+        "period_p50_ms": 9.984305,
+        "period_p95_ms": 10.073795,
+        "period_p99_ms": 10.193706,
+        "period_max_ms": 10.429613,
+        "miss_ratio": 0.0
+      },
+      "/wheel_velocity": {
+        "period_p50_ms": 9.981795,
+        "period_p95_ms": 10.076285,
+        "period_p99_ms": 10.198784,
+        "period_max_ms": 10.473925,
+        "miss_ratio": 0.0
+      }
+    }
+  },
+  "candidate": {
+    "process": {
+      "sample_count": 202.0,
+      "cpu_p50": 79.7512,
+      "cpu_p95": 109.6442,
+      "rss_p50_kib": 33292.0,
+      "rss_max_kib": 33676.0
+    },
+    "topics": {
+      "/body_cmd": {
+        "period_p50_ms": 20.097696,
+        "period_p95_ms": 20.228009,
+        "period_p99_ms": 20.377444,
+        "period_max_ms": 60.398357,
+        "miss_ratio": 0.0012427506213753107
+      },
+      "/cmd_vel": {
+        "period_p50_ms": 20.096735,
+        "period_p95_ms": 20.230609,
+        "period_p99_ms": 20.353817,
+        "period_max_ms": 60.405217,
+        "miss_ratio": 0.0012427506213753107
+      },
+      "/cmd_vel_stamped": {
+        "period_p50_ms": 20.095936,
+        "period_p95_ms": 20.281457,
+        "period_p99_ms": 20.412941,
+        "period_max_ms": 60.375533,
+        "miss_ratio": 0.0012427506213753107
+      },
+      "/wheel_odom": {
+        "period_p50_ms": 9.985444,
+        "period_p95_ms": 10.075745,
+        "period_p99_ms": 10.133644,
+        "period_max_ms": 10.379933,
+        "miss_ratio": 0.0
+      },
+      "/wheel_velocity": {
+        "period_p50_ms": 9.984324,
+        "period_p95_ms": 10.072004,
+        "period_p99_ms": 10.130125,
+        "period_max_ms": 10.424363,
+        "miss_ratio": 0.0
+      }
+    }
+  },
+  "gates": {
+    "max_cpu_regression": 0.05,
+    "max_rss_regression": 0.1,
+    "deadline_tolerance": 0.1,
+    "max_miss_ratio": 0.005
+  },
+  "failures": []
+}

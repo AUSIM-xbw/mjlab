@@ -1,0 +1,136 @@
+{
+  "mjlab_baseline": "a982b2105607524dd5f3567e12ae6cbc325113de",
+  "robot_source": "https://code.morphic.cn/motion_control/robot-simulation.git",
+  "robot_source_commit": "ed95fa3dfa0e9b8cafef6591f1a3e953113ea2a4",
+  "robot_source_branch": "feat/mz2603-v11-tendon-waist-20261130",
+  "mujoco_warp_commit": "ee10b56502eb4ff22633cad6f098b97a073df580",
+  "mujoco_core": "4.0.1",
+  "warp_lang": "1.19.0",
+  "asset_hashes": {
+    "scene.xml": "506a1209585382228f27e273c563ef745db655a1408b45bef8cfb822e653f486",
+    "geometry.json": "25a3fcaa109599ff4e609ace4dbed5a7295b97cff8a1294db9630569a4beaaf7",
+    "meshes/Larm01_Link.STL": "f354c830a273eb81a673399b74043427ac80a240f2ccf8d94e1b5028f5639758",
+    "meshes/Larm02_Link.STL": "81bff387add981f11a06858021c9ffae4fadd281d49b611a8a31701ffc3485d8",
+    "meshes/Larm03_Link.STL": "1ba4c21b5d0f09ce285ee6d34d4196bfd9b1f49454cad7d23711824d7f33127d",
+    "meshes/Larm04_Link.STL": "b335614a00a39d11c5626130cf3aed15d57c7e5b88870e820711b0bc8f62107c",
+    "meshes/Larm05_Link.STL": "a40b83452891cce74c046c5b4ec5902f1ec9726e8e034dc9d0518d75598b8341",
+    "meshes/Larm06_Link.STL": "e3839a0caee3ceb2874ef7711ef54c2defbe2b46c9eaad82ae686f5b4d5e318b",
+    "meshes/Larm07_Link.STL": "fb3bcd342da6347d4ceb864b20c39c7300d98e2fe4deebd429bbef70e9411de3",
+    "meshes/Larm08_link_mirrored.STL": "22daa05de03bc8c89f1af53c5cd815d880ecc3d9ffc3d2bb8b1134c7f54a1810",
+    "meshes/Rarm01_Link.STL": "958cfd6db778126b528300b36901c530dac679607f536e3e686f0233a22a53fb",
+    "meshes/Rarm02_Link.STL": "916a78ec36590f7a82f8fedae0a4eb9b33a4d31e1d4b241791c397485539f129",
+    "meshes/Rarm03_Link.STL": "1408c78106ec148df738f0dd41907eaa462eba6bc3340f0573afff71598c35b0",
+    "meshes/Rarm04_Link.STL": "4638359c590b3f7f3758b9333877a2cb825e460e0e33450edbef580f9a4003e7",
+    "meshes/Rarm05_Link.STL": "c019e6ab2a3d0ed7df6457b957bfb8557ef469f2bf752f01e8eb83de732d6a1f",
+    "meshes/Rarm06_Link.STL": "fcaa409d6884be9a97b895ac4509b67c8b06e7447250bf4c41b2cb7f5c22c4f7",
+    "meshes/Rarm07_Link.STL": "b4a299c7a15bf88b2901ee260798f35aa8d549a3cc819607a95bcb5c5d2d2102",
+    "meshes/Rarm08_link.STL": "5a6aa87978c6de76e5cd59ee122812734374ffb70ca9fe1fdb1dbdd3b1d9d3ef",
+    "meshes/base_link.STL": "7254f34d964f20926f676f3f460dfb45245acc813a483100dbba0e476035fe58",
+    "meshes/head01_link.STL": "bda7d6b1c0e66275df723eca246b928ef4105055c9556f4522fce4f4b6f4b726",
+    "meshes/head02_link.STL": "8cdb2043b28255de76b4722bad0004a2420646a6f189c3fe2355ba797cbbdd75",
+    "meshes/waist01_link.STL": "2e53be52eacf39cdb54a8fda91f256052b7277ee05b02def337ba1f27cffc813",
+    "meshes/waist02_link.STL": "64dd875ead722d2a232d11e7c0c999fd7f5a9594a36262736da11243d3711a59",
+    "meshes/waist03_link.STL": "40dbb855f1c8cf65ae7d4dc03064762aca7435b74a6211950a8ace950b93fef4",
+    "meshes/waist_left_crank_link.STL": "f8c0fb09e02c05b0dfa9ac116353d2938a3d1656d6ec68f750b704c517e6e3bf",
+    "meshes/waist_left_rod_link.STL": "dfebaba8dfbc20327f23a757e42b3609abce13cdc0365af8a1993fb4840c1b1e",
+    "meshes/waist_left_spring_cylinder_link.STL": "75f1ec0a3cc9314944346b762d84b6ff1ad979bb8e5a07a512bedff3bf08e042",
+    "meshes/waist_left_spring_rod_link.STL": "3c12eac36d8a40975d10067dcbbd9ae92b472538bc9cb5ff7dd79c106c7fd74a",
+    "meshes/waist_right_crank_link.STL": "53318c7df2eac8eedcdcdf8f4c1c01f56415308231d13edb14dbb906042f48b0",
+    "meshes/waist_right_rod_link.STL": "66cf57f9774bb8262ccd50244d9040d3b05780cac18c1b95bf4f6d83cb6bb374",
+    "meshes/waist_right_spring_cylinder_link.STL": "f7cc411967946d247af695de556a93f0685a07a97d2f5e867a20ee550b459128",
+    "meshes/waist_right_spring_rod_link.STL": "819d47f2e11e3d430f2afacac991a27d6bacac48149d9e9f06ff28e5f8d158c3",
+    "mz2603.urdf": "00ccfeb04be253f053664e856621ab6ff24c0ca2a36e5754f97f104ea8bc87db"
+  },
+  "geometry_source": "Simulator/models/MZ2603_V1.1/config.yaml:model_data.overlay.parallel_waist",
+  "native_pid_control_layout": "21 actuators, 59 ctrl channels, 19 PID triplets and 2 gas forces",
+  "gas_spring_override": {
+    "reason": "User requested alignment with saved SMR implementation on 2026-12-01",
+    "source": "https://git-mm.morphic.cn/smr/1959",
+    "controller_commit": "0ede3702e5cf8d8f19d734208877b2f3fdf27cdc",
+    "source_snapshot_hashes": {
+      "smr_forcectrl_processor.cpp": "ebb6d0aa78ab5e68443e9033f30cc40dc45b4c3aa82f1bad39eef1224e4daf93",
+      "smr_controller.yaml": "44da65965344822a8543e29f99657076b14b6a35dbfbdd043281537b21b69b53"
+    },
+    "total_force_n": 1011.9,
+    "force_n_per_strut": 505.95,
+    "zero_pitch_rad": 0.0003817037133890293,
+    "full_pitch_rad": 0.025,
+    "engagement": "regularized incomplete beta CDF",
+    "alpha": 4.191686553598485,
+    "beta": 10.116712843697588,
+    "gpu_implementation": "8192-interval linear interpolation of scipy.special.betainc; absolute CDF error tested <3e-7",
+    "scope": "Physical gas spring force and engagement; no duplicate controller feedforward compensation"
+  },
+  "local_asset_changes": [
+    {
+      "file": "scene.xml",
+      "source_sha256": "a3f890779b496b495acc33fc854610cc13061e9c18fb2c1c2f72d12155b33694",
+      "description": "Changed informational waist_structural_effort_limit_nm from 160 160 to 240 240; added explicit no-runtime-clamp comment. Motor force limits unchanged."
+    },
+    {
+      "file": "mz2603.urdf",
+      "previous_sha256": "564e985ae0f2389079cf6e092953b766de36a22ca97018cfe3988dd5bde58947",
+      "description": "Separate structural pitch/roll ranges (-0.01..0.55, -0.52..0.52 rad, effort metadata 240 Nm) from crank motor joints. Both crank joints are revolute with -1.02..0.01 rad, 120 Nm and 18 rad/s using current MJCF geometric motor coordinates and simulation envelope. Structural velocity metadata remains 6.28 rad/s; soft/coupled behavior remains in mjlab."
+    },
+    {
+      "file": "scene.xml",
+      "previous_sha256": "4d4e27393513ecc219a073262fcfe970af4645407fccc276f1136a45eaf2786e",
+      "description": "Correct mirrored crank motor convention: left +X with [-1.02,0.01], right -X with [-0.01,1.02] rad. URDF, MJCF and analytic IK share the signed convention; geometry and physical motion are preserved by the coordinate sign change."
+    },
+    {
+      "file": "geometry.json",
+      "previous_sha256": "b3b5fe34d42e12f92baa102c33dcc4e9dd0f6d732ee7f45c568674c87ddc97ff",
+      "description": "Correct mirrored crank motor convention: left +X with [-1.02,0.01], right -X with [-0.01,1.02] rad. URDF, MJCF and analytic IK share the signed convention; geometry and physical motion are preserved by the coordinate sign change."
+    },
+    {
+      "file": "mz2603.urdf",
+      "previous_sha256": "c23c6c3c084cc30594aa24ed0d791dad20f060b38b205393a3935fb7a6977df8",
+      "description": "Correct mirrored crank motor convention: left +X with [-1.02,0.01], right -X with [-0.01,1.02] rad. URDF, MJCF and analytic IK share the signed convention; geometry and physical motion are preserved by the coordinate sign change."
+    }
+  ],
+  "collision_source": {
+    "repository": "https://code.morphic.cn/alg/algorithms/mq02_kinematics.git",
+    "branch": "br_feature_demo_express",
+    "commit": "f5298f689870375b92326be6eaa4d716895cec11",
+    "files": [
+      "src/solver/analytic_ik/express/core/self_collision_check.cpp",
+      "config/MZ2603_V1.1/analytic_ik_service_node.yaml"
+    ],
+    "definition": "xmls/mz2603.urdf",
+    "lower_body_override": "User-selected fixed conservative envelope: base to pitch-axis segment, radius 0.145 m (IK 0.14 m plus 0.005 m pitch/roll axis offset).",
+    "runtime": "Merge each standard cylinder/sphere triplet into one native capsule; 12 IK self pairs plus compatible external objects."
+  },
+  "motor_coordinate_convention": {
+    "order": [
+      "left",
+      "right"
+    ],
+    "axes_in_roll_frame": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        -1,
+        0,
+        0
+      ]
+    ],
+    "position_limits_rad": [
+      [
+        -1.02,
+        0.01
+      ],
+      [
+        -0.01,
+        1.02
+      ]
+    ],
+    "from_previous_geometric_convention_sign": [
+      1,
+      -1
+    ],
+    "scope": "Sign applies to right motor position, velocity, generalized torque, feedforward and Jacobian row; structural coordinates unchanged."
+  }
+}
