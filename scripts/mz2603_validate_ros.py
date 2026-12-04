@@ -1,11 +1,12 @@
 """Replay a recording through independently built ROS nodes on a localhost test domain."""
 
 import argparse
+import gc
 import json
 import os
 import subprocess
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -14,7 +15,6 @@ import rclpy
 from analytic_ik_service.msg import TeacherIkResult
 from geometry_msgs.msg import PoseArray
 from morphi_msgs.msg import FsmState
-from mpc_controller.msg import TeacherAcceleration
 from mz2603_collect import ASSET_URDF as URDF
 from mz2603_collect import CONTROLLER_CONFIG, IK_CONFIG, TEACHER_LIBRARY, digest
 from mz2603_validate_pipeline import compare, distribution, stamp_ns
@@ -92,9 +92,14 @@ def replay_ros(args, source, messages):
   """Both ROS modes see identical recorded messages and /clock decisions."""
   outputs = {"ik": {}, "ik_result": {}, "mpc": {}, "command": {}}
   duplicates = {"mpc": 0, "command": 0}
+  target_publish_times = []
+  published_mpc_status = Counter()
 
   def store(name, message):
     stamp = stamp_ns(message) - source.origin_ns
+    if name == "mpc":
+      statuses = extract(message, message.joint_names, "status")
+      published_mpc_status.update(Status(int(status)).name for status in statuses)
     if name in duplicates and stamp in outputs[name]:
       duplicates[name] += 1
       return
@@ -102,6 +107,10 @@ def replay_ros(args, source, messages):
 
   rclpy.init()
   node = rclpy.create_node("mz2603_replay_driver")
+  gc_enabled = gc.isenabled()
+  # Keep the driver from introducing wall-clock gaps while retaining ROS messages.
+  gc.collect()
+  gc.disable()
   try:
     clock_pub = node.create_publisher(
       Clock, "/clock", QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
@@ -109,12 +118,25 @@ def replay_ros(args, source, messages):
     pose = node.create_publisher(PoseArray, "/target_pose", 20)
     state = node.create_publisher(JointState, "/body_state", 20)
     fsm = node.create_publisher(FsmState, "/fsm_state", 20)
-    for name, kind, topic in (
+
+    def publish_pose(message):
+      target_publish_times.append(time.monotonic_ns())
+      pose.publish(message)
+
+    topics = [
       ("ik", JointTrajectory, "/teacher/ik_joint_trajectory_cmd"),
       ("ik_result", TeacherIkResult, "/teacher/ik_result"),
-      ("mpc", TeacherAcceleration, "/teacher/acceleration"),
-      ("command", JointState, "/body_cmd"),
-    ):
+    ]
+    if args.mpc_node:
+      from mpc_controller.msg import TeacherAcceleration
+
+      topics.extend(
+        [
+          ("mpc", TeacherAcceleration, "/teacher/acceleration"),
+          ("command", JointState, "/body_cmd"),
+        ]
+      )
+    for name, kind, topic in topics:
       node.create_subscription(
         kind,
         topic,
@@ -201,6 +223,7 @@ def replay_ros(args, source, messages):
         pose.get_subscription_count() < 1
         or state.get_subscription_count() < 1 + expected_mpc
         or fsm.get_subscription_count() < expected_mpc
+        or any(node.count_publishers(topic) == 0 for _, _, topic in topics)
       ):
         if time.monotonic() >= deadline:
           raise RuntimeError("ROS nodes did not discover all replay topics")
@@ -216,6 +239,18 @@ def replay_ros(args, source, messages):
         spin_until(time.monotonic() + 0.012)
 
       cursor = 0
+      latest_feedback = None
+      if args.lockstep:
+        initial = [
+          (arrival, message)
+          for arrival, message in messages
+          if arrival < source.origin_ns and isinstance(message, JointState)
+        ]
+        if initial:
+          stamp, latest_feedback = initial[-1]
+          publish_clock(max(first, stamp))
+          state.publish(latest_feedback)
+          spin_until(time.monotonic() + 0.020)
       now_wall = time.monotonic()
       for tick in range(source.steps):
         now_ns = source.origin_ns + tick * CONTROL_NS
@@ -226,13 +261,14 @@ def replay_ros(args, source, messages):
         if args.lockstep:
           for message in pending:
             if isinstance(message, JointState):
-              state.publish(message)
-          if pending:
-            spin_until(time.monotonic() + 0.001)
+              latest_feedback = message
+          if latest_feedback is not None:
+            state.publish(latest_feedback)
+            spin_until(time.monotonic() + (0.005 if tick == 0 else 0.001))
           for message in pending:
             if isinstance(message, PoseArray):
               key = stamp_ns(message) - source.origin_ns
-              pose.publish(message)
+              publish_pose(message)
               spin_until(
                 time.monotonic() + 0.015, lambda key=key: key in outputs["ik_result"]
               )
@@ -246,12 +282,23 @@ def replay_ros(args, source, messages):
           continue
         publish_clock(now_ns)
         for message in pending:
-          (state if isinstance(message, JointState) else pose).publish(message)
+          if isinstance(message, JointState):
+            state.publish(message)
+          else:
+            publish_pose(message)
         now_wall = max(now_wall + CONTROL_NS / NS_PER_SEC, time.monotonic())
         spin_until(now_wall)
       spin_until(time.monotonic() + 0.12)
-    return outputs, duplicates
+    timing = {
+      "target_publish_wall_interval_ms": distribution(
+        np.diff(target_publish_times) / 1e6
+      ),
+      "ros_all_published_mpc_status_axis_frames": dict(published_mpc_status),
+    }
+    return outputs, duplicates, timing
   finally:
+    if gc_enabled:
+      gc.enable()
     node.destroy_node()
     rclpy.shutdown()
 
@@ -261,6 +308,10 @@ def compare_ros(source, messages, outputs, duplicates):
   baseline = {"ik": [], "mpc": [], "command": []}
   ik_stamp_errors = status_mismatch = feedback_mismatch = 0
   ros_status = Counter()
+  mpc_start_ros = defaultdict(list)
+  mpc_start_native = defaultdict(list)
+  ik_disagreements = []
+  first_ik_delta = None
   feedback = [
     (arrival - source.origin_ns, msg)
     for arrival, msg in messages
@@ -290,9 +341,26 @@ def compare_ros(source, messages, outputs, duplicates):
         feedback_available_ns=arrived,
       )
       for event in tick.ik_events:
+        status = outputs["ik_result"].get(event.stamp_ns)
+        if status is None or status.success != (event.result in (1, 2)):
+          ik_disagreements.append(
+            {
+              "id": event.event_id,
+              "ros": "no_result" if status is None else status.reason or "success",
+              "native": event.reason or "success",
+            }
+          )
         pose = outputs["ik"].get(event.stamp_ns)
         if pose is not None:
-          matched["ik"].append(extract(pose.points[0], pose.joint_names, "positions"))
+          q_ros = extract(pose.points[0], pose.joint_names, "positions")
+          if first_ik_delta is None:
+            difference = np.abs(q_ros - event.position)
+            if np.any(difference > 1e-6):
+              first_ik_delta = {
+                "id": event.event_id,
+                "max_abs_rad": float(np.nanmax(difference)),
+              }
+          matched["ik"].append(q_ros)
           baseline["ik"].append(event.position)
       if (mpc := outputs["mpc"].get(now)) is not None:
         matched["mpc"].append(extract(mpc, mpc.joint_names, "acceleration"))
@@ -300,6 +368,9 @@ def compare_ros(source, messages, outputs, duplicates):
         status = extract(mpc, mpc.joint_names, "status")
         status_mismatch += int(np.count_nonzero(status != tick.status))
         ros_status.update(Status(int(value)).name for value in status)
+        for field in ("position_start", "velocity_start", "previous_acceleration"):
+          mpc_start_ros[field].append(extract(mpc, mpc.joint_names, field))
+          mpc_start_native[field].append(getattr(tick, field))
         ros_stamps = {
           name: stamp.sec * NS_PER_SEC + stamp.nanosec - source.origin_ns
           for name, stamp in zip(mpc.joint_names, mpc.feedback_stamp, strict=True)
@@ -335,6 +406,8 @@ def compare_ros(source, messages, outputs, duplicates):
     "ros_messages_unique_stamp": {key: len(value) for key, value in outputs.items()},
     "ros_repeated_control_stamps": duplicates,
     "ik_trajectory_stamp_errors": ik_stamp_errors,
+    "ik_result_disagreements": ik_disagreements,
+    "first_ik_delta_over_1e_6_rad": first_ik_delta,
     "status_axis_frame_mismatches": status_mismatch,
     "feedback_stamp_axis_frame_mismatches": int(feedback_mismatch),
     "ros_status_axis_frames": dict(ros_status),
@@ -345,6 +418,9 @@ def compare_ros(source, messages, outputs, duplicates):
   for key in ("ik", "mpc"):
     if matched[key]:
       metrics[key] = compare(matched[key], baseline[key])
+  metrics["mpc_integration_start"] = {
+    key: compare(value, mpc_start_native[key]) for key, value in mpc_start_ros.items()
+  }
   if matched["command"]:
     actual, expected = np.asarray(matched["command"]), np.asarray(baseline["command"])
     metrics["command"] = {
@@ -380,9 +456,10 @@ def main():
   os.environ.pop("ROS_STATIC_PEERS", None)
   source = read_episode(args.bag)
   messages = read_messages(args.bag)
-  outputs, duplicates = replay_ros(args, source, messages)
+  outputs, duplicates, timing = replay_ros(args, source, messages)
   summary = compare_ros(source, messages, outputs, duplicates)
   summary["replay_mode"] = "lockstep" if args.lockstep else "paced"
+  summary.update(timing)
   summary["ros_parallelism"] = args.parallelism
   summary["ik_binary_sha256"] = digest(args.ik_node)
   if args.mpc_node:

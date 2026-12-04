@@ -1,0 +1,5655 @@
+{
+  "joint_names": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "test_results": {
+    "source-clock-tests": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 39
+    },
+    "source-clock-native-smoke": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    },
+    "force_preview_tests": {
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 41
+    },
+    "force_preview_ros_tests": {
+      "tests": 184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 183
+    },
+    "force_preview_torque_tests": {
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 52
+    }
+  },
+  "closed_loop": {
+    "episode_01": {
+      "result": "complete",
+      "ticks": 12737,
+      "ik_events": 3181,
+      "duration_s": 63.685,
+      "physics_substeps": 63685,
+      "target_source_interval_ms": {
+        "count": 3180,
+        "rmse": 20.004214266307855,
+        "p95_abs": 20.361706849999997,
+        "max_abs": 25.501607
+      },
+      "target_availability_delay_ms": {
+        "count": 3181,
+        "rmse": 2.3422885529898245,
+        "p95_abs": 3.867338,
+        "max_abs": 21.183553
+      },
+      "decision_interval_ms": {
+        "count": 12736,
+        "rmse": 5.0,
+        "p95_abs": 5.0,
+        "max_abs": 5.0
+      },
+      "playback_delay_ms": {
+        "count": 203792,
+        "rmse": 80.0,
+        "p95_abs": 80.0,
+        "max_abs": 80.0
+      },
+      "prediction_horizon_ms": {
+        "count": 203680,
+        "rmse": 58.74487492479068,
+        "p95_abs": 60.0,
+        "max_abs": 60.0
+      },
+      "full_horizon_axis_frames": 153680,
+      "reference_node_histogram": {
+        "0": 112,
+        "13": 153680,
+        "12": 48000,
+        "11": 1344,
+        "10": 384,
+        "9": 144,
+        "8": 32,
+        "7": 16,
+        "6": 16,
+        "5": 16,
+        "4": 16,
+        "3": 16,
+        "2": 16
+      },
+      "status_counts": {
+        "HOLD": 90,
+        "TRACKING": 203680,
+        "BRAKING": 22
+      },
+      "ik_result_counts": {
+        "1": 2916,
+        "2": 265
+      },
+      "ik_admission_count": 3181,
+      "third_pose_with_orientation_count": 0,
+      "reset_projection": {
+        "max_abs_position_rad": 0.023283051145594636,
+        "max_abs_velocity_rad_s": 1.1350469175663846e-12
+      },
+      "source_commit": "d5b9850988800e3578305f110dc8082ee23d193a",
+      "waist_span_rad": {
+        "command_yaw_pitch": [
+          1.00811166211802,
+          0.4415203473254867
+        ],
+        "feedback_yaw_pitch": [
+          1.0,
+          0.44724419713020325
+        ]
+      },
+      "limit_axis_frames": {
+        "velocity": 0,
+        "acceleration": 25
+      },
+      "teacher_executor_cmd": {
+        "position": {
+          "count": 203792,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        },
+        "velocity": {
+          "count": 203792,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        },
+        "effort": {
+          "count": 203792,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 12737,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        }
+      },
+      "command_to_feedback": {
+        "position": {
+          "count": 203792,
+          "rmse": 0.044320803697080156,
+          "p95_abs": 0.09291012789127119,
+          "max_abs": 0.32689318157029335,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 12737,
+              "rmse": 0.03083240618158715,
+              "p95_abs": 0.0573246079480864,
+              "max_abs": 0.079873920639454
+            },
+            "Waist2_Joint": {
+              "count": 12737,
+              "rmse": 0.007139937524036292,
+              "p95_abs": 0.01554503217951698,
+              "max_abs": 0.05862895101513593
+            },
+            "Larm1_Joint": {
+              "count": 12737,
+              "rmse": 0.04175183868478313,
+              "p95_abs": 0.08792120828566684,
+              "max_abs": 0.15363867434941036
+            },
+            "Larm2_Joint": {
+              "count": 12737,
+              "rmse": 0.028307506062827767,
+              "p95_abs": 0.05988426324792868,
+              "max_abs": 0.11325597269983836
+            },
+            "Larm3_Joint": {
+              "count": 12737,
+              "rmse": 0.02281882887613158,
+              "p95_abs": 0.048764722530954936,
+              "max_abs": 0.08616058871640797
+            },
+            "Larm4_Joint": {
+              "count": 12737,
+              "rmse": 0.06514447382824388,
+              "p95_abs": 0.143213181520786,
+              "max_abs": 0.2736661028516373
+            },
+            "Larm5_Joint": {
+              "count": 12737,
+              "rmse": 0.044298520577925465,
+              "p95_abs": 0.09094768335853619,
+              "max_abs": 0.22852049553886822
+            },
+            "Larm6_Joint": {
+              "count": 12737,
+              "rmse": 0.04244779557221492,
+              "p95_abs": 0.08569552521738699,
+              "max_abs": 0.16346938107385234
+            },
+            "Larm7_Joint": {
+              "count": 12737,
+              "rmse": 0.07011361881934453,
+              "p95_abs": 0.14455404174091344,
+              "max_abs": 0.31523127233116854
+            },
+            "Rarm1_Joint": {
+              "count": 12737,
+              "rmse": 0.04274642191210348,
+              "p95_abs": 0.09016637539126096,
+              "max_abs": 0.15263508144506654
+            },
+            "Rarm2_Joint": {
+              "count": 12737,
+              "rmse": 0.03597258268497227,
+              "p95_abs": 0.07658569365047606,
+              "max_abs": 0.15124483620587043
+            },
+            "Rarm3_Joint": {
+              "count": 12737,
+              "rmse": 0.03117363788126346,
+              "p95_abs": 0.06214776130969889,
+              "max_abs": 0.15710217746084837
+            },
+            "Rarm4_Joint": {
+              "count": 12737,
+              "rmse": 0.05263883675328711,
+              "p95_abs": 0.11281314895691973,
+              "max_abs": 0.19670837076262715
+            },
+            "Rarm5_Joint": {
+              "count": 12737,
+              "rmse": 0.038979465886745016,
+              "p95_abs": 0.0825423124191139,
+              "max_abs": 0.1627466575395622
+            },
+            "Rarm6_Joint": {
+              "count": 12737,
+              "rmse": 0.03191199819875001,
+              "p95_abs": 0.07070185008539415,
+              "max_abs": 0.19872055177842526
+            },
+            "Rarm7_Joint": {
+              "count": 12737,
+              "rmse": 0.07097108974263669,
+              "p95_abs": 0.17214991698588272,
+              "max_abs": 0.32689318157029335
+            }
+          }
+        },
+        "velocity": {
+          "count": 203792,
+          "rmse": 0.42460656848461875,
+          "p95_abs": 0.9054803579276949,
+          "max_abs": 3.6360442407284186,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 12737,
+              "rmse": 0.1260770614088942,
+              "p95_abs": 0.15381393084154987,
+              "max_abs": 0.9837774037008643
+            },
+            "Waist2_Joint": {
+              "count": 12737,
+              "rmse": 0.04816539972215153,
+              "p95_abs": 0.10543619394025341,
+              "max_abs": 0.33133548480557684
+            },
+            "Larm1_Joint": {
+              "count": 12737,
+              "rmse": 0.2896469066087835,
+              "p95_abs": 0.599198379042956,
+              "max_abs": 1.8345734202870243
+            },
+            "Larm2_Joint": {
+              "count": 12737,
+              "rmse": 0.20338349545904116,
+              "p95_abs": 0.40140218706693753,
+              "max_abs": 0.986062302663395
+            },
+            "Larm3_Joint": {
+              "count": 12737,
+              "rmse": 0.18002772606560694,
+              "p95_abs": 0.35407169475671824,
+              "max_abs": 1.3570777284202757
+            },
+            "Larm4_Joint": {
+              "count": 12737,
+              "rmse": 0.571631963174973,
+              "p95_abs": 1.15339323651492,
+              "max_abs": 3.6360442407284186
+            },
+            "Larm5_Joint": {
+              "count": 12737,
+              "rmse": 0.5578448385087799,
+              "p95_abs": 1.0946580549743574,
+              "max_abs": 3.5006090456544747
+            },
+            "Larm6_Joint": {
+              "count": 12737,
+              "rmse": 0.5690705343669122,
+              "p95_abs": 1.2359274499675412,
+              "max_abs": 3.032628923077798
+            },
+            "Larm7_Joint": {
+              "count": 12737,
+              "rmse": 0.6227139119712656,
+              "p95_abs": 1.3054000057882427,
+              "max_abs": 3.2704590448533613
+            },
+            "Rarm1_Joint": {
+              "count": 12737,
+              "rmse": 0.29612272348890945,
+              "p95_abs": 0.6169100486129991,
+              "max_abs": 1.3450603873427731
+            },
+            "Rarm2_Joint": {
+              "count": 12737,
+              "rmse": 0.28443484656954066,
+              "p95_abs": 0.6374483026401471,
+              "max_abs": 1.604373839286425
+            },
+            "Rarm3_Joint": {
+              "count": 12737,
+              "rmse": 0.26987800890070957,
+              "p95_abs": 0.5717188269733827,
+              "max_abs": 1.8821292996975099
+            },
+            "Rarm4_Joint": {
+              "count": 12737,
+              "rmse": 0.5307561115831104,
+              "p95_abs": 1.1087813181585395,
+              "max_abs": 3.572875303885095
+            },
+            "Rarm5_Joint": {
+              "count": 12737,
+              "rmse": 0.46895957616076533,
+              "p95_abs": 1.0285111170179302,
+              "max_abs": 2.1706231147922885
+            },
+            "Rarm6_Joint": {
+              "count": 12737,
+              "rmse": 0.4152107037856075,
+              "p95_abs": 0.8636782601935776,
+              "max_abs": 2.6801685664517327
+            },
+            "Rarm7_Joint": {
+              "count": 12737,
+              "rmse": 0.6661436871742912,
+              "p95_abs": 1.5329761046519408,
+              "max_abs": 3.4481203809409413
+            }
+          }
+        }
+      },
+      "abs_roll_max_rad": 1.0705994313298106e-08,
+      "self_contact": {
+        "positive_penetration_ticks": 5,
+        "max_penetration_mm": 0.25272369384765625
+      },
+      "endpoints": {
+        "left_hand": {
+          "source_clock": {
+            "offset_ms": 0.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 69.20414681616953,
+              "p95_abs": 110.92222797483169,
+              "max_abs": 155.58763772741463
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 11.853035137190444,
+              "p95_abs": 19.854680034998808,
+              "max_abs": 38.966930731284464
+            }
+          },
+          "playback_80_ms": {
+            "offset_ms": 80.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 31.626337123836073,
+              "p95_abs": 51.86625602941422,
+              "max_abs": 95.871515206811
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 5.461668706502328,
+              "p95_abs": 9.448530896384922,
+              "max_abs": 19.034084545910897
+            }
+          },
+          "fitted_for_evaluation": {
+            "offset_ms": 140.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 7.799759529462954,
+              "p95_abs": 11.008107541345998,
+              "max_abs": 88.04838229433767
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 0.7104921176242606,
+              "p95_abs": 1.195818818060845,
+              "max_abs": 7.4668701333074905
+            }
+          }
+        },
+        "right_hand": {
+          "source_clock": {
+            "offset_ms": 0.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 80.10409109313065,
+              "p95_abs": 148.38339857009663,
+              "max_abs": 221.1729054880202
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 11.356261837581739,
+              "p95_abs": 21.771759647726387,
+              "max_abs": 35.270976291718426
+            }
+          },
+          "playback_80_ms": {
+            "offset_ms": 80.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 36.68382859681974,
+              "p95_abs": 70.12212944262215,
+              "max_abs": 114.04568159400235
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 5.271197775496591,
+              "p95_abs": 10.191791102053442,
+              "max_abs": 18.432379180303514
+            }
+          },
+          "fitted_for_evaluation": {
+            "offset_ms": 140.0,
+            "position_mm": {
+              "count": 3169,
+              "rmse": 5.115054482535208,
+              "p95_abs": 7.84519203637065,
+              "max_abs": 50.3596365208358
+            },
+            "orientation_deg": {
+              "count": 3169,
+              "rmse": 0.585343405288175,
+              "p95_abs": 1.1604144053173935,
+              "max_abs": 3.5987599412049707
+            }
+          }
+        }
+      }
+    },
+    "episode_02": {
+      "result": "complete",
+      "ticks": 3845,
+      "ik_events": 958,
+      "duration_s": 19.225,
+      "physics_substeps": 19225,
+      "target_source_interval_ms": {
+        "count": 957,
+        "rmse": 20.003875652981456,
+        "p95_abs": 20.3031496,
+        "max_abs": 24.658588
+      },
+      "target_availability_delay_ms": {
+        "count": 958,
+        "rmse": 3.1146082542429037,
+        "p95_abs": 5.3963373,
+        "max_abs": 23.31218
+      },
+      "decision_interval_ms": {
+        "count": 3844,
+        "rmse": 5.0,
+        "p95_abs": 5.0,
+        "max_abs": 5.0
+      },
+      "playback_delay_ms": {
+        "count": 61520,
+        "rmse": 80.0,
+        "p95_abs": 80.0,
+        "max_abs": 80.0
+      },
+      "prediction_horizon_ms": {
+        "count": 61424,
+        "rmse": 59.56602628484211,
+        "p95_abs": 60.0,
+        "max_abs": 60.0
+      },
+      "full_horizon_axis_frames": 57600,
+      "reference_node_histogram": {
+        "0": 96,
+        "13": 57600,
+        "12": 2784,
+        "11": 608,
+        "10": 192,
+        "9": 96,
+        "8": 48,
+        "7": 16,
+        "6": 16,
+        "5": 16,
+        "4": 16,
+        "3": 16,
+        "2": 16
+      },
+      "status_counts": {
+        "HOLD": 79,
+        "TRACKING": 61424,
+        "BRAKING": 17
+      },
+      "ik_result_counts": {
+        "1": 958
+      },
+      "ik_admission_count": 958,
+      "third_pose_with_orientation_count": 0,
+      "reset_projection": {
+        "max_abs_position_rad": 0.027860985526755876,
+        "max_abs_velocity_rad_s": 2.0698094974069825e-10
+      },
+      "source_commit": "d5b9850988800e3578305f110dc8082ee23d193a",
+      "waist_span_rad": {
+        "command_yaw_pitch": [
+          0.47102394025467687,
+          0.0
+        ],
+        "feedback_yaw_pitch": [
+          0.4709857106208801,
+          0.008132515475153923
+        ]
+      },
+      "limit_axis_frames": {
+        "velocity": 0,
+        "acceleration": 4
+      },
+      "teacher_executor_cmd": {
+        "position": {
+          "count": 61520,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        },
+        "velocity": {
+          "count": 61520,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        },
+        "effort": {
+          "count": 61520,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0,
+              "p95_abs": 0.0,
+              "max_abs": 0.0
+            }
+          }
+        }
+      },
+      "command_to_feedback": {
+        "position": {
+          "count": 61520,
+          "rmse": 0.022223975389976527,
+          "p95_abs": 0.04810705689860913,
+          "max_abs": 0.189202288752368,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.009574827630623142,
+              "p95_abs": 0.02381858250876075,
+              "max_abs": 0.03471940032807032
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0010336676179844204,
+              "p95_abs": 0.0019054528325796113,
+              "max_abs": 0.008132515475153923
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.011659855341427654,
+              "p95_abs": 0.026835820013828067,
+              "max_abs": 0.0833625393033233
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.011279016494445964,
+              "p95_abs": 0.02695101211192242,
+              "max_abs": 0.07342793524983476
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0075876430218056665,
+              "p95_abs": 0.01937509094982069,
+              "max_abs": 0.05841655040760013
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.019078951286730258,
+              "p95_abs": 0.046445033358298936,
+              "max_abs": 0.08226712193028751
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.01817121361987605,
+              "p95_abs": 0.03814791539923807,
+              "max_abs": 0.10380378405751811
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.022112550127903363,
+              "p95_abs": 0.04415249746991157,
+              "max_abs": 0.1580019823460739
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.009666764656232037,
+              "p95_abs": 0.020862877725854618,
+              "max_abs": 0.0399284182533713
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.018410300142300353,
+              "p95_abs": 0.04561832722448341,
+              "max_abs": 0.07840146450324148
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0076917309755659795,
+              "p95_abs": 0.017299188891179828,
+              "max_abs": 0.03344691839135788
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.005294814594759335,
+              "p95_abs": 0.011162007460829324,
+              "max_abs": 0.025006478291709183
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.03115590343866376,
+              "p95_abs": 0.06915420020292422,
+              "max_abs": 0.15319688296130174
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.036741042425486196,
+              "p95_abs": 0.08815923921827803,
+              "max_abs": 0.18485691128148063
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.03730768879457731,
+              "p95_abs": 0.10261628638313122,
+              "max_abs": 0.17007033579996403
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.045538874131353345,
+              "p95_abs": 0.10717391182642662,
+              "max_abs": 0.189202288752368
+            }
+          }
+        },
+        "velocity": {
+          "count": 61520,
+          "rmse": 0.17270666162252746,
+          "p95_abs": 0.3154779374376541,
+          "max_abs": 3.1869862001546103,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.04723176035889454,
+              "p95_abs": 0.10996039789688063,
+              "max_abs": 0.13400554127994746
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.01727915194933559,
+              "p95_abs": 0.02763548269867895,
+              "max_abs": 0.18580085039138794
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.09814250695250956,
+              "p95_abs": 0.16778627939482044,
+              "max_abs": 1.249131870609707
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.08003062227910047,
+              "p95_abs": 0.12725947312439642,
+              "max_abs": 1.0739220608347109
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.06067045965736152,
+              "p95_abs": 0.08826079913545386,
+              "max_abs": 0.8793601883864135
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.14037998577570923,
+              "p95_abs": 0.29463156732063567,
+              "max_abs": 0.8873490981073184
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.1456152365402013,
+              "p95_abs": 0.33686091446092065,
+              "max_abs": 0.8131183167424217
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.18201915596058457,
+              "p95_abs": 0.33203203013219135,
+              "max_abs": 2.4335355299927377
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.08703758230326396,
+              "p95_abs": 0.18213655126664172,
+              "max_abs": 0.5341232049891614
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.12194033107799487,
+              "p95_abs": 0.26101322020787676,
+              "max_abs": 0.8417319516371856
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.05415077725813122,
+              "p95_abs": 0.11804985933101582,
+              "max_abs": 0.29128577823892887
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.04225670964881113,
+              "p95_abs": 0.08854297128540785,
+              "max_abs": 0.2269504683944711
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.23450843664952797,
+              "p95_abs": 0.4614913283685966,
+              "max_abs": 2.358631334446057
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.31226552666420676,
+              "p95_abs": 0.5747187212762549,
+              "max_abs": 3.033975043356648
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.3009552414202108,
+              "p95_abs": 0.6461143125371726,
+              "max_abs": 2.3629795895423946
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.3327341808598924,
+              "p95_abs": 0.5853673455362637,
+              "max_abs": 3.1869862001546103
+            }
+          }
+        }
+      },
+      "abs_roll_max_rad": 6.141878117205124e-09,
+      "self_contact": {
+        "positive_penetration_ticks": 0,
+        "max_penetration_mm": -0.0
+      },
+      "endpoints": {
+        "left_hand": {
+          "source_clock": {
+            "offset_ms": 0.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 22.408264671141936,
+              "p95_abs": 50.79933739393721,
+              "max_abs": 102.30214523025826
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 2.9818187391462057,
+              "p95_abs": 6.738554271165862,
+              "max_abs": 12.196339208669492
+            }
+          },
+          "playback_80_ms": {
+            "offset_ms": 80.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 9.922190181518276,
+              "p95_abs": 22.794639718861063,
+              "max_abs": 57.56654301479604
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 1.347925102752841,
+              "p95_abs": 2.9253844246069325,
+              "max_abs": 7.136495552711758
+            }
+          },
+          "fitted_for_evaluation": {
+            "offset_ms": 140.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 1.9085267306720282,
+              "p95_abs": 2.607525570409831,
+              "max_abs": 24.216495351044465
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 0.24188498357856364,
+              "p95_abs": 0.3563780907343469,
+              "max_abs": 2.382836060995299
+            }
+          }
+        },
+        "right_hand": {
+          "source_clock": {
+            "offset_ms": 0.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 23.606535565155443,
+              "p95_abs": 53.91774804754681,
+              "max_abs": 86.65661632795684
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 6.164439917615115,
+              "p95_abs": 13.800230226056605,
+              "max_abs": 26.369973124920538
+            }
+          },
+          "playback_80_ms": {
+            "offset_ms": 80.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 10.772514606894372,
+              "p95_abs": 23.655740010848277,
+              "max_abs": 52.02591290571745
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 2.7909518037014953,
+              "p95_abs": 5.863809245612878,
+              "max_abs": 14.530550952935108
+            }
+          },
+          "fitted_for_evaluation": {
+            "offset_ms": 140.0,
+            "position_mm": {
+              "count": 946,
+              "rmse": 2.1264139766270755,
+              "p95_abs": 3.238417954338239,
+              "max_abs": 16.679510439945236
+            },
+            "orientation_deg": {
+              "count": 946,
+              "rmse": 0.5264223809987197,
+              "p95_abs": 0.8462265981092604,
+              "max_abs": 6.142993130829786
+            }
+          }
+        }
+      }
+    }
+  },
+  "native": {
+    "solver_workers": 1,
+    "teacher_abi": 2,
+    "executor_abi": 2,
+    "teacher_library_sha256": "a321985787258fa7475b66d263e493acf0dd1c5f6f43419adc652edb4d0be2f4",
+    "executor_library_sha256": "273879cfbd9904d87a1f05b6a6585c911104355f76fe98c465810390add9056c",
+    "ik_config_sha256": "acaa7ab494dc00d4f69984f65b7ceebd1a0651b6f66e20d1a045ce9b251b86d9",
+    "controller_config_sha256": "91a23f41152d14cb0fe4546c1ac762b2d7191d0bcedcd323c250d34cbaa01793",
+    "urdf_sha256": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "build": {
+      "result": "passed",
+      "source_commit": "d5b9850988800e3578305f110dc8082ee23d193a",
+      "configuration": "Release",
+      "libraries": [
+        "libmz2603_distillation_native.so",
+        "libmz2603_acceleration_executor.so"
+      ]
+    }
+  },
+  "native_differential": {
+    "acceleration": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "reference_time_ns": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "reference_count": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "reference_stamp_ns": {
+      "count": 799760,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 49985,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "reference_position": {
+      "count": 792496,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "reference_velocity": {
+      "count": 792496,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 49531,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "status": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "position": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "velocity": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "effort": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "endpoint_ns": {
+      "count": 61520,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 3845,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "ik_position": {
+      "count": 15328,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "Waist1_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Waist2_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm1_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm2_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm3_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm4_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm5_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm6_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Larm7_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm1_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm2_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm3_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm4_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm5_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm6_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "Rarm7_Joint": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "ik_elbow_angle": {
+      "count": 1916,
+      "rmse": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "different_finite_masks": 0,
+      "per_channel": {
+        "left_hand": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "right_hand": {
+          "count": 958,
+          "rmse": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "ik_stamp_errors": 0,
+    "ik_result_mismatches": 0,
+    "control_status_counts": {
+      "HOLD": 78,
+      "TRACKING": 61424,
+      "BRAKING": 18
+    },
+    "ticks": 3845,
+    "target_events": 958,
+    "feedback_messages": 3969,
+    "duration_s": 19.22,
+    "receipt_sync": {
+      "position": {
+        "count": 61424,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "velocity": {
+        "count": 61424,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "acceleration": {
+        "count": 61424,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "endpoint_ns": {
+        "count": 61424,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 3839,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      }
+    },
+    "external_action_ticks": 30
+  },
+  "quality": {
+    "counts": {
+      "valid_difficult": 1,
+      "valid": 1,
+      "invalid": 0
+    },
+    "episodes": [
+      {
+        "result": "valid_difficult",
+        "hard_issues": [],
+        "difficult_issues": [
+          "ik_position_residual_mm"
+        ]
+      },
+      {
+        "result": "valid",
+        "hard_issues": [],
+        "difficult_issues": []
+      }
+    ]
+  },
+  "source_clock_sensitivity": {
+    "events": 958,
+    "ticks": 3845,
+    "ik_position_max_abs_rad": 0.00917353481054306,
+    "acceleration_max_abs_rad_s2": 3.578603944507808
+  },
+  "ros": {
+    "reference_source_commit": "6c8f3a4d0f4641f057b5c58f4f0f9a3051a34836",
+    "message_definitions_commit": "616564a",
+    "lockstep_replay_a": {
+      "samples_on_exact_clock": {
+        "ik": 958,
+        "mpc": 3845,
+        "command": 3823
+      },
+      "ros_messages_unique_stamp": {
+        "ik": 958,
+        "ik_result": 958,
+        "mpc": 3846,
+        "command": 3823
+      },
+      "ros_repeated_control_stamps": {
+        "mpc": 2891,
+        "command": 2840
+      },
+      "ik_trajectory_stamp_errors": 0,
+      "ik_result_disagreements": [],
+      "first_ik_delta_over_1e_6_rad": null,
+      "status_axis_frame_mismatches": 0,
+      "feedback_stamp_axis_frame_mismatches": 0,
+      "ros_status_axis_frames": {
+        "HOLD": 78,
+        "TRACKING": 61424,
+        "BRAKING": 18
+      },
+      "playback_delay_ms": {
+        "count": 3846,
+        "rmse": 80.0,
+        "p95_abs": 80.0,
+        "max_abs": 80.0
+      },
+      "native_target_events": 958,
+      "native_control_ticks": 3845,
+      "ik": {
+        "count": 15328,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "mpc": {
+        "count": 61520,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 3845,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "command": {
+        "position": {
+          "count": 61168,
+          "rmse": 0.003836013579998094,
+          "p95_abs": 0.0001836421843971231,
+          "max_abs": 0.1474367536479007,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3823,
+              "rmse": 0.00013210288432965724,
+              "p95_abs": 1.3242057839971114e-05,
+              "max_abs": 0.0026678960246260125
+            },
+            "Waist2_Joint": {
+              "count": 3823,
+              "rmse": 0.00012528887588403217,
+              "p95_abs": 8.054131143228112e-06,
+              "max_abs": 0.0019725127883390764
+            },
+            "Larm1_Joint": {
+              "count": 3823,
+              "rmse": 0.00017493197082208033,
+              "p95_abs": 0.00011887668214949252,
+              "max_abs": 0.0025394375380747847
+            },
+            "Larm2_Joint": {
+              "count": 3823,
+              "rmse": 9.555731238358636e-05,
+              "p95_abs": 2.1457109688627343e-05,
+              "max_abs": 0.001706148276427344
+            },
+            "Larm3_Joint": {
+              "count": 3823,
+              "rmse": 0.0001516671609233615,
+              "p95_abs": 6.600607398604628e-05,
+              "max_abs": 0.001770778396254058
+            },
+            "Larm4_Joint": {
+              "count": 3823,
+              "rmse": 0.0007173790654979212,
+              "p95_abs": 0.0003792201751350278,
+              "max_abs": 0.006844084656061344
+            },
+            "Larm5_Joint": {
+              "count": 3823,
+              "rmse": 0.000682131883624459,
+              "p95_abs": 0.00020688657107796704,
+              "max_abs": 0.01125269672630913
+            },
+            "Larm6_Joint": {
+              "count": 3823,
+              "rmse": 0.0003527904065626379,
+              "p95_abs": 0.0001398990570870906,
+              "max_abs": 0.006307480229314433
+            },
+            "Larm7_Joint": {
+              "count": 3823,
+              "rmse": 0.0003442800869345062,
+              "p95_abs": 0.00021418100812567928,
+              "max_abs": 0.003077770266191715
+            },
+            "Rarm1_Joint": {
+              "count": 3823,
+              "rmse": 0.0019708393026847894,
+              "p95_abs": 0.0004506001825586067,
+              "max_abs": 0.02762307116148449
+            },
+            "Rarm2_Joint": {
+              "count": 3823,
+              "rmse": 0.00039154289465683894,
+              "p95_abs": 8.470366856046445e-05,
+              "max_abs": 0.006649089799186575
+            },
+            "Rarm3_Joint": {
+              "count": 3823,
+              "rmse": 0.00010063990144851169,
+              "p95_abs": 2.8033507454334786e-05,
+              "max_abs": 0.0017210209031793544
+            },
+            "Rarm4_Joint": {
+              "count": 3823,
+              "rmse": 0.0057102358105816505,
+              "p95_abs": 0.0012409128153794443,
+              "max_abs": 0.08238198360411308
+            },
+            "Rarm5_Joint": {
+              "count": 3823,
+              "rmse": 0.008359777325590198,
+              "p95_abs": 0.0017633214634641195,
+              "max_abs": 0.10846439304211353
+            },
+            "Rarm6_Joint": {
+              "count": 3823,
+              "rmse": 0.0006102288091812596,
+              "p95_abs": 0.0003323439707597624,
+              "max_abs": 0.009514290045497642
+            },
+            "Rarm7_Joint": {
+              "count": 3823,
+              "rmse": 0.011278674645908676,
+              "p95_abs": 0.0025113448808821827,
+              "max_abs": 0.1474367536479007
+            }
+          }
+        },
+        "velocity": {
+          "count": 61168,
+          "rmse": 0.04516900580675122,
+          "p95_abs": 0.0010465285382242743,
+          "max_abs": 2.5100594678799526,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3823,
+              "rmse": 0.0005741779655688113,
+              "p95_abs": 7.571313465485821e-05,
+              "max_abs": 0.010246115165445019
+            },
+            "Waist2_Joint": {
+              "count": 3823,
+              "rmse": 0.001259986591195512,
+              "p95_abs": 3.822741742490722e-05,
+              "max_abs": 0.025053571804646003
+            },
+            "Larm1_Joint": {
+              "count": 3823,
+              "rmse": 0.002523271432809415,
+              "p95_abs": 0.0006694421322104935,
+              "max_abs": 0.05144742295931911
+            },
+            "Larm2_Joint": {
+              "count": 3823,
+              "rmse": 0.0024883566575850486,
+              "p95_abs": 0.00015205113472698117,
+              "max_abs": 0.052550986922780325
+            },
+            "Larm3_Joint": {
+              "count": 3823,
+              "rmse": 0.0014772865373317253,
+              "p95_abs": 0.00050404093045896,
+              "max_abs": 0.03243557820676131
+            },
+            "Larm4_Joint": {
+              "count": 3823,
+              "rmse": 0.003543743419929545,
+              "p95_abs": 0.002390068474729681,
+              "max_abs": 0.06020765957420836
+            },
+            "Larm5_Joint": {
+              "count": 3823,
+              "rmse": 0.014290721804853582,
+              "p95_abs": 0.0012313685473112196,
+              "max_abs": 0.3279482707278362
+            },
+            "Larm6_Joint": {
+              "count": 3823,
+              "rmse": 0.0072694851519318465,
+              "p95_abs": 0.0008831146905777048,
+              "max_abs": 0.15496522929652276
+            },
+            "Larm7_Joint": {
+              "count": 3823,
+              "rmse": 0.001889942049431963,
+              "p95_abs": 0.0012230832520355567,
+              "max_abs": 0.025974241056354545
+            },
+            "Rarm1_Joint": {
+              "count": 3823,
+              "rmse": 0.02122340629001331,
+              "p95_abs": 0.002796837306106015,
+              "max_abs": 0.38707045430969145
+            },
+            "Rarm2_Joint": {
+              "count": 3823,
+              "rmse": 0.007990291880283447,
+              "p95_abs": 0.0005775341167036103,
+              "max_abs": 0.16010459356880735
+            },
+            "Rarm3_Joint": {
+              "count": 3823,
+              "rmse": 0.0015781669282036244,
+              "p95_abs": 0.00029087842906008553,
+              "max_abs": 0.027461980855715683
+            },
+            "Rarm4_Joint": {
+              "count": 3823,
+              "rmse": 0.06916138029097538,
+              "p95_abs": 0.005904978718322987,
+              "max_abs": 1.3268300369945607
+            },
+            "Rarm5_Joint": {
+              "count": 3823,
+              "rmse": 0.10533949352879658,
+              "p95_abs": 0.00950154709189151,
+              "max_abs": 2.1910252344423182
+            },
+            "Rarm6_Joint": {
+              "count": 3823,
+              "rmse": 0.006481869157375641,
+              "p95_abs": 0.0022495118965108617,
+              "max_abs": 0.1452778573870768
+            },
+            "Rarm7_Joint": {
+              "count": 3823,
+              "rmse": 0.12615656300354067,
+              "p95_abs": 0.010899635997581631,
+              "max_abs": 2.5100594678799526
+            }
+          }
+        },
+        "effort": {
+          "count": 61168,
+          "rmse": 0.18788593483239108,
+          "p95_abs": 0.006171861751041542,
+          "max_abs": 15.155813022478933,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3823,
+              "rmse": 0.3271632576169942,
+              "p95_abs": 0.021050030906946196,
+              "max_abs": 8.957116565202924
+            },
+            "Waist2_Joint": {
+              "count": 3823,
+              "rmse": 0.5505961320770253,
+              "p95_abs": 0.012204074608850795,
+              "max_abs": 15.155813022478933
+            },
+            "Larm1_Joint": {
+              "count": 3823,
+              "rmse": 0.045427895800764354,
+              "p95_abs": 0.005875113958044049,
+              "max_abs": 0.853439861672074
+            },
+            "Larm2_Joint": {
+              "count": 3823,
+              "rmse": 0.1276574051384742,
+              "p95_abs": 0.011560415075387161,
+              "max_abs": 3.4088369237571436
+            },
+            "Larm3_Joint": {
+              "count": 3823,
+              "rmse": 0.049728743364562775,
+              "p95_abs": 0.004456816002673749,
+              "max_abs": 1.3113492317201905
+            },
+            "Larm4_Joint": {
+              "count": 3823,
+              "rmse": 0.06232176531428068,
+              "p95_abs": 0.010922409944372406,
+              "max_abs": 1.5581255663397826
+            },
+            "Larm5_Joint": {
+              "count": 3823,
+              "rmse": 0.003960521599159528,
+              "p95_abs": 0.0005804265249078434,
+              "max_abs": 0.08725226530946212
+            },
+            "Larm6_Joint": {
+              "count": 3823,
+              "rmse": 0.023346530999040296,
+              "p95_abs": 0.0025110606684054116,
+              "max_abs": 0.6279506338806895
+            },
+            "Larm7_Joint": {
+              "count": 3823,
+              "rmse": 0.007570027388206641,
+              "p95_abs": 0.0006458589715800914,
+              "max_abs": 0.15722961202637187
+            },
+            "Rarm1_Joint": {
+              "count": 3823,
+              "rmse": 0.09975069523416141,
+              "p95_abs": 0.02708255694644247,
+              "max_abs": 3.88505306856014
+            },
+            "Rarm2_Joint": {
+              "count": 3823,
+              "rmse": 0.14553466113537555,
+              "p95_abs": 0.006017995174787842,
+              "max_abs": 3.722044240075073
+            },
+            "Rarm3_Joint": {
+              "count": 3823,
+              "rmse": 0.03995468655429714,
+              "p95_abs": 0.0060764802672019815,
+              "max_abs": 0.9832856788233555
+            },
+            "Rarm4_Joint": {
+              "count": 3823,
+              "rmse": 0.30084016564338645,
+              "p95_abs": 0.016326587387238682,
+              "max_abs": 8.329813682742332
+            },
+            "Rarm5_Joint": {
+              "count": 3823,
+              "rmse": 0.025583323000196972,
+              "p95_abs": 0.0012237087804952325,
+              "max_abs": 0.6987797835792693
+            },
+            "Rarm6_Joint": {
+              "count": 3823,
+              "rmse": 0.06273160020162595,
+              "p95_abs": 0.005265755241963593,
+              "max_abs": 1.6910410193097751
+            },
+            "Rarm7_Joint": {
+              "count": 3823,
+              "rmse": 0.03833411681368912,
+              "p95_abs": 0.003331833015871071,
+              "max_abs": 1.1181413943198732
+            }
+          }
+        }
+      },
+      "replay_mode": "lockstep",
+      "target_publish_wall_interval_ms": {
+        "count": 957,
+        "rmse": 35.68152218367886,
+        "p95_abs": 45.35098279999996,
+        "max_abs": 80.276944
+      },
+      "ros_parallelism": 1,
+      "ik_binary_sha256": "21bf46933b5f6a1777b06f054902296d8b426e8e55f20e05eeeb653a2f180af2",
+      "mpc_binary_sha256": "4e26abd7677f67d96f40cbfd97991c1bcb91fbb43b5db4723414368055b6e3bb"
+    },
+    "lockstep_replay_b": {
+      "samples_on_exact_clock": {
+        "ik": 958,
+        "mpc": 3841,
+        "command": 3844
+      },
+      "ros_messages_unique_stamp": {
+        "ik": 958,
+        "ik_result": 958,
+        "mpc": 3841,
+        "command": 3845
+      },
+      "ros_repeated_control_stamps": {
+        "mpc": 2976,
+        "command": 2978
+      },
+      "ik_trajectory_stamp_errors": 0,
+      "ik_result_disagreements": [],
+      "first_ik_delta_over_1e_6_rad": null,
+      "status_axis_frame_mismatches": 64,
+      "feedback_stamp_axis_frame_mismatches": 0,
+      "ros_status_axis_frames": {
+        "HOLD": 78,
+        "TRACKING": 61360,
+        "BRAKING": 18
+      },
+      "playback_delay_ms": {
+        "count": 3841,
+        "rmse": 80.0,
+        "p95_abs": 80.0,
+        "max_abs": 80.0
+      },
+      "native_target_events": 958,
+      "native_control_ticks": 3845,
+      "ik": {
+        "count": 15328,
+        "rmse": 0.0,
+        "p95_abs": 0.0,
+        "max_abs": 0.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Waist2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm3_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm4_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm5_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm6_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Larm7_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm1_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm2_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm3_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm4_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm5_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm6_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          },
+          "Rarm7_Joint": {
+            "count": 958,
+            "rmse": 0.0,
+            "p95_abs": 0.0,
+            "max_abs": 0.0
+          }
+        }
+      },
+      "mpc": {
+        "count": 61456,
+        "rmse": 1.1357937482331355,
+        "p95_abs": 0.0002137981916578123,
+        "max_abs": 80.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3841,
+            "rmse": 0.005468964486740077,
+            "p95_abs": 4.826207419179711e-05,
+            "max_abs": 0.14315071878588603
+          },
+          "Waist2_Joint": {
+            "count": 3841,
+            "rmse": 0.04687209804144802,
+            "p95_abs": 6.383262345487323e-05,
+            "max_abs": 1.0734265991726244
+          },
+          "Larm1_Joint": {
+            "count": 3841,
+            "rmse": 0.03516158514160565,
+            "p95_abs": 2.5776765913032573e-05,
+            "max_abs": 0.8352006401659772
+          },
+          "Larm2_Joint": {
+            "count": 3841,
+            "rmse": 0.1284567616237143,
+            "p95_abs": 0.00029372641137470623,
+            "max_abs": 3.492264224401996
+          },
+          "Larm3_Joint": {
+            "count": 3841,
+            "rmse": 0.006082915639637472,
+            "p95_abs": 2.7571054655450844e-05,
+            "max_abs": 0.13597426393874812
+          },
+          "Larm4_Joint": {
+            "count": 3841,
+            "rmse": 0.31414912205286805,
+            "p95_abs": 0.0004313526348402874,
+            "max_abs": 8.469068262567152
+          },
+          "Larm5_Joint": {
+            "count": 3841,
+            "rmse": 0.41347974539185867,
+            "p95_abs": 7.149001714962244e-05,
+            "max_abs": 11.513438775957392
+          },
+          "Larm6_Joint": {
+            "count": 3841,
+            "rmse": 0.32475408475555323,
+            "p95_abs": 2.4760810462876037e-05,
+            "max_abs": 8.76534464260768
+          },
+          "Larm7_Joint": {
+            "count": 3841,
+            "rmse": 0.14687151799680181,
+            "p95_abs": 0.0005238711314756728,
+            "max_abs": 3.2701732375505577
+          },
+          "Rarm1_Joint": {
+            "count": 3841,
+            "rmse": 0.5407261905405204,
+            "p95_abs": 0.0011872234985297325,
+            "max_abs": 14.674208735933515
+          },
+          "Rarm2_Joint": {
+            "count": 3841,
+            "rmse": 0.3295448626843934,
+            "p95_abs": 1.2244326335841826e-05,
+            "max_abs": 8.540325521958547
+          },
+          "Rarm3_Joint": {
+            "count": 3841,
+            "rmse": 0.08825993197486583,
+            "p95_abs": 0.00017985286184118987,
+            "max_abs": 2.2975388269943178
+          },
+          "Rarm4_Joint": {
+            "count": 3841,
+            "rmse": 2.063742190620837,
+            "p95_abs": 0.0029541588433015242,
+            "max_abs": 54.79906859737114
+          },
+          "Rarm5_Joint": {
+            "count": 3841,
+            "rmse": 2.368803859307139,
+            "p95_abs": 0.004406547409534056,
+            "max_abs": 59.99999233292566
+          },
+          "Rarm6_Joint": {
+            "count": 3841,
+            "rmse": 0.4648958956350418,
+            "p95_abs": 0.0005536074124503632,
+            "max_abs": 12.928966313249589
+          },
+          "Rarm7_Joint": {
+            "count": 3841,
+            "rmse": 3.119067138324453,
+            "p95_abs": 0.005705385485482495,
+            "max_abs": 80.0
+          }
+        }
+      },
+      "mpc_integration_start": {
+        "position_start": {
+          "count": 61456,
+          "rmse": 0.0007397613808384535,
+          "p95_abs": 9.82437101938521e-06,
+          "max_abs": 0.032806396484375,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3841,
+              "rmse": 2.5593743687711474e-05,
+              "p95_abs": 2.350725833308309e-06,
+              "max_abs": 0.0003814697265625
+            },
+            "Waist2_Joint": {
+              "count": 3841,
+              "rmse": 4.065444798540267e-05,
+              "p95_abs": 2.8255896757191975e-06,
+              "max_abs": 0.0007230847287674428
+            },
+            "Larm1_Joint": {
+              "count": 3841,
+              "rmse": 2.2091359425437823e-05,
+              "p95_abs": 1.1140683095489656e-06,
+              "max_abs": 0.0004254684246053908
+            },
+            "Larm2_Joint": {
+              "count": 3841,
+              "rmse": 0.00013448282375811142,
+              "p95_abs": 1.3001977327065095e-05,
+              "max_abs": 0.0030517578125
+            },
+            "Larm3_Joint": {
+              "count": 3841,
+              "rmse": 2.2497969382636538e-05,
+              "p95_abs": 1.2204494060918947e-06,
+              "max_abs": 0.0003814697265625
+            },
+            "Larm4_Joint": {
+              "count": 3841,
+              "rmse": 0.00024106267046086278,
+              "p95_abs": 1.9094067650105018e-05,
+              "max_abs": 0.006103515625
+            },
+            "Larm5_Joint": {
+              "count": 3841,
+              "rmse": 0.0003140251140331342,
+              "p95_abs": 3.164543664224695e-06,
+              "max_abs": 0.008392333984375
+            },
+            "Larm6_Joint": {
+              "count": 3841,
+              "rmse": 0.0001785003797589658,
+              "p95_abs": 1.0960515415825434e-06,
+              "max_abs": 0.0049591064453125
+            },
+            "Larm7_Joint": {
+              "count": 3841,
+              "rmse": 0.00010456698747132825,
+              "p95_abs": 2.264159099690799e-05,
+              "max_abs": 0.0010700393785834372
+            },
+            "Rarm1_Joint": {
+              "count": 3841,
+              "rmse": 0.0003766313129831302,
+              "p95_abs": 5.255316657412634e-05,
+              "max_abs": 0.005160345351490736
+            },
+            "Rarm2_Joint": {
+              "count": 3841,
+              "rmse": 0.00013648286680799577,
+              "p95_abs": 5.420025096791736e-07,
+              "max_abs": 0.0034332275390625
+            },
+            "Rarm3_Joint": {
+              "count": 3841,
+              "rmse": 6.49011125337376e-05,
+              "p95_abs": 7.961295683464598e-06,
+              "max_abs": 0.00152587890625
+            },
+            "Rarm4_Joint": {
+              "count": 3841,
+              "rmse": 0.0011563311889860935,
+              "p95_abs": 0.00013076768177877618,
+              "max_abs": 0.017547607421875
+            },
+            "Rarm5_Joint": {
+              "count": 3841,
+              "rmse": 0.0016672799276801588,
+              "p95_abs": 0.00019977778585683614,
+              "max_abs": 0.032806396484375
+            },
+            "Rarm6_Joint": {
+              "count": 3841,
+              "rmse": 0.0004475500238629492,
+              "p95_abs": 2.4505766884175273e-05,
+              "max_abs": 0.0110626220703125
+            },
+            "Rarm7_Joint": {
+              "count": 3841,
+              "rmse": 0.002013237957119587,
+              "p95_abs": 0.00025255247029520866,
+              "max_abs": 0.032044410705566406
+            }
+          }
+        },
+        "velocity_start": {
+          "count": 61456,
+          "rmse": 0.02258171698547375,
+          "p95_abs": 4.5502130627785714e-05,
+          "max_abs": 1.5757685530194196,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3841,
+              "rmse": 0.00019765480019935333,
+              "p95_abs": 9.973217570402593e-06,
+              "max_abs": 0.003829909995840836
+            },
+            "Waist2_Joint": {
+              "count": 3841,
+              "rmse": 0.0007968468943818903,
+              "p95_abs": 1.3190898466617187e-05,
+              "max_abs": 0.019442415132697722
+            },
+            "Larm1_Joint": {
+              "count": 3841,
+              "rmse": 0.0005879548394062414,
+              "p95_abs": 5.326722992915478e-06,
+              "max_abs": 0.015161053673660878
+            },
+            "Larm2_Joint": {
+              "count": 3841,
+              "rmse": 0.002594206759058724,
+              "p95_abs": 6.069804272851309e-05,
+              "max_abs": 0.06748875544693772
+            },
+            "Larm3_Joint": {
+              "count": 3841,
+              "rmse": 0.00023166031784647715,
+              "p95_abs": 5.697509563251657e-06,
+              "max_abs": 0.004607502366381848
+            },
+            "Larm4_Joint": {
+              "count": 3841,
+              "rmse": 0.006095750309585402,
+              "p95_abs": 8.913817022415671e-05,
+              "max_abs": 0.1619420381958528
+            },
+            "Larm5_Joint": {
+              "count": 3841,
+              "rmse": 0.008583246014689431,
+              "p95_abs": 1.5130711468636093e-05,
+              "max_abs": 0.22170488583461917
+            },
+            "Larm6_Joint": {
+              "count": 3841,
+              "rmse": 0.006238820261016318,
+              "p95_abs": 5.116773618127346e-06,
+              "max_abs": 0.16694101965348032
+            },
+            "Larm7_Joint": {
+              "count": 3841,
+              "rmse": 0.0025161030401105026,
+              "p95_abs": 0.00011087616054616944,
+              "max_abs": 0.05583105281565292
+            },
+            "Rarm1_Joint": {
+              "count": 3841,
+              "rmse": 0.009972838244541381,
+              "p95_abs": 0.00024533763320116336,
+              "max_abs": 0.2707181412905936
+            },
+            "Rarm2_Joint": {
+              "count": 3841,
+              "rmse": 0.005892720220377087,
+              "p95_abs": 2.53026833105241e-06,
+              "max_abs": 0.16055579754259053
+            },
+            "Rarm3_Joint": {
+              "count": 3841,
+              "rmse": 0.0016184514841379313,
+              "p95_abs": 3.628825320874107e-05,
+              "max_abs": 0.043624016514216546
+            },
+            "Rarm4_Joint": {
+              "count": 3841,
+              "rmse": 0.037736762955274304,
+              "p95_abs": 0.0006104718788278174,
+              "max_abs": 1.0267466299749246
+            },
+            "Rarm5_Joint": {
+              "count": 3841,
+              "rmse": 0.050613590563014746,
+              "p95_abs": 0.0009326365015031035,
+              "max_abs": 1.1978845798934006
+            },
+            "Rarm6_Joint": {
+              "count": 3841,
+              "rmse": 0.009830210330779824,
+              "p95_abs": 0.00011440199034035495,
+              "max_abs": 0.252116018496463
+            },
+            "Rarm7_Joint": {
+              "count": 3841,
+              "rmse": 0.0614477252168625,
+              "p95_abs": 0.0011790082231977195,
+              "max_abs": 1.5757685530194196
+            }
+          }
+        },
+        "previous_acceleration": {
+          "count": 61456,
+          "rmse": 1.1357937482331357,
+          "p95_abs": 0.0002137981916578123,
+          "max_abs": 80.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3841,
+              "rmse": 0.005468964486740077,
+              "p95_abs": 4.826207419179711e-05,
+              "max_abs": 0.14315071878588603
+            },
+            "Waist2_Joint": {
+              "count": 3841,
+              "rmse": 0.04687209804144802,
+              "p95_abs": 6.383262345487323e-05,
+              "max_abs": 1.0734265991726244
+            },
+            "Larm1_Joint": {
+              "count": 3841,
+              "rmse": 0.03516158514160565,
+              "p95_abs": 2.5776765913032573e-05,
+              "max_abs": 0.8352006401659772
+            },
+            "Larm2_Joint": {
+              "count": 3841,
+              "rmse": 0.1284567616237143,
+              "p95_abs": 0.00029372641137470623,
+              "max_abs": 3.492264224401996
+            },
+            "Larm3_Joint": {
+              "count": 3841,
+              "rmse": 0.006082915639637472,
+              "p95_abs": 2.7571054655450844e-05,
+              "max_abs": 0.13597426393874812
+            },
+            "Larm4_Joint": {
+              "count": 3841,
+              "rmse": 0.31414912205286805,
+              "p95_abs": 0.0004313526348402874,
+              "max_abs": 8.469068262567152
+            },
+            "Larm5_Joint": {
+              "count": 3841,
+              "rmse": 0.41347974539185867,
+              "p95_abs": 7.149001714962244e-05,
+              "max_abs": 11.513438775957392
+            },
+            "Larm6_Joint": {
+              "count": 3841,
+              "rmse": 0.32475408475555323,
+              "p95_abs": 2.4760810462876037e-05,
+              "max_abs": 8.76534464260768
+            },
+            "Larm7_Joint": {
+              "count": 3841,
+              "rmse": 0.14687151799680181,
+              "p95_abs": 0.0005238711314756728,
+              "max_abs": 3.2701732375505577
+            },
+            "Rarm1_Joint": {
+              "count": 3841,
+              "rmse": 0.5407261905405203,
+              "p95_abs": 0.0011872234985297325,
+              "max_abs": 14.674208735933515
+            },
+            "Rarm2_Joint": {
+              "count": 3841,
+              "rmse": 0.32954486268439337,
+              "p95_abs": 1.2244326335841826e-05,
+              "max_abs": 8.540325521958547
+            },
+            "Rarm3_Joint": {
+              "count": 3841,
+              "rmse": 0.08825993197486583,
+              "p95_abs": 0.00017985286184118987,
+              "max_abs": 2.2975388269943178
+            },
+            "Rarm4_Joint": {
+              "count": 3841,
+              "rmse": 2.063742190620837,
+              "p95_abs": 0.0029541588433015242,
+              "max_abs": 54.79906859737114
+            },
+            "Rarm5_Joint": {
+              "count": 3841,
+              "rmse": 2.3688038593071385,
+              "p95_abs": 0.004406547409534056,
+              "max_abs": 59.99999233292566
+            },
+            "Rarm6_Joint": {
+              "count": 3841,
+              "rmse": 0.4648958956350418,
+              "p95_abs": 0.0005536074124503632,
+              "max_abs": 12.928966313249589
+            },
+            "Rarm7_Joint": {
+              "count": 3841,
+              "rmse": 3.1190671383244535,
+              "p95_abs": 0.005705385485482495,
+              "max_abs": 80.0
+            }
+          }
+        }
+      },
+      "command": {
+        "position": {
+          "count": 61504,
+          "rmse": 0.00021147315081589281,
+          "p95_abs": 2.1417518337446524e-05,
+          "max_abs": 0.01276044419513181,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3844,
+              "rmse": 8.025629959086912e-05,
+              "p95_abs": 7.97358921099111e-06,
+              "max_abs": 0.002617069975880768
+            },
+            "Waist2_Joint": {
+              "count": 3844,
+              "rmse": 1.5507669719318457e-06,
+              "p95_abs": 6.911663233931372e-12,
+              "max_abs": 7.929878352411516e-05
+            },
+            "Larm1_Joint": {
+              "count": 3844,
+              "rmse": 7.813075690541943e-05,
+              "p95_abs": 1.094677922572893e-05,
+              "max_abs": 0.0028174041917745085
+            },
+            "Larm2_Joint": {
+              "count": 3844,
+              "rmse": 5.944136171833224e-05,
+              "p95_abs": 7.007946980067125e-06,
+              "max_abs": 0.0019166176658189649
+            },
+            "Larm3_Joint": {
+              "count": 3844,
+              "rmse": 4.104652239956768e-05,
+              "p95_abs": 5.1435987153153324e-06,
+              "max_abs": 0.0016170099214756761
+            },
+            "Larm4_Joint": {
+              "count": 3844,
+              "rmse": 0.00011923508722035298,
+              "p95_abs": 1.893117835775056e-05,
+              "max_abs": 0.0051527263320725325
+            },
+            "Larm5_Joint": {
+              "count": 3844,
+              "rmse": 6.961060760171481e-05,
+              "p95_abs": 1.6001234065943217e-05,
+              "max_abs": 0.0015283993121473216
+            },
+            "Larm6_Joint": {
+              "count": 3844,
+              "rmse": 0.0001698385214739241,
+              "p95_abs": 4.386098971610288e-05,
+              "max_abs": 0.007496228521614255
+            },
+            "Larm7_Joint": {
+              "count": 3844,
+              "rmse": 9.086185411796176e-05,
+              "p95_abs": 1.3901550073837015e-05,
+              "max_abs": 0.0023813507950739
+            },
+            "Rarm1_Joint": {
+              "count": 3844,
+              "rmse": 0.0002114140855222914,
+              "p95_abs": 3.900277267708806e-05,
+              "max_abs": 0.00632567992856542
+            },
+            "Rarm2_Joint": {
+              "count": 3844,
+              "rmse": 7.935081201949996e-05,
+              "p95_abs": 1.357178146552118e-05,
+              "max_abs": 0.002169787709308535
+            },
+            "Rarm3_Joint": {
+              "count": 3844,
+              "rmse": 5.918339474105362e-05,
+              "p95_abs": 1.1955890784282744e-05,
+              "max_abs": 0.0017650128760782688
+            },
+            "Rarm4_Joint": {
+              "count": 3844,
+              "rmse": 0.0003489156100281965,
+              "p95_abs": 7.851376055727491e-05,
+              "max_abs": 0.00716820125387585
+            },
+            "Rarm5_Joint": {
+              "count": 3844,
+              "rmse": 0.0002244546327070829,
+              "p95_abs": 7.52259863073812e-05,
+              "max_abs": 0.005049383529211693
+            },
+            "Rarm6_Joint": {
+              "count": 3844,
+              "rmse": 0.00046872659927999584,
+              "p95_abs": 5.6137528284838626e-05,
+              "max_abs": 0.01276044419513181
+            },
+            "Rarm7_Joint": {
+              "count": 3844,
+              "rmse": 0.0004419082669443581,
+              "p95_abs": 3.1818695801541505e-05,
+              "max_abs": 0.009460602204099833
+            }
+          }
+        },
+        "velocity": {
+          "count": 61504,
+          "rmse": 0.0038457312588825437,
+          "p95_abs": 0.00013828535970809573,
+          "max_abs": 0.40000000000000013,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3844,
+              "rmse": 0.0003948030157871667,
+              "p95_abs": 4.3567947174729516e-05,
+              "max_abs": 0.010260326292110806
+            },
+            "Waist2_Joint": {
+              "count": 3844,
+              "rmse": 0.00011979638014464301,
+              "p95_abs": 2.731393660807929e-11,
+              "max_abs": 0.005367132995863121
+            },
+            "Larm1_Joint": {
+              "count": 3844,
+              "rmse": 0.0005292471731876686,
+              "p95_abs": 9.10298938060907e-05,
+              "max_abs": 0.018398709891221388
+            },
+            "Larm2_Joint": {
+              "count": 3844,
+              "rmse": 0.0005284625140632249,
+              "p95_abs": 4.104135291601861e-05,
+              "max_abs": 0.01746132112200998
+            },
+            "Larm3_Joint": {
+              "count": 3844,
+              "rmse": 0.00031949907312287163,
+              "p95_abs": 3.4207880554703615e-05,
+              "max_abs": 0.01347762586949
+            },
+            "Larm4_Joint": {
+              "count": 3844,
+              "rmse": 0.0012775660530533496,
+              "p95_abs": 0.00013350126259072592,
+              "max_abs": 0.042345341312835766
+            },
+            "Larm5_Joint": {
+              "count": 3844,
+              "rmse": 0.0018465431112608306,
+              "p95_abs": 0.00011644895480682896,
+              "max_abs": 0.057567193879786954
+            },
+            "Larm6_Joint": {
+              "count": 3844,
+              "rmse": 0.0018575019156869203,
+              "p95_abs": 0.0002311737956134624,
+              "max_abs": 0.07528188884602804
+            },
+            "Larm7_Joint": {
+              "count": 3844,
+              "rmse": 0.0007876154421115447,
+              "p95_abs": 9.371731039194904e-05,
+              "max_abs": 0.023582032869927633
+            },
+            "Rarm1_Joint": {
+              "count": 3844,
+              "rmse": 0.0020301728615265842,
+              "p95_abs": 0.00021244129356514868,
+              "max_abs": 0.0733710436796676
+            },
+            "Rarm2_Joint": {
+              "count": 3844,
+              "rmse": 0.0011123099594242613,
+              "p95_abs": 8.840679974437886e-05,
+              "max_abs": 0.04270162760979274
+            },
+            "Rarm3_Joint": {
+              "count": 3844,
+              "rmse": 0.00048203135654776886,
+              "p95_abs": 6.166123030083704e-05,
+              "max_abs": 0.014908910792341815
+            },
+            "Rarm4_Joint": {
+              "count": 3844,
+              "rmse": 0.006527766313313012,
+              "p95_abs": 0.00043236059428968795,
+              "max_abs": 0.2739953429868557
+            },
+            "Rarm5_Joint": {
+              "count": 3844,
+              "rmse": 0.007104721900508744,
+              "p95_abs": 0.0005684511412702374,
+              "max_abs": 0.2999999616646283
+            },
+            "Rarm6_Joint": {
+              "count": 3844,
+              "rmse": 0.005993617567004306,
+              "p95_abs": 0.00033290342835342316,
+              "max_abs": 0.16923311337884428
+            },
+            "Rarm7_Joint": {
+              "count": 3844,
+              "rmse": 0.009596182151165679,
+              "p95_abs": 0.0002404212325625319,
+              "max_abs": 0.40000000000000013
+            }
+          }
+        },
+        "effort": {
+          "count": 61504,
+          "rmse": 0.06535234815615747,
+          "p95_abs": 0.0007368443310702399,
+          "max_abs": 8.646003675441339,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3844,
+              "rmse": 0.14426598590382184,
+              "p95_abs": 0.002872500745384206,
+              "max_abs": 8.646003675441339
+            },
+            "Waist2_Joint": {
+              "count": 3844,
+              "rmse": 0.10041745783033822,
+              "p95_abs": 0.002414302830549353,
+              "max_abs": 5.713832721344616
+            },
+            "Larm1_Joint": {
+              "count": 3844,
+              "rmse": 0.09745847040990716,
+              "p95_abs": 0.0013775768185752613,
+              "max_abs": 5.988441208486478
+            },
+            "Larm2_Joint": {
+              "count": 3844,
+              "rmse": 0.12647513228851706,
+              "p95_abs": 0.0008658537169657919,
+              "max_abs": 7.793537629313549
+            },
+            "Larm3_Joint": {
+              "count": 3844,
+              "rmse": 0.06277797131239647,
+              "p95_abs": 0.0005036645773401238,
+              "max_abs": 3.8601869187358138
+            },
+            "Larm4_Joint": {
+              "count": 3844,
+              "rmse": 0.01226454060824569,
+              "p95_abs": 0.0005802486098342992,
+              "max_abs": 0.4903164383169365
+            },
+            "Larm5_Joint": {
+              "count": 3844,
+              "rmse": 0.0059311071565400645,
+              "p95_abs": 7.683028766624419e-05,
+              "max_abs": 0.3629650482797496
+            },
+            "Larm6_Joint": {
+              "count": 3844,
+              "rmse": 0.003856426762335894,
+              "p95_abs": 0.0001326349712112092,
+              "max_abs": 0.22527808132111882
+            },
+            "Larm7_Joint": {
+              "count": 3844,
+              "rmse": 0.017793298408232423,
+              "p95_abs": 0.00017201244496434063,
+              "max_abs": 1.0937316361706213
+            },
+            "Rarm1_Joint": {
+              "count": 3844,
+              "rmse": 0.05740909976352603,
+              "p95_abs": 0.002578471082626254,
+              "max_abs": 3.0296146083119773
+            },
+            "Rarm2_Joint": {
+              "count": 3844,
+              "rmse": 0.019361309837133255,
+              "p95_abs": 0.0010464717667595038,
+              "max_abs": 0.7081695673995263
+            },
+            "Rarm3_Joint": {
+              "count": 3844,
+              "rmse": 0.016618091913848904,
+              "p95_abs": 0.0006463889841541164,
+              "max_abs": 0.783040308985099
+            },
+            "Rarm4_Joint": {
+              "count": 3844,
+              "rmse": 0.05754708049762555,
+              "p95_abs": 0.001666685224813053,
+              "max_abs": 3.094665936980105
+            },
+            "Rarm5_Joint": {
+              "count": 3844,
+              "rmse": 0.008586047044923358,
+              "p95_abs": 0.0003034328940003351,
+              "max_abs": 0.4916429625676866
+            },
+            "Rarm6_Joint": {
+              "count": 3844,
+              "rmse": 0.005353355817427954,
+              "p95_abs": 0.00037180367736364643,
+              "max_abs": 0.2024575979558606
+            },
+            "Rarm7_Joint": {
+              "count": 3844,
+              "rmse": 0.01119831188123802,
+              "p95_abs": 0.0003171813813061697,
+              "max_abs": 0.5837670932353323
+            }
+          }
+        }
+      },
+      "replay_mode": "lockstep",
+      "target_publish_wall_interval_ms": {
+        "count": 957,
+        "rmse": 36.129764964277115,
+        "p95_abs": 46.20050679999999,
+        "max_abs": 82.097779
+      },
+      "ros_all_published_mpc_status_axis_frames": {
+        "HOLD": 142,
+        "TRACKING": 61360,
+        "REUSED": 47472,
+        "BRAKING": 18,
+        "INVALID": 80
+      },
+      "ros_parallelism": 1,
+      "ik_binary_sha256": "21bf46933b5f6a1777b06f054902296d8b426e8e55f20e05eeeb653a2f180af2",
+      "mpc_binary_sha256": "4e26abd7677f67d96f40cbfd97991c1bcb91fbb43b5db4723414368055b6e3bb"
+    },
+    "lockstep_intermediate_replay": {
+      "samples_on_exact_clock": {
+        "ik": 957,
+        "mpc": 3842,
+        "command": 3845
+      },
+      "ros_messages_unique_stamp": {
+        "ik": 957,
+        "ik_result": 957,
+        "mpc": 3842,
+        "command": 3846
+      },
+      "ros_repeated_control_stamps": {
+        "mpc": 2949,
+        "command": 2946
+      },
+      "ik_trajectory_stamp_errors": 0,
+      "ik_result_disagreements": [
+        {
+          "id": 0,
+          "ros": "no_result",
+          "native": "buffering_stream_connection"
+        }
+      ],
+      "first_ik_delta_over_1e_6_rad": {
+        "id": 1,
+        "max_abs_rad": 0.0011146068572998047
+      },
+      "status_axis_frame_mismatches": 67,
+      "feedback_stamp_axis_frame_mismatches": 16,
+      "ros_status_axis_frames": {
+        "HOLD": 95,
+        "TRACKING": 61360,
+        "BRAKING": 17
+      },
+      "playback_delay_ms": {
+        "count": 3842,
+        "rmse": 80.0,
+        "p95_abs": 80.0,
+        "max_abs": 80.0
+      },
+      "native_target_events": 958,
+      "native_control_ticks": 3845,
+      "ik": {
+        "count": 15312,
+        "rmse": 0.0007676102771328641,
+        "p95_abs": 0.0012147188186645503,
+        "max_abs": 0.009883992373943329,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 957,
+            "rmse": 0.0011536305583411458,
+            "p95_abs": 0.0022440910339355464,
+            "max_abs": 0.009883992373943329
+          },
+          "Waist2_Joint": {
+            "count": 957,
+            "rmse": 0.0003972227495070058,
+            "p95_abs": 0.0004001610213890672,
+            "max_abs": 0.0004001610213890672
+          },
+          "Larm1_Joint": {
+            "count": 957,
+            "rmse": 0.0009953548404326336,
+            "p95_abs": 0.0015335291624069198,
+            "max_abs": 0.008181601762771606
+          },
+          "Larm2_Joint": {
+            "count": 957,
+            "rmse": 0.0007772283999280233,
+            "p95_abs": 0.0010844230651855435,
+            "max_abs": 0.0032102465629577637
+          },
+          "Larm3_Joint": {
+            "count": 957,
+            "rmse": 0.0007623338144905523,
+            "p95_abs": 0.0010970115661621087,
+            "max_abs": 0.003733813762664795
+          },
+          "Larm4_Joint": {
+            "count": 957,
+            "rmse": 0.0007111487786821787,
+            "p95_abs": 0.0011450290679931641,
+            "max_abs": 0.004093766212463379
+          },
+          "Larm5_Joint": {
+            "count": 957,
+            "rmse": 0.0006128299818847487,
+            "p95_abs": 0.0011284828186035156,
+            "max_abs": 0.0024110078811645508
+          },
+          "Larm6_Joint": {
+            "count": 957,
+            "rmse": 0.00042631756513202495,
+            "p95_abs": 0.0006575405597686727,
+            "max_abs": 0.0018586218357086182
+          },
+          "Larm7_Joint": {
+            "count": 957,
+            "rmse": 0.0011721439767738626,
+            "p95_abs": 0.0017413489520549774,
+            "max_abs": 0.0068778544664382935
+          },
+          "Rarm1_Joint": {
+            "count": 957,
+            "rmse": 0.0009248501922427953,
+            "p95_abs": 0.0017635241150856008,
+            "max_abs": 0.00779174268245697
+          },
+          "Rarm2_Joint": {
+            "count": 957,
+            "rmse": 0.0006257389087734038,
+            "p95_abs": 0.0012120366096496581,
+            "max_abs": 0.004500731825828552
+          },
+          "Rarm3_Joint": {
+            "count": 957,
+            "rmse": 0.0005495637528917208,
+            "p95_abs": 0.0008477568626403794,
+            "max_abs": 0.0028422176837921143
+          },
+          "Rarm4_Joint": {
+            "count": 957,
+            "rmse": 0.0008692048320475238,
+            "p95_abs": 0.0018557786941528292,
+            "max_abs": 0.005818724632263184
+          },
+          "Rarm5_Joint": {
+            "count": 957,
+            "rmse": 0.0005103481041074518,
+            "p95_abs": 0.0010775327682495117,
+            "max_abs": 0.0030634403228759766
+          },
+          "Rarm6_Joint": {
+            "count": 957,
+            "rmse": 0.0003253124494823421,
+            "p95_abs": 0.0006584644317626951,
+            "max_abs": 0.0018395781517028809
+          },
+          "Rarm7_Joint": {
+            "count": 957,
+            "rmse": 0.0008095134327860871,
+            "p95_abs": 0.0012900322675704927,
+            "max_abs": 0.006998516619205475
+          }
+        }
+      },
+      "mpc": {
+        "count": 61472,
+        "rmse": 1.193591712096443,
+        "p95_abs": 0.40780210699830194,
+        "max_abs": 80.0,
+        "different_finite_masks": 0,
+        "per_channel": {
+          "Waist1_Joint": {
+            "count": 3842,
+            "rmse": 0.3420978403654086,
+            "p95_abs": 0.6995849810202173,
+            "max_abs": 2.640675423811066
+          },
+          "Waist2_Joint": {
+            "count": 3842,
+            "rmse": 0.045944407643915934,
+            "p95_abs": 5.371355947703403e-05,
+            "max_abs": 1.0734265991726244
+          },
+          "Larm1_Joint": {
+            "count": 3842,
+            "rmse": 0.29724979215418923,
+            "p95_abs": 0.6175023448688021,
+            "max_abs": 2.2611682204614194
+          },
+          "Larm2_Joint": {
+            "count": 3842,
+            "rmse": 0.21276943558423708,
+            "p95_abs": 0.33950435008678975,
+            "max_abs": 3.492264224401996
+          },
+          "Larm3_Joint": {
+            "count": 3842,
+            "rmse": 0.11426447165060255,
+            "p95_abs": 0.23125989066846106,
+            "max_abs": 0.8674614243585506
+          },
+          "Larm4_Joint": {
+            "count": 3842,
+            "rmse": 0.3942155684823336,
+            "p95_abs": 0.39961974927312305,
+            "max_abs": 8.469068262567152
+          },
+          "Larm5_Joint": {
+            "count": 3842,
+            "rmse": 0.47693690325629917,
+            "p95_abs": 0.23698499039605014,
+            "max_abs": 11.513438775957392
+          },
+          "Larm6_Joint": {
+            "count": 3842,
+            "rmse": 0.37025460485495787,
+            "p95_abs": 0.2425781403332816,
+            "max_abs": 8.76534464260768
+          },
+          "Larm7_Joint": {
+            "count": 3842,
+            "rmse": 0.288895248344045,
+            "p95_abs": 0.5442570976255713,
+            "max_abs": 3.263711132486258
+          },
+          "Rarm1_Joint": {
+            "count": 3842,
+            "rmse": 0.6303081083576887,
+            "p95_abs": 0.6436490072592774,
+            "max_abs": 14.674208735933515
+          },
+          "Rarm2_Joint": {
+            "count": 3842,
+            "rmse": 0.39341686406940973,
+            "p95_abs": 0.4215095222517731,
+            "max_abs": 8.540325521958547
+          },
+          "Rarm3_Joint": {
+            "count": 3842,
+            "rmse": 0.1609847697214377,
+            "p95_abs": 0.2901251038875121,
+            "max_abs": 2.2975388269943178
+          },
+          "Rarm4_Joint": {
+            "count": 3842,
+            "rmse": 2.179061336353797,
+            "p95_abs": 0.590441427071232,
+            "max_abs": 54.79906859737114
+          },
+          "Rarm5_Joint": {
+            "count": 3842,
+            "rmse": 2.444760142283268,
+            "p95_abs": 0.3271502216419553,
+            "max_abs": 59.99999233292566
+          },
+          "Rarm6_Joint": {
+            "count": 3842,
+            "rmse": 0.5306685563982103,
+            "p95_abs": 0.20017345026358646,
+            "max_abs": 12.928966313249589
+          },
+          "Rarm7_Joint": {
+            "count": 3842,
+            "rmse": 3.2156768907466935,
+            "p95_abs": 0.45831701923258433,
+            "max_abs": 80.0
+          }
+        }
+      },
+      "mpc_integration_start": {
+        "position_start": {
+          "count": 61472,
+          "rmse": 0.0017148241141929498,
+          "p95_abs": 0.0012797362213037393,
+          "max_abs": 0.055644808504525134,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3842,
+              "rmse": 0.0010681075575095806,
+              "p95_abs": 0.001967142068932688,
+              "max_abs": 0.009012403025495747
+            },
+            "Waist2_Joint": {
+              "count": 3842,
+              "rmse": 0.0003968416891406023,
+              "p95_abs": 0.0004001610213890639,
+              "max_abs": 0.0005585834108357782
+            },
+            "Larm1_Joint": {
+              "count": 3842,
+              "rmse": 0.0009266126897282064,
+              "p95_abs": 0.0013966860924053148,
+              "max_abs": 0.007479367971596901
+            },
+            "Larm2_Joint": {
+              "count": 3842,
+              "rmse": 0.0007506302789386361,
+              "p95_abs": 0.001040717891114817,
+              "max_abs": 0.002872100857088611
+            },
+            "Larm3_Joint": {
+              "count": 3842,
+              "rmse": 0.0007467417091475488,
+              "p95_abs": 0.0010461967835044411,
+              "max_abs": 0.003457438814526481
+            },
+            "Larm4_Joint": {
+              "count": 3842,
+              "rmse": 0.0007065515548459869,
+              "p95_abs": 0.0011024225478813757,
+              "max_abs": 0.004402066666923776
+            },
+            "Larm5_Joint": {
+              "count": 3842,
+              "rmse": 0.0006593822851085925,
+              "p95_abs": 0.0010572089137044771,
+              "max_abs": 0.006113229242337148
+            },
+            "Larm6_Joint": {
+              "count": 3842,
+              "rmse": 0.0004858587687167573,
+              "p95_abs": 0.0007790463771915253,
+              "max_abs": 0.004710961722843743
+            },
+            "Larm7_Joint": {
+              "count": 3842,
+              "rmse": 0.0011193752210307832,
+              "p95_abs": 0.0014994336920863634,
+              "max_abs": 0.006191222268856211
+            },
+            "Rarm1_Joint": {
+              "count": 3842,
+              "rmse": 0.0010079086623889237,
+              "p95_abs": 0.0018289883745090422,
+              "max_abs": 0.008029915262979803
+            },
+            "Rarm2_Joint": {
+              "count": 3842,
+              "rmse": 0.0006422846621839684,
+              "p95_abs": 0.0011704225619243017,
+              "max_abs": 0.004521740837686944
+            },
+            "Rarm3_Joint": {
+              "count": 3842,
+              "rmse": 0.000524912445658687,
+              "p95_abs": 0.0007490689705387684,
+              "max_abs": 0.0025600925668578245
+            },
+            "Rarm4_Joint": {
+              "count": 3842,
+              "rmse": 0.0021742872252397275,
+              "p95_abs": 0.002074463354690336,
+              "max_abs": 0.0305571518730412
+            },
+            "Rarm5_Joint": {
+              "count": 3842,
+              "rmse": 0.0040146817923718,
+              "p95_abs": 0.00163672860823339,
+              "max_abs": 0.04889671820629038
+            },
+            "Rarm6_Joint": {
+              "count": 3842,
+              "rmse": 0.0005263261395983729,
+              "p95_abs": 0.0007111645160586044,
+              "max_abs": 0.006980420163218537
+            },
+            "Rarm7_Joint": {
+              "count": 3842,
+              "rmse": 0.004303802322457555,
+              "p95_abs": 0.0028369295965885895,
+              "max_abs": 0.055644808504525134
+            }
+          }
+        },
+        "velocity_start": {
+          "count": 61472,
+          "rmse": 0.024369880501827198,
+          "p95_abs": 0.016849485040922756,
+          "max_abs": 1.5555239423442784,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3842,
+              "rmse": 0.013942342781307092,
+              "p95_abs": 0.029090180447262224,
+              "max_abs": 0.10565416263111849
+            },
+            "Waist2_Joint": {
+              "count": 3842,
+              "rmse": 0.000820204801325058,
+              "p95_abs": 1.1099810681114862e-05,
+              "max_abs": 0.019650984883945836
+            },
+            "Larm1_Joint": {
+              "count": 3842,
+              "rmse": 0.01176440669212652,
+              "p95_abs": 0.022997667597023666,
+              "max_abs": 0.08438258294662546
+            },
+            "Larm2_Joint": {
+              "count": 3842,
+              "rmse": 0.006461262445695638,
+              "p95_abs": 0.014671456345313957,
+              "max_abs": 0.06332456661089053
+            },
+            "Larm3_Joint": {
+              "count": 3842,
+              "rmse": 0.004556000320644706,
+              "p95_abs": 0.0085942060523249,
+              "max_abs": 0.03239297511202202
+            },
+            "Larm4_Joint": {
+              "count": 3842,
+              "rmse": 0.00910844908181265,
+              "p95_abs": 0.01776410970964394,
+              "max_abs": 0.1549102167162284
+            },
+            "Larm5_Joint": {
+              "count": 3842,
+              "rmse": 0.009103441013986559,
+              "p95_abs": 0.010809190155516063,
+              "max_abs": 0.21041219102661773
+            },
+            "Larm6_Joint": {
+              "count": 3842,
+              "rmse": 0.007197432153086335,
+              "p95_abs": 0.009856789540459512,
+              "max_abs": 0.1612364632662659
+            },
+            "Larm7_Joint": {
+              "count": 3842,
+              "rmse": 0.010588987708820592,
+              "p95_abs": 0.020471959864309747,
+              "max_abs": 0.07912672852188758
+            },
+            "Rarm1_Joint": {
+              "count": 3842,
+              "rmse": 0.014926989992226396,
+              "p95_abs": 0.025899866139873755,
+              "max_abs": 0.26616298513822984
+            },
+            "Rarm2_Joint": {
+              "count": 3842,
+              "rmse": 0.008952292467173464,
+              "p95_abs": 0.01689863145617023,
+              "max_abs": 0.1568226577989299
+            },
+            "Rarm3_Joint": {
+              "count": 3842,
+              "rmse": 0.005141098218455347,
+              "p95_abs": 0.01144438697144404,
+              "max_abs": 0.041375644451877615
+            },
+            "Rarm4_Joint": {
+              "count": 3842,
+              "rmse": 0.03896347314536646,
+              "p95_abs": 0.025582590785746862,
+              "max_abs": 1.0091680814755573
+            },
+            "Rarm5_Joint": {
+              "count": 3842,
+              "rmse": 0.05265552291874196,
+              "p95_abs": 0.016385981934167158,
+              "max_abs": 1.1807682470852572
+            },
+            "Rarm6_Joint": {
+              "count": 3842,
+              "rmse": 0.009344517591206176,
+              "p95_abs": 0.006568051227566742,
+              "max_abs": 0.23798758943516352
+            },
+            "Rarm7_Joint": {
+              "count": 3842,
+              "rmse": 0.06378916255353566,
+              "p95_abs": 0.028680073703542218,
+              "max_abs": 1.5555239423442784
+            }
+          }
+        },
+        "previous_acceleration": {
+          "count": 61472,
+          "rmse": 1.1935917120964432,
+          "p95_abs": 0.40780210699830194,
+          "max_abs": 80.0,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3842,
+              "rmse": 0.3420978403654086,
+              "p95_abs": 0.6995849810202173,
+              "max_abs": 2.640675423811066
+            },
+            "Waist2_Joint": {
+              "count": 3842,
+              "rmse": 0.04594440764391594,
+              "p95_abs": 5.371355947703403e-05,
+              "max_abs": 1.0734265991726244
+            },
+            "Larm1_Joint": {
+              "count": 3842,
+              "rmse": 0.2972497921541892,
+              "p95_abs": 0.6175023448688021,
+              "max_abs": 2.2611682204614194
+            },
+            "Larm2_Joint": {
+              "count": 3842,
+              "rmse": 0.2127694355842371,
+              "p95_abs": 0.33950435008678975,
+              "max_abs": 3.492264224401996
+            },
+            "Larm3_Joint": {
+              "count": 3842,
+              "rmse": 0.11426447165060255,
+              "p95_abs": 0.23125989066846106,
+              "max_abs": 0.8674614243585506
+            },
+            "Larm4_Joint": {
+              "count": 3842,
+              "rmse": 0.3942155684823336,
+              "p95_abs": 0.39961974927312305,
+              "max_abs": 8.469068262567152
+            },
+            "Larm5_Joint": {
+              "count": 3842,
+              "rmse": 0.47693690325629917,
+              "p95_abs": 0.23698499039605014,
+              "max_abs": 11.513438775957392
+            },
+            "Larm6_Joint": {
+              "count": 3842,
+              "rmse": 0.37025460485495787,
+              "p95_abs": 0.2425781403332816,
+              "max_abs": 8.76534464260768
+            },
+            "Larm7_Joint": {
+              "count": 3842,
+              "rmse": 0.288895248344045,
+              "p95_abs": 0.5442570976255713,
+              "max_abs": 3.263711132486258
+            },
+            "Rarm1_Joint": {
+              "count": 3842,
+              "rmse": 0.6303081083576886,
+              "p95_abs": 0.6436490072592774,
+              "max_abs": 14.674208735933515
+            },
+            "Rarm2_Joint": {
+              "count": 3842,
+              "rmse": 0.3934168640694097,
+              "p95_abs": 0.4215095222517731,
+              "max_abs": 8.540325521958547
+            },
+            "Rarm3_Joint": {
+              "count": 3842,
+              "rmse": 0.1609847697214377,
+              "p95_abs": 0.2901251038875121,
+              "max_abs": 2.2975388269943178
+            },
+            "Rarm4_Joint": {
+              "count": 3842,
+              "rmse": 2.1790613363537967,
+              "p95_abs": 0.590441427071232,
+              "max_abs": 54.79906859737114
+            },
+            "Rarm5_Joint": {
+              "count": 3842,
+              "rmse": 2.4447601422832683,
+              "p95_abs": 0.3271502216419553,
+              "max_abs": 59.99999233292566
+            },
+            "Rarm6_Joint": {
+              "count": 3842,
+              "rmse": 0.5306685563982102,
+              "p95_abs": 0.20017345026358646,
+              "max_abs": 12.928966313249589
+            },
+            "Rarm7_Joint": {
+              "count": 3842,
+              "rmse": 3.215676890746694,
+              "p95_abs": 0.45831701923258433,
+              "max_abs": 80.0
+            }
+          }
+        }
+      },
+      "command": {
+        "position": {
+          "count": 61520,
+          "rmse": 0.0017301896020324387,
+          "p95_abs": 0.0013292389156075626,
+          "max_abs": 0.055644808504525134,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.0010766815749366585,
+              "p95_abs": 0.0019783543628112982,
+              "max_abs": 0.011471196859693916
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0003967335137340486,
+              "p95_abs": 0.00040016102138906566,
+              "max_abs": 0.0005585834108357782
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0009327341080370587,
+              "p95_abs": 0.0014384895956333675,
+              "max_abs": 0.007479367972638873
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.0007569572181628702,
+              "p95_abs": 0.0011345487629230368,
+              "max_abs": 0.004212574076583597
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0007506332278073899,
+              "p95_abs": 0.001049588665946255,
+              "max_abs": 0.003563071716525701
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0007418370932384766,
+              "p95_abs": 0.0013113740390802591,
+              "max_abs": 0.005627178371553576
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0006905205529977085,
+              "p95_abs": 0.0011216066635280947,
+              "max_abs": 0.006113229242337148
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.000582253858173252,
+              "p95_abs": 0.0008436950907425458,
+              "max_abs": 0.012966704480840877
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.001121979063040664,
+              "p95_abs": 0.0015193093985451376,
+              "max_abs": 0.00723787391914088
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.0010270699844603737,
+              "p95_abs": 0.0018442669830446832,
+              "max_abs": 0.008944709183856661
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.000648863577066303,
+              "p95_abs": 0.0011859245346889974,
+              "max_abs": 0.005089581807391663
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.0005280026886803954,
+              "p95_abs": 0.0007896692742602987,
+              "max_abs": 0.0032452014927894235
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.0022158237691117196,
+              "p95_abs": 0.002135860754017567,
+              "max_abs": 0.0305571518730412
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0040214932650680275,
+              "p95_abs": 0.001877434654153287,
+              "max_abs": 0.04889671820629038
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.0006309021236497718,
+              "p95_abs": 0.000719536422777711,
+              "max_abs": 0.010226876536484908
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.0043259481387704505,
+              "p95_abs": 0.0028821247657232554,
+              "max_abs": 0.055644808504525134
+            }
+          }
+        },
+        "velocity": {
+          "count": 61520,
+          "rmse": 0.024423185263652312,
+          "p95_abs": 0.01716732226051992,
+          "max_abs": 1.5555239423442784,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.013933528797903213,
+              "p95_abs": 0.029089946636986656,
+              "max_abs": 0.10565416263109206
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.0008200234091108183,
+              "p95_abs": 1.1060430619763659e-05,
+              "max_abs": 0.019650984883945836
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.011838906289948199,
+              "p95_abs": 0.02321103657605033,
+              "max_abs": 0.08438492808692657
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.006544957770513637,
+              "p95_abs": 0.015046414000888516,
+              "max_abs": 0.06332456661089053
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.004606285895380132,
+              "p95_abs": 0.008649097142723473,
+              "max_abs": 0.03239387554923116
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.009320909741381141,
+              "p95_abs": 0.018612691839798887,
+              "max_abs": 0.1549102167162284
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.00927743717704204,
+              "p95_abs": 0.01183388617287569,
+              "max_abs": 0.21041219102661773
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.007582841355857306,
+              "p95_abs": 0.010676455549986976,
+              "max_abs": 0.1612364632662659
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.010637517416618482,
+              "p95_abs": 0.02055282696555094,
+              "max_abs": 0.0791267285224255
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.014941354744201746,
+              "p95_abs": 0.026007872461549824,
+              "max_abs": 0.26616298513822984
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.008959656668127178,
+              "p95_abs": 0.01688888108505342,
+              "max_abs": 0.1568226577989299
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.005147176766469103,
+              "p95_abs": 0.011421133347864418,
+              "max_abs": 0.041375644451877615
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.03903361284952512,
+              "p95_abs": 0.02600387661907371,
+              "max_abs": 1.0091680814755573
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.05268989768261261,
+              "p95_abs": 0.01693221908031449,
+              "max_abs": 1.1807682470852572
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.009773692386827843,
+              "p95_abs": 0.007395242850344119,
+              "max_abs": 0.23798758943516352
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.06384237791679113,
+              "p95_abs": 0.029900929328795445,
+              "max_abs": 1.5555239423442784
+            }
+          }
+        },
+        "effort": {
+          "count": 61520,
+          "rmse": 0.1978633219340286,
+          "p95_abs": 0.16565245163135014,
+          "max_abs": 11.689200961074302,
+          "different_finite_masks": 0,
+          "per_channel": {
+            "Waist1_Joint": {
+              "count": 3845,
+              "rmse": 0.3478268198978127,
+              "p95_abs": 0.32977366730160235,
+              "max_abs": 8.648269507683185
+            },
+            "Waist2_Joint": {
+              "count": 3845,
+              "rmse": 0.5141948290002093,
+              "p95_abs": 0.17996985810562263,
+              "max_abs": 11.689200961074302
+            },
+            "Larm1_Joint": {
+              "count": 3845,
+              "rmse": 0.10811941742050415,
+              "p95_abs": 0.07140958627291097,
+              "max_abs": 5.9802813904492975
+            },
+            "Larm2_Joint": {
+              "count": 3845,
+              "rmse": 0.17416136300900661,
+              "p95_abs": 0.13883008413845707,
+              "max_abs": 7.782755392291323
+            },
+            "Larm3_Joint": {
+              "count": 3845,
+              "rmse": 0.07457515643052508,
+              "p95_abs": 0.018996516943302393,
+              "max_abs": 3.853640880788322
+            },
+            "Larm4_Joint": {
+              "count": 3845,
+              "rmse": 0.020491038675189047,
+              "p95_abs": 0.00722953368447035,
+              "max_abs": 0.4899411597821004
+            },
+            "Larm5_Joint": {
+              "count": 3845,
+              "rmse": 0.007380503766869869,
+              "p95_abs": 0.004310927158056204,
+              "max_abs": 0.3611198810216542
+            },
+            "Larm6_Joint": {
+              "count": 3845,
+              "rmse": 0.007833029036466004,
+              "p95_abs": 0.0008269477247999183,
+              "max_abs": 0.22547541852025965
+            },
+            "Larm7_Joint": {
+              "count": 3845,
+              "rmse": 0.019078865914259602,
+              "p95_abs": 0.0008580760451587718,
+              "max_abs": 1.0936175758997928
+            },
+            "Rarm1_Joint": {
+              "count": 3845,
+              "rmse": 0.14046687375186925,
+              "p95_abs": 0.05197217673089615,
+              "max_abs": 3.034394292855927
+            },
+            "Rarm2_Joint": {
+              "count": 3845,
+              "rmse": 0.213027179321206,
+              "p95_abs": 0.10092647391759046,
+              "max_abs": 5.065200294790431
+            },
+            "Rarm3_Joint": {
+              "count": 3845,
+              "rmse": 0.07536461613378598,
+              "p95_abs": 0.020798483196713475,
+              "max_abs": 1.965175206653273
+            },
+            "Rarm4_Joint": {
+              "count": 3845,
+              "rmse": 0.33961374379745596,
+              "p95_abs": 0.012076158826462412,
+              "max_abs": 8.349159892439006
+            },
+            "Rarm5_Joint": {
+              "count": 3845,
+              "rmse": 0.0320754741016844,
+              "p95_abs": 0.004220745833563507,
+              "max_abs": 0.8439363331197427
+            },
+            "Rarm6_Joint": {
+              "count": 3845,
+              "rmse": 0.06200357976625047,
+              "p95_abs": 0.003154579047090837,
+              "max_abs": 1.4651056682444688
+            },
+            "Rarm7_Joint": {
+              "count": 3845,
+              "rmse": 0.03915621415707515,
+              "p95_abs": 0.0022516934348354406,
+              "max_abs": 0.9614134708269679
+            }
+          }
+        }
+      },
+      "replay_mode": "lockstep",
+      "target_publish_wall_interval_ms": {
+        "count": 957,
+        "rmse": 35.998622796831384,
+        "p95_abs": 46.534212599999975,
+        "max_abs": 80.840892
+      },
+      "ros_all_published_mpc_status_axis_frames": {
+        "HOLD": 111,
+        "TRACKING": 61360,
+        "REUSED": 47088,
+        "BRAKING": 17,
+        "INVALID": 80
+      },
+      "ros_parallelism": 1,
+      "ik_binary_sha256": "21bf46933b5f6a1777b06f054902296d8b426e8e55f20e05eeeb653a2f180af2",
+      "mpc_binary_sha256": "4e26abd7677f67d96f40cbfd97991c1bcb91fbb43b5db4723414368055b6e3bb"
+    },
+    "initial_gap_diagnostic": {
+      "target_event_index": 572,
+      "recorded_arrival_gap_ms": 19.828161,
+      "observed_ros_receive_gap_ms": 411.281749,
+      "feedback_age_ms": 1.294658,
+      "original_ik_history_resync_threshold_ms": 300
+    }
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "ros2": "Jazzy",
+    "gcc": "13.3.0",
+    "cmake": "3.28.3",
+    "osqp": "1.0.0",
+    "osqp_interrupt_enabled": true,
+    "pinocchio": "3.9.0",
+    "python": "3.12.3",
+    "rosbags": "0.11.11",
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1",
+    "warp": "1.19.0",
+    "torch": "2.14.0+cu130"
+  },
+  "static_validation": {
+    "changed_python_files_ruff_check": "passed",
+    "changed_python_files_ruff_format": "passed",
+    "changed_python_files_type_check": "passed",
+    "full_make_check": "failed_at_lint",
+    "baseline_lint_diagnostics": 72,
+    "final_lint_diagnostics": 72
+  }
+}
