@@ -20,7 +20,7 @@ namespace fc = force_control;
 using TimeNs = fc::TimeNs;
 using Source = fc::SharedTrajectory::Source;
 using namespace mz2603_offline;
-constexpr TimeNs kOrigin = kNanosPerSecond;
+constexpr TimeNs kOrigin = kReplayEpochNs;
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr std::size_t kReferenceNodes = 13;  // initial state plus 60 ms / 5 ms
 
@@ -32,9 +32,7 @@ struct TeacherFrame {
   std::int64_t playback[kMpcJoints], start[kMpcJoints], period[kMpcJoints];
   std::int64_t feedback[kMpcJoints];
   std::int32_t status[kMpcJoints];
-  std::int64_t ik_stamp;
-  std::int32_t ik_result, ik_admitted, command_valid;
-  char ik_reason[160];
+  std::int32_t command_valid;
   double previous_acceleration[kMpcJoints];
   std::int64_t endpoint[kMpcJoints];
   std::int32_t reference_count[kMpcJoints];
@@ -44,8 +42,10 @@ struct TeacherFrame {
   std::uint64_t sequence;
 };
 
-// A separate snapshot keeps the teacher tick ABI compatible with older callers.
-struct TeacherIkDiagnostics {
+struct TeacherIkResult {
+  std::int64_t stamp;
+  std::int32_t result, admitted;
+  char reason[160];
   double position[kMpcJoints];
   double elbow_angle[2];
   double residual[2][2];  // Per arm: metres and radians.
@@ -92,9 +92,7 @@ struct NativeRuntime {
   }
 
   void reset() {
-    committed_sequence = 0;
-    last_sequence = 0;
-    clearIkDiagnostics();
+    trajectory_sequence = 0;
     trajectory = std::make_unique<fc::SharedTrajectory>(trajectory_config, delay, workers);
     trajectory->setSource(Source::Ik, kOrigin, kOrigin);
     for (std::size_t i = kMpcJoints; i < kBodyJoints; ++i)
@@ -115,16 +113,16 @@ struct NativeRuntime {
     force.resetReference();
   }
 
-  void clearIkDiagnostics() {
-    std::fill_n(ik_diagnostics.position, kMpcJoints, kNaN);
-    std::fill_n(ik_diagnostics.elbow_angle, 2, kNaN);
-    for (auto& arm : ik_diagnostics.residual) std::fill_n(arm, 2, kNaN);
-  }
-
-  void solveTarget(const double* poses, TimeNs target_time, TimeNs available, TimeNs now, TeacherFrame& frame) {
-    frame.ik_result = 3;  // Failed until a valid output plan is built.
-    auto fail = [&frame](const std::string& reason) {
-      reason.copy(frame.ik_reason, sizeof(frame.ik_reason) - 1);
+  void solveTarget(const double* poses, TimeNs target_time, TimeNs available,
+                   TimeNs now, TeacherIkResult& ik_result) {
+    ik_result = {};
+    ik_result.stamp = target_time - kOrigin;
+    ik_result.result = 3;  // Failed until a valid output plan is built.
+    std::fill_n(ik_result.position, kMpcJoints, kNaN);
+    std::fill_n(ik_result.elbow_angle, 2, kNaN);
+    for (auto& arm : ik_result.residual) std::fill_n(arm, 2, kNaN);
+    auto fail = [&ik_result](const std::string& reason) {
+      reason.copy(ik_result.reason, sizeof(ik_result.reason) - 1);
     };
     ik::AnalyticPoseEvent event;
     event.stamp = stamp(target_time);
@@ -176,25 +174,25 @@ struct NativeRuntime {
     const auto& waypoint = plan->trajectory.points.front();
     for (std::size_t i = 0; i < plan->trajectory.joint_names.size(); ++i) {
       const auto axis = bodyIndex(plan->trajectory.joint_names[i]);
-      if (axis < kMpcJoints) ik_diagnostics.position[axis] = waypoint.positions[i];
+      if (axis < kMpcJoints) ik_result.position[axis] = waypoint.positions[i];
     }
     const auto& selected = result->diagnostic.candidate;
     const auto& diagnostic = result->diagnostic.diagnostic;
-    ik_diagnostics.elbow_angle[0] = selected.left_theta;
-    ik_diagnostics.elbow_angle[1] = selected.right_theta;
-    ik_diagnostics.residual[0][0] = diagnostic.left.error.ep;
-    ik_diagnostics.residual[0][1] = diagnostic.left.error.eo;
-    ik_diagnostics.residual[1][0] = diagnostic.right.error.ep;
-    ik_diagnostics.residual[1][1] = diagnostic.right.error.eo;
+    ik_result.elbow_angle[0] = selected.left_theta;
+    ik_result.elbow_angle[1] = selected.right_theta;
+    ik_result.residual[0][0] = diagnostic.left.error.ep;
+    ik_result.residual[0][1] = diagnostic.left.error.eo;
+    ik_result.residual[1][0] = diagnostic.right.error.ep;
+    ik_result.residual[1][1] = diagnostic.right.error.eo;
 
     // Publication commits the IK history even when the downstream trajectory
     // executor cannot admit this point, just as in the ROS path.
     output->commit(*plan);
     ik::recordPublication(solved, true, history);
-    frame.ik_result = result->diagnostic.candidate.exact() ? 1 : 2;
-    frame.ik_stamp = stampNs(plan->trajectory.header.stamp) - kOrigin;
+    ik_result.result = result->diagnostic.candidate.exact() ? 1 : 2;
+    ik_result.stamp = stampNs(plan->trajectory.header.stamp) - kOrigin;
     std::string reason;
-    frame.ik_admitted = trajectory->submit(plan->trajectory, Source::Ik, now, reason);
+    ik_result.admitted = trajectory->submit(plan->trajectory, Source::Ik, now, reason);
     if (!reason.empty()) fail(reason);
   }
 
@@ -202,20 +200,26 @@ struct NativeRuntime {
     return force.process({command.name, command.position, command.velocity, command.effort}, aux);
   }
 
-  void tick(TimeNs elapsed, const double* q, const double* dq, const double* target,
-            TimeNs target_elapsed, TimeNs available_elapsed, TeacherFrame& frame) {
-    if (target && (target_elapsed > available_elapsed || available_elapsed > elapsed))
-      throw std::invalid_argument("Target is not available on this decision tick");
+  void tick(TimeNs elapsed, const double* q, const double* dq, TimeNs feedback_stamp,
+            TimeNs feedback_available, const double* targets, const TimeNs* target_times,
+            const TimeNs* arrivals, std::size_t target_count,
+            TeacherFrame& frame, TeacherIkResult* ik_results) {
+    if (feedback_stamp <= -kOrigin || feedback_stamp > feedback_available ||
+        feedback_available > elapsed)
+      throw std::invalid_argument("Feedback is not available on this decision tick");
+    for (std::size_t i = 0; i < target_count; ++i) {
+      if (target_times[i] <= -kOrigin || target_times[i] > arrivals[i] ||
+          arrivals[i] > elapsed || (i && arrivals[i] < arrivals[i - 1]))
+        throw std::invalid_argument("Target is not available on this decision tick");
+    }
     const auto now = kOrigin + elapsed;
     frame = {};
-    clearIkDiagnostics();
     std::fill_n(frame.acceleration, kMpcJoints, kNaN);
     std::fill_n(frame.position_start, kMpcJoints, kNaN);
     std::fill_n(frame.velocity_start, kMpcJoints, kNaN);
     std::fill_n(frame.position, kBodyJoints, kNaN);
     std::fill_n(frame.velocity, kBodyJoints, kNaN);
     std::fill_n(frame.effort, kBodyJoints, kNaN);
-    frame.ik_stamp = -1;
     std::fill_n(frame.previous_acceleration,kMpcJoints,kNaN);
     std::fill_n(frame.endpoint,kMpcJoints,-1);
     for (std::size_t axis=0;axis<kMpcJoints;++axis) {
@@ -225,23 +229,27 @@ struct NativeRuntime {
     }
 
     fc::transport::JointState measured;
-    measured.header.stamp = stamp(now);
+    measured.header.stamp = stamp(kOrigin + feedback_stamp);
     measured.name = bodyNames();
     measured.position.assign(q, q + kBodyJoints);
     measured.velocity.assign(dq, dq + kBodyJoints);
     // Roll is a physically locked axis, not a learned or noisy input.
     measured.position[kWaistRollAxis] = 0.0;
     measured.velocity[kWaistRollAxis] = 0.0;
-    trajectory->observe(measured, now);
+    trajectory->observe(measured, kOrigin + feedback_available);
     ik::AnalyticJointEvent feedback;
     feedback.name = measured.name;
     feedback.position = measured.position;
-    feedback.received_at = steadyTime(now);
+    feedback.received_at = steadyTime(kOrigin + feedback_available);
     preprocess->pushDecoded("analytic", feedback);
-    if (target) solveTarget(target,kOrigin+target_elapsed,kOrigin+available_elapsed,now,frame);
+    for (std::size_t i = 0; i < target_count; ++i) {
+      solveTarget(targets + 21 * i, kOrigin + target_times[i],
+                  kOrigin + arrivals[i], now, ik_results[i]);
+    }
 
     auto result = trajectory->process(now, now);
-    frame.sequence = last_sequence = result.reference.sequence;
+    trajectory_sequence = result.reference.sequence;
+    frame.sequence = ++last_sequence;
     frame.command_valid = applyFeedforward(result.command,
         {{result.acceleration.name, result.acceleration.value}, true, result.reference});
     if (frame.command_valid) {
@@ -269,6 +277,10 @@ struct NativeRuntime {
       const auto axis=bodyIndex(diagnostic.name);
       if (axis>=kMpcJoints) continue;
       frame.endpoint[axis]=diagnostic.state.time_ns-kOrigin;
+      // SharedTrajectory can sample its constant startup curve for diagnostics.
+      // A Hold does not submit those knots to the MPC solver.
+      if (frame.status[axis] == static_cast<int>(fc::SharedTrajectory::AccelerationStatus::Hold))
+        continue;
       const auto& grid=diagnostic.reference;
       if (grid.time_ns.size()>kReferenceNodes)
         throw std::runtime_error("Unexpected reference grid length");
@@ -283,16 +295,16 @@ struct NativeRuntime {
 
   void commit(std::uint64_t sequence,const double* q,const double* v,
               const double* a,const TimeNs* endpoint) {
-    if (sequence!=last_sequence || sequence==committed_sequence)
+    if (!trajectory_sequence || sequence!=last_sequence || sequence==committed_sequence)
       throw std::invalid_argument("Stale or duplicate execution receipt");
     std::vector<fc::SharedTrajectory::ExecutedAcceleration> executed;
     for (std::size_t i=0;i<kMpcJoints;++i)
       executed.push_back({bodyNames()[i],{kOrigin+endpoint[i],q[i],v[i]},a[i]});
-    trajectory->commitExecutedAcceleration(sequence,executed);
+    trajectory->commitExecutedAcceleration(trajectory_sequence,executed);
     committed_sequence=sequence;
   }
 
-  std::uint64_t last_sequence{}, committed_sequence{};
+  std::uint64_t last_sequence{}, committed_sequence{}, trajectory_sequence{};
   YAML::Node ik_config;
   MQ02GeneralConfig general;
   fc::TrajectoryConfig trajectory_config;
@@ -305,7 +317,6 @@ struct NativeRuntime {
   std::unique_ptr<ik::Preprocess> preprocess;
   std::unique_ptr<ik::postprocess::AnalyticPostprocess> output;
   std::unique_ptr<fc::SharedTrajectory> trajectory;
-  TeacherIkDiagnostics ik_diagnostics;
   fc::TargetFeedforward force;
 };
 
@@ -346,19 +357,20 @@ double mz2603_playback_delay(NativeRuntime* runtime) { return runtime->delay; }
 std::int64_t mz2603_ik_offset(NativeRuntime* runtime) { return runtime->waist->pose_trajectory_offset_ns; }
 int mz2603_solver_workers(NativeRuntime* runtime) { return static_cast<int>(runtime->workers); }
 
-int mz2603_teacher_tick(NativeRuntime* runtime, TimeNs elapsed, const double* q,
-                        const double* dq, const double* target, TimeNs target_elapsed,
-                        TimeNs available_elapsed, TeacherFrame* result) {
-  return checked([&] { runtime->tick(elapsed,q,dq,target,target_elapsed,available_elapsed,*result); });
+int mz2603_teacher_step(NativeRuntime* runtime, TimeNs elapsed, const double* q,
+                        const double* dq, TimeNs feedback_stamp, TimeNs feedback_available,
+                        const double* targets, const TimeNs* target_times,
+                        const TimeNs* arrivals, std::size_t target_count,
+                        TeacherFrame* result, TeacherIkResult* ik_results) {
+  return checked([&] {
+    runtime->tick(elapsed, q, dq, feedback_stamp, feedback_available, targets,
+                  target_times, arrivals, target_count, *result, ik_results);
+  });
 }
 
 int mz2603_commit_execution(NativeRuntime* runtime,std::uint64_t sequence,
     const double* q,const double* v,const double* a,const TimeNs* endpoint) {
   return checked([&] { runtime->commit(sequence,q,v,a,endpoint); });
-}
-
-void mz2603_teacher_ik_diagnostics(const NativeRuntime* runtime, TeacherIkDiagnostics* result) {
-  *result = runtime->ik_diagnostics;
 }
 
 }  // extern "C"

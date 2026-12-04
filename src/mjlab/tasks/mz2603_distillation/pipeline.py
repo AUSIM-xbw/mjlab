@@ -20,10 +20,25 @@ class ControllerPipeline:
     self.teacher.reset()
     self.buffer.reset()
 
-  def step(self, decision_ns: int, q, v,
-           select_action: Callable[[TeacherTick], np.ndarray] | None = None):
-    event = self.buffer.advance(decision_ns)
-    tick = self.teacher.teacher_tick(decision_ns, q, v, event)
+  def step(
+    self,
+    decision_ns: int,
+    q,
+    v,
+    select_action: Callable[[TeacherTick], np.ndarray] | None = None,
+    *,
+    feedback_stamp_ns: int | None = None,
+    feedback_available_ns: int | None = None,
+  ):
+    events = self.buffer.advance(decision_ns)
+    tick = self.teacher.teacher_tick(
+      decision_ns,
+      q,
+      v,
+      events,
+      feedback_stamp_ns=feedback_stamp_ns,
+      feedback_available_ns=feedback_available_ns,
+    )
     selected = tick.acceleration if select_action is None else select_action(tick)
     receipt = self.executor.execute(tick, selected)
     self.teacher.commit(receipt)
@@ -31,7 +46,7 @@ class ControllerPipeline:
     record = {
       "decision_ns": decision_ns,
       "sequence": tick.sequence,
-      "target_event_id": -1 if event is None else event.index,
+      "target_event_id": events[-1].index if events else -1,
       "preview_begin": preview.start,
       "preview_end": preview.stop,
       "reference_time_ns": tick.reference_time_ns,
@@ -49,17 +64,14 @@ class ControllerPipeline:
       "acceleration": tick.acceleration,
       "selected_acceleration": np.asarray(selected, dtype=np.float64),
       "applied_acceleration": receipt.acceleration,
-      "teacher_body_cmd": np.stack((tick.position, tick.velocity, tick.effort), axis=-1),
-      "body_cmd": np.stack((receipt.position, receipt.velocity, receipt.effort), axis=-1),
+      "teacher_body_cmd": np.stack(
+        (tick.position, tick.velocity, tick.effort), axis=-1
+      ),
+      "body_cmd": np.stack(
+        (receipt.position, receipt.velocity, receipt.effort), axis=-1
+      ),
       "status": tick.status,
       "command_valid": tick.command_valid,
       "label_valid": (tick.status == Status.TRACKING) & tick.command_valid,
-      "ik_stamp_ns": tick.ik_stamp_ns,
-      "ik_result": tick.ik_result,
-      "ik_admitted": tick.ik_admitted,
-      "ik_reason": tick.ik_reason,
-      "ik_position": tick.ik_position,
-      "ik_elbow_angle": tick.ik_elbow_angle,
-      "ik_residual": tick.ik_residual,
     }
-    return receipt, record
+    return receipt, record, tick.ik_events

@@ -5,7 +5,9 @@ from dataclasses import replace
 import torch
 
 from mjlab.asset_zoo.robots.mz2603 import (
-  PUBLIC_JOINT_NAMES, get_mz2603_robot_cfg, get_mz2603_self_collision_sensor_cfg,
+  PUBLIC_JOINT_NAMES,
+  get_mz2603_robot_cfg,
+  get_mz2603_self_collision_sensor_cfg,
   get_mz2603_sim_cfg,
 )
 from mjlab.envs import ManagerBasedRlEnvCfg
@@ -50,15 +52,20 @@ def make_mz2603_distillation_env_cfg(q0, v0) -> ManagerBasedRlEnvCfg:
   sim = get_mz2603_sim_cfg()
   sim.capture_actuator_graphs = True
   robot_cfg = SceneEntityCfg(
-    "robot", joint_names=PUBLIC_JOINT_NAMES, body_names=FRAME_BODIES, preserve_order=True
+    "robot",
+    joint_names=PUBLIC_JOINT_NAMES,
+    body_names=FRAME_BODIES,
+    preserve_order=True,
   )
   sensor = replace(
     get_mz2603_self_collision_sensor_cfg(history_length=5),
-    fields=("found", "dist"), reduce="mindist"
+    fields=("found", "dist"),
+    reduce="mindist",
   )
   return ManagerBasedRlEnvCfg(
     scene=SceneCfg(
-      num_envs=len(q0), entities={"robot": get_mz2603_robot_cfg(hold_roll=True)},
+      num_envs=len(q0),
+      entities={"robot": get_mz2603_robot_cfg(hold_roll=True)},
       sensors=(sensor,),
     ),
     sim=sim,
@@ -71,9 +78,13 @@ def make_mz2603_distillation_env_cfg(q0, v0) -> ManagerBasedRlEnvCfg:
       ),
     },
     observations={
-      "feedback": ObservationGroupCfg(terms={
-        "body_state": ObservationTermCfg(func=body_state, params={"asset_cfg": robot_cfg})
-      })
+      "feedback": ObservationGroupCfg(
+        terms={
+          "body_state": ObservationTermCfg(
+            func=body_state, params={"asset_cfg": robot_cfg}
+          )
+        }
+      )
     },
     actions={"joint_acceleration": JointAccelerationCfg(entity_name="robot")},
     viewer=ViewerConfig(body_name="base_link", entity_name="robot"),

@@ -40,8 +40,10 @@ Teacher 保留原 Streaming 实现。它先得到原控制器的候选执行结�
 监督与差分验证，随后由实际执行回执替换指令状态；下一拍必须在同步后再提交
 新的 IK 参考。IK 历史、参考曲线、Warm-start 不因回执而重置。
 保持、制动和重复使用的非正常跟踪分支继续由原控制器决定，不能任意覆盖。
-Executor 无独立累积状态，直接使用本拍精确起点与每轴积分时间。
-C++ 回执检查原积分关系、时间、约束和序号；Python 包装禁止漏交或重复提交。
+Executor 从本拍精确起点和每轴积分时间计算回执。独立调用
+`integrate(a, q, v, start_ns, sequence=...)` 时，调用端保存返回的 q/v 和
+终点时间供下一拍使用，默认每拍 5 ms。C++ 按原积分关系验证时间、约束和序号。
+Python 要求在下一拍前提交回执。每个 Teacher 实例的序号跨 Reset 单调递增。
 
 两个共享库均为 ABI 2，旧二进制不能复用。流式库中的候选前馈力矩只用于
 原路径数值对照；实际下发只有独立 Executor 一条路径。原仿真资产、执行器、
@@ -63,8 +65,9 @@ cmake --build "$build" --target mz2603_distillation_native mz2603_acceleration_e
 
 ## 真实数据入口
 
-支持 ROS2 bag 目录（metadata.yaml，含 /target_pose 和首帧前的 /body_state）
-及连续 Episode NPZ。Bag 的记录时间作为可用时间代理，不能冒充板端精确接收时间。
+支持 ROS2 bag 目录、完整的单文件 ROS2 MCAP 和连续 Episode NPZ。一个目录通过
+`metadata.yaml` 索引的多个文件共同构成一条 Episode。两种 ROS 入口都需要
+`/target_pose` 和首帧前的 `/body_state`。Bag 记录时间作为可用时间代理。
 两种时钟必须属于同一时间域；时钟不一致、初态缺失或过旧需要在数据准备阶段处理，
 而不是补造未来目标。
 
@@ -82,9 +85,12 @@ NPZ 字段：
 控制时钟以第一帧可用时间为0，原始绝对时间通过 origin_ns 恢复。
 输入原始记录，不先把目标曲线重采样成200 Hz，不把轨迹窗口的节点重新打时间戳。
 每条连续 Episode 从合法初始化点开始；存储分片不触发 reset。
-同一控制拍到达多条消息时取最新一条，原始事件全部记录，质检标记 coalesced arrivals。
+同一控制拍到达多条消息时，按原到达顺序逐条求解并记录，使用这一拍共有的实测反馈。
+ROS 节点可在目标到达时立即解算，5 ms 网格回放最多将输入延后到下一个控制拍。
+重发和迟到消息保留原始时间，参考轨迹接纳仍由 SharedTrajectory 决定。
 未控制的 head 不作为任务目标；无第三组腰部目标时保持 NaN 缺省语义。
-原始初态的 roll 值保存在元数据中；仿真和教师都使用约定的锁零值。
+原始初态的 roll 值保存在元数据中，仿真和教师使用锁零值。团队的物理 Reset
+投影仍按现有约束执行，`meta.json` 记录实际初始化和录制初态的差值。
 
 先用少量真实 Episode 测试，再扩展到20小时：
 
@@ -98,8 +104,9 @@ uv run python scripts/mz2603_data_quality.py \
 ```
 
 采集工具当前逐 Episode 运行，保持独立 Teacher 上下文；不在本阶段追求
-批量 IK 性能。数据按默认4096个控制拍分片，写入 `targets.npz`、
-`trace_*.npz`、`meta.json`。可调整 `--shard-ticks`，不改变控制行为。
+批量 IK 性能。每条记录写入 `targets.npz`、`ik_events.npz`、
+`trace_*.npz` 和 `meta.json`。默认每 4096 个控制拍写一片，可用
+`--shard-ticks` 指定存储分片大小。
 元数据记录源码 commit、配置、URDF、场景和两个实际加载 .so 的 SHA-256。
 正式生成前应确认 .so 确实由锁定 commit 重建。
 
@@ -107,14 +114,16 @@ uv run python scripts/mz2603_data_quality.py \
 
 每行对应一个真实200 Hz控制决策，不做时间重配对：
 
-- decision_ns、sequence、target_event_id、preview_begin/end（指向原始目标表）。
-- IK：源时间戳、关节解、左右臂型角、残差、解状态及是否接入参考缓存。
+- decision_ns、sequence、target_event_id（本拍最后一条目标）、preview_begin/end。
+- 每次 IK 在 `ik_events.npz` 中占一行，保存原始目标索引、处理拍和原始时间、
+  关节解、左右臂型角、残差、解状态及是否接入参考缓存。
 - MPC：参考起点、实际网格及每轴有效节点数、参考 q/v、候选加速度、状态。
 - 执行：积分前 q/v/previous_a、起止时间、步长、选择的 a、实际 applied_a、
   原控制器候选 body_cmd、实际 Executor body_cmd。
 - 物理：执行前后 body_state 与 FK、自碰撞穿透记录。
 - label_valid：正常 tracking 的监督掩码。启动保持、制动、reuse 仍保存但不
-  当作普通 tracking 动作训练标签。失败 Episode 标记为 failed。
+  当作普通 tracking 动作训练标签。仅记录真正参与求解的 MPC 网格。失败
+  Episode 标记为 failed。
 
 质检校验因果性、时间网格、执行状态回执、原控制器候选/实际执行一致性、
 关节限制、臂型跳变、残差、制动、饱和、卡顿、速度分级的末端误差及碰撞。
@@ -129,8 +138,8 @@ uv run pytest tests/test_mz2603_distillation.py -q
 
 1. 构建后检查实际运行的 ABI、16轴顺序、80/60/20/5 ms 时序与0 ms偏移。
 2. 原流式控制器与分离执行路径使用相同反馈输入比较 IK、参考网格、a、q/v/effort。
-3. 人工改变一拍外部 a，验证下一拍从实际 applied_a 和积分状态重新求解，
-   而不是使用 Teacher 未执行的候选状态。覆盖限幅、保持、制动和 reset。
+3. 连续多拍注入有界外部 a，验证下一拍从实际 applied_a、积分状态和原终点
+   时间重新求解。覆盖多关节、加速度和速度限幅、保持、制动和 Reset。
 4. 原 ROS 最新 V1.1 节点与离线 Teacher 做同目标、同反馈、同时钟的差分回放。
    该项须使用真实记录，不能用锁腰的旧五帧报告替代。
 5. mjlab 闭环比较 16 轴 body_cmd、body_state、左右手 FK、腰部运动及实际时延，
@@ -138,3 +147,5 @@ uv run pytest tests/test_mz2603_distillation.py -q
 6. 小规模真实数据采集与质检通过后再生成全部20小时训练数据。
 
 本阶段无网络和训练器；下一阶段才讨论可微积分训练、时序 Policy 和 DAgger。
+
+复现实测方法、统计与已知限制见 [Pipeline 验收报告](../reports/mz2603_pipeline_alignment/REPORT.md)。

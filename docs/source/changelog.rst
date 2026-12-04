@@ -156,6 +156,11 @@ Changed
 Fixed
 ^^^^^
 
+- Preserve every MZ2603 target arrival and its source stamp during closed-loop
+  collection. Align the native executor's startup time base with the streaming
+  controller and audit reference availability and execution receipts in the
+  dataset quality check.
+
 - Corrected MZ2603 right crank motor sign consistently across URDF, MJCF and
   inverse kinematics: right -X axis with [-0.01, 1.02] rad; left stays +X
   with [-1.02, 0.01] rad. Jacobian velocity/torque mappings follow this convention.

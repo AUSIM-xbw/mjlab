@@ -23,7 +23,7 @@ int checked(const Operation& operation) {
 struct Mz2603AccelerationExecutor {
   Mz2603AccelerationExecutor(const YAML::Node& params,const char* urdf,
                              const double* limits)
-      : axes(jointMpcAxes(teleopConfig(params,limits),true)),
+      : axes(executionAxes(teleopConfig(params,limits))),
         force(forceConfig(params,urdf)) {}
   std::vector<JointMpc> axes;
   fc::TargetFeedforward force;
@@ -48,7 +48,7 @@ Mz2603AccelerationExecutor* mz2603_executor_create_16(
 }
 void mz2603_executor_destroy(Mz2603AccelerationExecutor* executor) { delete executor; }
 
-int mz2603_executor_execute_16(Mz2603AccelerationExecutor* executor,
+int mz2603_executor_step_16(Mz2603AccelerationExecutor* executor,
     const double* q,const double* v,const double* a,const int64_t* start_ns,
     const int64_t* period_ns,const double* hold_q,const double* hold_v,
     const double* hold_a,const int64_t* hold_endpoint_ns,
@@ -65,15 +65,18 @@ int mz2603_executor_execute_16(Mz2603AccelerationExecutor* executor,
       const auto axis=joint.axis;
       const auto i=axis<kWaistRollAxis?axis:axis-1;
       if (period_ns[i]>0) {
+        if (start_ns[i] < -kReplayEpochNs ||
+            start_ns[i] > std::numeric_limits<TimeNs>::max() - kReplayEpochNs)
+          throw std::invalid_argument("Integration start lies outside the replay clock");
         const auto step=joint.solver.applyAcceleration(
-            {start_ns[i],q[i],v[i]},a[i],joint.bounds,period_ns[i]);
+            {kReplayEpochNs + start_ns[i],q[i],v[i]},a[i],joint.bounds,period_ns[i]);
         if (step.status!=fc::AccelerationMpcStatus::kSolved)
           throw std::invalid_argument("Cannot integrate "+command.name[axis]+
                                       ": "+step.diagnostics.failure_reason);
         command.position[axis]=step.next.q;
         command.velocity[axis]=step.next.v;
         applied[axis]=step.acceleration;
-        out->endpoint_ns[i]=step.next.time_ns;
+        out->endpoint_ns[i]=step.next.time_ns-kReplayEpochNs;
       } else {
         command.position[axis]=hold_q[i];
         command.velocity[axis]=hold_v[i];

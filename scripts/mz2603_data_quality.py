@@ -1,8 +1,8 @@
 """Validate causal v2 episode shards and write a non-copying dataset manifest."""
 
 import argparse
-import json
 import hashlib
+import json
 import math
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -25,8 +25,12 @@ PLAYBACK_NS = 80_000_000
 HORIZON_NS = 60_000_000
 NS_PER_MS = 1_000_000
 HANDS = ("left_hand", "right_hand")
-AXES = ("Waist1_Joint", "Waist2_Joint", *(f"Larm{i}_Joint" for i in range(1, 8)),
-        *(f"Rarm{i}_Joint" for i in range(1, 8)))
+AXES = (
+  "Waist1_Joint",
+  "Waist2_Joint",
+  *(f"Larm{i}_Joint" for i in range(1, 8)),
+  *(f"Rarm{i}_Joint" for i in range(1, 8)),
+)
 BODY = (*AXES[:2], "Waist3_Joint", *AXES[2:], "Head1_Joint", "Head2_Joint")
 BODY_INDEX = np.array([BODY.index(name) for name in AXES])
 
@@ -219,7 +223,9 @@ def invalid_pose(poses: np.ndarray) -> np.ndarray:
   return ~np.isfinite(poses).all(axis=-1) | (np.abs(norms - 1) > 1e-4)
 
 
-def target_speed(goals: np.ndarray, stamps: np.ndarray, window_ms: int) -> dict[str, Any] | None:
+def target_speed(
+  goals: np.ndarray, stamps: np.ndarray, window_ms: int
+) -> dict[str, Any] | None:
   """Peak mean TCP speed per hand on the original 50 Hz target clock."""
   if len(goals) < 2 or invalid_pose(goals).any():
     return None
@@ -231,7 +237,9 @@ def target_speed(goals: np.ndarray, stamps: np.ndarray, window_ms: int) -> dict[
     (np.zeros(4), np.cumsum(np.column_stack((distances, angles)), axis=0))
   )
   elapsed_s = (stamps[frames:] - stamps[:-frames]) / 1e9
-  peaks = ((cumulative[frames:] - cumulative[:-frames]) / elapsed_s[:, None]).max(axis=0)
+  peaks = ((cumulative[frames:] - cumulative[:-frames]) / elapsed_s[:, None]).max(
+    axis=0
+  )
   if not np.isfinite(peaks).all():
     return None
   return {
@@ -281,104 +289,207 @@ def add_first_issue(
   issues.append(issue)
 
 
-
 def sustained(issues, code, mask, clock, duration_ms, **details):
   start, count = longest_run(mask)
   if count * CONTROL_NS / NS_PER_MS >= duration_ms:
-    issues.append({"code": code, "stamp_ns": int(clock[start]),
-                   "duration_ms": count * CONTROL_NS / NS_PER_MS, **details})
+    issues.append(
+      {
+        "code": code,
+        "stamp_ns": int(clock[start]),
+        "duration_ms": count * CONTROL_NS / NS_PER_MS,
+        **details,
+      }
+    )
 
 
-def validate_shard(raw, targets, clock, previous, hard):
+def validate_shard(raw, targets, clock, previous, hard, last_admitted):
   """Check clocks and the executed command receipt, not shifted training rows."""
   stamps, available = targets["stamp_ns"], targets["available_ns"]
   count = np.searchsorted(available, clock, side="right")
   old_count = np.r_[0 if previous is None else previous["preview_end"][-1], count[:-1]]
   event = np.where(count > old_count, count - 1, -1)
-  begin = np.maximum(0, np.minimum(
-    np.searchsorted(stamps, clock - PLAYBACK_NS, side="right"), count
-  ) - 2)
+  begin = np.zeros_like(count)
+  if np.all(np.diff(stamps) > 0):
+    begin = np.maximum(
+      0,
+      np.minimum(np.searchsorted(stamps, clock - PLAYBACK_NS, side="right"), count) - 2,
+    )
   for key, expected in (
-    ("decision_ns", clock), ("preview_end", count), ("preview_begin", begin),
+    ("decision_ns", clock),
+    ("preview_end", count),
+    ("preview_begin", begin),
     ("target_event_id", event),
-    ("reference_time_ns", np.broadcast_to((clock - PLAYBACK_NS)[:, None], (len(clock),16))),
-    ("feedback_stamp_ns", np.broadcast_to(clock[:,None],(len(clock),16))),
+    (
+      "reference_time_ns",
+      np.broadcast_to((clock - PLAYBACK_NS)[:, None], (len(clock), 16)),
+    ),
+    ("feedback_stamp_ns", np.broadcast_to(clock[:, None], (len(clock), 16))),
   ):
     if raw[key].shape != expected.shape:
       raise ValueError(f"Unexpected shape for {key}")
-    add_first_issue(hard, "clock_or_preview_mismatch", raw[key] != expected, clock, field=key)
+    add_first_issue(
+      hard, "clock_or_preview_mismatch", raw[key] != expected, clock, field=key
+    )
   expected_seq = np.arange(
     1 if previous is None else previous["sequence"][-1] + 1,
     (1 if previous is None else previous["sequence"][-1] + 1) + len(clock),
   )
   add_first_issue(hard, "sequence_mismatch", raw["sequence"] != expected_seq, clock)
-  solved = np.isin(raw["ik_result"], (1, 2))
-  add_first_issue(hard, "ik_event_mismatch", (event < 0) & (raw["ik_result"] != 0), clock)
-  add_first_issue(hard, "ik_stamp_mismatch", solved & (
-    (event < 0) | (raw["ik_stamp_ns"] != stamps[np.maximum(event, 0)])
-  ), clock)
-
   status = raw["status"]
   tracking = status == 1
   applied = raw["applied_acceleration"]
   cmd = raw["body_cmd"]
-  for key in ("body_state", "body_state_next", "body_cmd", "teacher_body_cmd",
-              "position_start", "velocity_start", "previous_acceleration",
-              "acceleration", "applied_acceleration", "selected_acceleration",
-              "contact_penetration_mm"):
+  for key in (
+    "body_state",
+    "body_state_next",
+    "body_cmd",
+    "teacher_body_cmd",
+    "position_start",
+    "velocity_start",
+    "previous_acceleration",
+    "acceleration",
+    "applied_acceleration",
+    "selected_acceleration",
+    "contact_penetration_mm",
+  ):
     add_first_issue(hard, "nonfinite", ~np.isfinite(raw[key]), clock, field=key)
   add_first_issue(hard, "invalid_command", ~raw["command_valid"], clock)
-  add_first_issue(hard, "invalid_status", ~np.isin(status, (1,2,3,4)), clock, names=AXES)
+  add_first_issue(
+    hard, "invalid_status", ~np.isin(status, (1, 2, 3, 4)), clock, names=AXES
+  )
   add_first_issue(hard, "invalid_label_mask", raw["label_valid"] != tracking, clock)
   h = raw["integration_period_ns"] / 1e9
   q = raw["position_start"] + h * raw["velocity_start"] + 0.5 * applied * h**2
   v = raw["velocity_start"] + applied * h
-  add_first_issue(hard, "integration_mismatch", tracking & (
-    (raw["integration_period_ns"] <= 0)
-    | (raw["integration_start_ns"] + raw["integration_period_ns"] != raw["integration_end_ns"])
-    | ~np.isclose(q, cmd[...,0], atol=1e-10, rtol=0)
-    | ~np.isclose(v, cmd[...,1], atol=1e-10, rtol=0)
-  ), clock, names=AXES)
+  integrated = tracking | (status == 3)
+  add_first_issue(
+    hard,
+    "integration_mismatch",
+    integrated
+    & (
+      (raw["integration_period_ns"] <= 0)
+      | (
+        raw["integration_start_ns"] + raw["integration_period_ns"]
+        != raw["integration_end_ns"]
+      )
+      | ~np.isclose(q, cmd[..., 0], atol=1e-10, rtol=0)
+      | ~np.isclose(v, cmd[..., 1], atol=1e-10, rtol=0)
+    ),
+    clock,
+    names=AXES,
+  )
   # This is teacher-only production: the original streaming command is the oracle.
-  add_first_issue(hard, "teacher_executor_mismatch",
-    ~np.isclose(raw["teacher_body_cmd"], cmd, atol=1e-8, rtol=1e-9), clock, names=AXES)
-  add_first_issue(hard, "teacher_action_mismatch",
-    ~np.isclose(raw["acceleration"], applied, atol=1e-10, rtol=0), clock, names=AXES)
+  add_first_issue(
+    hard,
+    "teacher_executor_mismatch",
+    ~np.isclose(raw["teacher_body_cmd"], cmd, atol=1e-8, rtol=1e-9),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "teacher_action_mismatch",
+    ~np.isclose(raw["acceleration"], applied, atol=1e-10, rtol=0),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "unexpected_selected_action",
+    raw["selected_acceleration"] != raw["acceleration"],
+    clock,
+    names=AXES,
+  )
 
-  for key, end in (("position_start", cmd[...,0]), ("velocity_start", cmd[...,1]),
-                   ("previous_acceleration", applied)):
+  for key, end in (
+    ("position_start", cmd[..., 0]),
+    ("velocity_start", cmd[..., 1]),
+    ("previous_acceleration", applied),
+  ):
     if previous is None:
       start, before, ticks, mask = raw[key][1:], end[:-1], clock[1:], tracking[1:]
     else:
       if key == "position_start":
-        last = previous["body_cmd"][-1,:,0]
+        last = previous["body_cmd"][-1, :, 0]
       elif key == "velocity_start":
-        last = previous["body_cmd"][-1,:,1]
+        last = previous["body_cmd"][-1, :, 1]
       else:
         last = previous["applied_acceleration"][-1]
-      start, before, ticks, mask = raw[key], np.vstack((last,end[:-1])), clock, tracking
-    add_first_issue(hard, "execution_state_discontinuity",
-      mask & ~np.isclose(start, before, atol=1e-10, rtol=0), ticks, names=AXES, field=key)
+      start, before, ticks, mask = (
+        raw[key],
+        np.vstack((last, end[:-1])),
+        clock,
+        tracking,
+      )
+    add_first_issue(
+      hard,
+      "execution_state_discontinuity",
+      mask & ~np.isclose(start, before, atol=1e-10, rtol=0),
+      ticks,
+      names=AXES,
+      field=key,
+    )
 
   counts = raw["reference_count"]
   grid = raw["reference_stamp_ns"]
-  nodes = np.arange(grid.shape[-1]) < counts[...,None]
-  add_first_issue(hard, "reference_count", (counts < 0) | (counts > 13) |
-                  (tracking & (counts < 2)), clock, names=AXES)
+  nodes = np.arange(grid.shape[-1]) < counts[..., None]
+  add_first_issue(
+    hard,
+    "reference_count",
+    (counts < 0) | (counts > 13) | (tracking & (counts < 2)),
+    clock,
+    names=AXES,
+  )
   bad = nodes & (
-    ~np.isfinite(raw["reference_position"]) | ~np.isfinite(raw["reference_velocity"])
-    | (grid > clock[:,None,None] - PLAYBACK_NS + HORIZON_NS)
+    ~np.isfinite(raw["reference_position"])
+    | ~np.isfinite(raw["reference_velocity"])
+    | (grid > clock[:, None, None] - PLAYBACK_NS + HORIZON_NS)
   )
   add_first_issue(hard, "reference_grid", bad, clock, names=AXES)
-  add_first_issue(hard, "reference_grid_order",
-                  nodes[...,1:] & (np.diff(grid,axis=-1) <= 0), clock, names=AXES)
-  add_first_issue(hard, "roll_not_locked",
-                  np.abs(raw["body_state"][:,BODY.index("Waist3_Joint")]) > 1e-4, clock)
+  add_first_issue(
+    hard,
+    "reference_future_information",
+    nodes & (grid > last_admitted[..., None]),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "reference_grid_start",
+    (counts > 0) & (grid[..., 0] != raw["integration_start_ns"]),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "reference_grid_cadence",
+    nodes[..., 1:]
+    & ((grid[..., 1:] - raw["reference_time_ns"][..., None]) % CONTROL_NS != 0),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "reference_grid_order",
+    nodes[..., 1:] & (np.diff(grid, axis=-1) <= 0),
+    clock,
+    names=AXES,
+  )
+  add_first_issue(
+    hard,
+    "roll_not_locked",
+    np.abs(raw["body_state"][:, BODY.index("Waist3_Joint")]) > 1e-4,
+    clock,
+  )
   if previous is not None:
     if not np.array_equal(previous["body_state_next"][-1], raw["body_state"][0]):
       hard.append({"code": "physical_shard_discontinuity", "stamp_ns": int(clock[0])})
-  add_first_issue(hard, "physical_state_discontinuity",
-    raw["body_state_next"][:-1] != raw["body_state"][1:], clock[:-1])
+  add_first_issue(
+    hard,
+    "physical_state_discontinuity",
+    raw["body_state_next"][:-1] != raw["body_state"][1:],
+    clock[:-1],
+  )
 
 
 def fitted_lag(stamps, poses, clock, state, cfg):
@@ -390,12 +501,16 @@ def fitted_lag(stamps, poses, clock, state, cfg):
   if len(rows) < 3:
     return None
   position = position_mm(goals, goals[0]).max() >= 5
-  if not position and angle_deg(goals[:,3:], goals[0,3:]).max() < 0.5:
+  if not position and angle_deg(goals[:, 3:], goals[0, 3:]).max() < 0.5:
     return None
   scores = []
   for step in range(max_steps + 1):
     candidate = state[rows + step]
-    err = position_mm(candidate, goals) if position else angle_deg(candidate[:,3:], goals[:,3:])
+    err = (
+      position_mm(candidate, goals)
+      if position
+      else angle_deg(candidate[:, 3:], goals[:, 3:])
+    )
     scores.append(np.square(err).mean())
   return float(np.argmin(scores) * CONTROL_NS / NS_PER_MS)
 
@@ -403,181 +518,351 @@ def fitted_lag(stamps, poses, clock, state, cfg):
 def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   meta = json.loads((directory / "meta.json").read_text())
   hard, difficult = [], []
-  result = {"episode": directory.name, "source": meta.get("source"), "hard_issues": hard,
-            "difficult_issues": difficult}
+  result = {
+    "episode": directory.name,
+    "source": meta.get("source"),
+    "hard_issues": hard,
+    "difficult_issues": difficult,
+  }
   if meta.get("result") != "complete":
     hard.append({"code": "collection_failed", "reason": meta.get("error")})
     return {**result, "result": "invalid"}
-  if (meta["schema_version"] != 2 or tuple(meta["joint_names"]) != AXES
-      or tuple(meta["body_joint_names"]) != BODY
-      or tuple(meta["target_pose_groups"]) != (*HANDS,"waist")
-      or meta["reference_frame"] != "base_link" or not meta["roll_locked"]
-      or [meta["control_ns"],meta["target_ns"],meta["playback_ns"],meta["horizon_ns"],
-          meta["ik_offset_ns"]] != [CONTROL_NS,TARGET_NS,PLAYBACK_NS,HORIZON_NS,0]
-      or meta["provenance"]["controller_config"] != controller_hash
-      or meta["provenance"]["scene"] != scene_hash):
+  if (
+    meta["schema_version"] != 2
+    or tuple(meta["joint_names"]) != AXES
+    or tuple(meta["body_joint_names"]) != BODY
+    or tuple(meta["target_pose_groups"]) != (*HANDS, "waist")
+    or meta["reference_frame"] != "base_link"
+    or not meta["roll_locked"]
+    or [
+      meta["control_ns"],
+      meta["target_ns"],
+      meta["playback_ns"],
+      meta["horizon_ns"],
+      meta["ik_offset_ns"],
+    ]
+    != [CONTROL_NS, TARGET_NS, PLAYBACK_NS, HORIZON_NS, 0]
+    or meta["provenance"]["controller_config"] != controller_hash
+    or meta["provenance"]["scene"] != scene_hash
+  ):
     raise ValueError("Episode does not match the locked controller/schema")
   with np.load(directory / "targets.npz", allow_pickle=False) as data:
-    targets = {key: data[key] for key in ("stamp_ns","available_ns","poses")}
-  stamps, available, poses = (targets[k] for k in ("stamp_ns","available_ns","poses"))
-  if (len(stamps) < 1 or np.any(np.diff(stamps) <= 0) or np.any(np.diff(available) < 0)
-      or np.any(available < stamps) or available[0] != 0 or poses.shape != (len(stamps),3,7)):
+    targets = {key: data[key] for key in ("stamp_ns", "available_ns", "poses")}
+  stamps, available, poses = (targets[k] for k in ("stamp_ns", "available_ns", "poses"))
+  if (
+    len(stamps) < 1
+    or np.any(np.diff(available) < 0)
+    or np.any(available < stamps)
+    or available[0] != 0
+    or poses.shape != (len(stamps), 3, 7)
+  ):
     raise ValueError("Invalid target event clock or shape")
-  goals = poses[:,:2]
-  if invalid_pose(goals).any():
-    hard.append({"code":"invalid_dual_hand_pose"})
-  speed = target_speed(goals, stamps, settings.speed_window_ms)
-  linear = speed["peak_linear_m_s_left_right"] if speed else (0,0)
-  angular = speed["peak_angular_deg_s_left_right"] if speed else (0,0)
-  group = settings.select(max(linear),max(angular))
+  with np.load(directory / "ik_events.npz", allow_pickle=False) as events:
+    ik = {key: events[key] for key in events.files}
+  if meta["ik_events"] != len(stamps) or not np.array_equal(
+    ik["event_id"], np.arange(len(stamps))
+  ):
+    raise ValueError("Expected one IK result per arrived target event")
+  event_clock = (available + CONTROL_NS - 1) // CONTROL_NS * CONTROL_NS
+  add_first_issue(hard, "ik_event_clock", ik["decision_ns"] != event_clock, event_clock)
+  add_first_issue(hard, "ik_stamp_mismatch", ik["stamp_ns"] != stamps, event_clock)
+  add_first_issue(
+    hard, "invalid_ik_status", ~np.isin(ik["result"], (1, 2, 3)), event_clock
+  )
+  solved = np.isin(ik["result"], (1, 2))
+  admitted = ik["admitted"]
+  add_first_issue(hard, "failed_ik_admitted", admitted & ~solved, event_clock)
+  # Per-axis provenance matters when only part of a waypoint is publishable.
+  valid_knots = admitted[:, None] & np.isfinite(ik["position"])
+  admissible = np.maximum.accumulate(
+    np.vstack(
+      (
+        np.full(len(AXES), np.iinfo(np.int64).min),
+        np.where(valid_knots, stamps[:, None], np.iinfo(np.int64).min),
+      )
+    ),
+    axis=0,
+  )
+  source_order = np.unique(stamps, return_index=True)[1]
+  goals = poses[source_order, :2]
+  if invalid_pose(poses[:, :2]).any():
+    hard.append({"code": "invalid_dual_hand_pose"})
+  speed = target_speed(goals, stamps[source_order], settings.speed_window_ms)
+  linear = speed["peak_linear_m_s_left_right"] if speed else (0, 0)
+  angular = speed["peak_angular_deg_s_left_right"] if speed else (0, 0)
+  group = settings.select(max(linear), max(angular))
   cfg = settings.groups[group].thresholds
-  result.update(speed_group=group,target_speed=speed)
+  result.update(speed_group=group, target_speed=speed)
   previous = None
   offset = 0
   aggregate = {}
-  keys = ("decision_ns","target_event_id","preview_end","status","label_valid",
-          "body_cmd","body_state","applied_acceleration","ik_result","ik_admitted",
-          "ik_position","ik_elbow_angle","ik_residual","contact_penetration_mm")
+  keys = (
+    "decision_ns",
+    "preview_end",
+    "status",
+    "label_valid",
+    "body_cmd",
+    "body_state",
+    "applied_acceleration",
+    "contact_penetration_mm",
+  )
   shards = sorted(directory.glob("trace_*.npz"))
   if len(shards) != meta["shards"]:
     raise ValueError("Missing trace shards")
   for shard in shards:
-    with np.load(shard,allow_pickle=False) as data:
+    with np.load(shard, allow_pickle=False) as data:
       raw = {name: data[name] for name in data.files}
-    clock = np.arange(offset,offset+len(raw["decision_ns"]),dtype=np.int64)*CONTROL_NS
-    validate_shard(raw,targets,clock,previous,hard)
+    clock = (
+      np.arange(offset, offset + len(raw["decision_ns"]), dtype=np.int64) * CONTROL_NS
+    )
+    latest = admissible[np.searchsorted(available, clock, side="right")]
+    validate_shard(raw, targets, clock, previous, hard, latest)
     offset += len(clock)
     previous = raw
     for key in keys:
-      aggregate.setdefault(key,[]).append(raw[key])
+      aggregate.setdefault(key, []).append(raw[key])
   if offset != meta["ticks"] or offset != meta["expected_ticks"] or not offset:
     raise ValueError("Incomplete episode")
-  data = {key:np.concatenate(values) for key,values in aggregate.items()}
+  data = {key: np.concatenate(values) for key, values in aggregate.items()}
   clock = data["decision_ns"]
   if data["preview_end"][-1] != len(stamps):
-    hard.append({"code":"undelivered_target_events"})
-  events = np.flatnonzero(data["target_event_id"] >= 0)
-  ids = data["target_event_id"][events]
-  if len(ids) != len(stamps):
-    difficult.append({"code":"coalesced_pose_arrivals","count":len(stamps)-len(ids)})
-  solved = np.isin(data["ik_result"][events], (1,2))
-  admitted = data["ik_admitted"][events]
-  add_first_issue(difficult,"ik_failed",~solved,clock[events])
-  add_first_issue(difficult,"ik_not_admitted",solved & ~admitted,clock[events])
-  ik_q, theta, residual = (data[k][events] for k in
-                           ("ik_position","ik_elbow_angle","ik_residual"))
-  finite = np.isfinite(ik_q).all(axis=1) & np.isfinite(theta).all(axis=1) & np.isfinite(residual).all(axis=(1,2))
-  add_first_issue(hard,"invalid_ik_diagnostics",solved & ~finite,clock[events])
-  for column,scale,limit,name in (
-    (0,1000,cfg.ik_residual_mm,"ik_position_residual_mm"),
-    (1,180/np.pi,cfg.ik_residual_deg,"ik_orientation_residual_deg"),
+    hard.append({"code": "undelivered_target_events"})
+  add_first_issue(difficult, "ik_failed", ~solved, event_clock)
+  add_first_issue(difficult, "ik_not_admitted", solved & ~admitted, event_clock)
+  ik_q, theta, residual = (ik[k] for k in ("position", "elbow_angle", "residual"))
+  finite = (
+    np.isfinite(ik_q).all(axis=1)
+    & np.isfinite(theta).all(axis=1)
+    & np.isfinite(residual).all(axis=(1, 2))
+  )
+  add_first_issue(hard, "invalid_ik_diagnostics", solved & ~finite, event_clock)
+  for column, scale, limit, name in (
+    (0, 1000, cfg.ik_residual_mm, "ik_position_residual_mm"),
+    (1, 180 / np.pi, cfg.ik_residual_deg, "ik_orientation_residual_deg"),
   ):
-    values = residual[...,column]*scale
-    add_first_issue(difficult,name,solved[:,None] & (values>limit),
-                    clock[events],names=HANDS,values=values,limits=limit)
-  lower,upper,velocity,acceleration,_ = limits
-  if len(events)>1:
+    values = residual[..., column] * scale
+    add_first_issue(
+      difficult,
+      name,
+      solved[:, None] & (values > limit),
+      event_clock,
+      names=HANDS,
+      values=values,
+      limits=limit,
+    )
+  lower, upper, velocity, acceleration, _ = limits
+  if len(stamps) > 1:
     valid = solved & admitted & finite
-    consecutive = valid[1:] & valid[:-1]
-    dt = np.diff(stamps[ids])/1e9
-    delta = np.abs(np.diff(ik_q,axis=0))
-    step_limit = dt[:,None]*velocity + cfg.ik_step_tolerance_rad
-    delta_theta = np.rad2deg(np.abs((np.diff(theta,axis=0)+np.pi)%(2*np.pi)-np.pi))
-    smooth = (position_mm(goals[ids][1:],goals[ids][:-1]) <= cfg.smooth_target_step_mm) & (
-      angle_deg(goals[ids][1:,:,3:],goals[ids][:-1,:,3:]) <= cfg.smooth_target_step_deg)
-    for side,sl in enumerate((slice(2,9),slice(9,16))):
-      bound = np.where((delta_theta[:,side]>cfg.ik_elbow_jump_deg)[:,None],
-                       step_limit[:,sl],np.maximum(step_limit[:,sl],cfg.ik_jump_rad))
-      add_first_issue(difficult,"ik_branch_jump",(delta[:,sl]>bound) &
-        (consecutive & smooth[:,side])[:,None],clock[events][1:],names=AXES[sl])
-    add_first_issue(difficult,"ik_waist_jump",(delta[:,:2]>step_limit[:,:2]) &
-      (consecutive & smooth.all(axis=1))[:,None],clock[events][1:],names=AXES[:2])
+    dt = np.diff(stamps) / 1e9
+    consecutive = valid[1:] & valid[:-1] & (dt > 0)
+    delta = np.abs(np.diff(ik_q, axis=0))
+    step_limit = dt[:, None] * velocity + cfg.ik_step_tolerance_rad
+    delta_theta = np.rad2deg(
+      np.abs((np.diff(theta, axis=0) + np.pi) % (2 * np.pi) - np.pi)
+    )
+    raw_goals = poses[:, :2]
+    smooth = (
+      position_mm(raw_goals[1:], raw_goals[:-1]) <= cfg.smooth_target_step_mm
+    ) & (
+      angle_deg(raw_goals[1:, :, 3:], raw_goals[:-1, :, 3:])
+      <= cfg.smooth_target_step_deg
+    )
+    for side, sl in enumerate((slice(2, 9), slice(9, 16))):
+      bound = np.where(
+        (delta_theta[:, side] > cfg.ik_elbow_jump_deg)[:, None],
+        step_limit[:, sl],
+        np.maximum(step_limit[:, sl], cfg.ik_jump_rad),
+      )
+      add_first_issue(
+        difficult,
+        "ik_branch_jump",
+        (delta[:, sl] > bound) & (consecutive & smooth[:, side])[:, None],
+        event_clock[1:],
+        names=AXES[sl],
+      )
+    add_first_issue(
+      difficult,
+      "ik_waist_jump",
+      (delta[:, :2] > step_limit[:, :2]) & (consecutive & smooth.all(axis=1))[:, None],
+      event_clock[1:],
+      names=AXES[:2],
+    )
 
-  q,v,a = data["body_cmd"][...,0],data["body_cmd"][...,1],data["applied_acceleration"]
-  for name,values in (("body_cmd",q),("body_state",data["body_state"][:,BODY_INDEX])):
-    add_first_issue(hard,"joint_position_limit",
-      np.maximum(lower-values,values-upper)>cfg.position_tolerance_rad,clock,names=AXES,field=name)
-  for name,values,bound in (("velocity",v,velocity+cfg.velocity_tolerance_rad_s),
-                             ("acceleration",a,acceleration+cfg.acceleration_tolerance_rad_s2)):
-    add_first_issue(hard,"command_rate_limit",np.abs(values)>bound,clock,names=AXES,field=name)
-  add_first_issue(difficult,"feedback_velocity_limit",
-    np.abs(data["body_state"][:,len(BODY)+BODY_INDEX])>velocity+cfg.velocity_tolerance_rad_s,
-    clock,names=AXES)
-  active = (clock-PLAYBACK_NS>=stamps[0]) & (clock-PLAYBACK_NS<=stamps[-1])
+  q, v, a = (
+    data["body_cmd"][..., 0],
+    data["body_cmd"][..., 1],
+    data["applied_acceleration"],
+  )
+  for name, values in (
+    ("body_cmd", q),
+    ("body_state", data["body_state"][:, BODY_INDEX]),
+  ):
+    add_first_issue(
+      hard,
+      "joint_position_limit",
+      np.maximum(lower - values, values - upper) > cfg.position_tolerance_rad,
+      clock,
+      names=AXES,
+      field=name,
+    )
+  for name, values, bound in (
+    ("velocity", v, velocity + cfg.velocity_tolerance_rad_s),
+    ("acceleration", a, acceleration + cfg.acceleration_tolerance_rad_s2),
+  ):
+    add_first_issue(
+      hard, "command_rate_limit", np.abs(values) > bound, clock, names=AXES, field=name
+    )
+  add_first_issue(
+    difficult,
+    "feedback_velocity_limit",
+    np.abs(data["body_state"][:, len(BODY) + BODY_INDEX])
+    > velocity + cfg.velocity_tolerance_rad_s,
+    clock,
+    names=AXES,
+  )
+  ordered_stamps = stamps[source_order]
+  active = (clock - PLAYBACK_NS >= ordered_stamps[0]) & (
+    clock - PLAYBACK_NS <= ordered_stamps[-1]
+  )
   if not active.any() or not data["label_valid"].any():
-    hard.append({"code":"no_tracking_labels"})
-  fallback = np.isin(data["status"],(3,4)).any(axis=1) & active
-  sustained(difficult,"mpc_fallback",fallback,clock,cfg.fallback_max_ms)
-  fraction = float(fallback.sum()/max(1,active.sum()))
-  if fraction>cfg.fallback_max_fraction:
-    difficult.append({"code":"mpc_fallback_fraction","fraction":fraction})
-  saturated = (np.abs(v)>=cfg.saturation_fraction*velocity) | (
-    np.abs(a)>=cfg.saturation_fraction*acceleration)
-  for axis,name in enumerate(AXES):
-    sustained(difficult,"sustained_saturation",saturated[:,axis]&active,clock,
-              cfg.saturation_max_ms,channel=name)
-  sustained(hard,"self_collision",data["contact_penetration_mm"]>cfg.contact_penetration_mm,
-            clock,cfg.contact_max_ms)
+    hard.append({"code": "no_tracking_labels"})
+  fallback = np.isin(data["status"], (3, 4)).any(axis=1) & active
+  sustained(difficult, "mpc_fallback", fallback, clock, cfg.fallback_max_ms)
+  fraction = int(fallback.sum()) / max(1, int(active.sum()))
+  if fraction > cfg.fallback_max_fraction:
+    difficult.append({"code": "mpc_fallback_fraction", "fraction": fraction})
+  saturated = (np.abs(v) >= cfg.saturation_fraction * velocity) | (
+    np.abs(a) >= cfg.saturation_fraction * acceleration
+  )
+  for axis, name in enumerate(AXES):
+    sustained(
+      difficult,
+      "sustained_saturation",
+      saturated[:, axis] & active,
+      clock,
+      cfg.saturation_max_ms,
+      channel=name,
+    )
+  sustained(
+    hard,
+    "self_collision",
+    data["contact_penetration_mm"] > cfg.contact_penetration_mm,
+    clock,
+    cfg.contact_max_ms,
+  )
   result["tracking_label_fraction"] = float(data["label_valid"].mean())
   result["fallback_fraction"] = fraction
 
   # Evaluate against the original pose at the playback time, on the original
   # physical decision clock. The policy's preview window is never shifted.
-  target_id = np.searchsorted(stamps,clock-PLAYBACK_NS,side="right")-1
-  eval_rows = np.flatnonzero(active & (target_id>=0) &
-                            (target_id<data["preview_end"]))
+  target_id = np.searchsorted(ordered_stamps, clock - PLAYBACK_NS, side="right") - 1
+  eval_rows = np.flatnonzero(
+    active
+    & (target_id >= 0)
+    & (source_order[np.maximum(target_id, 0)] < data["preview_end"])
+  )
   stats = {}
-  measured = data["body_state"][:,2*len(BODY):].reshape(-1,3,7)
-  if len(eval_rows) and not invalid_pose(goals).any() and not invalid_pose(measured[:,:2]).any():
-    for side,hand in enumerate(HANDS):
-      hcfg = settings.groups[settings.select(linear[side],angular[side])].thresholds
-      goal = goals[target_id[eval_rows],side]
-      state = measured[eval_rows,side]
-      position = position_mm(goal,state)
-      rotation = angle_deg(goal[:,3:],state[:,3:])
+  measured = data["body_state"][:, 2 * len(BODY) :].reshape(-1, 3, 7)
+  if (
+    len(eval_rows)
+    and not invalid_pose(goals).any()
+    and not invalid_pose(measured[:, :2]).any()
+  ):
+    for side, hand in enumerate(HANDS):
+      hcfg = settings.groups[settings.select(linear[side], angular[side])].thresholds
+      goal = goals[target_id[eval_rows], side]
+      state = measured[eval_rows, side]
+      position = position_mm(goal, state)
+      rotation = angle_deg(goal[:, 3:], state[:, 3:])
       stats[hand] = {}
-      for name,values,limit,maximum in (
-        ("position_mm",position,hcfg.position_p95_mm,hcfg.position_max_mm),
-        ("orientation_deg",rotation,hcfg.orientation_p95_deg,hcfg.orientation_max_deg),
+      for name, values, limit, maximum in (
+        ("position_mm", position, hcfg.position_p95_mm, hcfg.position_max_mm),
+        (
+          "orientation_deg",
+          rotation,
+          hcfg.orientation_p95_deg,
+          hcfg.orientation_max_deg,
+        ),
       ):
-        p95 = float(np.quantile(values,0.95))
-        stats[hand][name] = {"p95":p95,"max":float(values.max())}
-        add_first_issue(difficult,"tracking_hard_limit",values>maximum,clock[eval_rows],
-                        hand=hand,field=name,values=values,limits=maximum)
-        if p95>limit:
-          difficult.append({"code":"tracking_p95","hand":hand,"field":name,"value":p95,"limit":limit})
-        full = np.zeros(len(clock),dtype=bool)
-        full[eval_rows] = values>limit
-        sustained(difficult,"tracking_error_duration",full,clock,hcfg.tracking_over_limit_ms,
-                  hand=hand,field=name)
-      stats[hand]["fitted_lag_ms"] = fitted_lag(stamps,goals[:,side],clock,measured[:,side],hcfg)
-      window = max(1,math.ceil(hcfg.stall_window_ms*NS_PER_MS/CONTROL_NS))
-      if len(eval_rows)>window:
-        contiguous = eval_rows[window:]-eval_rows[:-window] == window
+        p95 = float(np.quantile(values, 0.95))
+        stats[hand][name] = {"p95": p95, "max": float(values.max())}
+        add_first_issue(
+          difficult,
+          "tracking_hard_limit",
+          values > maximum,
+          clock[eval_rows],
+          hand=hand,
+          field=name,
+          values=values,
+          limits=maximum,
+        )
+        if p95 > limit:
+          difficult.append(
+            {
+              "code": "tracking_p95",
+              "hand": hand,
+              "field": name,
+              "value": p95,
+              "limit": limit,
+            }
+          )
+        full = np.zeros(len(clock), dtype=bool)
+        full[eval_rows] = values > limit
+        sustained(
+          difficult,
+          "tracking_error_duration",
+          full,
+          clock,
+          hcfg.tracking_over_limit_ms,
+          hand=hand,
+          field=name,
+        )
+      stats[hand]["fitted_lag_ms"] = fitted_lag(
+        ordered_stamps, goals[:, side], clock, measured[:, side], hcfg
+      )
+      window = max(1, math.ceil(hcfg.stall_window_ms * NS_PER_MS / CONTROL_NS))
+      if len(eval_rows) > window:
+        contiguous = eval_rows[window:] - eval_rows[:-window] == window
         stalled = contiguous & (
-          ((position_mm(goal[window:],goal[:-window])>hcfg.stall_target_min_mm) &
-           (position_mm(state[window:],state[:-window])<hcfg.stall_feedback_max_mm)) |
-          ((angle_deg(goal[window:,3:],goal[:-window,3:])>hcfg.stall_target_min_deg) &
-           (angle_deg(state[window:,3:],state[:-window,3:])<hcfg.stall_feedback_max_deg)))
-        full = np.zeros(len(clock),dtype=bool)
+          (
+            (position_mm(goal[window:], goal[:-window]) > hcfg.stall_target_min_mm)
+            & (
+              position_mm(state[window:], state[:-window]) < hcfg.stall_feedback_max_mm
+            )
+          )
+          | (
+            (
+              angle_deg(goal[window:, 3:], goal[:-window, 3:])
+              > hcfg.stall_target_min_deg
+            )
+            & (
+              angle_deg(state[window:, 3:], state[:-window, 3:])
+              < hcfg.stall_feedback_max_deg
+            )
+          )
+        )
+        full = np.zeros(len(clock), dtype=bool)
         full[eval_rows[window:]] = stalled
-        sustained(difficult,"stalled_hand",full,clock,hcfg.stall_max_ms,hand=hand)
+        sustained(difficult, "stalled_hand", full, clock, hcfg.stall_max_ms, hand=hand)
   else:
-    hard.append({"code":"no_valid_tracking_evaluation"})
+    hard.append({"code": "no_valid_tracking_evaluation"})
   result["tracking"] = stats
-  return {**result,"result":"invalid" if hard else "valid_difficult" if difficult else "valid"}
+  return {
+    **result,
+    "result": "invalid" if hard else "valid_difficult" if difficult else "valid",
+  }
 
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument("run_dir",type=Path)
-  parser.add_argument("--out",type=Path,required=True)
-  parser.add_argument("--config",type=Path,default=DEFAULT_CONFIG)
-  parser.add_argument("--controller-config",type=Path,default=CONTROLLER_CONFIG)
-  parser.add_argument("--scene",type=Path,default=SCENE)
+  parser.add_argument("run_dir", type=Path)
+  parser.add_argument("--out", type=Path, required=True)
+  parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+  parser.add_argument("--controller-config", type=Path, default=CONTROLLER_CONFIG)
+  parser.add_argument("--scene", type=Path, default=SCENE)
   args = parser.parse_args()
   settings = QualityConfig.load(args.config)
-  limits = read_joint_limits(args.controller_config,args.scene,AXES)
+  limits = read_joint_limits(args.controller_config, args.scene, AXES)
   controller_hash = hashlib.sha256(args.controller_config.read_bytes()).hexdigest()
   scene_hash = hashlib.sha256(args.scene.read_bytes()).hexdigest()
   episodes = sorted(p.parent for p in args.run_dir.glob("*/meta.json"))
@@ -586,20 +871,26 @@ def main():
   results = []
   for episode in episodes:
     try:
-      result = evaluate_episode(episode,limits,settings,controller_hash,scene_hash)
-    except (ValueError,KeyError,IndexError,OSError) as error:
-      result = {"episode":episode.name,"result":"invalid","hard_issues":[
-        {"code":"schema_or_trace_error","reason":str(error)}],"difficult_issues":[]}
+      result = evaluate_episode(episode, limits, settings, controller_hash, scene_hash)
+    except (ValueError, KeyError, IndexError, OSError) as error:
+      result = {
+        "episode": episode.name,
+        "result": "invalid",
+        "hard_issues": [{"code": "schema_or_trace_error", "reason": str(error)}],
+        "difficult_issues": [],
+      }
     results.append(result)
-    print(json.dumps({"episode":episode.name,"result":result["result"]}),flush=True)
+    print(json.dumps({"episode": episode.name, "result": result["result"]}), flush=True)
   report = {
-    "schema_version":2,"input":str(args.run_dir.resolve()),
-    "counts":dict(Counter(r["result"] for r in results)),
-    "usable_episodes":[r["episode"] for r in results if r["result"]!="invalid"],
-    "thresholds":asdict(settings),"episodes":results,
+    "schema_version": 2,
+    "input": str(args.run_dir.resolve()),
+    "counts": dict(Counter(r["result"] for r in results)),
+    "usable_episodes": [r["episode"] for r in results if r["result"] != "invalid"],
+    "thresholds": asdict(settings),
+    "episodes": results,
   }
-  args.out.parent.mkdir(parents=True,exist_ok=True)
-  args.out.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+  args.out.parent.mkdir(parents=True, exist_ok=True)
+  args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

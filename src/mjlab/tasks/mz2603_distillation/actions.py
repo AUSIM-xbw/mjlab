@@ -30,7 +30,9 @@ class JointAcceleration(ActionTerm):
     self._joint_ids = torch.tensor(ids, device=self.device)
     self._roll_ids = torch.tensor(roll, device=self.device)
     self._zero = torch.zeros((self.num_envs, 1), device=self.device)
-    self._raw_action = torch.zeros((self.num_envs, len(JOINT_NAMES)), device=self.device)
+    self._raw_action = torch.zeros(
+      (self.num_envs, len(JOINT_NAMES)), device=self.device
+    )
     self._queued = self._command = None
 
   @property
@@ -49,17 +51,23 @@ class JointAcceleration(ActionTerm):
     if len(receipts) != self.num_envs or self._queued is not None:
       raise ValueError("Queue one execution receipt per environment per step")
     self._queued = tuple(
-      torch.stack([torch.as_tensor(getattr(r, name)) for r in receipts]).to(self._raw_action)
+      torch.stack([torch.as_tensor(getattr(r, name)) for r in receipts]).to(
+        self._raw_action
+      )
       for name in ("position", "velocity", "effort", "acceleration")
     )
 
   def process_actions(self, actions: torch.Tensor):
     if self._queued is None:
-      raise RuntimeError("The acceleration executor must supply a receipt before env.step")
+      raise RuntimeError(
+        "The acceleration executor must supply a receipt before env.step"
+      )
     self._command, self._queued = self._queued, None
     self._raw_action.copy_(self._command[3])
 
   def apply_actions(self):
+    if self._command is None:
+      raise RuntimeError("No native command is active")
     q, v, effort, _ = self._command
     self._entity.set_joint_position_target(q, self._joint_ids)
     self._entity.set_joint_velocity_target(v, self._joint_ids)

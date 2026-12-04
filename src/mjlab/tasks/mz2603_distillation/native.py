@@ -32,16 +32,17 @@ class Status(IntEnum):
 class _TeacherFrame(C.Structure):
   _fields_ = (
     [(name, C.c_double * BODY_AXES) for name in ("position", "velocity", "effort")]
-    + [(name, C.c_double * MODEL_AXES) for name in
-       ("acceleration", "position_start", "velocity_start")]
-    + [(name, C.c_int64 * MODEL_AXES) for name in ("playback", "start", "period", "feedback")]
+    + [
+      (name, C.c_double * MODEL_AXES)
+      for name in ("acceleration", "position_start", "velocity_start")
+    ]
+    + [
+      (name, C.c_int64 * MODEL_AXES)
+      for name in ("playback", "start", "period", "feedback")
+    ]
     + [
       ("status", C.c_int32 * MODEL_AXES),
-      ("ik_stamp", C.c_int64),
-      ("ik_result", C.c_int32),
-      ("ik_admitted", C.c_int32),
       ("command_valid", C.c_int32),
-      ("ik_reason", C.c_char * 160),
       ("previous_acceleration", C.c_double * MODEL_AXES),
       ("endpoint", C.c_int64 * MODEL_AXES),
       ("reference_count", C.c_int32 * MODEL_AXES),
@@ -53,12 +54,28 @@ class _TeacherFrame(C.Structure):
   )
 
 
-class _IkDiagnostics(C.Structure):
+class _IkResult(C.Structure):
   _fields_ = [
+    ("stamp", C.c_int64),
+    ("result", C.c_int32),
+    ("admitted", C.c_int32),
+    ("reason", C.c_char * 160),
     ("position", C.c_double * MODEL_AXES),
     ("elbow_angle", C.c_double * 2),
     ("residual", (C.c_double * 2) * 2),
   ]
+
+
+@dataclass(frozen=True)
+class IkResult:
+  event_id: int
+  stamp_ns: int
+  result: int
+  admitted: bool
+  reason: str
+  position: np.ndarray
+  elbow_angle: np.ndarray
+  residual: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -83,13 +100,7 @@ class TeacherTick:
   reference_position: np.ndarray
   reference_velocity: np.ndarray
   roll_endpoint_ns: int
-  ik_stamp_ns: int
-  ik_result: int
-  ik_admitted: bool
-  ik_reason: str
-  ik_position: np.ndarray
-  ik_elbow_angle: np.ndarray
-  ik_residual: np.ndarray
+  ik_events: tuple[IkResult, ...]
 
 
 @dataclass(frozen=True)
@@ -129,14 +140,17 @@ def field(raw, name):
 
 
 def urdf_bounds(urdf: Path, names):
-  limits = {
-    joint.attrib["name"]: joint.find("limit")
-    for joint in ET.parse(urdf).getroot().findall("joint")
+  joints = {
+    joint.attrib["name"]: joint for joint in ET.parse(urdf).getroot().findall("joint")
   }
-  return np.array(
-    [(float(limits[name].attrib["lower"]), float(limits[name].attrib["upper"]))
-     for name in names], dtype=np.float64,
-  )
+  limits = []
+  for name in names:
+    joint = joints.get(name)
+    limit = None if joint is None else joint.find("limit")
+    if limit is None:
+      raise ValueError(f"Missing URDF position limits for {name}")
+    limits.append((float(limit.attrib["lower"]), float(limit.attrib["upper"])))
+  return np.asarray(limits, dtype=np.float64)
 
 
 class NativeController:
@@ -147,11 +161,21 @@ class NativeController:
   independent executor receipt before the next pose/decision event.
   """
 
-  def __init__(self, library: Path, ik_config: Path, controller_config: Path,
-               urdf: Path, *, reference_only: bool = False):
+  def __init__(
+    self,
+    library: Path,
+    ik_config: Path,
+    controller_config: Path,
+    urdf: Path,
+    *,
+    reference_only: bool = False,
+  ):
     self.dll = C.CDLL(str(library.resolve()))
-    if bind(self.dll, "mz2603_stream_abi_version", (), C.c_int)() != 2:
-      raise RuntimeError("Rebuild the streaming teacher (ABI 2)")
+    if (
+      not hasattr(self.dll, "mz2603_teacher_step")
+      or bind(self.dll, "mz2603_stream_abi_version", (), C.c_int)() != 2
+    ):
+      raise RuntimeError("Rebuild the streaming teacher (ABI 2 with event batches)")
     ptr = C.c_void_p
     for name, args, result in (
       ("error", (), C.c_char_p),
@@ -162,11 +186,29 @@ class NativeController:
       ("playback_delay", (ptr,), C.c_double),
       ("ik_offset", (ptr,), C.c_int64),
       ("solver_workers", (ptr,), C.c_int),
-      ("teacher_tick", (ptr, C.c_int64, DoublePtr, DoublePtr, DoublePtr,
-                        C.c_int64, C.c_int64, C.POINTER(_TeacherFrame)), C.c_int),
-      ("teacher_ik_diagnostics", (ptr, C.POINTER(_IkDiagnostics)), None),
-      ("commit_execution", (ptr, C.c_uint64, DoublePtr, DoublePtr, DoublePtr,
-                            TimePtr), C.c_int),
+      (
+        "teacher_step",
+        (
+          ptr,
+          C.c_int64,
+          DoublePtr,
+          DoublePtr,
+          C.c_int64,
+          C.c_int64,
+          DoublePtr,
+          TimePtr,
+          TimePtr,
+          C.c_size_t,
+          C.POINTER(_TeacherFrame),
+          C.POINTER(_IkResult),
+        ),
+        C.c_int,
+      ),
+      (
+        "commit_execution",
+        (ptr, C.c_uint64, DoublePtr, DoublePtr, DoublePtr, TimePtr),
+        C.c_int,
+      ),
     ):
       bind(self.dll, "mz2603_" + name, args, result)
     names = tuple(self.dll.mz2603_joint_name(i).decode() for i in range(BODY_AXES))
@@ -206,43 +248,93 @@ class NativeController:
     self.pending = None
     self.decision_ns = -CONTROL_NS
 
-  def teacher_tick(self, decision_ns: int, position, velocity,
-                   event: PoseEvent | None = None) -> TeacherTick:
+  def teacher_tick(
+    self,
+    decision_ns: int,
+    position,
+    velocity,
+    events: tuple[PoseEvent, ...] = (),
+    *,
+    feedback_stamp_ns: int | None = None,
+    feedback_available_ns: int | None = None,
+  ) -> TeacherTick:
     if self.pending is not None:
       raise RuntimeError("Commit the previous execution before the next teacher tick")
     if decision_ns != self.decision_ns + CONTROL_NS:
       raise ValueError("Teacher requires consecutive 5 ms decisions")
     q = doubles(position, (BODY_AXES,))
     v = doubles(velocity, (BODY_AXES,))
-    pose = None if event is None else doubles(event.pose, (3, 7))
-    raw, ik = _TeacherFrame(), _IkDiagnostics()
-    if self.dll.mz2603_teacher_tick(
-      self.handle, decision_ns, double_ptr(q), double_ptr(v),
-      None if pose is None else double_ptr(pose),
-      0 if event is None else event.stamp_ns,
-      0 if event is None else event.available_ns, C.byref(raw),
+    poses = (
+      doubles([event.pose for event in events], (len(events), 3, 7))
+      if events
+      else np.empty((0, 3, 7), dtype=np.float64)
+    )
+    stamps = np.array([event.stamp_ns for event in events], dtype=np.int64)
+    arrivals = np.array([event.available_ns for event in events], dtype=np.int64)
+    raw, ik = _TeacherFrame(), (_IkResult * len(events))()
+    if self.dll.mz2603_teacher_step(
+      self.handle,
+      decision_ns,
+      double_ptr(q),
+      double_ptr(v),
+      decision_ns if feedback_stamp_ns is None else feedback_stamp_ns,
+      decision_ns if feedback_available_ns is None else feedback_available_ns,
+      double_ptr(poses),
+      time_ptr(stamps),
+      time_ptr(arrivals),
+      len(events),
+      C.byref(raw),
+      ik,
     ):
       self._fail()
-    self.dll.mz2603_teacher_ik_diagnostics(self.handle, C.byref(ik))
     self.decision_ns = decision_ns
 
     def compact(name):
       return field(raw, name)[AXES]
 
     tick = TeacherTick(
-      raw.sequence, bool(raw.command_valid),
-      *(compact(name) for name in (
-        "position", "velocity", "effort", "acceleration", "position_start",
-        "velocity_start", "previous_acceleration", "playback", "start", "period",
-        "endpoint", "feedback", "status", "reference_count", "reference_stamp",
-        "reference_position", "reference_velocity",
-      )),
-      int(raw.endpoint[ROLL]), raw.ik_stamp, raw.ik_result, bool(raw.ik_admitted),
-      raw.ik_reason.decode(errors="replace"), field(ik, "position")[AXES],
-      field(ik, "elbow_angle"), field(ik, "residual"),
+      raw.sequence,
+      bool(raw.command_valid),
+      *(
+        compact(name)
+        for name in (
+          "position",
+          "velocity",
+          "effort",
+          "acceleration",
+          "position_start",
+          "velocity_start",
+          "previous_acceleration",
+          "playback",
+          "start",
+          "period",
+          "endpoint",
+          "feedback",
+          "status",
+          "reference_count",
+          "reference_stamp",
+          "reference_position",
+          "reference_velocity",
+        )
+      ),
+      int(raw.endpoint[ROLL]),
+      tuple(
+        IkResult(
+          event.index,
+          result.stamp,
+          result.result,
+          bool(result.admitted),
+          result.reason.decode(errors="replace"),
+          field(result, "position")[AXES],
+          field(result, "elbow_angle"),
+          field(result, "residual"),
+        )
+        for event, result in zip(events, ik, strict=True)
+      ),
     )
     if tick.command_valid and (
-      abs(raw.position[ROLL]) > 1e-10 or abs(raw.velocity[ROLL]) > 1e-10
+      abs(raw.position[ROLL]) > 1e-10
+      or abs(raw.velocity[ROLL]) > 1e-10
       or abs(raw.acceleration[ROLL]) > 1e-10
     ):
       raise RuntimeError("Teacher produced a nonzero command for the locked roll")
@@ -254,16 +346,26 @@ class NativeController:
     tick = self.pending
     if tick is None or tick.sequence != receipt.sequence:
       raise ValueError("Execution receipt does not belong to the pending teacher tick")
+
     def expand(value, roll_value=0, dtype=np.float64):
+      if np.shape(value) != (len(JOINT_NAMES),):
+        raise ValueError("Execution receipt must contain one value per controlled axis")
       result = np.empty(MODEL_AXES, dtype=dtype)
       result[AXES] = value
       result[ROLL] = roll_value
       return result
-    q, v, a = (expand(value) for value in
-               (receipt.position, receipt.velocity, receipt.acceleration))
+
+    q, v, a = (
+      expand(value)
+      for value in (receipt.position, receipt.velocity, receipt.acceleration)
+    )
     endpoint = expand(receipt.endpoint_ns, tick.roll_endpoint_ns, np.int64)
     if self.dll.mz2603_commit_execution(
-      self.handle, receipt.sequence, double_ptr(q), double_ptr(v), double_ptr(a),
+      self.handle,
+      receipt.sequence,
+      double_ptr(q),
+      double_ptr(v),
+      double_ptr(a),
       time_ptr(endpoint),
     ):
       self._fail()

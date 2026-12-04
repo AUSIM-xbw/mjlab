@@ -1,6 +1,10 @@
 """Clock, native transaction, and physical command-path regressions."""
 
+import json
+import runpy
+from dataclasses import asdict, replace
 from pathlib import Path
+from typing import Any
 
 import mujoco
 import numpy as np
@@ -13,6 +17,7 @@ from mjlab.asset_zoo.robots.mz2603 import PUBLIC_JOINT_NAMES
 from mjlab.asset_zoo.robots.mz2603.mz2603_constants import get_spec
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
+from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
 from mjlab.tasks.mz2603_distillation.commands import (
   AXES,
   CONTROL_NS,
@@ -24,14 +29,21 @@ from mjlab.tasks.mz2603_distillation.commands import (
 )
 from mjlab.tasks.mz2603_distillation.dataset import read_episode
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
-from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt, NativeController, Status
+from mjlab.tasks.mz2603_distillation.native import (
+  ExecutionReceipt,
+  NativeController,
+  Status,
+)
 from mjlab.tasks.mz2603_distillation.pipeline import ControllerPipeline
 
 REPO = Path(__file__).resolve().parents[1]
 NATIVE = REPO / "artifacts/mz2603_distillation/native"
 LIBRARY = NATIVE / "libmz2603_distillation_native.so"
 EXECUTOR = NATIVE / "libmz2603_acceleration_executor.so"
-IK = REPO / "controller-ik-source/mq02_kinematics/config/MZ2603_V1.1/analytic_ik_service_node.yaml"
+IK = (
+  REPO
+  / "controller-ik-source/mq02_kinematics/config/MZ2603_V1.1/analytic_ik_service_node.yaml"
+)
 MPC = REPO / "controller-ik-source/controller/config/MZ2603_V1.1/controller.yaml"
 URDF = REPO / (
   "src/mjlab/asset_zoo/robots/mz2603/xmls/"
@@ -41,6 +53,7 @@ requires_native = pytest.mark.skipif(
   not LIBRARY.is_file() or not EXECUTOR.is_file(),
   reason="Build both ABI 2 native libraries before parity tests",
 )
+QUALITY = runpy.run_path(str(REPO / "scripts/mz2603_data_quality.py"))
 
 
 def test_target_buffer_never_exposes_unreceived_poses():
@@ -51,14 +64,13 @@ def test_target_buffer_never_exposes_unreceived_poses():
   buffer = TargetPoseBuffer(stamps, available, poses)
   seen = []
   for now in range(0, 101_000_000, CONTROL_NS):
-    event = buffer.advance(now)
-    if event is not None:
+    for event in buffer.advance(now):
       seen.append((now, event.stamp_ns))
     assert np.all(available[buffer.preview_slice] <= now)
     assert buffer.reference_start_ns == now - PLAYBACK_NS
   assert seen[:3] == [(0, 0), (30_000_000, 20_000_000), (40_000_000, 40_000_000)]
   buffer.reset()
-  assert buffer.advance(0).stamp_ns == 0
+  assert buffer.advance(0)[0].stamp_ns == 0
 
 
 def test_npz_preserves_both_clocks_and_locked_roll(tmp_path):
@@ -70,9 +82,16 @@ def test_npz_preserves_both_clocks_and_locked_roll(tmp_path):
   q, v = np.zeros(19), np.zeros(19)
   q[2], v[2] = 0.1, 0.2
   np.savez(
-    path, target_stamp_ns=source, target_available_ns=arrival, poses=poses,
-    frame_names=["left_hand", "right_hand"], frame_id="base_link",
-    joint_names=PUBLIC_JOINT_NAMES, q0=q, v0=v, initial_stamp_ns=source[0],
+    path,
+    target_stamp_ns=source,
+    target_available_ns=arrival,
+    poses=poses,
+    frame_names=["left_hand", "right_hand"],
+    frame_id="base_link",
+    joint_names=PUBLIC_JOINT_NAMES,
+    q0=q,
+    v0=v,
+    initial_stamp_ns=source[0],
   )
   episode = read_episode(path)
   assert episode.origin_ns == arrival[0]
@@ -80,11 +99,11 @@ def test_npz_preserves_both_clocks_and_locked_roll(tmp_path):
   assert episode.available_ns[0] == 0
   assert episode.q0[2] == episode.v0[2] == 0
   assert episode.measured_initial_roll == 0.1
-  assert np.isnan(episode.poses[:,2]).all()
+  assert np.isnan(episode.poses[:, 2]).all()
 
 
 @pytest.fixture
-def inputs(tmp_path):
+def inputs():
   model = get_spec(hold_roll=True).compile()
   data = mujoco.MjData(model)
   mujoco.mj_resetDataKeyframe(model, data, model.key("home").id)
@@ -109,14 +128,8 @@ def inputs(tmp_path):
       mujoco.mju_mat2Quat(quat, rotation.ravel())
       poses[frame, hand, :3] = inv @ (data.xpos[body] - data.xpos[base])
       poses[frame, hand, 3:] = quat[[1, 2, 3, 0]]
-  # Numeric parity tests should not fail because independent QPs were preempted
-  # by the host scheduler. Real-config timing is checked in recorded replays.
-  params = yaml.safe_load(MPC.read_text())
-  params["/**"]["ros__parameters"]["trajectory_mpc"]["common"]["acceleration_mpc"]["time_limit_sec"] = 1.0
-  cfg = tmp_path / "controller.yaml"
-  cfg.write_text(yaml.safe_dump(params, sort_keys=False))
   clock = np.arange(len(poses)) * TARGET_NS
-  return cfg, q, v, clock, poses
+  return MPC, q, v, clock, poses
 
 
 @requires_native
@@ -135,22 +148,45 @@ def test_streaming_teacher_executor_matches_original_path(inputs):
     tracking = 0
     for now in range(0, int(clock[-1]) + PLAYBACK_NS + CONTROL_NS, CONTROL_NS):
       expected = original.teacher_tick(now, q, v, original_buffer.advance(now))
-      receipt, trace = pipeline.step(now, q, v)
+      receipt, trace, ik = pipeline.step(now, q, v)
       assert expected.command_valid
       np.testing.assert_array_equal(trace["status"], expected.status)
-      np.testing.assert_array_equal(trace["reference_stamp_ns"], expected.reference_stamp_ns)
-      np.testing.assert_allclose(trace["reference_position"], expected.reference_position,
-                                 atol=1e-9, rtol=0, equal_nan=True)
-      np.testing.assert_allclose(trace["reference_velocity"], expected.reference_velocity,
-                                 atol=1e-8, rtol=0, equal_nan=True)
-      np.testing.assert_allclose(trace["acceleration"], expected.acceleration, atol=1e-6, rtol=1e-6)
+      np.testing.assert_array_equal(
+        trace["reference_stamp_ns"], expected.reference_stamp_ns
+      )
+      np.testing.assert_allclose(
+        trace["reference_position"],
+        expected.reference_position,
+        atol=1e-9,
+        rtol=0,
+        equal_nan=True,
+      )
+      np.testing.assert_allclose(
+        trace["reference_velocity"],
+        expected.reference_velocity,
+        atol=1e-8,
+        rtol=0,
+        equal_nan=True,
+      )
+      np.testing.assert_allclose(
+        trace["acceleration"], expected.acceleration, atol=1e-6, rtol=1e-6
+      )
       np.testing.assert_allclose(receipt.position, expected.position, atol=1e-8, rtol=0)
       np.testing.assert_allclose(receipt.velocity, expected.velocity, atol=1e-7, rtol=0)
       np.testing.assert_allclose(receipt.effort, expected.effort, atol=1e-5, rtol=1e-6)
       assert np.all(trace["reference_time_ns"] == now - PLAYBACK_NS)
-      if trace["ik_result"] in (1, 2):
-        assert trace["ik_stamp_ns"] == clock[trace["target_event_id"]]
-        np.testing.assert_allclose(trace["ik_position"], expected.ik_position, equal_nan=True)
+      for event, original_event in zip(ik, expected.ik_events, strict=True):
+        assert event.stamp_ns == original_event.stamp_ns == clock[event.event_id]
+        assert event.result == original_event.result
+        assert event.admitted == original_event.admitted
+        for name in ("position", "elbow_angle", "residual"):
+          np.testing.assert_allclose(
+            getattr(event, name),
+            getattr(original_event, name),
+            atol=1e-10,
+            rtol=0,
+            equal_nan=True,
+          )
       tracking += np.count_nonzero(trace["label_valid"])
     assert tracking > 0
 
@@ -163,60 +199,277 @@ def test_external_action_receipt_replaces_hypothetical_teacher_state(inputs):
     NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
   ):
     buffer = TargetPoseBuffer(clock, clock, poses)
-    axis = JOINT_NAMES.index("Larm7_Joint")
-    perturbed = None
+    axes = [JOINT_NAMES.index("Larm7_Joint"), JOINT_NAMES.index("Rarm7_Joint")]
+    last = None
+    perturbed = synchronized = saturated = speed_limited = 0
     for now in range(0, int(clock[-1]), CONTROL_NS):
       tick = teacher.teacher_tick(now, q, v, buffer.advance(now))
-      if perturbed is not None:
-        receipt = perturbed
-        np.testing.assert_allclose(tick.position_start, receipt.position, atol=1e-10, rtol=0)
-        np.testing.assert_allclose(tick.velocity_start, receipt.velocity, atol=1e-10, rtol=0)
-        np.testing.assert_allclose(tick.previous_acceleration, receipt.acceleration, atol=1e-10, rtol=0)
-        teacher.commit(executor.execute(tick, tick.acceleration))
-        break
+      tracking = tick.status == Status.TRACKING
+      if last is not None and tracking.any():
+        for actual, expected in (
+          (tick.position_start, last.position),
+          (tick.velocity_start, last.velocity),
+          (tick.previous_acceleration, last.acceleration),
+          (tick.start_ns, last.endpoint_ns),
+        ):
+          np.testing.assert_allclose(
+            actual[tracking], expected[tracking], atol=1e-10, rtol=0
+          )
+        synchronized += 1
       chosen = tick.acceleration.copy()
-      if tick.status[axis] == Status.TRACKING and abs(chosen[axis]) < 50:
-        chosen[axis] = 1000
-        perturbed = executor.execute(tick, chosen)
-        assert perturbed.acceleration[axis] <= 60
-        assert not np.isclose(perturbed.acceleration[axis], tick.acceleration[axis])
+      chosen[axes] = [120, -120]
+      receipt = executor.execute(tick, chosen)
+      if tracking[axes].all():
+        perturbed += int(
+          np.any(abs(receipt.acceleration[axes] - tick.acceleration[axes]) > 1e-8)
+        )
+        saturated += int(np.allclose(np.abs(receipt.acceleration[axes]), [60, 80]))
+        speed_limited += int(np.allclose(np.abs(receipt.velocity[axes]), [6, 8]))
+      if now == 0:
         with pytest.raises(RuntimeError, match="Commit"):
-          teacher.teacher_tick(now + CONTROL_NS, q, v)
-        teacher.commit(perturbed)
-        with pytest.raises(ValueError, match="pending"):
-          teacher.commit(perturbed)
-      else:
-        teacher.commit(executor.execute(tick, chosen))
-    else:
-      pytest.fail("Fixture never reached the perturbed tracking interval")
+          teacher.teacher_tick(CONTROL_NS, q, v)
+        with pytest.raises(RuntimeError, match="Invalid execution receipt"):
+          teacher.commit(replace(receipt, endpoint_ns=receipt.endpoint_ns + 1))
+      teacher.commit(receipt)
+      last = receipt
+    assert min(perturbed, synchronized, saturated, speed_limited) >= 10
+    assert last is not None
+    with pytest.raises(ValueError, match="pending"):
+      teacher.commit(last)
+    teacher.reset()
+    reset = teacher.teacher_tick(0, q, v)
+    assert reset.sequence > last.sequence
+    with pytest.raises(ValueError, match="pending"):
+      teacher.commit(last)
+    teacher.commit(executor.execute(reset, reset.acceleration))
+
+
+@requires_native
+def test_executor_can_integrate_without_teacher(inputs):
+  cfg, q, v, _, _ = inputs
+  with NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor:
+    initial_v = v[AXES].copy()
+    initial_v[2] = 5.95
+    selected = np.full(16, 100.0)
+    first = executor.integrate(selected, q[AXES], initial_v, -PLAYBACK_NS, sequence=1)
+    second = executor.integrate(
+      selected, first.position, first.velocity, first.endpoint_ns, sequence=2
+    )
+    assert first.acceleration[2] == pytest.approx(10.0)
+    assert second.acceleration[2] == pytest.approx(0.0)
+    assert np.isfinite([first.effort, second.effort]).all()
+    np.testing.assert_array_equal(second.endpoint_ns, 2 * CONTROL_NS - PLAYBACK_NS)
+    assert second.velocity[2] == pytest.approx(6.0)
+    with pytest.raises(ValueError, match="finite acceleration"):
+      executor.integrate(np.full(16, np.nan), q[AXES], v[AXES], 0, sequence=1)
+
+
+@requires_native
+def test_streaming_respects_jitter_gaps_late_events_and_reset(inputs):
+  cfg, q, v, stamps, poses = inputs
+  ids = np.array([0, 1, 2, 3, 2, 2, 4, 5, 12, 13, 14, 15])
+  availability = stamps[ids] + 2_000_000
+  availability[2:6] = [61_000_000, 62_000_000, 63_000_000, 64_000_000]
+  buffer = TargetPoseBuffer(stamps[ids], availability, poses[ids])
+  with (
+    NativeController(LIBRARY, IK, cfg, URDF) as teacher,
+    NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
+  ):
+    pipe = ControllerPipeline(teacher, executor, buffer)
+    history = []
+    for _ in range(2):
+      pipe.reset()
+      seen = []
+      status = []
+      for now in range(0, int(stamps[-1]) + 260_000_000, CONTROL_NS):
+        receipt, trace, results = pipe.step(now, q, v)
+        seen.extend(results)
+        status.extend(trace["status"])
+        last = trace["preview_end"]
+        assert np.all(availability[:last] <= now)
+        assert np.all(availability[last:] > now)
+        assert np.all(trace["reference_time_ns"] == now - PLAYBACK_NS)
+        assert np.isfinite(receipt.position).all()
+      assert [result.event_id for result in seen] == list(range(len(ids)))
+      assert [result.stamp_ns for result in seen] == stamps[ids].tolist()
+      assert all(
+        result.reason == "duplicate_or_old_source_stamp" for result in seen[4:6]
+      )
+      assert {Status.TRACKING, Status.HOLD, Status.BRAKING} <= set(status)
+      history.append(np.stack([event.elbow_angle for event in seen]))
+    np.testing.assert_allclose(*history, atol=1e-10, rtol=0)
 
 
 def test_mjlab_uses_only_queued_native_receipt(inputs):
   _, q, v, _, _ = inputs
+  initial = np.stack((q, q.copy()))
+  initial[:, 1] = [0.05, 0.10]
+  initial[1, 0] += 0.07
   env = ManagerBasedRlEnv(
-    make_mz2603_distillation_env_cfg(q[None], v[None]), device=get_test_device()
+    make_mz2603_distillation_env_cfg(initial, np.stack((v, v))),
+    device=get_test_device(),
   )
   try:
     obs, _ = env.reset()
+    feedback = obs["feedback"]
+    assert isinstance(feedback, torch.Tensor)
     assert env.physics_dt == pytest.approx(0.001)
     assert env.step_dt == pytest.approx(0.005)
-    assert obs["feedback"].shape == (1, 59)
+    assert feedback.shape == (2, 59)
+    torch.testing.assert_close(
+      feedback[:, :19], torch.as_tensor(initial).to(feedback), atol=1e-5, rtol=0
+    )
     action = env.action_manager.get_term("joint_acceleration")
+    assert isinstance(action, JointAcceleration)
     assert action.action_dim == 16
     robot = env.scene["robot"]
     ids, _ = robot.find_joints(JOINT_NAMES, preserve_order=True)
     roll, _ = robot.find_joints(("Waist3_Joint",), preserve_order=True)
-    receipt = ExecutionReceipt(1, q[AXES].copy(), np.zeros(16), np.ones(16),
-                               np.zeros(16), np.full(16, CONTROL_NS))
-    action.queue_receipts([receipt])
-    env.step(torch.zeros((1,16),device=env.device))
+    receipts = [
+      ExecutionReceipt(
+        1,
+        joints[AXES],
+        np.zeros(16),
+        np.full(16, i + 1.0),
+        np.zeros(16),
+        np.full(16, CONTROL_NS),
+      )
+      for i, joints in enumerate(initial)
+    ]
+    action.queue_receipts(receipts)
+    start_time = env.sim.data.time.clone()
+    env.step(torch.zeros((2, 16), device=env.device))
+    torch.testing.assert_close(
+      env.sim.data.time - start_time,
+      torch.full_like(start_time, 0.005),
+      atol=1e-8,
+      rtol=0,
+    )
     for actual, expected in (
-      (robot.data.joint_pos_target, receipt.position),
-      (robot.data.joint_vel_target, receipt.velocity),
-      (robot.data.joint_effort_target, receipt.effort),
+      (robot.data.joint_pos_target, [r.position for r in receipts]),
+      (robot.data.joint_vel_target, [r.velocity for r in receipts]),
+      (robot.data.joint_effort_target, [r.effort for r in receipts]),
     ):
-      torch.testing.assert_close(actual[:,ids], torch.as_tensor(expected).to(actual)[None])
-      assert torch.count_nonzero(actual[:,roll]).item() == 0
-    assert torch.abs(robot.data.joint_pos[:,roll]).max() < 1e-5
+      torch.testing.assert_close(
+        actual[:, ids], torch.as_tensor(np.stack(expected)).to(actual)
+      )
+      assert torch.count_nonzero(actual[:, roll]).item() == 0
+    assert torch.abs(robot.data.joint_pos[:, roll]).max() < 1e-5
+    other_before = robot.data.joint_pos[1].clone()
+    obs, _ = env.reset(env_ids=torch.tensor([0], device=env.device))
+    feedback = obs["feedback"]
+    assert isinstance(feedback, torch.Tensor)
+    torch.testing.assert_close(robot.data.joint_pos[1], other_before)
+    torch.testing.assert_close(
+      feedback[0, :19], torch.as_tensor(initial[0]).to(feedback), atol=1e-5, rtol=0
+    )
+    with pytest.raises(RuntimeError, match="receipt"):
+      env.step(torch.zeros((2, 16), device=env.device))
   finally:
     env.close()
+
+
+@pytest.fixture
+def quality_episode(inputs, tmp_path):
+  cfg, q, v, stamps, poses = inputs
+  poses = np.broadcast_to(poses[:1], poses.shape).copy()
+  feedback = np.r_[q, v, poses[0, :2].ravel(), [0, 0, 0, 0, 0, 0, 1]]
+  ik_rows, rows = [], []
+  output = tmp_path / "quality_episode"
+  output.mkdir()
+  with (
+    NativeController(LIBRARY, IK, cfg, URDF) as teacher,
+    NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
+  ):
+    pipeline = ControllerPipeline(
+      teacher, executor, TargetPoseBuffer(stamps, stamps, poses)
+    )
+    for now in range(0, int(stamps[-1]) + PLAYBACK_NS + CONTROL_NS, CONTROL_NS):
+      _, row, events = pipeline.step(now, q, v)
+      row.update(
+        body_state=feedback, body_state_next=feedback, contact_penetration_mm=0.0
+      )
+      rows.append(row)
+      ik_rows.extend({"decision_ns": now, **asdict(event)} for event in events)
+  np.savez(output / "targets.npz", stamp_ns=stamps, available_ns=stamps, poses=poses)
+  event_arrays: dict[str, Any] = {
+    key: np.stack([row[key] for row in ik_rows]) for key in ik_rows[0]
+  }
+  np.savez(output / "ik_events.npz", **event_arrays)
+  shards = (rows[:19], rows[19:])
+  for shard, records in enumerate(shards):
+    trace_arrays: dict[str, Any] = {
+      key: np.stack([row[key] for row in records]) for key in records[0]
+    }
+    np.savez(output / f"trace_{shard:06}.npz", **trace_arrays)
+  (output / "meta.json").write_text(
+    json.dumps(
+      {
+        "result": "complete",
+        "schema_version": 2,
+        "joint_names": JOINT_NAMES,
+        "body_joint_names": PUBLIC_JOINT_NAMES,
+        "target_pose_groups": ["left_hand", "right_hand", "waist"],
+        "reference_frame": "base_link",
+        "roll_locked": True,
+        "control_ns": CONTROL_NS,
+        "target_ns": TARGET_NS,
+        "playback_ns": PLAYBACK_NS,
+        "horizon_ns": 60_000_000,
+        "ik_offset_ns": 0,
+        "provenance": {"controller_config": "cfg", "scene": "scene"},
+        "ticks": len(rows),
+        "expected_ticks": len(rows),
+        "ik_events": len(ik_rows),
+        "shards": len(shards),
+      }
+    )
+  )
+  limits = QUALITY["read_joint_limits"](cfg, QUALITY["SCENE"], JOINT_NAMES)
+  settings = QUALITY["QualityConfig"].load(QUALITY["DEFAULT_CONFIG"])
+  return output, limits, settings
+
+
+@requires_native
+@pytest.mark.parametrize(
+  ("mutation", "expected", "code"),
+  [
+    ("none", "valid", None),
+    ("clock", "invalid", "clock_or_preview_mismatch"),
+    ("integration", "invalid", "integration_mismatch"),
+    ("future", "invalid", "reference_future_information"),
+    ("nan", "invalid", "nonfinite"),
+    ("tracking", "valid_difficult", "tracking_p95"),
+  ],
+)
+def test_quality_distinguishes_corruption_and_difficult_tracking(
+  quality_episode, mutation, expected, code
+):
+  output, limits, settings = quality_episode
+  if mutation == "future":
+    path = output / "ik_events.npz"
+    with np.load(path) as data:
+      ik = dict(data)
+    # No available IK knot can support the reference grid in the trace.
+    ik["admitted"][:] = False
+    np.savez(path, **ik)
+  elif mutation != "none":
+    for path in output.glob("trace_*.npz"):
+      with np.load(path) as data:
+        raw = dict(data)
+      if mutation == "clock":
+        raw["decision_ns"][2] += 1
+      elif mutation == "integration":
+        index = np.argwhere(raw["status"] == Status.TRACKING)[0]
+        raw["body_cmd"][*index, 0] += 0.01
+      elif mutation == "nan":
+        raw["body_state"][0, 0] = np.nan
+      else:
+        for key in ("body_state", "body_state_next"):
+          raw[key][:, 2 * len(PUBLIC_JOINT_NAMES)] += 0.2
+      np.savez(path, **raw)
+  report = QUALITY["evaluate_episode"](output, limits, settings, "cfg", "scene")
+  assert report["result"] == expected, report
+  if code is not None:
+    issues = report["hard_issues"] + report["difficult_issues"]
+    assert code in {issue["code"] for issue in issues}

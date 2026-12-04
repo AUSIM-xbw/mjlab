@@ -145,6 +145,7 @@ target_link_libraries(forcectrl_processor
   PUBLIC
     Eigen3::Eigen
     ${sensor_msgs_TARGETS}
+    ${trajectory_msgs_TARGETS}
   PRIVATE
     pinocchio::pinocchio
     Threads::Threads

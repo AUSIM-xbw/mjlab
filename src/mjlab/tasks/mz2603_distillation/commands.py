@@ -27,44 +27,39 @@ class PoseEvent:
 
 
 class TargetPoseBuffer:
-  """Release only arrived messages; retain source stamps and episode history.
-
-  On a 5 ms grid the newest arrival is the event submitted to IK. Ordinary
-  50 Hz input produces one IK solve per frame. Bursts coalesced into a control
-  tick remain in the raw event stream and are recorded by the caller.
-  """
+  """Release every arrival since the previous decision in recorded order."""
 
   def __init__(self, stamp_ns, available_ns, poses):
     self.stamp_ns = np.asarray(stamp_ns, dtype=np.int64)
     self.available_ns = np.asarray(available_ns, dtype=np.int64)
     self.poses = np.asarray(poses, dtype=np.float64)
-    n = len(self.stamp_ns)
+    n = self.stamp_ns.size
     if (
       n == 0
       or self.stamp_ns.shape != (n,)
       or self.available_ns.shape != (n,)
       or self.poses.shape != (n, 3, 7)
-      or np.any(np.diff(self.stamp_ns) <= 0)
       or np.any(np.diff(self.available_ns) < 0)
       or np.any(self.available_ns < self.stamp_ns)
     ):
-      raise ValueError("Expected ordered source and availability clocks and [N,3,7] poses")
+      raise ValueError("Expected causal arrival order and [N,3,7] poses")
+    self.ordered_stamps = bool(np.all(np.diff(self.stamp_ns) > 0))
     self.reset()
 
   def reset(self):
     self.count = 0
     self.decision_ns = -CONTROL_NS
 
-  def advance(self, decision_ns: int) -> PoseEvent | None:
+  def advance(self, decision_ns: int) -> tuple[PoseEvent, ...]:
     if decision_ns != self.decision_ns + CONTROL_NS:
       raise ValueError("Replay must advance exactly one 5 ms control tick")
     self.decision_ns = decision_ns
-    count = int(np.searchsorted(self.available_ns, decision_ns, side="right"))
-    if count == self.count:
-      return None
-    self.count = count
-    i = count - 1
-    return PoseEvent(i, int(self.stamp_ns[i]), int(self.available_ns[i]), self.poses[i])
+    first = self.count
+    self.count = int(np.searchsorted(self.available_ns, decision_ns, side="right"))
+    return tuple(
+      PoseEvent(i, int(self.stamp_ns[i]), int(self.available_ns[i]), self.poses[i])
+      for i in range(first, self.count)
+    )
 
   @property
   def reference_start_ns(self) -> int:
@@ -72,9 +67,17 @@ class TargetPoseBuffer:
 
   @property
   def preview_slice(self) -> slice:
-    # Keep two predecessor knots for a future reference encoder. The complete
-    # episode event history is also recorded, so no older memory is discarded.
-    begin = max(0, int(np.searchsorted(
-      self.stamp_ns[:self.count], self.reference_start_ns, side="right"
-    )) - 2)
+    # A late or duplicate source stamp can invalidate an ordered suffix.
+    # Expose the arrived prefix in that case while the controller owns admission.
+    if not self.ordered_stamps:
+      return slice(0, self.count)
+    begin = max(
+      0,
+      int(
+        np.searchsorted(
+          self.stamp_ns[: self.count], self.reference_start_ns, side="right"
+        )
+      )
+      - 2,
+    )
     return slice(begin, self.count)

@@ -485,6 +485,7 @@ install(CODE
 
 install(DIRECTORY bag
   DESTINATION share/${PROJECT_NAME}
+  OPTIONAL
 )
 
 install(TARGETS

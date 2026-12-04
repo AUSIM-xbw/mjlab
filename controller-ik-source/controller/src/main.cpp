@@ -178,9 +178,13 @@ int main(int argc, char** argv){
   const bool reserve_ik_cpus = is_rk3588 && isMz2603();
   if (is_rk3588 && !bindRk3588BigCores(reserve_ik_cpus ? 5 : 7)) return 1;
   traj_opt::ensure_linked();
+#if defined(__aarch64__) || defined(__arm__)
   const bool logging_initialized = is_rk3588
       ? morphilog::init_for_node_with_cleanup_affinity(MORPHILOG_MODULE, {0, 1, 2, 3})
       : morphilog::init_for_node(MORPHILOG_MODULE);
+#else
+  const bool logging_initialized = morphilog::init_for_node(MORPHILOG_MODULE);
+#endif
   if (!logging_initialized) {
     std::fprintf(stderr, "Failed to init morphilog for %s\n", MORPHILOG_MODULE);
     return 1;

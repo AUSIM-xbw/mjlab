@@ -28,7 +28,7 @@ void mz2603_executor_destroy(Mz2603AccelerationExecutor* executor);
 // Tracking axes integrate the selected acceleration with the original limits.
 // For hold/brake/reuse, period_ns is zero and the controller's committed
 // candidate endpoint is copied instead. All arrays use the compact 16-axis order.
-int mz2603_executor_execute_16(Mz2603AccelerationExecutor* executor,
+int mz2603_executor_step_16(Mz2603AccelerationExecutor* executor,
     const double* q,const double* v,const double* a,const int64_t* start_ns,
     const int64_t* period_ns,const double* hold_q,const double* hold_v,
     const double* hold_a,const int64_t* hold_endpoint_ns,

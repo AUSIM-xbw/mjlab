@@ -26,12 +26,9 @@ constexpr std::size_t kBodyJoints = 19;
 constexpr std::size_t kWaistRollAxis = 2;
 constexpr std::size_t kRollHeldJoints = kMpcJoints - 1;
 constexpr TimeNs kNanosPerSecond = 1'000'000'000;
+// Keep the original solver's clock positive during the initial playback delay.
+constexpr TimeNs kReplayEpochNs = kNanosPerSecond;
 constexpr TimeNs kControlPeriodNs = 5'000'000;
-constexpr TimeNs kMaxControlPeriodNs = 80'000'000;
-
-inline bool validControlPeriod(TimeNs period) {
-  return period > 0 && period <= kMaxControlPeriodNs && period % kControlPeriodNs == 0;
-}
 
 inline const std::vector<std::string>& bodyNames() {
   static const auto names = [] {
@@ -50,12 +47,6 @@ constexpr std::size_t rollHeldAxis(std::size_t axis) {
 inline const char* rollHeldJointName(std::int32_t index) {
   if (index < 0 || static_cast<std::size_t>(index) >= kRollHeldJoints) return nullptr;
   return bodyNames()[rollHeldAxis(index)].c_str();
-}
-
-inline void expandRollHeld(const double* compact, double* model) {
-  model[kWaistRollAxis] = 0.0;
-  for (std::size_t i = 0; i < kRollHeldJoints; ++i)
-    model[rollHeldAxis(i)] = compact[i];
 }
 
 template <typename T>
@@ -184,11 +175,9 @@ struct JointMpc {
   fc::AccelerationMpc solver;
 };
 
-inline std::vector<JointMpc> jointMpcAxes(const fc::TrajectoryConfig& config,
-                                        bool hold_roll = false) {
+inline std::vector<JointMpc> executionAxes(const fc::TrajectoryConfig& config) {
   std::vector<JointMpc> axes;
-  const auto count = hold_roll ? kRollHeldJoints : kMpcJoints;
-  axes.reserve(count);
+  axes.reserve(kRollHeldJoints);
   std::array<bool, kMpcJoints> present{};
   for (const auto& group : config.active_groups) {
     for (std::size_t i = 0; i < group.joint_configs.size(); ++i) {
@@ -197,14 +186,14 @@ inline std::vector<JointMpc> jointMpcAxes(const fc::TrajectoryConfig& config,
         throw std::invalid_argument(
             "Unexpected or duplicate MPC joint " + group.joints[i]);
       present[axis] = true;
-      if (hold_roll && axis == kWaistRollAxis) continue;
+      if (axis == kWaistRollAxis) continue;
       const auto& joint = group.joint_configs[i];
       axes.push_back(
           {axis, joint.position_bounds,
            fc::AccelerationMpc(joint.solverConfig(config.acceleration_mpc))});
     }
   }
-  if (axes.size() != count)
+  if (axes.size() != kRollHeldJoints)
     throw std::invalid_argument("Missing MZ2603 waist or arm MPC joints");
   return axes;
 }
