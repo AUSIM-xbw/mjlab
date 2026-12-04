@@ -14,10 +14,11 @@ from mz2603_collect import (
   CONTROLLER_CONFIG,
   EXECUTOR_LIBRARY,
   IK_CONFIG,
+  SCENE,
   TEACHER_LIBRARY,
   digest,
 )
-from mz2603_data_quality import angle_deg, position_mm
+from mz2603_data_quality import angle_deg, position_mm, read_joint_limits
 from rosbags.rosbag2 import Reader
 from rosbags.typesys import Stores, get_typestore
 from scipy.spatial.transform import Rotation, Slerp
@@ -92,7 +93,7 @@ def compare(actual, expected, channels=JOINT_NAMES, axis=1):
   }
 
 
-def replay_native(source):
+def replay_native(source, out):
   episode = read_episode(source)
   arrivals, stamps, positions, velocities = read_feedback(source, episode.origin_ns)
   clock = np.arange(episode.steps) * CONTROL_NS
@@ -108,9 +109,11 @@ def replay_native(source):
   last = None
   perturbed = 0
   with (
-    NativeController(*args, reference_only=True) as original,
-    NativeController(*args) as teacher,
-    NativeController(*args) as disturbed,
+    NativeController(
+      *args, origin_ns=episode.origin_ns, reference_only=True
+    ) as original,
+    NativeController(*args, origin_ns=episode.origin_ns) as teacher,
+    NativeController(*args, origin_ns=episode.origin_ns) as disturbed,
     NativeAccelerationExecutor(EXECUTOR_LIBRARY, CONTROLLER_CONFIG, URDF) as executor,
   ):
     reference_events = episode.buffer()
@@ -196,6 +199,28 @@ def replay_native(source):
     key: compare(values, 0 * np.array(values)) for key, values in sync.items()
   }
   metrics["external_action_ticks"] = perturbed
+  figure, axes = plt.subplots(
+    3, 1, figsize=(8, 6), sharex=True, constrained_layout=True
+  )
+  t = clock / 1e9
+  a_error = np.abs(np.subtract(split["acceleration"], baseline["acceleration"]))
+  axes[0].plot(t, a_error.max(axis=1))
+  axes[0].set_ylabel("Acceleration error\n(rad/s²)")
+  for ax, key, unit in zip(
+    axes[1:], ("position", "velocity"), ("rad", "rad/s"), strict=True
+  ):
+    error = np.abs(np.subtract(split[key], baseline[key]))
+    ax.plot(t, error.max(axis=1), label="Split vs original")
+    ax.plot(
+      t[1:], np.max(np.abs(sync[key]), axis=1), "--", label="Next start vs receipt"
+    )
+    ax.set_ylabel(f"{key.capitalize()} error\n({unit})")
+    ax.legend(loc="upper right")
+  axes[-1].set_xlabel("Elapsed time (s)")
+  for ax in axes:
+    ax.axvspan(0.20, 0.35, color="#d97706", alpha=0.15)
+  figure.savefig(out / "native_difference.png", dpi=125)
+  plt.close(figure)
   return metrics
 
 
@@ -257,6 +282,7 @@ def closed_loop(path, plot_dir, label):
     "body_cmd",
     "teacher_body_cmd",
     "status",
+    "applied_acceleration",
     "reference_time_ns",
     "reference_stamp_ns",
     "reference_count",
@@ -281,6 +307,7 @@ def closed_loop(path, plot_dir, label):
   body_axes = len(PUBLIC_JOINT_NAMES)
   q_err = command[..., 0] - state[:, AXES]
   v_err = command[..., 1] - state[:, body_axes + AXES]
+  _, _, v_max, a_max, _ = read_joint_limits(CONTROLLER_CONFIG, SCENE, JOINT_NAMES)
   result |= {
     "duration_s": float(len(clock) * CONTROL_NS / 1e9),
     "physics_substeps": len(clock) * 5,
@@ -300,6 +327,17 @@ def closed_loop(path, plot_dir, label):
       np.isfinite(poses[:, 2, 3:]).all(axis=-1).sum()
     ),
     "reset_projection": metadata.get("reset_projection"),
+    "source_commit": metadata["provenance"]["git_commit"],
+    "waist_span_rad": {
+      "command_yaw_pitch": np.ptp(command[:, :2, 0], axis=0).tolist(),
+      "feedback_yaw_pitch": np.ptp(state[:, :2], axis=0).tolist(),
+    },
+    "limit_axis_frames": {
+      "velocity": int(np.count_nonzero(np.abs(command[..., 1]) >= v_max - 1e-9)),
+      "acceleration": int(
+        np.count_nonzero(np.abs(trace["applied_acceleration"]) >= a_max - 1e-9)
+      ),
+    },
     "teacher_executor_cmd": {
       key: compare(trace["teacher_body_cmd"][..., i], command[..., i])
       for i, key in enumerate(("position", "velocity", "effort"))
@@ -343,6 +381,34 @@ def closed_loop(path, plot_dir, label):
   axes[2].legend()
   figure.savefig(plot_dir / f"{label}_errors.png", dpi=125)
   plt.close(figure)
+  if label == "episode_01":
+    full = np.flatnonzero((count[:, 2] == 13) & (clock >= PLAYBACK_NS))
+    if len(full):
+      i = full[0]
+      center = clock[i]
+      ms = 1e6
+
+      def window(times):
+        return (
+          times[(times >= center - 90_000_000) & (times <= center + 20_000_000)] / ms
+        )
+
+      figure, ax = plt.subplots(figsize=(8, 2.5), constrained_layout=True)
+      for y, times in enumerate((clock, arrivals, stamps)):
+        x = window(times)
+        ax.scatter(x, np.full(len(x), y), s=14)
+      ax.scatter(refs[i, 2] / ms, np.full(13, 3), s=18, color="#6b21a8")
+      ax.axvline(
+        center / ms, linestyle="--", color="#334155", label="Selected decision"
+      )
+      ax.set(
+        yticks=range(4),
+        yticklabels=("200 Hz decision", "Target arrival", "Source stamp", "MPC grid"),
+        xlabel="Episode elapsed time (ms)",
+      )
+      ax.legend(loc="upper right")
+      figure.savefig(plot_dir / "reference_clock.png", dpi=125)
+      plt.close(figure)
   return result
 
 
@@ -392,7 +458,7 @@ def main():
   ) as executor:
     result["native"]["executor_abi"] = int(executor.dll.mz2603_executor_abi_version())
   if args.recorded_feedback:
-    result["native_differential"] = replay_native(args.recorded_feedback)
+    result["native_differential"] = replay_native(args.recorded_feedback, args.out)
   if args.collection:
     for index, meta in enumerate(sorted(args.collection.glob("*/meta.json")), 1):
       label = f"episode_{index:02}"

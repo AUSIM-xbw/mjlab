@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import time
+from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -30,7 +31,7 @@ from mjlab.tasks.mz2603_distillation.commands import (
   JOINT_NAMES,
 )
 from mjlab.tasks.mz2603_distillation.dataset import read_episode
-from mjlab.tasks.mz2603_distillation.native import NativeController
+from mjlab.tasks.mz2603_distillation.native import NativeController, Status
 
 NS_PER_SEC = 1_000_000_000
 
@@ -115,7 +116,10 @@ def replay_ros(args, source, messages):
       ("command", JointState, "/body_cmd"),
     ):
       node.create_subscription(
-        kind, topic, lambda message, key=name: store(key, message), 30
+        kind,
+        topic,
+        lambda message, key=name: store(key, message),
+        QoSProfile(depth=30, reliability=ReliabilityPolicy.BEST_EFFORT),
       )
     with ExitStack() as stack:
       names = [
@@ -172,7 +176,7 @@ def replay_ros(args, source, messages):
           ]
         )
 
-      def spin_until(until):
+      def spin_until(until, ready=lambda: False):
         while (remaining := until - time.monotonic()) > 0:
           for label, process in names:
             if process.poll() is not None:
@@ -180,6 +184,8 @@ def replay_ros(args, source, messages):
                 f"ROS {label} exited {process.returncode}; see {label}.log"
               )
           rclpy.spin_once(node, timeout_sec=min(remaining, 0.003))
+          if ready():
+            return
 
       def publish_clock(timestamp):
         message = Clock()
@@ -213,11 +219,34 @@ def replay_ros(args, source, messages):
       now_wall = time.monotonic()
       for tick in range(source.steps):
         now_ns = source.origin_ns + tick * CONTROL_NS
-        publish_clock(now_ns)
+        pending = []
         while cursor < len(messages) and messages[cursor][0] <= now_ns:
-          message = messages[cursor][1]
-          (state if isinstance(message, JointState) else pose).publish(message)
+          pending.append(messages[cursor][1])
           cursor += 1
+        if args.lockstep:
+          for message in pending:
+            if isinstance(message, JointState):
+              state.publish(message)
+          if pending:
+            spin_until(time.monotonic() + 0.001)
+          for message in pending:
+            if isinstance(message, PoseArray):
+              key = stamp_ns(message) - source.origin_ns
+              pose.publish(message)
+              spin_until(
+                time.monotonic() + 0.015, lambda key=key: key in outputs["ik_result"]
+              )
+          publish_clock(now_ns)
+          if expected_mpc:
+            key = now_ns - source.origin_ns
+            spin_until(
+              time.monotonic() + 0.011,
+              lambda key=key: key in outputs["mpc"] and key in outputs["command"],
+            )
+          continue
+        publish_clock(now_ns)
+        for message in pending:
+          (state if isinstance(message, JointState) else pose).publish(message)
         now_wall = max(now_wall + CONTROL_NS / NS_PER_SEC, time.monotonic())
         spin_until(now_wall)
       spin_until(time.monotonic() + 0.12)
@@ -230,7 +259,8 @@ def replay_ros(args, source, messages):
 def compare_ros(source, messages, outputs, duplicates):
   matched = {"ik": [], "mpc": [], "command": []}
   baseline = {"ik": [], "mpc": [], "command": []}
-  ik_stamp_errors = status_mismatch = 0
+  ik_stamp_errors = status_mismatch = feedback_mismatch = 0
+  ros_status = Counter()
   feedback = [
     (arrival - source.origin_ns, msg)
     for arrival, msg in messages
@@ -238,7 +268,12 @@ def compare_ros(source, messages, outputs, duplicates):
   ]
   arrivals = np.array([item[0] for item in feedback], dtype=np.int64)
   with NativeController(
-    TEACHER_LIBRARY, IK_CONFIG, CONTROLLER_CONFIG, URDF, reference_only=True
+    TEACHER_LIBRARY,
+    IK_CONFIG,
+    CONTROLLER_CONFIG,
+    URDF,
+    origin_ns=source.origin_ns,
+    reference_only=True,
   ) as teacher:
     buffer = source.buffer()
     for index in range(source.steps):
@@ -262,8 +297,15 @@ def compare_ros(source, messages, outputs, duplicates):
       if (mpc := outputs["mpc"].get(now)) is not None:
         matched["mpc"].append(extract(mpc, mpc.joint_names, "acceleration"))
         baseline["mpc"].append(tick.acceleration)
-        status_mismatch += int(
-          np.count_nonzero(extract(mpc, mpc.joint_names, "status") != tick.status)
+        status = extract(mpc, mpc.joint_names, "status")
+        status_mismatch += int(np.count_nonzero(status != tick.status))
+        ros_status.update(Status(int(value)).name for value in status)
+        ros_stamps = {
+          name: stamp.sec * NS_PER_SEC + stamp.nanosec - source.origin_ns
+          for name, stamp in zip(mpc.joint_names, mpc.feedback_stamp, strict=True)
+        }
+        feedback_mismatch += np.count_nonzero(
+          np.array([ros_stamps[name] for name in JOINT_NAMES]) != tick.feedback_stamp_ns
         )
       if (cmd := outputs["command"].get(now)) is not None and set(JOINT_NAMES) <= set(
         cmd.name
@@ -294,6 +336,8 @@ def compare_ros(source, messages, outputs, duplicates):
     "ros_repeated_control_stamps": duplicates,
     "ik_trajectory_stamp_errors": ik_stamp_errors,
     "status_axis_frame_mismatches": status_mismatch,
+    "feedback_stamp_axis_frame_mismatches": int(feedback_mismatch),
+    "ros_status_axis_frames": dict(ros_status),
     "playback_delay_ms": distribution(np.asarray(timings) / 1e6),
     "native_target_events": len(source.stamp_ns),
     "native_control_ticks": source.steps,
@@ -316,6 +360,11 @@ def main():
   parser.add_argument("--ik-node", type=Path, required=True)
   parser.add_argument("--mpc-node", type=Path)
   parser.add_argument("--parallelism", type=int, default=1)
+  parser.add_argument(
+    "--lockstep",
+    action="store_true",
+    help="Wait for ROS outputs at each replay clock decision",
+  )
   parser.add_argument("--out", type=Path, required=True)
   args = parser.parse_args()
   args.out = args.out.resolve()
@@ -333,6 +382,7 @@ def main():
   messages = read_messages(args.bag)
   outputs, duplicates = replay_ros(args, source, messages)
   summary = compare_ros(source, messages, outputs, duplicates)
+  summary["replay_mode"] = "lockstep" if args.lockstep else "paced"
   summary["ros_parallelism"] = args.parallelism
   summary["ik_binary_sha256"] = digest(args.ik_node)
   if args.mpc_node:

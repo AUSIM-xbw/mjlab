@@ -127,7 +127,11 @@ def collect_episode(args, source, directory, provenance):
     with ExitStack() as stack:
       teacher = stack.enter_context(
         NativeController(
-          args.teacher_library, args.ik_config, args.controller_config, args.urdf
+          args.teacher_library,
+          args.ik_config,
+          args.controller_config,
+          args.urdf,
+          origin_ns=episode.origin_ns,
         )
       )
       executor = stack.enter_context(

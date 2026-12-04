@@ -20,7 +20,6 @@ namespace fc = force_control;
 using TimeNs = fc::TimeNs;
 using Source = fc::SharedTrajectory::Source;
 using namespace mz2603_offline;
-constexpr TimeNs kOrigin = kReplayEpochNs;
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr std::size_t kReferenceNodes = 13;  // initial state plus 60 ms / 5 ms
 
@@ -53,11 +52,12 @@ struct TeacherIkResult {
 
 struct NativeRuntime {
   NativeRuntime(YAML::Node ik_yaml, const YAML::Node& params, const char* urdf,
-                const double* urdf_limits)
+                const double* urdf_limits, TimeNs clock_origin)
       : ik_config(std::move(ik_yaml)), general(loadGeneralConfig(ik_config["general_config"], true)),
         trajectory_config(teleopConfig(params, urdf_limits)),
         delay(params["trajectory_mpc"]["teleop"]["playback_delay_sec"].as<double>()),
         workers(params["shared_trajectory"]["parallelism"].as<std::size_t>()),
+        ros_origin(clock_origin),
         force(forceConfig(params, urdf)) {
 #if defined(OSQP_ENABLE_INTERRUPT) || !defined(OSQP_ENABLE_PROFILING)
     // Distro OSQP can use a process-global interrupt handler. In that build
@@ -72,6 +72,9 @@ struct NativeRuntime {
         ik_config["general_config"]["waist3_enabled"].as<bool>() ||
         general.reset_home_waist_qpos[2] != 0.0)
       throw std::invalid_argument("Expected MZ2603 V1.1, zero roll, 5/20/60/80 ms timing");
+    if (ros_origin <= ns(delay) ||
+        ros_origin / kNanosPerSecond > std::numeric_limits<std::int32_t>::max())
+      throw std::invalid_argument("Invalid ROS clock origin for streaming replay");
     for (const auto& group : trajectory_config.active_groups)
       if (group.type==fc::GroupType::kAccelerationLimited &&
           ns(group.playback_delay_sec.value_or(delay))!=80'000'000)
@@ -94,7 +97,7 @@ struct NativeRuntime {
   void reset() {
     trajectory_sequence = 0;
     trajectory = std::make_unique<fc::SharedTrajectory>(trajectory_config, delay, workers);
-    trajectory->setSource(Source::Ik, kOrigin, kOrigin);
+    trajectory->setSource(Source::Ik, kReplayEpochNs, ros_origin);
     for (std::size_t i = kMpcJoints; i < kBodyJoints; ++i)
       trajectory->setTargetPositionBounds(bodyNames()[i], head_bounds[i - kMpcJoints]);
     preprocess = std::make_unique<ik::Preprocess>(ik::loadFifoOptions(ik_config));
@@ -114,9 +117,9 @@ struct NativeRuntime {
   }
 
   void solveTarget(const double* poses, TimeNs target_time, TimeNs available,
-                   TimeNs now, TeacherIkResult& ik_result) {
+                   TimeNs ros_now, TimeNs steady_now, TeacherIkResult& ik_result) {
     ik_result = {};
-    ik_result.stamp = target_time - kOrigin;
+    ik_result.stamp = target_time - ros_origin;
     ik_result.result = 3;  // Failed until a valid output plan is built.
     std::fill_n(ik_result.position, kMpcJoints, kNaN);
     std::fill_n(ik_result.elbow_angle, 2, kNaN);
@@ -132,14 +135,14 @@ struct NativeRuntime {
       event.poses.push_back({{p[0], p[1], p[2]}, {p[3], p[4], p[5], p[6]}});
     }
     preprocess->pushDecoded("analytic", event);
-    const auto prepared = preprocess->takePrepared("analytic", now, now);
+    const auto prepared = preprocess->takePrepared("analytic", ros_now, steady_now);
     const auto pub = std::dynamic_pointer_cast<const ik::AnalyticPublication>(prepared.publication);
     if (prepared.kind != ik::PreparedInput::Kind::Solve || !pub)
       return fail("ik_feedback_or_target_unavailable");
     const auto& target = pub->target;
     if (!target.arm_pose_valid[0] || !target.arm_pose_valid[1])
       return fail("invalid_dual_hand_target");
-    const auto solved = solver.step(prepared.frame, {now, history});
+    const auto solved = solver.step(prepared.frame, {steady_now, history});
     const auto result = std::dynamic_pointer_cast<const ik::ExpressOutput>(solved.output);
     if (solved.status != ik::SolverStatus::Ready || !result)
       return fail(solved.message.empty() ? "ik_solver_failed" : solved.message);
@@ -155,7 +158,7 @@ struct NativeRuntime {
     input.gripper = {target.target_gripper[0], target.target_gripper[1]};
     input.pose_driven = true;
     input.stamp = *target.source_stamp;
-    input.now = steadyTime(now);
+    input.now = steadyTime(steady_now);
     HeadFollowTarget head;
     head.received_at = target.received_at;
     head.resync_required = target.resync_required;
@@ -190,9 +193,9 @@ struct NativeRuntime {
     output->commit(*plan);
     ik::recordPublication(solved, true, history);
     ik_result.result = result->diagnostic.candidate.exact() ? 1 : 2;
-    ik_result.stamp = stampNs(plan->trajectory.header.stamp) - kOrigin;
+    ik_result.stamp = stampNs(plan->trajectory.header.stamp) - ros_origin;
     std::string reason;
-    ik_result.admitted = trajectory->submit(plan->trajectory, Source::Ik, now, reason);
+    ik_result.admitted = trajectory->submit(plan->trajectory, Source::Ik, steady_now, reason);
     if (!reason.empty()) fail(reason);
   }
 
@@ -204,15 +207,20 @@ struct NativeRuntime {
             TimeNs feedback_available, const double* targets, const TimeNs* target_times,
             const TimeNs* arrivals, std::size_t target_count,
             TeacherFrame& frame, TeacherIkResult* ik_results) {
-    if (feedback_stamp <= -kOrigin || feedback_stamp > feedback_available ||
+    if (feedback_stamp <= -ros_origin || feedback_available < -kReplayEpochNs ||
+        feedback_stamp > feedback_available ||
         feedback_available > elapsed)
       throw std::invalid_argument("Feedback is not available on this decision tick");
     for (std::size_t i = 0; i < target_count; ++i) {
-      if (target_times[i] <= -kOrigin || target_times[i] > arrivals[i] ||
+      if (target_times[i] <= -ros_origin || arrivals[i] < -kReplayEpochNs ||
+          target_times[i] > arrivals[i] ||
           arrivals[i] > elapsed || (i && arrivals[i] < arrivals[i - 1]))
         throw std::invalid_argument("Target is not available on this decision tick");
     }
-    const auto now = kOrigin + elapsed;
+    // Express computes waist motion history from the original sec/nanosec
+    // stamp. Rebasing that stamp changes the floating-point finite differences.
+    const auto ros_now = ros_origin + elapsed;
+    const auto steady_now = kReplayEpochNs + elapsed;
     frame = {};
     std::fill_n(frame.acceleration, kMpcJoints, kNaN);
     std::fill_n(frame.position_start, kMpcJoints, kNaN);
@@ -229,25 +237,25 @@ struct NativeRuntime {
     }
 
     fc::transport::JointState measured;
-    measured.header.stamp = stamp(kOrigin + feedback_stamp);
+    measured.header.stamp = stamp(ros_origin + feedback_stamp);
     measured.name = bodyNames();
     measured.position.assign(q, q + kBodyJoints);
     measured.velocity.assign(dq, dq + kBodyJoints);
     // Roll is a physically locked axis, not a learned or noisy input.
     measured.position[kWaistRollAxis] = 0.0;
     measured.velocity[kWaistRollAxis] = 0.0;
-    trajectory->observe(measured, kOrigin + feedback_available);
+    trajectory->observe(measured, kReplayEpochNs + feedback_available);
     ik::AnalyticJointEvent feedback;
     feedback.name = measured.name;
     feedback.position = measured.position;
-    feedback.received_at = steadyTime(kOrigin + feedback_available);
+    feedback.received_at = steadyTime(kReplayEpochNs + feedback_available);
     preprocess->pushDecoded("analytic", feedback);
     for (std::size_t i = 0; i < target_count; ++i) {
-      solveTarget(targets + 21 * i, kOrigin + target_times[i],
-                  kOrigin + arrivals[i], now, ik_results[i]);
+      solveTarget(targets + 21 * i, ros_origin + target_times[i],
+                  kReplayEpochNs + arrivals[i], ros_now, steady_now, ik_results[i]);
     }
 
-    auto result = trajectory->process(now, now);
+    auto result = trajectory->process(ros_now, steady_now);
     trajectory_sequence = result.reference.sequence;
     frame.sequence = ++last_sequence;
     frame.command_valid = applyFeedforward(result.command,
@@ -266,17 +274,17 @@ struct NativeRuntime {
       frame.acceleration[axis] = sample.acceleration;
       frame.position_start[axis] = sample.start.q;
       frame.velocity_start[axis] = sample.start.v;
-      frame.playback[axis] = sample.reference_time_ns - kOrigin;
-      frame.start[axis] = sample.start.time_ns - kOrigin;
+      frame.playback[axis] = sample.reference_time_ns - ros_origin;
+      frame.start[axis] = sample.start.time_ns - ros_origin;
       frame.period[axis] = sample.integration_period_ns;
-      frame.feedback[axis] = stampNs(sample.feedback_stamp) - kOrigin;
+      frame.feedback[axis] = stampNs(sample.feedback_stamp) - ros_origin;
       frame.status[axis] = static_cast<std::int32_t>(sample.status);
       frame.previous_acceleration[axis] = sample.previous_acceleration;
     }
     for (const auto& diagnostic:trajectory->diagnostics()) {
       const auto axis=bodyIndex(diagnostic.name);
       if (axis>=kMpcJoints) continue;
-      frame.endpoint[axis]=diagnostic.state.time_ns-kOrigin;
+      frame.endpoint[axis]=diagnostic.state.time_ns-ros_origin;
       // SharedTrajectory can sample its constant startup curve for diagnostics.
       // A Hold does not submit those knots to the MPC solver.
       if (frame.status[axis] == static_cast<int>(fc::SharedTrajectory::AccelerationStatus::Hold))
@@ -286,7 +294,7 @@ struct NativeRuntime {
         throw std::runtime_error("Unexpected reference grid length");
       frame.reference_count[axis]=static_cast<std::int32_t>(grid.time_ns.size());
       for (std::size_t i=0;i<grid.time_ns.size();++i) {
-        frame.reference_stamp[axis][i]=grid.time_ns[i]-kOrigin;
+        frame.reference_stamp[axis][i]=grid.time_ns[i]-ros_origin;
         frame.reference_position[axis][i]=grid.q[i];
         frame.reference_velocity[axis][i]=grid.v[i];
       }
@@ -299,7 +307,7 @@ struct NativeRuntime {
       throw std::invalid_argument("Stale or duplicate execution receipt");
     std::vector<fc::SharedTrajectory::ExecutedAcceleration> executed;
     for (std::size_t i=0;i<kMpcJoints;++i)
-      executed.push_back({bodyNames()[i],{kOrigin+endpoint[i],q[i],v[i]},a[i]});
+      executed.push_back({bodyNames()[i],{ros_origin+endpoint[i],q[i],v[i]},a[i]});
     trajectory->commitExecutedAcceleration(trajectory_sequence,executed);
     committed_sequence=sequence;
   }
@@ -310,6 +318,7 @@ struct NativeRuntime {
   fc::TrajectoryConfig trajectory_config;
   double delay;
   std::size_t workers;
+  TimeNs ros_origin;
   std::array<fc::PositionBounds, kBodyJoints - kMpcJoints> head_bounds;
   ik::ExpressAnalyticSolver solver;
   std::shared_ptr<const ik::WaistIoDescription> waist;
@@ -341,12 +350,13 @@ const char* mz2603_error() { return last_error.c_str(); }
 int mz2603_stream_abi_version() { return 2; }
 const char* mz2603_joint_name(int index) { return bodyNames().at(index).c_str(); }
 
-NativeRuntime* mz2603_create_stream(const char* ik_file, const char* mpc_file, const char* urdf,
-                                     const double* limits) {
+NativeRuntime* mz2603_create_stream_at(const char* ik_file, const char* mpc_file,
+                                       const char* urdf, const double* limits,
+                                       TimeNs clock_origin) {
   NativeRuntime* runtime = nullptr;
   checked([&] {
     const auto params = YAML::LoadFile(mpc_file)["/**"]["ros__parameters"];
-    runtime = new NativeRuntime(YAML::LoadFile(ik_file), params, urdf, limits);
+    runtime = new NativeRuntime(YAML::LoadFile(ik_file), params, urdf, limits, clock_origin);
   });
   return runtime;
 }

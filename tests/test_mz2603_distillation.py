@@ -135,9 +135,12 @@ def inputs():
 @requires_native
 def test_streaming_teacher_executor_matches_original_path(inputs):
   cfg, q, v, clock, poses = inputs
+  origin = 1_796_223_332_444_056_517
   with (
-    NativeController(LIBRARY, IK, cfg, URDF, reference_only=True) as original,
-    NativeController(LIBRARY, IK, cfg, URDF) as teacher,
+    NativeController(
+      LIBRARY, IK, cfg, URDF, origin_ns=origin, reference_only=True
+    ) as original,
+    NativeController(LIBRARY, IK, cfg, URDF, origin_ns=origin) as teacher,
     NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
   ):
     buffer = TargetPoseBuffer(clock, clock, poses)

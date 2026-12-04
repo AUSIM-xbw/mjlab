@@ -168,19 +168,20 @@ class NativeController:
     controller_config: Path,
     urdf: Path,
     *,
+    origin_ns: int = 1_000_000_000,
     reference_only: bool = False,
   ):
     self.dll = C.CDLL(str(library.resolve()))
     if (
-      not hasattr(self.dll, "mz2603_teacher_step")
+      not hasattr(self.dll, "mz2603_create_stream_at")
       or bind(self.dll, "mz2603_stream_abi_version", (), C.c_int)() != 2
     ):
-      raise RuntimeError("Rebuild the streaming teacher (ABI 2 with event batches)")
+      raise RuntimeError("Rebuild the streaming teacher (ABI 2 with the source clock)")
     ptr = C.c_void_p
     for name, args, result in (
       ("error", (), C.c_char_p),
       ("joint_name", (C.c_int,), C.c_char_p),
-      ("create_stream", (C.c_char_p,) * 3 + (DoublePtr,), ptr),
+      ("create_stream_at", (C.c_char_p,) * 3 + (DoublePtr, C.c_int64), ptr),
       ("destroy", (ptr,), None),
       ("reset", (ptr,), C.c_int),
       ("playback_delay", (ptr,), C.c_double),
@@ -215,9 +216,10 @@ class NativeController:
     if names != PUBLIC_JOINT_NAMES:
       raise ValueError(f"Teacher joint order differs from MZ2603: {names}")
     bounds = urdf_bounds(urdf, POLICY_JOINT_NAMES)
-    self.handle = self.dll.mz2603_create_stream(
+    self.handle = self.dll.mz2603_create_stream_at(
       *(os.fsencode(p.resolve()) for p in (ik_config, controller_config, urdf)),
       double_ptr(bounds),
+      origin_ns,
     )
     if not self.handle:
       self._fail()
