@@ -160,3 +160,4 @@ uv run pytest tests/test_mz2603_distillation.py -q
 本阶段无网络和训练器；下一阶段才讨论可微积分训练、时序 Policy 和 DAgger。
 
 复现实测方法、统计与已知限制见 [Pipeline 验收报告](../reports/mz2603_pipeline_alignment/REPORT.md)。
+试产规模、监督标签有效性和训练准入结论见 [训练准入验证](../reports/mz2603_pipeline_alignment/SCALE_VALIDATION.md)。
