@@ -16,6 +16,11 @@
   每个控制拍执行五个1 ms物理步。当前阶段无RL、Critic或Dynamics模型。
 - 保留原IK、MPC、机器人资产、仿真及ABI 2，真实板端配置由用户确认。
 
+正式 Stage 1 使用 [Pitch 下限对齐后的 IK 配置](mz2603_distillation.md#pitch-下限对齐2026-12-05)：
+Waist2 的 IK 采样下限 0.025 rad、上限仍为 0.5 rad。
+此前 pilot 标签和模型属于旧 Teacher；保留原始数据/session 划分，按新 IK
+配置重新生成监督数据及评价基线，不混采旧标签。
+
 ## B01 Observation / B02 Network
 
 | 项目 | 规格 |

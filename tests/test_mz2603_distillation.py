@@ -56,6 +56,24 @@ requires_native = pytest.mark.skipif(
 QUALITY = runpy.run_path(str(REPO / "scripts/mz2603_data_quality.py"))
 
 
+def test_ik_pitch_floor_matches_parallel_waist():
+  config = yaml.safe_load(IK.read_text())
+  geometry = json.loads(
+    (REPO / "src/mjlab/asset_zoo/robots/mz2603/xmls/geometry.json").read_text()
+  )
+  floor = geometry["pitch"]["limits"][0]
+  assert floor == 0.025
+  assert config["waist_shoulder"]["pitch"]["lower_bound"] == floor
+  assert config["waist_shoulder"]["pitch"]["upper_bound"] == 0.5
+  for section in ("general_config", "auto_general_config"):
+    assert config[section]["waist_joint_cmd"][1] == floor
+    assert config[section]["reset_home_waist_qpos"][1] == floor
+  assert (
+    config["wbs_solver"]["waist_sampling"]["waist_heuristic_targets"]["waistPitchTarget"]
+    == floor
+  )
+
+
 def test_target_buffer_never_exposes_unreceived_poses():
   stamps = np.arange(6) * TARGET_NS
   available = stamps.copy()
@@ -159,7 +177,7 @@ def inputs():
   mujoco.mj_resetDataKeyframe(model, data, model.key("home").id)
   addresses = [int(model.joint(name).qposadr[0]) for name in PUBLIC_JOINT_NAMES]
   general = yaml.safe_load(IK.read_text())["general_config"]
-  data.qpos[addresses[:3]] = [0, 0, 0]
+  data.qpos[addresses[:3]] = general["waist_joint_cmd"]
   data.qpos[addresses[3:10]] = general["left_joint_cmd"]
   data.qpos[addresses[10:17]] = general["right_joint_cmd"]
   q = data.qpos[addresses].copy()
@@ -199,6 +217,7 @@ def test_streaming_teacher_executor_matches_original_path(inputs):
     pipeline.reset()
     original.reset()
     tracking = 0
+    solved_pitch = []
     for now in range(0, int(clock[-1]) + PLAYBACK_NS + CONTROL_NS, CONTROL_NS):
       expected = original.teacher_tick(now, q, v, original_buffer.advance(now))
       receipt, trace, ik = pipeline.step(now, q, v)
@@ -232,6 +251,8 @@ def test_streaming_teacher_executor_matches_original_path(inputs):
         assert event.stamp_ns == original_event.stamp_ns == clock[event.event_id]
         assert event.result == original_event.result
         assert event.admitted == original_event.admitted
+        if event.result in (1, 2) and np.isfinite(event.position[1]):
+          solved_pitch.append(float(event.position[1]))
         for name in ("position", "elbow_angle", "residual"):
           np.testing.assert_allclose(
             getattr(event, name),
@@ -242,6 +263,8 @@ def test_streaming_teacher_executor_matches_original_path(inputs):
           )
       tracking += np.count_nonzero(trace["label_valid"])
     assert tracking > 0
+    assert solved_pitch
+    assert min(solved_pitch) >= 0.025 - 1e-7
 
 
 @requires_native

@@ -17,7 +17,7 @@ general_config:
   frame0_interpolation_alpha: 0.0
   waist_joint_cmd:
   - 0.0
-  - 0.0
+  - 0.025
   - 0.0
   left_joint_cmd:
   - 0.2
@@ -59,7 +59,7 @@ general_config:
   enable_head_follow_hand: false
   reset_home_waist_qpos:
   - 0.0
-  - 0.0
+  - 0.025
   - 0.0
   reset_home_left_qpos:
   - 0.09
@@ -95,7 +95,7 @@ auto_general_config:
   frame0_interpolation_alpha: 0.0
   waist_joint_cmd:
   - 0.0
-  - 0.0
+  - 0.025
   - 0.0
   left_joint_cmd:
   - 0.2
@@ -139,7 +139,7 @@ auto_general_config:
   enable_head_follow_hand: false
   reset_home_waist_qpos:
   - 0.0
-  - 0.0
+  - 0.025
   - 0.0
   reset_home_left_qpos:
   - 0.09
@@ -237,7 +237,8 @@ waist_shoulder:
     lower_bound: -0.5
     upper_bound: 0.5
   pitch:
-    lower_bound: 0.0
+    # Stay outside the parallel-waist simulation's gas-spring transition region.
+    lower_bound: 0.025
     upper_bound: 0.5
   roll:
     lower_bound: -0.3
@@ -481,7 +482,7 @@ wbs_solver:
       yaw_from_hand_midpoint: true
       yaw_midpoint_source: target_pose #measured_wrist  # /body_state analytic FK, wrist points in base_link
       waistHeightTarget: 0.0
-      waistPitchTarget: 0.0
+      waistPitchTarget: 0.025
       waistYawTarget: 0.0
       leftThetaTarget: 0.5235987755982988
       rightThetaTarget: 2.0943951023931953
