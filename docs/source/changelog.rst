@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added batched MZ2603 collection with independent simulation worlds and
+  native controller state per episode.
+
 - Added ``Mjlab-Distillation-MZ2603`` for 200 Hz policy rollouts with held 50 Hz
   teleoperation poses, live state history, and a per-trajectory force-control
   reset hook.
@@ -157,8 +160,8 @@ Fixed
 ^^^^^
 
 - Start MZ2603 bag collection on the first target with preceding measured
-  feedback and count the skipped startup targets. Support batched collection
-  with independent simulation worlds and Native controller state.
+  feedback and count the skipped startup targets. Retain episodes with missing
+  hand targets when IK rejects those targets and the other checks pass.
 
 - Preserve every MZ2603 target arrival and its source stamp during closed-loop
   collection. Align the native executor's startup time base with the streaming

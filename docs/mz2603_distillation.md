@@ -134,6 +134,13 @@ Episode 使用独立的 Teacher、Executor、参考缓存与 Reset。每条记�
 输出 valid / valid_difficult / invalid 分类以及可用 Episode manifest，
 不重复复制数据。拟合时延仅用于评估，绝不调整训练输入和标签。
 
+全部字段为 NaN 的手部目标表示该手缺失。原始事件照常记录，IK 拒绝该目标时
+质检保留连续 Episode，跟踪评估只使用对应手的有效帧。后续读数据时按 Pose
+构造有效性掩码并随输入传入，在送入网络前为缺失项填充有限值。腰部只读取有效
+四元数，平移字段允许缺省。监督损失使用
+逐轴 `label_valid`，IK 监督使用 `result` 和 `admitted`，MPC 网格监督使用
+`reference_count`。时序窗口可以跨同一 Episode 的文件分片。
+
 ## 验收门槛
 
 ```bash

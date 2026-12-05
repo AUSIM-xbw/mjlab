@@ -227,19 +227,25 @@ def target_speed(
   goals: np.ndarray, stamps: np.ndarray, window_ms: int
 ) -> dict[str, Any] | None:
   """Peak mean TCP speed per hand on the original 50 Hz target clock."""
-  if len(goals) < 2 or invalid_pose(goals).any():
+  if len(goals) < 2:
     return None
   target_ms = TARGET_NS // NS_PER_MS
   frames = min(window_ms // target_ms, len(goals) - 1)
+  valid = ~invalid_pose(goals)
+  adjacent = valid[1:] & valid[:-1]
+  counts = np.vstack((np.zeros(2, dtype=int), np.cumsum(adjacent, axis=0)))
+  complete = counts[frames:] - counts[:-frames] == frames
+  if not complete.any():
+    return None
   distances = position_mm(goals[1:], goals[:-1]) / 1000
   angles = angle_deg(goals[1:, :, 3:], goals[:-1, :, 3:])
-  cumulative = np.vstack(
-    (np.zeros(4), np.cumsum(np.column_stack((distances, angles)), axis=0))
+  increments = np.column_stack(
+    (np.where(adjacent, distances, 0.0), np.where(adjacent, angles, 0.0))
   )
+  cumulative = np.vstack((np.zeros(4), np.cumsum(increments, axis=0)))
   elapsed_s = (stamps[frames:] - stamps[:-frames]) / 1e9
-  peaks = ((cumulative[frames:] - cumulative[:-frames]) / elapsed_s[:, None]).max(
-    axis=0
-  )
+  rates = (cumulative[frames:] - cumulative[:-frames]) / elapsed_s[:, None]
+  peaks = np.where(np.tile(complete, (1, 2)), rates, 0.0).max(axis=0)
   if not np.isfinite(peaks).all():
     return None
   return {
@@ -585,8 +591,20 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   )
   source_order = np.unique(stamps, return_index=True)[1]
   goals = poses[source_order, :2]
-  if invalid_pose(poses[:, :2]).any():
+  invalid_hands = invalid_pose(poses[:, :2])
+  missing_hands = np.isnan(poses[:, :2]).all(axis=-1)
+  if np.any(invalid_hands & ~missing_hands):
     hard.append({"code": "invalid_dual_hand_pose"})
+  add_first_issue(
+    hard,
+    "invalid_hand_pose_admitted",
+    invalid_hands.any(axis=1) & admitted,
+    event_clock,
+  )
+  missing_frames = int(missing_hands.any(axis=1).sum())
+  if missing_frames:
+    difficult.append({"code": "missing_hand_pose", "events": missing_frames})
+  result["missing_hand_pose_events"] = missing_frames
   speed = target_speed(goals, stamps[source_order], settings.speed_window_ms)
   linear = speed["peak_linear_m_s_left_right"] if speed else (0, 0)
   angular = speed["peak_angular_deg_s_left_right"] if speed else (0, 0)
@@ -763,15 +781,15 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   )
   stats = {}
   measured = data["body_state"][:, 2 * len(BODY) :].reshape(-1, 3, 7)
-  if (
-    len(eval_rows)
-    and not invalid_pose(goals).any()
-    and not invalid_pose(measured[:, :2]).any()
-  ):
+  if len(eval_rows) and not invalid_pose(measured[:, :2]).any():
+    valid_goals = ~invalid_hands[source_order]
     for side, hand in enumerate(HANDS):
+      hand_rows = eval_rows[valid_goals[target_id[eval_rows], side]]
+      if not len(hand_rows):
+        continue
       hcfg = settings.groups[settings.select(linear[side], angular[side])].thresholds
-      goal = goals[target_id[eval_rows], side]
-      state = measured[eval_rows, side]
+      goal = goals[target_id[hand_rows], side]
+      state = measured[hand_rows, side]
       position = position_mm(goal, state)
       rotation = angle_deg(goal[:, 3:], state[:, 3:])
       stats[hand] = {}
@@ -790,7 +808,7 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
           difficult,
           "tracking_hard_limit",
           values > maximum,
-          clock[eval_rows],
+          clock[hand_rows],
           hand=hand,
           field=name,
           values=values,
@@ -807,7 +825,7 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
             }
           )
         full = np.zeros(len(clock), dtype=bool)
-        full[eval_rows] = values > limit
+        full[hand_rows] = values > limit
         sustained(
           difficult,
           "tracking_error_duration",
@@ -818,11 +836,15 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
           field=name,
         )
       stats[hand]["fitted_lag_ms"] = fitted_lag(
-        ordered_stamps, goals[:, side], clock, measured[:, side], hcfg
+        ordered_stamps[valid_goals[:, side]],
+        goals[valid_goals[:, side], side],
+        clock,
+        measured[:, side],
+        hcfg,
       )
       window = max(1, math.ceil(hcfg.stall_window_ms * NS_PER_MS / CONTROL_NS))
-      if len(eval_rows) > window:
-        contiguous = eval_rows[window:] - eval_rows[:-window] == window
+      if len(hand_rows) > window:
+        contiguous = hand_rows[window:] - hand_rows[:-window] == window
         stalled = contiguous & (
           (
             (position_mm(goal[window:], goal[:-window]) > hcfg.stall_target_min_mm)
@@ -842,9 +864,9 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
           )
         )
         full = np.zeros(len(clock), dtype=bool)
-        full[eval_rows[window:]] = stalled
+        full[hand_rows[window:]] = stalled
         sustained(difficult, "stalled_hand", full, clock, hcfg.stall_max_ms, hand=hand)
-  else:
+  if len(stats) != len(HANDS):
     hard.append({"code": "no_valid_tracking_evaluation"})
   result["tracking"] = stats
   return {

@@ -423,10 +423,12 @@ def test_mjlab_uses_only_queued_native_receipt(inputs):
 
 
 @pytest.fixture
-def quality_episode(inputs, tmp_path):
+def quality_episode(inputs, tmp_path, request):
   cfg, q, v, stamps, poses = inputs
   poses = np.broadcast_to(poses[:1], poses.shape).copy()
   feedback = np.r_[q, v, poses[0, :2].ravel(), [0, 0, 0, 0, 0, 0, 1]]
+  if getattr(request, "param", False):
+    poses[len(poses) // 2, 0] = np.nan
   ik_rows, rows = [], []
   output = tmp_path / "quality_episode"
   output.mkdir()
@@ -492,6 +494,7 @@ def quality_episode(inputs, tmp_path):
     ("integration", "invalid", "integration_mismatch"),
     ("future", "invalid", "reference_future_information"),
     ("nan", "invalid", "nonfinite"),
+    ("admitted_missing_pose", "invalid", "invalid_hand_pose_admitted"),
     ("tracking", "valid_difficult", "tracking_p95"),
   ],
 )
@@ -499,7 +502,13 @@ def test_quality_distinguishes_corruption_and_difficult_tracking(
   quality_episode, mutation, expected, code
 ):
   output, limits, settings = quality_episode
-  if mutation == "future":
+  if mutation == "admitted_missing_pose":
+    path = output / "targets.npz"
+    with np.load(path) as data:
+      targets = dict(data)
+    targets["poses"][8, 0] = np.nan
+    np.savez(path, **targets)
+  elif mutation == "future":
     path = output / "ik_events.npz"
     with np.load(path) as data:
       ik = dict(data)
@@ -526,3 +535,15 @@ def test_quality_distinguishes_corruption_and_difficult_tracking(
   if code is not None:
     issues = report["hard_issues"] + report["difficult_issues"]
     assert code in {issue["code"] for issue in issues}
+
+
+@requires_native
+@pytest.mark.parametrize("quality_episode", [True], indirect=True)
+def test_quality_retains_missing_pose_when_ik_rejects_it(quality_episode):
+  output, limits, settings = quality_episode
+  report = QUALITY["evaluate_episode"](output, limits, settings, "cfg", "scene")
+  assert report["result"] == "valid_difficult", report
+  assert report["missing_hand_pose_events"] == 1
+  assert report["tracking_label_fraction"] > 0
+  assert report["target_speed"] is not None
+  assert set(report["tracking"]) == {"left_hand", "right_hand"}

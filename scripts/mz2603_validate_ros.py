@@ -68,7 +68,7 @@ def launch(stack, directory, binary, name, flags):
   return name, process
 
 
-def read_messages(path):
+def read_messages(path, skipped_initial_targets=0):
   reader = SequentialReader()
   reader.open(
     StorageOptions(uri=str(path), storage_id="mcap"), ConverterOptions("", "")
@@ -84,6 +84,9 @@ def read_messages(path):
       message.position, message.velocity = positions, velocities
       result.append((int(timestamp), message))
     elif topic == "/target_pose":
+      if skipped_initial_targets:
+        skipped_initial_targets -= 1
+        continue
       result.append((int(timestamp), deserialize_message(raw, PoseArray)))
   return result
 
@@ -455,7 +458,7 @@ def main():
   )
   os.environ.pop("ROS_STATIC_PEERS", None)
   source = read_episode(args.bag)
-  messages = read_messages(args.bag)
+  messages = read_messages(args.bag, source.skipped_initial_targets)
   outputs, duplicates, timing = replay_ros(args, source, messages)
   summary = compare_ros(source, messages, outputs, duplicates)
   summary["replay_mode"] = "lockstep" if args.lockstep else "paced"
