@@ -102,6 +102,56 @@ def test_npz_preserves_both_clocks_and_locked_roll(tmp_path):
   assert np.isnan(episode.poses[:, 2]).all()
 
 
+def test_rosbag_starts_with_preceding_feedback(tmp_path):
+  rosbag = pytest.importorskip("rosbags.rosbag2")
+  typesys = pytest.importorskip("rosbags.typesys")
+  store = typesys.get_typestore(typesys.Stores.ROS2_HUMBLE)
+  types = store.types
+
+  def header(ns, frame="base_link"):
+    return types["std_msgs/msg/Header"](
+      types["builtin_interfaces/msg/Time"](*divmod(ns, 1_000_000_000)), frame
+    )
+
+  pose_type = "geometry_msgs/msg/PoseArray"
+  state_type = "sensor_msgs/msg/JointState"
+  pose = types["geometry_msgs/msg/Pose"](
+    types["geometry_msgs/msg/Point"](0.3, 0.1, 0.8),
+    types["geometry_msgs/msg/Quaternion"](0.0, 0.0, 0.0, 1.0),
+  )
+  stamps = np.arange(3) * TARGET_NS + 1_000_000_000
+  q = np.linspace(-0.1, 0.1, len(PUBLIC_JOINT_NAMES))
+  state_stamp = int(stamps[0] + 12_000_000)
+  bag = tmp_path / "recording"
+  with rosbag.Writer(
+    bag, version=9, storage_plugin=rosbag.StoragePlugin.MCAP
+  ) as writer:
+    target = writer.add_connection("/target_pose", pose_type, typestore=store)
+    state = writer.add_connection("/body_state", state_type, typestore=store)
+    feedback = types[state_type](
+      header(state_stamp),
+      list(PUBLIC_JOINT_NAMES),
+      q,
+      np.zeros_like(q),
+      np.zeros_like(q),
+    )
+    writer.write(
+      state, state_stamp + 1_000_000, store.serialize_cdr(feedback, state_type)
+    )
+    for source in stamps:
+      msg = types[pose_type](header(int(source)), [pose, pose])
+      writer.write(target, int(source + 2_000_000), store.serialize_cdr(msg, pose_type))
+
+  episode = read_episode(bag)
+  assert episode.skipped_initial_targets == 1
+  np.testing.assert_array_equal(episode.stamp_ns + episode.origin_ns, stamps[1:])
+  np.testing.assert_array_equal(
+    episode.available_ns + episode.origin_ns, stamps[1:] + 2_000_000
+  )
+  assert episode.initial_stamp_ns + episode.origin_ns == state_stamp
+  np.testing.assert_array_equal(episode.q0[AXES], q[AXES])
+
+
 @pytest.fixture
 def inputs():
   model = get_spec(hold_roll=True).compile()

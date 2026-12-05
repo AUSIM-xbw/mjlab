@@ -5,8 +5,9 @@ import hashlib
 import json
 import subprocess
 from contextlib import ExitStack
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -17,6 +18,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
 from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
 from mjlab.tasks.mz2603_distillation.commands import (
+  AXES,
   CONTROL_NS,
   FRAME_NAMES,
   HORIZON_NS,
@@ -24,9 +26,13 @@ from mjlab.tasks.mz2603_distillation.commands import (
   PLAYBACK_NS,
   TARGET_NS,
 )
-from mjlab.tasks.mz2603_distillation.dataset import discover_episodes, read_episode
+from mjlab.tasks.mz2603_distillation.dataset import (
+  Episode,
+  discover_episodes,
+  read_episode,
+)
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
-from mjlab.tasks.mz2603_distillation.native import NativeController
+from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt, NativeController
 from mjlab.tasks.mz2603_distillation.pipeline import ControllerPipeline
 
 REPO = Path(__file__).resolve().parents[1]
@@ -43,6 +49,7 @@ CONTROLLER_CONFIG = CONTROLLER_SOURCE / "controller/config/MZ2603_V1.1/controlle
 SCENE = REPO / "src/mjlab/asset_zoo/robots/mz2603/xmls/scene.xml"
 TEACHER_LIBRARY = NATIVE_DIR / "libmz2603_distillation_native.so"
 EXECUTOR_LIBRARY = NATIVE_DIR / "libmz2603_acceleration_executor.so"
+COLLECTION_ERRORS = (ValueError, RuntimeError, OSError, KeyError)
 
 
 def digest(path: Path):
@@ -54,7 +61,7 @@ def read_feedback(observations):
   feedback = observations["feedback"]
   if not isinstance(feedback, torch.Tensor):
     raise RuntimeError("Expected the flat MZ2603 feedback group")
-  return feedback[0].cpu().numpy().copy()
+  return feedback.cpu().numpy().copy()
 
 
 class Recorder:
@@ -84,11 +91,25 @@ class Recorder:
     self.rows.clear()
 
 
-@torch.inference_mode()
-def collect_episode(args, source, directory, provenance):
+@dataclass
+class Rollout:
+  episode: Episode
+  pipeline: ControllerPipeline
+  recorder: Recorder
+  meta: dict[str, Any]
+  ik_rows: list[dict[str, Any]] = field(default_factory=list)
+  receipt: ExecutionReceipt | None = None
+
+  @property
+  def active(self) -> bool:
+    return (
+      "error" not in self.meta and self.recorder.ticks < self.meta["expected_ticks"]
+    )
+
+
+def start_episode(stack, args, source, directory, provenance):
   directory.mkdir()
   recorder = Recorder(directory, args.shard_ticks)
-  ik_rows = []
   meta = {
     "schema_version": 2,
     "source": str(source.resolve()),
@@ -122,86 +143,45 @@ def collect_episode(args, source, directory, provenance):
       initial_stamp_ns=episode.initial_stamp_ns,
       availability_source=episode.availability_source,
       measured_initial_roll=episode.measured_initial_roll,
+      skipped_initial_targets=episode.skipped_initial_targets,
       expected_ticks=episode.steps,
     )
-    with ExitStack() as stack:
-      teacher = stack.enter_context(
-        NativeController(
-          args.teacher_library,
-          args.ik_config,
-          args.controller_config,
-          args.urdf,
-          origin_ns=episode.origin_ns,
-        )
+    teacher = stack.enter_context(
+      NativeController(
+        args.teacher_library,
+        args.ik_config,
+        args.controller_config,
+        args.urdf,
+        origin_ns=episode.origin_ns,
       )
-      executor = stack.enter_context(
-        NativeAccelerationExecutor(
-          args.executor_library, args.controller_config, args.urdf
-        )
+    )
+    executor = stack.enter_context(
+      NativeAccelerationExecutor(
+        args.executor_library, args.controller_config, args.urdf
       )
-      env = ManagerBasedRlEnv(
-        make_mz2603_distillation_env_cfg(episode.q0[None], episode.v0[None]),
-        device=args.device,
-      )
-      stack.callback(env.close)
-      if not np.isclose(
-        env.step_dt, CONTROL_NS / 1e9, rtol=0, atol=1e-9
-      ) or not np.isclose(env.physics_dt, 0.001, rtol=0, atol=1e-9):
-        raise RuntimeError("mjlab must execute five 1 ms steps per 5 ms command")
-      pipeline = ControllerPipeline(teacher, executor, episode.buffer())
-      pipeline.reset()
-      obs, _ = env.reset()
-      initial_feedback = read_feedback(obs)
-      n = len(PUBLIC_JOINT_NAMES)
-      meta["reset_projection"] = {
-        "max_abs_position_rad": float(
-          np.max(np.abs(initial_feedback[:n] - episode.q0))
-        ),
-        "max_abs_velocity_rad_s": float(
-          np.max(np.abs(initial_feedback[n : 2 * n] - episode.v0))
-        ),
-      }
-      action = env.action_manager.get_term("joint_acceleration")
-      if not isinstance(action, JointAcceleration):
-        raise RuntimeError("MZ2603 requires the native receipt action term")
-      meta["solver_workers"] = teacher.solver_workers
-      for step in range(episode.steps):
-        feedback = read_feedback(obs)
-        receipt, row, ik_results = pipeline.step(
-          step * CONTROL_NS, feedback[:n], feedback[n : 2 * n]
-        )
-        action.queue_receipts([receipt])
-        applied = torch.as_tensor(
-          receipt.acceleration, dtype=torch.float32, device=env.device
-        )[None]
-        obs, _, done, timeout, _ = env.step(applied)
-        next_feedback = read_feedback(obs)
-        if (done | timeout).any() or not np.isfinite(next_feedback).all():
-          raise RuntimeError("Unexpected physical termination or nonfinite feedback")
-        contact = env.scene["self_collision"].data
-        # The history covers all five physics substeps, not only the endpoint.
-        penetration = (-contact.dist_history).clamp_min(0).max()
-        row.update(
-          body_state=feedback,
-          body_state_next=next_feedback,
-          contact_penetration_mm=float(penetration) * 1000,
-        )
-        recorder.append(row)
-        ik_rows.extend(
-          {"decision_ns": row["decision_ns"], **asdict(result)} for result in ik_results
-        )
-      meta["result"] = "complete"
-  except (ValueError, RuntimeError, OSError, KeyError) as error:
+    )
+    meta["solver_workers"] = teacher.solver_workers
+    pipeline = ControllerPipeline(teacher, executor, episode.buffer())
+    pipeline.reset()
+    return Rollout(episode, pipeline, recorder, meta)
+  except COLLECTION_ERRORS as error:
     meta["error"] = str(error)
-  finally:
-    recorder.flush()
-    if ik_rows:
-      payload: dict[str, Any] = {
-        key: np.stack([row[key] for row in ik_rows]) for key in ik_rows[0]
-      }
-      np.savez_compressed(directory / "ik_events.npz", **payload)
-    meta.update(ticks=recorder.ticks, shards=recorder.shards, ik_events=len(ik_rows))
-    (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    finish_episode(recorder, meta, [])
+    return None
+
+
+def finish_episode(recorder, meta, ik_rows):
+  directory = recorder.directory
+  recorder.flush()
+  if ik_rows:
+    payload: dict[str, Any] = {
+      key: np.stack([row[key] for row in ik_rows]) for key in ik_rows[0]
+    }
+    np.savez_compressed(directory / "ik_events.npz", **payload)
+  meta.update(ticks=recorder.ticks, shards=recorder.shards, ik_events=len(ik_rows))
+  if "error" not in meta and recorder.ticks == meta["expected_ticks"]:
+    meta["result"] = "complete"
+  (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
   print(
     json.dumps(
       {
@@ -216,20 +196,143 @@ def collect_episode(args, source, directory, provenance):
   return meta["result"] == "complete"
 
 
+def run_batch(env, rollouts):
+  if not np.isclose(env.step_dt, CONTROL_NS / 1e9, rtol=0, atol=1e-9) or not np.isclose(
+    env.physics_dt, 0.001, rtol=0, atol=1e-9
+  ):
+    raise RuntimeError("mjlab must execute five 1 ms steps per 5 ms command")
+  obs, _ = env.reset()
+  feedback = read_feedback(obs)
+  n = len(PUBLIC_JOINT_NAMES)
+  for rollout, initial in zip(rollouts, feedback, strict=True):
+    rollout.meta["reset_projection"] = {
+      "max_abs_position_rad": float(np.max(np.abs(initial[:n] - rollout.episode.q0))),
+      "max_abs_velocity_rad_s": float(
+        np.max(np.abs(initial[n : 2 * n] - rollout.episode.v0))
+      ),
+    }
+  action = env.action_manager.get_term("joint_acceleration")
+  if not isinstance(action, JointAcceleration):
+    raise RuntimeError("MZ2603 requires the native receipt action term")
+
+  for step in range(max(rollout.episode.steps for rollout in rollouts)):
+    pending = []
+    for i, rollout in enumerate(rollouts):
+      if not rollout.active:
+        continue
+      try:
+        receipt, row, ik_results = rollout.pipeline.step(
+          step * CONTROL_NS, feedback[i, :n], feedback[i, n : 2 * n]
+        )
+      except COLLECTION_ERRORS as error:
+        rollout.meta["error"] = str(error)
+        continue
+      rollout.receipt = receipt
+      pending.append((i, row, ik_results))
+    if not pending:
+      break
+
+    receipts = []
+    for i, rollout in enumerate(rollouts):
+      if rollout.receipt is None:
+        # A world that failed its first tick never contributes a recorded row.
+        zero = np.zeros(len(JOINT_NAMES))
+        rollout.receipt = rollout.pipeline.executor.integrate(
+          zero, feedback[i, AXES], zero, 0, sequence=1
+        )
+      receipts.append(rollout.receipt)
+    action.queue_receipts(receipts)
+    applied = torch.as_tensor(
+      np.stack([receipt.acceleration for receipt in receipts]),
+      dtype=torch.float32,
+      device=env.device,
+    )
+    obs, _, done, timeout, _ = env.step(applied)
+    next_feedback = read_feedback(obs)
+    terminal = (done | timeout).cpu().numpy()
+    contact = env.scene["self_collision"].data
+    # The history covers all five substeps. Keep separate maxima per world.
+    penetration = (-contact.dist_history).clamp_min(0).flatten(1).amax(1).cpu().numpy()
+    for i, row, ik_results in pending:
+      rollout = rollouts[i]
+      if terminal[i] or not np.isfinite(next_feedback[i]).all():
+        rollout.meta["error"] = "Unexpected physical termination or nonfinite feedback"
+        continue
+      row.update(
+        body_state=feedback[i],
+        body_state_next=next_feedback[i],
+        contact_penetration_mm=float(penetration[i]) * 1000,
+      )
+      rollout.recorder.append(row)
+      rollout.ik_rows.extend(
+        {"decision_ns": row["decision_ns"], **asdict(result)} for result in ik_results
+      )
+    reset_ids = np.flatnonzero(terminal | ~np.isfinite(next_feedback).all(axis=1))
+    if reset_ids.size:
+      env.reset(env_ids=torch.as_tensor(reset_ids, device=env.device))
+    feedback = next_feedback
+
+
+@torch.inference_mode()
+def collect_batch(args, sources, provenance):
+  start = perf_counter()
+  with ExitStack() as stack:
+    rollouts = [
+      rollout
+      for source, directory in sources
+      if (rollout := start_episode(stack, args, source, directory, provenance))
+      is not None
+    ]
+    if not rollouts:
+      return 0
+    try:
+      env = ManagerBasedRlEnv(
+        make_mz2603_distillation_env_cfg(
+          np.stack([rollout.episode.q0 for rollout in rollouts]),
+          np.stack([rollout.episode.v0 for rollout in rollouts]),
+        ),
+        device=args.device,
+      )
+      stack.callback(env.close)
+      run_batch(env, rollouts)
+    except COLLECTION_ERRORS as error:
+      for rollout in rollouts:
+        if rollout.active:
+          rollout.meta["error"] = str(error)
+    completed = sum(
+      finish_episode(rollout.recorder, rollout.meta, rollout.ik_rows)
+      for rollout in rollouts
+    )
+  print(
+    json.dumps(
+      {
+        "batch_episodes": len(sources),
+        "batch_ticks": sum(rollout.recorder.ticks for rollout in rollouts),
+        "elapsed_wall_s": perf_counter() - start,
+      }
+    ),
+    flush=True,
+  )
+  return completed
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("inputs", type=Path, nargs="+")
   parser.add_argument("--out", type=Path, required=True)
   parser.add_argument("--device", default="cuda:0")
   parser.add_argument("--shard-ticks", type=int, default=4096)
+  parser.add_argument(
+    "--num-envs", type=int, default=1, help="Independent worlds per batch"
+  )
   parser.add_argument("--teacher-library", type=Path, default=TEACHER_LIBRARY)
   parser.add_argument("--executor-library", type=Path, default=EXECUTOR_LIBRARY)
   parser.add_argument("--ik-config", type=Path, default=IK_CONFIG)
   parser.add_argument("--controller-config", type=Path, default=CONTROLLER_CONFIG)
   parser.add_argument("--urdf", type=Path, default=ASSET_URDF)
   args = parser.parse_args()
-  if args.shard_ticks < 1:
-    parser.error("shard-ticks must be positive")
+  if args.shard_ticks < 1 or args.num_envs < 1:
+    parser.error("shard-ticks and num-envs must be positive")
   sources = discover_episodes(args.inputs)
   provenance = {
     "git_commit": subprocess.check_output(
@@ -249,10 +352,11 @@ def main():
   }
   args.out.mkdir(parents=True)
   completed = 0
-  for i, source in enumerate(sources):
-    completed += collect_episode(
-      args, source, args.out / f"{i:06d}_{source.stem}", provenance
-    )
+  jobs = [
+    (source, args.out / f"{i:06d}_{source.stem}") for i, source in enumerate(sources)
+  ]
+  for start in range(0, len(jobs), args.num_envs):
+    completed += collect_batch(args, jobs[start : start + args.num_envs], provenance)
   print(f"Collected {completed}/{len(sources)} complete episodes", flush=True)
   if completed != len(sources):
     raise SystemExit(1)

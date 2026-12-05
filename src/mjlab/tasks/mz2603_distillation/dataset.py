@@ -29,6 +29,7 @@ class Episode:
   q0: np.ndarray
   v0: np.ndarray
   measured_initial_roll: float
+  skipped_initial_targets: int = 0
 
   @property
   def steps(self):
@@ -62,7 +63,17 @@ def _initial_state(names, q, v):
 
 
 def _episode(
-  path, stamps, availability, poses, names, q, v, initial_stamp, availability_source
+  path,
+  stamps,
+  availability,
+  poses,
+  names,
+  q,
+  v,
+  initial_stamp,
+  availability_source,
+  *,
+  skipped_initial_targets=0,
 ):
   stamps = np.asarray(stamps, dtype=np.int64)
   availability = np.asarray(availability, dtype=np.int64)
@@ -94,6 +105,7 @@ def _episode(
     q0,
     v0,
     roll,
+    skipped_initial_targets,
   )
 
 
@@ -129,21 +141,26 @@ def read_rosbag(path: Path):
   store = get_typestore(Stores.ROS2_HUMBLE)
   stamps, available, poses = [], [], []
   initial = latest = None
+  skipped_initial_targets = 0
   with Reader(path) as reader:
     connections = [
       c for c in reader.connections if c.topic in ("/target_pose", "/body_state")
     ]
     for connection, arrival, raw in reader.messages(connections=connections):
+      if connection.topic == "/body_state" and stamps:
+        continue
+      if connection.topic == "/target_pose" and latest is None:
+        skipped_initial_targets += 1
+        continue
       msg: Any = store.deserialize_cdr(raw, connection.msgtype)
       stamp = int(msg.header.stamp.sec) * 1_000_000_000 + int(msg.header.stamp.nanosec)
       if connection.topic == "/body_state":
-        if not stamps:
-          latest = (
-            tuple(msg.name),
-            np.array(msg.position),
-            np.array(msg.velocity),
-            stamp,
-          )
+        latest = (
+          tuple(msg.name),
+          np.array(msg.position),
+          np.array(msg.velocity),
+          stamp,
+        )
         continue
       if not stamps:
         initial = latest
@@ -171,7 +188,16 @@ def read_rosbag(path: Path):
     )
   names, q, v, initial_stamp = initial
   return _episode(
-    path, stamps, available, poses, names, q, v, initial_stamp, "rosbag_record_time"
+    path,
+    stamps,
+    available,
+    poses,
+    names,
+    q,
+    v,
+    initial_stamp,
+    "rosbag_record_time",
+    skipped_initial_targets=skipped_initial_targets,
   )
 
 

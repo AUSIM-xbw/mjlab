@@ -156,6 +156,10 @@ Changed
 Fixed
 ^^^^^
 
+- Start MZ2603 bag collection on the first target with preceding measured
+  feedback and count the skipped startup targets. Support batched collection
+  with independent simulation worlds and Native controller state.
+
 - Preserve every MZ2603 target arrival and its source stamp during closed-loop
   collection. Align the native executor's startup time base with the streaming
   controller and audit reference availability and execution receipts in the

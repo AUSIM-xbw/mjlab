@@ -67,7 +67,8 @@ cmake --build "$build" --target mz2603_distillation_native mz2603_acceleration_e
 
 支持 ROS2 bag 目录、完整的单文件 ROS2 MCAP 和连续 Episode NPZ。一个目录通过
 `metadata.yaml` 索引的多个文件共同构成一条 Episode。两种 ROS 入口都需要
-`/target_pose` 和首帧前的 `/body_state`。Bag 记录时间作为可用时间代理。
+`/target_pose` 和用于初始化的 `/body_state`。启动时先于第一条反馈到达的目标
+记录为 `skipped_initial_targets`，从随后第一个目标开始采集。Bag 记录时间作为可用时间代理。
 两种时钟必须属于同一时间域；时钟不一致、初态缺失或过旧需要在数据准备阶段处理，
 而不是补造未来目标。
 
@@ -105,8 +106,9 @@ uv run python scripts/mz2603_data_quality.py \
   --out artifacts/mz2603_distillation/collection_v2/quality.json
 ```
 
-采集工具当前逐 Episode 运行，保持独立 Teacher 上下文；不在本阶段追求
-批量 IK 性能。每条记录写入 `targets.npz`、`ik_events.npz`、
+采集默认逐 Episode 运行。可用 `--num-envs` 批量执行独立物理环境，每条
+Episode 使用独立的 Teacher、Executor、参考缓存与 Reset。每条记录写入
+`targets.npz`、`ik_events.npz`、
 `trace_*.npz` 和 `meta.json`。默认每 4096 个控制拍写一片，可用
 `--shard-ticks` 指定存储分片大小。
 元数据记录源码 commit、配置、URDF、场景和两个实际加载 .so 的 SHA-256。
