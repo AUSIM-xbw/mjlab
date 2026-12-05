@@ -220,11 +220,11 @@ def plan_collection(args, paths, provenance, run):
   ):
     if not queue:
       remaining = None if budget is None else budget - total_student
-      for _ in range(args.num_envs * 4):
-        if (remaining is not None and remaining <= 0) or (
-          budget is None and planned >= len(paths)
-        ):
-          break
+      # Freeze the whole requested set before any physical execution. Keep
+      # all independent batches available to workers while long preambles run.
+      while (remaining is None and planned < len(paths)) or (
+        remaining is not None and remaining > 0
+      ):
         if planned and planned % len(paths) == 0:
           rng.shuffle(order)
         path = paths[order[planned % len(paths)]]
@@ -316,28 +316,28 @@ def plan_collection(args, paths, provenance, run):
       # Release long-warmup groups first so another worker can fill in the
       # short groups while the longest independent replay is still running.
       groups.reverse()
-    attempted += sum(map(len, groups))
-    for n_student, n_warmup, failed in run(groups):
+    for group, (n_student, n_warmup, failed) in zip(groups, run(groups), strict=True):
+      attempted += len(group)
       total_student += n_student
       total_warmup += n_warmup
       failures.extend(failed)
-    summary = {
-      "curriculum": args.curriculum,
-      "wall_seconds": perf_counter() - began,
-      "workers": args.workers,
-      "worlds_per_worker": args.num_envs,
-      "seed": args.seed,
-      "attempted": attempted,
-      "student_executed_ticks": total_student,
-      "teacher_warmup_ticks": total_warmup,
-      "teacher_warmup_seconds": total_warmup * CONTROL_NS / 1e9,
-      "student_seconds": total_student * CONTROL_NS / 1e9,
-      "incomplete_episodes": failures,
-      "requested_student_ticks": budget,
-      "checkpoint_sha256": provenance["checkpoint_sha256"],
-    }
-    (args.out / "collection.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(json.dumps(summary), flush=True)
+      summary = {
+        "curriculum": args.curriculum,
+        "wall_seconds": perf_counter() - began,
+        "workers": args.workers,
+        "worlds_per_worker": args.num_envs,
+        "seed": args.seed,
+        "attempted": attempted,
+        "student_executed_ticks": total_student,
+        "teacher_warmup_ticks": total_warmup,
+        "teacher_warmup_seconds": total_warmup * CONTROL_NS / 1e9,
+        "student_seconds": total_student * CONTROL_NS / 1e9,
+        "incomplete_episodes": failures,
+        "requested_student_ticks": budget,
+        "checkpoint_sha256": provenance["checkpoint_sha256"],
+      }
+      (args.out / "collection.json").write_text(json.dumps(summary, indent=2) + "\n")
+      print(json.dumps(summary), flush=True)
     if not total_student and attempted >= args.num_envs and not queue:
       raise RuntimeError(
         "All attempted windows failed. Inspect the retained prefixes before continuing."

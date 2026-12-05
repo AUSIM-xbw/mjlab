@@ -104,6 +104,7 @@ def main():
     inference_device=policy_device,
     prefix_seconds=args.prefix_seconds,
     recording_directories=[str(e.directory) for e in episodes],
+    requested_control_ticks=[e.ticks for e in episodes],
   )
   args.out.parent.mkdir(parents=True, exist_ok=True)
   args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

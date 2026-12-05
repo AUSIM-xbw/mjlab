@@ -43,6 +43,40 @@ def summarize_e3(ep):
   }
 
 
+def sample_counts(ticks):
+  return {
+    "recordings": len(ticks),
+    "control_ticks": sum(ticks),
+    "control_seconds": sum(ticks) * 0.005,
+    "ticks_per_recording": ticks,
+  }
+
+
+def e1_counts(report):
+  ticks = report.get("requested_control_ticks")
+  if ticks is None:
+    # Historic reports retained their exact trace directories and chosen prefix.
+    ticks = [
+      read_json(Path(p) / "meta.json")["ticks"] for p in report["recording_directories"]
+    ]
+    if report["prefix_seconds"] is not None:
+      ticks = [min(n, round(report["prefix_seconds"] * 200)) for n in ticks]
+  return {
+    **sample_counts(ticks),
+    "valid_acceleration_axis_labels": int(np.sum(report["acceleration"]["count"])),
+    "valid_preview_joint_nodes": int(np.sum(report["reference_position"]["count"])),
+  }
+
+
+def pooled_rmse(stat):
+  count = np.asarray(stat["count"])
+  active = count > 0
+  if not active.any():
+    return None
+  rmse = np.asarray(stat["rmse"], dtype=float)
+  return float(np.sqrt(np.average(np.square(rmse[active]), weights=count[active])))
+
+
 def paired_inference(deltas):
   changes = np.asarray(deltas, dtype=float)
   if not len(changes):
@@ -224,11 +258,15 @@ def main():
         "normalized_acceleration",
         "direction_agreement",
         "reference_validity",
+        "reference_position",
+        "reference_velocity",
         "delta_acceleration",
         "ik_position",
         "elbow_deg",
       )
     }
+    e1_stats["pooled_reference_q_rmse_rad"] = pooled_rmse(e1["reference_position"])
+    e1_stats["pooled_reference_v_rmse_rad_s"] = pooled_rmse(e1["reference_velocity"])
     key_metrics = {
       k: v for k, v in row.items() if k.startswith(("E1_", "E2_", "E3_", "complete_"))
     }
@@ -236,9 +274,32 @@ def main():
       "checkpoint_sha256": row["sha256"],
       "updates": row["updates"],
       "selection": key_metrics,
+      "coverage": {
+        "E1": e1_counts(e1),
+        "E2": sample_counts([r["ticks"] for r in e2["episodes"]]),
+        "E3": sample_counts([r["ticks"] for r in e3["episodes"]]),
+      },
       "e1": e1_stats,
-      "e2_prefix": [r.get("prefix", []) for r in e2["episodes"]],
-      "e2_completed": [r["complete"] for r in e2["episodes"]],
+      "e2_recordings": [
+        {
+          "recording": f"V{i + 1:02d}",
+          **{
+            k: r[k]
+            for k in (
+              "complete",
+              "ticks",
+              "expected_ticks",
+              "joint_error",
+              "first_command_deviation_s",
+              "saturation",
+              "prefix",
+              "error",
+            )
+            if k in r
+          },
+        }
+        for i, r in enumerate(e2["episodes"])
+      ],
       "e3_primary": [summarize_e3(r) for r in e3["episodes"]],
     }
     if label not in ("group_A", "group_B"):
@@ -259,6 +320,9 @@ def main():
       "primary_E3_recordings": len(fixed["E3"]),
       "additional_paired_E3_recordings": len(ids) - len(fixed["E3"]),
       "clock": "5 ms control; post-step state time is decision + 5 ms",
+      "joint_order": list(e1["joint_names"]),
+      "E1_preview": "Exact RMSE and maximum per [13 reference nodes,16 joints], sampled P95, and pooled RMSE weighted by valid joint-node labels. Grid spans t−80 through t−20 ms in 5 ms steps.",
+      "E2": "Prefix q/v RMSE measures all control ticks and all 16 axes since reset. joint_error gives the complete available recording. Saturation divides limited joint-ticks by 16 times the number of control ticks.",
       "endpoints": "Both actors scored against identical raw hand targets on common source support at 0, 80, and fitted 0..300 ms. Per-recording percentiles are exact.",
       "hold": "Held hand position/orientation relative to each actor's causal fixed FK anchor, evaluated at 80 ms playback.",
       "deviation": "First sample of 20 consecutive post-step ticks with 16-axis joint-position RMSE > 0.1 rad against the teacher trajectory.",
