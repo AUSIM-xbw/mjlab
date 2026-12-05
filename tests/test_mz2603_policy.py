@@ -328,3 +328,70 @@ def test_dagger_labels_do_not_supervise_future_student_command_targets(trace):
   assert rows["action_mask"].all()
   assert rows["ik_mask"].any()
   assert not rows["rollout_mask"].any()
+
+
+def test_batched_causal_indices_keep_latest_two_in_source_time_order():
+  from mjlab.tasks.mz2603_distillation.observations import causal_window_indices
+
+  rng = np.random.default_rng(12)
+  stamps = rng.integers(-8, 3, size=(7, 15)) * CONTROL_NS
+  occupied = rng.random(stamps.shape) > 0.25
+  occupied[0] = False
+  now = rng.integers(6, 17, len(stamps)) * CONTROL_NS
+  indices, valid = causal_window_indices(stamps, occupied, now)
+  for lane in range(len(stamps)):
+    arrivals = np.flatnonzero(occupied[lane])
+    past = [int(i) for i in arrivals if stamps[lane, i] <= now[lane] - PLAYBACK_NS]
+    keep = set(sorted(past, key=lambda i: stamps[lane, i])[-2:])
+    expected = [
+      i for i in arrivals if i in keep or stamps[lane, i] > now[lane] - PLAYBACK_NS
+    ]
+    assert list(indices[lane, valid[lane]]) == expected
+
+
+def test_dagger_warmup_is_context_without_optimizer_or_label_exposure(trace, tmp_path):
+  from mjlab.tasks.mz2603_distillation.training import fit
+
+  trace.meta.update(data_source="dagger", student_start_tick=6, student_stop_tick=11)
+  batch = pack([trace.chunk(0, trace.ticks)], "cpu")
+  assert batch["active"].all()
+  assert np.flatnonzero(batch["learning"][0]).tolist() == [6, 7, 8, 9, 10]
+  assert batch["event_mask"][0, :6].sum() == 2
+  assert not batch["action_mask"][0, :6].any()
+  assert not batch["ik_mask"][0, :6].any()
+  assert not batch["ref_mask"][0, :6].any()
+  assert not batch["elbow_mask"][0, :6].any()
+  assert not batch["rollout_mask"].any()
+
+  def stream(episodes, size, steps, device, rng):
+    for i, part in enumerate(group_chunks(episodes, steps, device)):
+      yield "dagger", i == 0, part
+
+  cfg = {
+    "model": {"hidden": 32, "width": 32, "heads": 4, "attention_layers": 1},
+    "training": {
+      "seed": 3,
+      "learning_rate": 3e-4,
+      "weight_decay": 1e-4,
+      "warmup_updates": 1,
+      "schedule_updates": 20,
+      "batch_size": 1,
+      "bptt_steps": 3,
+      "gradient_clip": 1.0,
+      "epochs": 2,
+      "log_every": 20,
+    },
+    "integration": {"steps": 0},
+    "loss": {"bc": {}},
+  }
+  root = tmp_path / "warmup"
+  fit(cfg, [trace], tmp_path / "manifest", root, "cpu", CONTROLLER, batches_fn=stream)
+  log = [
+    json.loads(x) for x in (root / "training_metrics.jsonl").read_text().splitlines()
+  ]
+  assert [r["batch_ticks"] for r in log] == [3, 2, 3, 2]
+  exposure = json.loads((root / "training_exposure.json").read_text())["dagger"]
+  assert exposure["updates"] == 4 and exposure["unique_episodes"] == 1
+  assert exposure["supervised_ticks"] == 10 and exposure["unique_supervised_ticks"] == 5
+  assert exposure["valid_action_axis_labels"] == 160 and exposure["context_ticks"] == 14
+  assert exposure["repeated_fraction"] == 0.5

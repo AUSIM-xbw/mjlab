@@ -223,6 +223,41 @@ def invalid_pose(poses: np.ndarray) -> np.ndarray:
   return ~np.isfinite(poses).all(axis=-1) | (np.abs(norms - 1) > 1e-4)
 
 
+def validate_completed_targets(raw, poses, raw_valid, source, decision_rows, feedback):
+  """Independently audit sparse hold runs against the actual pre-decision FK."""
+  raw_hands = raw[:, :2]
+  present = np.isfinite(raw_hands).all(axis=-1) & (
+    np.linalg.norm(raw_hands[..., 3:], axis=-1) > 1e-8
+  )
+  if not np.array_equal(raw_valid, present) or source.shape != present.shape:
+    raise ValueError("Target completion validity/source shape mismatch")
+  if (
+    not np.array_equal(source == 1, present)
+    or not np.array_equal(raw_hands[present], poses[:, :2][present])
+    or not np.array_equal(raw[:, 2], poses[:, 2], equal_nan=True)
+  ):
+    raise ValueError("Target completion changed an original valid target or waist")
+  fk = feedback[:, 38:52].reshape(-1, 2, 7)
+  for side in range(2):
+    missing = ~present[:, side]
+    starts = np.flatnonzero(missing & ~np.r_[False, missing[:-1]])
+    ends = np.flatnonzero(missing & ~np.r_[missing[1:], False]) + 1
+    for start, end in zip(starts, ends, strict=True):
+      anchor, kind = None, 0
+      for k in range(start, end):
+        if anchor is None:
+          candidate = fk[decision_rows[k], side]
+          if np.isfinite(candidate).all() and np.linalg.norm(candidate[3:]) > 1e-8:
+            anchor, kind = candidate, 2
+          elif start:
+            anchor, kind = raw[start - 1, side], 3
+        if present[k, 1 - side] and anchor is not None:
+          if source[k, side] != kind or not np.array_equal(poses[k, side], anchor):
+            raise ValueError("Held target does not match the causal frozen anchor")
+        elif source[k, side] != 0 or not np.isnan(poses[k, side]).all():
+          raise ValueError("Absent hand incorrectly supplied as a motion target")
+
+
 def target_speed(
   goals: np.ndarray, stamps: np.ndarray, window_ms: int
 ) -> dict[str, Any] | None:
@@ -309,7 +344,15 @@ def sustained(issues, code, mask, clock, duration_ms, **details):
 
 
 def validate_shard(
-  raw, targets, clock, previous, hard, last_admitted, *, student_limits=None
+  raw,
+  targets,
+  clock,
+  previous,
+  hard,
+  last_admitted,
+  *,
+  student_limits=None,
+  student_start_tick=0,
 ):
   """Check clocks and the executed command receipt, not shifted training rows."""
   stamps, available = targets["stamp_ns"], targets["available_ns"]
@@ -370,9 +413,14 @@ def validate_shard(
   start_v = raw["velocity_start"]
   integrated = tracking | (status == 3)
   if student_limits is not None:
+    student = (clock >= student_start_tick * CONTROL_NS)[:, None]
+    warm = ~student
     mode = raw["student_mode"]
     add_first_issue(
-      hard, "invalid_execution_actor", raw["execution_actor"] != "student", clock
+      hard,
+      "invalid_execution_actor",
+      raw["execution_actor"] != np.where(student[:, 0], "student", "teacher"),
+      clock,
     )
     add_first_issue(
       hard,
@@ -400,12 +448,15 @@ def validate_shard(
         field=key,
       )
     add_first_issue(
-      hard, "wrong_student_period", raw["integration_period_ns"] != CONTROL_NS, clock
+      hard,
+      "wrong_student_period",
+      student & (raw["integration_period_ns"] != CONTROL_NS),
+      clock,
     )
     add_first_issue(
       hard,
       "wrong_student_epoch",
-      raw["integration_start_ns"] != (clock - PLAYBACK_NS)[:, None],
+      student & (raw["integration_start_ns"] != (clock - PLAYBACK_NS)[:, None]),
       clock,
     )
     dt = CONTROL_NS / 1e9
@@ -414,6 +465,21 @@ def validate_shard(
       raw["student_acceleration"],
       np.where((mode == "braking")[:, None], -start_v / dt, 0.0),
     )
+    requested = np.where(student, requested, raw["acceleration"])
+    add_first_issue(
+      hard,
+      "warmup_command_mismatch",
+      warm[..., None] & ~np.isclose(raw["teacher_body_cmd"], cmd, atol=1e-8, rtol=1e-9),
+      clock,
+      names=AXES,
+    )
+    add_first_issue(
+      hard,
+      "warmup_action_mismatch",
+      warm & ~np.isclose(raw["acceleration"], applied, atol=1e-10, rtol=0),
+      clock,
+      names=AXES,
+    )
     add_first_issue(
       hard,
       "student_selection_mismatch",
@@ -421,7 +487,7 @@ def validate_shard(
       clock,
       names=AXES,
     )
-    start_v = np.where((mode == "hold")[:, None], 0.0, start_v)
+    start_v = np.where(student & (mode == "hold")[:, None], 0.0, start_v)
     velocity, acceleration = student_limits
     candidate = raw["acceleration"]
     teacher_h = raw["teacher_integration_period_ns"] / 1e9
@@ -454,11 +520,11 @@ def validate_shard(
     add_first_issue(
       hard,
       "student_applied_mismatch",
-      ~np.isclose(expected_a, applied, atol=1e-9, rtol=0),
+      student & ~np.isclose(expected_a, applied, atol=1e-9, rtol=0),
       clock,
       names=AXES,
     )
-    integrated = np.ones_like(tracking)
+    integrated = student | teacher_integrated
   q = raw["position_start"] + h * start_v + 0.5 * applied * h**2
   v = start_v + applied * h
   add_first_issue(
@@ -630,7 +696,17 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
     "hard_issues": hard,
     "difficult_issues": difficult,
   }
-  if meta.get("result") != "complete":
+  partial = dagger and meta.get("result") == "partial"
+  if dagger:
+    start = meta.get("student_start_tick", 0)
+    stop = meta.get("student_stop_tick", meta["expected_ticks"])
+    if not (0 <= start < stop == meta["expected_ticks"]) or (
+      partial and not (meta.get("error") and start < meta["ticks"] < stop)
+    ):
+      hard.append({"code": "invalid_takeover_or_partial_bounds"})
+  if partial:
+    difficult.append({"code": "retained_causal_prefix", "reason": meta.get("error")})
+  if meta.get("result") != "complete" and not partial:
     hard.append({"code": "collection_failed", "reason": meta.get("error")})
     return {**result, "result": "invalid"}
   if (
@@ -654,7 +730,20 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
     raise ValueError("Episode does not match the locked controller/schema")
   with np.load(directory / "targets.npz", allow_pickle=False) as data:
     targets = {key: data[key] for key in ("stamp_ns", "available_ns", "poses")}
+    completion = meta.get("target_completion")
+    if completion is not None:
+      if completion != "fk_anchor_hold_v1":
+        raise ValueError("Unrecognized target completion version")
+      targets.update(
+        {
+          key: data[key]
+          for key in ("effective_poses", "raw_valid", "completion_source")
+        }
+      )
   stamps, available, poses = (targets[k] for k in ("stamp_ns", "available_ns", "poses"))
+  raw_poses = poses
+  if completion:
+    poses = targets["effective_poses"]
   if (
     len(stamps) < 1
     or np.any(np.diff(available) < 0)
@@ -692,8 +781,13 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   source_order = np.unique(stamps, return_index=True)[1]
   goals = poses[source_order, :2]
   invalid_hands = invalid_pose(poses[:, :2])
-  missing_hands = np.isnan(poses[:, :2]).all(axis=-1)
-  if np.any(invalid_hands & ~missing_hands):
+  missing_hands = np.isnan(raw_poses[:, :2]).all(axis=-1)
+  if completion:
+    zero_quat = np.isfinite(raw_poses[:, :2]).all(axis=-1) & (
+      np.linalg.norm(raw_poses[:, :2, 3:], axis=-1) <= 1e-8
+    )
+    missing_hands |= zero_quat
+  if np.any(invalid_pose(raw_poses[:, :2]) & ~missing_hands):
     hard.append({"code": "invalid_dual_hand_pose"})
   add_first_issue(
     hard,
@@ -742,14 +836,35 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
       hard,
       latest,
       student_limits=(limits[2], limits[3]) if dagger else None,
+      student_start_tick=meta.get("student_start_tick", 0),
     )
     offset += len(clock)
     previous = raw
     for key in keys:
       aggregate.setdefault(key, []).append(raw[key])
-  if offset != meta["ticks"] or offset != meta["expected_ticks"] or not offset:
+  if (
+    offset != meta["ticks"]
+    or not offset
+    or (
+      offset != meta["expected_ticks"]
+      and not (partial and offset < meta["expected_ticks"])
+    )
+  ):
     raise ValueError("Incomplete episode")
   data = {key: np.concatenate(values) for key, values in aggregate.items()}
+  if completion:
+    validate_completed_targets(
+      raw_poses,
+      poses,
+      targets["raw_valid"],
+      targets["completion_source"],
+      event_clock // CONTROL_NS,
+      data["body_state"],
+    )
+    result["completion_source_counts"] = {
+      name: (targets["completion_source"] == value).sum(axis=0).tolist()
+      for value, name in enumerate(("absent", "raw", "fk_hold", "previous_target"))
+    }
   clock = data["decision_ns"]
   if data["preview_end"][-1] != len(stamps):
     hard.append({"code": "undelivered_target_events"})
@@ -850,7 +965,15 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   active = (clock - PLAYBACK_NS >= ordered_stamps[0]) & (
     clock - PLAYBACK_NS <= ordered_stamps[-1]
   )
-  if not active.any() or not data["label_valid"].any():
+  supervision = clock >= meta.get("student_start_tick", 0) * CONTROL_NS
+  if dagger:
+    result["warmup_ticks"] = int((~supervision).sum())
+    result["student_executed_ticks"] = int(supervision.sum())
+    if meta.get("student_executed_ticks", int(supervision.sum())) != int(
+      supervision.sum()
+    ):
+      hard.append({"code": "invalid_student_budget"})
+  if not active.any() or not data["label_valid"][supervision].any():
     hard.append({"code": "no_tracking_labels"})
   fallback = np.isin(data["status"], (3, 4)).any(axis=1) & active
   sustained(difficult, "mpc_fallback", fallback, clock, cfg.fallback_max_ms)

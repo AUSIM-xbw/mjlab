@@ -1,13 +1,14 @@
 """Policy-independent 200 Hz controller transaction and trace schema."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
 from .commands import TargetPoseBuffer
 from .executor_native import NativeAccelerationExecutor
 from .native import NativeController, Status, TeacherTick
+from .target_completion import CompletedPoseEvent, TargetPoseCompletion
 
 
 @dataclass
@@ -15,10 +16,20 @@ class ControllerPipeline:
   teacher: NativeController
   executor: NativeAccelerationExecutor
   buffer: TargetPoseBuffer
+  completion: TargetPoseCompletion = field(default_factory=TargetPoseCompletion)
+  last_targets: tuple[CompletedPoseEvent, ...] = field(default=(), init=False)
 
   def reset(self):
     self.teacher.reset()
     self.buffer.reset()
+    self.completion = TargetPoseCompletion()
+    self.last_targets = ()
+
+  def advance_targets(self, decision_ns, feedback=None):
+    self.last_targets = self.completion.complete(
+      self.buffer.advance(decision_ns), feedback
+    )
+    return self.last_targets
 
   def step(
     self,
@@ -27,10 +38,11 @@ class ControllerPipeline:
     v,
     select_action: Callable[[TeacherTick], np.ndarray] | None = None,
     *,
+    feedback=None,
     feedback_stamp_ns: int | None = None,
     feedback_available_ns: int | None = None,
   ):
-    events = self.buffer.advance(decision_ns)
+    events = self.advance_targets(decision_ns, feedback)
     tick = self.teacher.teacher_tick(
       decision_ns,
       q,

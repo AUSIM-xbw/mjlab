@@ -1,5 +1,6 @@
 """Trace v2 sequence reader. No hidden state or teacher latent is stored."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from .observations import (
   event_observation,
   hand_features,
 )
+from .target_completion import COMPLETION_VERSION, pose_valid
 
 TRACE_FIELDS = (
   "decision_ns",
@@ -49,9 +51,20 @@ class TraceEpisode:
       raise ValueError(f"Expected 16-axis Trace v2: {directory}")
     self.ticks = int(self.meta["ticks"])
     with np.load(self.directory / "targets.npz", allow_pickle=False) as data:
-      self.stamps, self.arrivals, self.poses, self.q0, self.v0 = (
+      self.stamps, self.arrivals, self.raw_poses, self.q0, self.v0 = (
         data[k] for k in ("stamp_ns", "available_ns", "poses", "q0", "v0")
       )
+      completion = self.meta.get("target_completion")
+      if completion is not None and completion != COMPLETION_VERSION:
+        raise ValueError(f"Unknown target completion contract: {completion}")
+      if completion == COMPLETION_VERSION:
+        self.poses = data["effective_poses"]
+        self.raw_valid = data["raw_valid"]
+        self.completion_source = data["completion_source"]
+      else:
+        self.poses = self.raw_poses
+        self.raw_valid = pose_valid(self.raw_poses[:, :2])
+        self.completion_source = self.raw_valid.astype(np.uint8)
     with np.load(self.directory / "ik_events.npz", allow_pickle=False) as data:
       self.ik = {key: data[key] for key in data.files}
     # The collector records an event row for every raw target, including failures.
@@ -112,35 +125,32 @@ class TraceEpisode:
     ik_mask = np.zeros_like(ik_q, dtype=bool)
     elbow = np.zeros((rows, e, 4), dtype=np.float32)
     elbow_mask = np.zeros_like(elbow, dtype=bool)
-    for t, (begin, end) in enumerate(zip(first, counts, strict=True)):
-      if begin == end:
-        continue
-      ids = np.arange(begin, end)
-      previous = np.maximum(ids - 1, 0)
-      n = len(ids)
-      event_x[t, :n] = event_observation(
-        self.poses[ids],
-        np.broadcast_to(data["body_state"][t, AXES], (n, N)),
-        self.stamps[ids],
-        self.arrivals[ids],
-        self.stamps[previous],
-        self.arrivals[previous],
-      )
-      event_stamp[t, :n], event_arrival[t, :n] = self.stamps[ids], self.arrivals[ids]
-      event_mask[t, :n] = True
-      ii = self.event_rows[ids]
-      present = ii >= 0
-      # IK was evaluated at the corresponding control decision, not the source timestamp.
-      if not np.all(present) or not np.all(self.ik["decision_ns"][ii] == clock[t]):
-        raise ValueError("IK event does not match the causal decision clock")
-      accepted = np.isin(self.ik["result"][ii], (1, 2)) & self.ik["admitted"][ii]
-      pos = self.ik["position"][ii]
-      angle = self.ik["elbow_angle"][ii]
-      sc = np.stack((np.sin(angle), np.cos(angle)), -1).reshape(n, 4)
-      ik_q[t, :n] = pos
-      ik_mask[t, :n] = accepted[:, None] & np.isfinite(pos)
-      elbow[t, :n] = sc
-      elbow_mask[t, :n] = accepted[:, None] & np.isfinite(sc)
+    # One vectorized operation per chunk; each event still uses the measured
+    # state from its own causal decision, even when multiple arrivals coincide.
+    slots = np.arange(e)[None, :]
+    tt, ee = np.nonzero(slots < (counts - first)[:, None])
+    ids = first[tt] + ee
+    previous = np.maximum(ids - 1, 0)
+    event_x[tt, ee] = event_observation(
+      self.poses[ids],
+      data["body_state"][tt[:, None], AXES],
+      self.stamps[ids],
+      self.arrivals[ids],
+      self.stamps[previous],
+      self.arrivals[previous],
+    )
+    event_stamp[tt, ee], event_arrival[tt, ee] = self.stamps[ids], self.arrivals[ids]
+    event_mask[tt, ee] = True
+    ii = self.event_rows[ids]
+    if np.any(ii < 0) or not np.all(self.ik["decision_ns"][ii] == clock[tt]):
+      raise ValueError("IK event does not match the causal decision clock")
+    accepted = np.isin(self.ik["result"][ii], (1, 2)) & self.ik["admitted"][ii]
+    pos, angle = self.ik["position"][ii], self.ik["elbow_angle"][ii]
+    sc = np.stack((np.sin(angle), np.cos(angle)), -1).reshape(len(ii), 4)
+    ik_q[tt, ee] = pos
+    ik_mask[tt, ee] = accepted[:, None] & np.isfinite(pos)
+    elbow[tt, ee] = sc
+    elbow_mask[tt, ee] = accepted[:, None] & np.isfinite(sc)
     latest = np.maximum(counts - 1, 0)
     stamp = np.where(counts > 0, self.stamps[latest], clock - 1_000_000_000)
     arrival = np.where(counts > 0, self.arrivals[latest], clock - 1_000_000_000)
@@ -156,6 +166,15 @@ class TraceEpisode:
     )
     ref_q, ref_v, ref_mask = reference_labels(data)
     cmd = data["body_cmd"]
+    # DAgger's teacher prefix must advance both GRUs and all causal events.
+    # Only Student-controlled rows describe the distribution being distilled.
+    ticks = np.arange(start, start + rows)
+    learning = (ticks >= self.meta.get("student_start_tick", 0)) & (
+      ticks < self.meta.get("student_stop_tick", self.ticks)
+    )
+    ik_mask &= learning[:, None, None]
+    elbow_mask &= learning[:, None, None]
+    ref_mask &= learning[:, None, None]
     return {
       "control": ctrl,
       "events": event_x,
@@ -164,6 +183,7 @@ class TraceEpisode:
       "event_mask": event_mask,
       "decision": clock,
       "active": np.ones(rows, dtype=bool),
+      "learning": learning,
       "ik_position": ik_q,
       "ik_mask": ik_mask,
       "elbow": elbow,
@@ -172,7 +192,7 @@ class TraceEpisode:
       "ref_v": ref_v,
       "ref_mask": ref_mask,
       "action": data["acceleration"].astype(np.float32),
-      "action_mask": data["label_valid"].astype(bool),
+      "action_mask": data["label_valid"].astype(bool) & learning[:, None],
       "q_end": cmd[..., 0].astype(np.float32),
       "v_end": cmd[..., 1].astype(np.float32),
       "rollout_mask": (self.meta.get("data_source") != "dagger")
@@ -210,7 +230,15 @@ def reference_labels(data):
   return q, v, mask
 
 
-CPU_FIELDS = {"stamps", "arrivals", "event_mask", "decision", "active", "rollout_mask"}
+CPU_FIELDS = {
+  "stamps",
+  "arrivals",
+  "event_mask",
+  "decision",
+  "active",
+  "learning",
+  "rollout_mask",
+}
 EVENT_FIELDS = {
   "events",
   "stamps",
@@ -272,20 +300,50 @@ def episode_groups(episodes, batch_size, rng=None):
 
 
 def group_chunks(group, steps, device, *, start=0):
+  episode_names = [str(e.directory.resolve()) for e in group]
+  recordings = [
+    e.meta.get("source", name) for e, name in zip(group, episode_names, strict=True)
+  ]
+  group_hash = hashlib.sha256("\0".join(episode_names).encode()).hexdigest()
   for offset in range(start, max(e.ticks for e in group), steps):
     chunks = [
       e.chunk(offset, offset + steps) if offset < e.ticks else None for e in group
     ]
-    yield pack(chunks, device)
+    batch = pack(chunks, device)
+    batch["episode_names"] = episode_names
+    batch["recording_sources"] = recordings
+    batch["group_sha256"] = group_hash
+    batch["tick_offset"] = offset
+    yield batch
   for episode in group:
     episode.release_cache()
 
 
-def load_split(manifest, split):
+def load_split(manifest, split, recording_ids=None):
   manifest = Path(manifest)
   payload = json.loads(manifest.read_text())
-  paths = [Path(p) for p in payload[split]]
-  return [TraceEpisode(p if p.is_absolute() else manifest.parent / p) for p in paths]
+  entries = payload[split]
+  if recording_ids is not None:
+    by_id = dict(zip(payload["groups"][split], entries, strict=True))
+    absent = [i for i in recording_ids if i not in by_id]
+    if absent:
+      raise ValueError(f"Recording IDs unavailable in {split}: {absent}")
+    entries = [by_id[i] for i in recording_ids]
+  paths = [Path(p) for p in entries]
+  episodes = [
+    TraceEpisode(p if p.is_absolute() else manifest.parent / p) for p in paths
+  ]
+  contracts = {
+    (
+      episode.meta.get("target_completion"),
+      episode.meta.get("provenance", {}).get("ik_config"),
+    )
+    for episode in episodes
+  }
+  expected = (payload.get("target_completion"), payload.get("ik_config_sha256"))
+  if len(contracts) > 1 or (all(expected) and contracts and contracts != {expected}):
+    raise ValueError("Mixed or incompatible target completion / IK supervision")
+  return episodes
 
 
 def build_split(collection, quality, output, groups, seed=2603):

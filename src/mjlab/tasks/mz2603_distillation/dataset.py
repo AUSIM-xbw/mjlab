@@ -1,5 +1,6 @@
 """Read continuous real teleoperation episodes without relabeling time."""
 
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -7,6 +8,7 @@ from typing import Any
 import numpy as np
 
 from mjlab.asset_zoo.robots.mz2603 import PUBLIC_JOINT_NAMES
+from mjlab.asset_zoo.robots.mz2603.mz2603_constants import MZ2603_XML
 
 from .commands import (
   CONTROL_NS,
@@ -28,8 +30,9 @@ class Episode:
   poses: np.ndarray
   q0: np.ndarray
   v0: np.ndarray
-  measured_initial_roll: float
+  measured_initial_roll: float | None
   skipped_initial_targets: int = 0
+  initial_state_source: str = "measured"
 
   @property
   def steps(self):
@@ -62,6 +65,17 @@ def _initial_state(names, q, v):
   return q0, v0, measured_roll
 
 
+def default_initial_state():
+  root = ET.parse(MZ2603_XML)
+  home = root.find("keyframe/key[@name='home']")
+  if home is None:
+    raise ValueError("Missing MZ2603 home keyframe")
+  names = [j.attrib["name"] for j in root.findall("worldbody//joint")]
+  by_name = dict(zip(names, map(float, home.attrib["qpos"].split()), strict=True))
+  q = np.array([by_name[name] for name in PUBLIC_JOINT_NAMES])
+  return q, np.zeros_like(q)
+
+
 def _episode(
   path,
   stamps,
@@ -88,11 +102,14 @@ def _episode(
   # source-to-arrival offsets indicate different clocks, not extra preview.
   if np.any((availability - stamps < 0) | (availability - stamps >= 1_000_000_000)):
     raise ValueError("Source and availability timestamps need a common clock mapping")
-  if not 0 <= origin - int(initial_stamp) <= 100_000_000:
-    raise ValueError(
-      "Initial body state must precede first availability by at most 100 ms"
-    )
-  q0, v0, roll = _initial_state(names, q, v)
+  initial_source = "measured"
+  try:
+    if initial_stamp is None or not 0 <= origin - int(initial_stamp) <= 100_000_000:
+      raise ValueError("No fresh initial feedback")
+    q0, v0, roll = _initial_state(names, q, v)
+  except (TypeError, ValueError):
+    q0, v0 = default_initial_state()
+    roll, initial_stamp, initial_source = None, origin, "simulation_home"
   TargetPoseBuffer(stamp_ns, available_ns, poses)
   return Episode(
     str(path.resolve()),
@@ -106,6 +123,7 @@ def _episode(
     v0,
     roll,
     skipped_initial_targets,
+    initial_source,
   )
 
 
@@ -125,10 +143,10 @@ def read_npz(path: Path):
       data["target_stamp_ns"],
       data["target_available_ns"],
       data["poses"],
-      data["joint_names"].tolist(),
-      data["q0"],
-      data["v0"],
-      data["initial_stamp_ns"].item(),
+      data["joint_names"].tolist() if "joint_names" in data else (),
+      data.get("q0"),
+      data.get("v0"),
+      data["initial_stamp_ns"].item() if "initial_stamp_ns" in data else None,
       "provided",
     )
 
@@ -141,16 +159,12 @@ def read_rosbag(path: Path):
   store = get_typestore(Stores.ROS2_HUMBLE)
   stamps, available, poses = [], [], []
   initial = latest = None
-  skipped_initial_targets = 0
   with Reader(path) as reader:
     connections = [
       c for c in reader.connections if c.topic in ("/target_pose", "/body_state")
     ]
     for connection, arrival, raw in reader.messages(connections=connections):
       if connection.topic == "/body_state" and stamps:
-        continue
-      if connection.topic == "/target_pose" and latest is None:
-        skipped_initial_targets += 1
         continue
       msg: Any = store.deserialize_cdr(raw, connection.msgtype)
       stamp = int(msg.header.stamp.sec) * 1_000_000_000 + int(msg.header.stamp.nanosec)
@@ -182,11 +196,9 @@ def read_rosbag(path: Path):
       stamps.append(stamp)
       available.append(arrival)
       poses.append(frame)
-  if initial is None:
-    raise ValueError(
-      "Bag needs a preceding body_state, or convert it to a canonical NPZ episode"
-    )
-  names, q, v, initial_stamp = initial
+  names, q, v, initial_stamp = (
+    initial if initial is not None else ((), None, None, None)
+  )
   return _episode(
     path,
     stamps,
@@ -197,7 +209,6 @@ def read_rosbag(path: Path):
     v,
     initial_stamp,
     "rosbag_record_time",
-    skipped_initial_targets=skipped_initial_targets,
   )
 
 

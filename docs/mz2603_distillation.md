@@ -85,11 +85,11 @@ cmake --build "$build" --target mz2603_distillation_native mz2603_acceleration_e
 ## 真实数据入口
 
 支持 ROS2 bag 目录、完整的单文件 ROS2 MCAP 和连续 Episode NPZ。一个目录通过
-`metadata.yaml` 索引的多个文件共同构成一条 Episode。两种 ROS 入口都需要
-`/target_pose` 和用于初始化的 `/body_state`。启动时先于第一条反馈到达的目标
-记录为 `skipped_initial_targets`，从随后第一个目标开始采集。Bag 记录时间作为可用时间代理。
-两种时钟必须属于同一时间域；时钟不一致、初态缺失或过旧需要在数据准备阶段处理，
-而不是补造未来目标。
+`metadata.yaml` 索引的多个文件共同构成一条 Episode。ROS 入口从第一条
+`/target_pose` 开始，bag 记录时间表示可用时间。首个目标到达前 100 ms 内有可信
+`/body_state` 时使用实测初态，否则从机器人模型的 `home` 姿态和零速度开始。
+`meta.initial_state_source` 记录 `measured` 或 `simulation_home`。
+两种时钟须属于同一时间域，后到的实测反馈不能用于此前的决策。
 
 NPZ 字段：
 
@@ -99,8 +99,8 @@ NPZ 字段：
 | poses | [N,2或3,7]，xyz + xyzw，第三项是腰部（不是 head） |
 | frame_names | left_hand、right_hand、可选 waist |
 | frame_id | base_link |
-| joint_names / q0 / v0 | 名称对齐的初始关节状态，至少含16个控制轴 |
-| initial_stamp_ns | 初始反馈时间，首个目标可用时间之前100 ms以内 |
+| joint_names / q0 / v0 | 可选实测初态，提供时按名称对齐 16 个控制轴 |
+| initial_stamp_ns | 提供实测初态时使用的源时间，单位 ns |
 
 控制时钟以第一帧可用时间为0，原始绝对时间通过 origin_ns 恢复。
 调用 `NativeController(..., origin_ns=episode.origin_ns)` 后，Express IK
@@ -153,10 +153,18 @@ Episode 使用独立的 Teacher、Executor、参考缓存与 Reset。每条记�
 输出 valid / valid_difficult / invalid 分类以及可用 Episode manifest，
 不重复复制数据。拟合时延仅用于评估，绝不调整训练输入和标签。
 
-全部字段为 NaN 的手部目标表示该手缺失。原始事件照常记录，IK 拒绝该目标时
-质检保留连续 Episode，跟踪评估只使用对应手的有效帧。后续读数据时按 Pose
-构造有效性掩码并随输入传入，在送入网络前为缺失项填充有限值。腰部只读取有效
-四元数，平移字段允许缺省。监督损失使用
+真实物流的 `PoseArray` 在 `base_link` 中按左手、右手、腰部排列，缺手的七个值均为
+NaN。生产、独立 Student 和 DAgger 共用 `fk_anchor_hold_v1`。某只手首次缺失时，
+从当拍决策前的实际仿真反馈取得该侧 `arm09_link` 的位置和姿态，保持到该手恢复。
+如果 FK 暂不可用，已有锚点优先，其次使用该手上一个有效目标。双手都无效时沿用
+原有保持和超时语义。消息断流时无需调用补齐器。DAgger 和独立 Student 回放原始事件，
+在各自访问的状态上建立锚点。
+
+`targets.npz` 的 `poses` 保留原始三槽，`effective_poses` 保存实际控制目标，
+`raw_valid` 保存两手的原始有效性。`completion_source` 的 0、1、2、3 分别代表
+缺失、原始输入、固定 FK 和上一有效目标。源时间和到达时间仍分别存于 `stamp_ns`
+和 `available_ns`。网络按有效控制目标构造掩码，使有效的保持目标参与归一化和推理。
+腰部只读取有效四元数，平移字段允许缺省。监督损失使用
 逐轴 `label_valid`，IK 监督使用 `result` 和 `admitted`，MPC 网格监督使用
 `reference_count`。时序窗口可以跨同一 Episode 的文件分片。
 
@@ -193,12 +201,29 @@ q/v、上一拍 applied_a 及端点时间都与上拍执行回执逐项核对。
 
 ```bash
 uv run python scripts/mz2603_dagger.py collect \
-  --manifest "$split_manifest" --checkpoint "$bc_run/latest.pt" --out "$round1"
+  --manifest "$split_manifest" --checkpoint "$stage1_checkpoint" --out "$round1" \
+  --curriculum D1 --student-seconds 240 --num-envs 16 --seed 260312050
 uv run python scripts/mz2603_data_quality.py "$round1" --out "$round1/quality.json"
+uv run python scripts/mz2603_dagger.py stats \
+  --quality "$round1/quality.json" --out "$round1/student_distribution.json"
 uv run python scripts/mz2603_dagger.py fit \
   --manifest "$split_manifest" --quality "$round1/quality.json" \
-  --resume "$bc_run/latest.pt" --out "$fit1" --dagger-fraction 0.5
+  --resume "$stage1_checkpoint" --out "$fit1" --dagger-fraction 0.5 --stage integration
 ```
+
+D1、D2、D3 分别让 Student 连续接管 0.5–2、2–5、5–20 秒。默认的
+`--curriculum full` 从头运行完整录制。短窗口从三个时间范围取样，依次覆盖
+起点、前 4 秒和整条录制。每个窗口从原始起点重放，接管前由 Teacher 驱动
+仿真，同时推进 Student 的两个 GRU、参考缓存和固定手目标。交接时使用刚刚
+获得的反馈与已执行回执。若需复查某个时刻，用 `--takeover-seconds` 固定接管时间。
+`--num-envs` 控制同时运行的独立世界数量。
+
+`collection.json` 分开记录已执行的 Student 拍数、Teacher 预热拍数和墙钟时间。
+`--student-seconds` 对应物理执行预算。最终训练预算以 `stats` 汇总质检接纳的
+Student 拍数为准。每条 `meta.json` 的 `student_start_tick` 为接管首拍，
+`student_stop_tick` 为计划结束下标（开区间）。发生物理终止时，完整写入并提交
+的接管前缀以 `partial` 保存，末拍异常原因保存在 `error`。质检逐拍通过后，
+该前缀可进入训练。Teacher 预热只为循环状态提供上下文。
 
 采集入口仅读取 Train 父轨迹保存的原始目标、时钟和初始状态。用
 `--episode <Train轨迹目录名>` 选择一条，或用 `--max-episodes N` 限定条数。
@@ -210,7 +235,7 @@ Student 选动作并控制仿真，字段如下。
 | `acceleration`、`teacher_body_cmd`、`status` | 访问状态上的 Teacher 候选及逐轴求解模式，Tracking 轴用于动作监督 |
 | `student_acceleration` | 网络原始输出 |
 | `student_mode`、`selected_acceleration` | 独立调度器选择的模式和送给执行器的动作 |
-| `execution_actor`、`applied_acceleration`、`body_cmd` | 实际执行者 student、执行器限幅后的动作和物理执行命令 |
+| `execution_actor`、`applied_acceleration`、`body_cmd` | 实际执行者（预热为 teacher，接管为 student）、执行器限幅后的动作和物理执行命令 |
 | `body_state`、`body_state_next` | 物理步进前、后的反馈 |
 
 质检根据 `meta.data_source=dagger` 分别校验 Teacher 候选积分、Student 选中动作、

@@ -10,7 +10,8 @@ def training_episodes(manifest, quality_files):
   """Retain all accepted historical rounds and reject validation/test targets."""
   manifest = Path(manifest)
   splits = json.loads(manifest.read_text())
-  train = {(manifest.parent / path).resolve() for path in splits["train"]}
+  train_paths = [(manifest.parent / path).resolve() for path in splits["train"]]
+  train = set(train_paths)
   seen, dagger = set(), []
   for quality_file in quality_files:
     report = json.loads(Path(quality_file).read_text())
@@ -28,7 +29,14 @@ def training_episodes(manifest, quality_files):
       dagger.append(episode)
   if not dagger:
     raise ValueError("The quality manifests contain no usable DAgger episodes")
-  return [TraceEpisode(path) for path in sorted(train)] + dagger
+  episodes = [TraceEpisode(path) for path in train_paths] + dagger
+  contracts = {
+    (e.meta.get("target_completion"), e.meta.get("provenance", {}).get("ik_config"))
+    for e in episodes
+  }
+  if len(contracts) != 1:
+    raise ValueError("BC and DAgger teacher IK/completion contracts differ")
+  return episodes
 
 
 def mixed_batches(episodes, batch_size, steps, device, rng, *, dagger_fraction=0.5):
@@ -60,5 +68,7 @@ def mixed_batches(episodes, batch_size, steps, device, rng, *, dagger_fraction=0
     yield item
     desired = round(n_bc * dagger_fraction / (1 - dagger_fraction))
     while n_dagger < desired:
-      yield next(labels)
-      n_dagger += 1
+      sample = next(labels)
+      yield sample
+      if sample[2]["learning"].any():
+        n_dagger += 1

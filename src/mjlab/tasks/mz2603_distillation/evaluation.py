@@ -1,6 +1,9 @@
 """Independent E1/E2/E3 evaluators; no training updates or expert interventions."""
 
 from collections import Counter
+from contextlib import ExitStack
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, cast
 
 import numpy as np
@@ -14,8 +17,8 @@ from .commands import AXES, CONTROL_NS, JOINT_NAMES, PLAYBACK_NS, TargetPoseBuff
 from .differentiable_executor import DifferentiableExecutor
 from .env_cfg import make_mz2603_distillation_env_cfg
 from .losses import policy_tick
-from .native import Status
-from .rollout import StudentRunner
+from .native import ExecutionReceipt, Status
+from .rollout import StudentRunner, predict_batch
 from .sequence_dataset import episode_groups, group_chunks
 
 
@@ -162,6 +165,8 @@ def evaluate_e1(policy, episodes, device, *, batch_size=8, steps=128):
 
 def endpoint_errors(stamps, targets, clock, measured):
   """Use the same source samples for original, playback and fitted lag scores."""
+  if len(clock) < 2 or not len(targets):
+    return {}
   valid = np.isfinite(targets).all(axis=-1) & (
     np.linalg.norm(targets[:, 3:], axis=-1) > 1e-8
   )
@@ -193,225 +198,395 @@ def endpoint_errors(stamps, targets, clock, measured):
   return {name: (off, *errors(off)) for name, off in offsets.items()}
 
 
+def first_sustained_deviation(errors, threshold=0.1, duration=20):
+  """First of 20 consecutive post-step samples above 0.10 rad 16-axis RMSE."""
+  above = np.sqrt(np.mean(np.square(errors), axis=1)) > threshold
+  if len(above) < duration:
+    return None
+  starts = np.flatnonzero(
+    np.convolve(above.astype(int), np.ones(duration, dtype=int), "valid") == duration
+  )
+  return float((starts[0] + 1) * CONTROL_NS / 1e9) if len(starts) else None
+
+
+def held_hand_metrics(stamps, arrivals, effective, sources, clock, fk):
+  # At a post-step sample both the source playback time and the receipt
+  # preceding that physical step must have occurred. A late packet must not
+  # hide the previous available goal or supersede a newer source stamp.
+  ready = np.maximum(arrivals + CONTROL_NS, stamps + PLAYBACK_NS)
+  by_ready = np.argsort(ready, kind="stable")
+  by_stamp = np.argsort(stamps, kind="stable")
+  rank = np.empty_like(by_stamp)
+  rank[by_stamp] = np.arange(len(by_stamp))
+  best = by_stamp[np.maximum.accumulate(rank[by_ready])]
+  ix = np.searchsorted(ready[by_ready], clock, side="right") - 1
+  valid = ix >= 0
+  index = best[np.maximum(0, ix)]
+  report = {}
+  for hand, name in enumerate(("left_hand", "right_hand")):
+    mask = valid & np.isin(sources[index, hand], (2, 3))
+    result = {"samples": int(mask.sum())}
+    if mask.any():
+      goal, actual = effective[index[mask], hand], fk[mask, hand]
+      dp = np.linalg.norm(actual[:, :3] - goal[:, :3], axis=1) * 1000
+      rotation = Rotation.from_quat(goal[:, 3:]).inv() * Rotation.from_quat(
+        actual[:, 3:]
+      )
+      for kind, values in (
+        ("position_mm", dp),
+        ("orientation_deg", np.rad2deg(rotation.magnitude())),
+      ):
+        result[kind] = {
+          "rmse": float(np.sqrt(np.square(values).mean())),
+          "p95": float(np.percentile(values, 95)),
+          "max": float(values.max()),
+        }
+    report[name] = result
+  return report
+
+
+@dataclass
+class _StudentTrajectory:
+  episode: Any
+  teacher: dict[str, np.ndarray]
+  command: np.ndarray
+  acceleration: np.ndarray
+  state: np.ndarray
+  penetration: np.ndarray
+  inference_ms: list[float] = field(default_factory=list)
+  events: list = field(default_factory=list)
+  modes: Counter = field(default_factory=Counter)
+  transitions: list = field(default_factory=list)
+  completed: int = 0
+  error: str | None = None
+  initial_difference: float = 0.0
+
+  @classmethod
+  def allocate(cls, episode):
+    fields = (
+      "decision_ns",
+      "body_state",
+      "feedback_stamp_ns",
+      "body_state_next",
+      "body_cmd",
+      "status",
+      "applied_acceleration",
+      "contact_penetration_mm",
+    )
+    parts = {k: [] for k in fields}
+    for shard in episode.shards:
+      with np.load(shard, allow_pickle=False) as opened:
+        for k in fields:
+          parts[k].append(opened[k])
+    teacher = {k: np.concatenate(v)[: episode.ticks] for k, v in parts.items()}
+    return cls(
+      episode,
+      teacher,
+      np.empty_like(teacher["body_cmd"]),
+      np.empty_like(teacher["applied_acceleration"]),
+      np.empty_like(teacher["body_state_next"]),
+      np.empty(episode.ticks),
+    )
+
+
+def _run_worlds(policy, episodes, executor_factory, physics_device, physical):
+  """One physical world and native executor per independent target stream."""
+  traces = [_StudentTrajectory.allocate(e) for e in episodes]
+  initial = np.stack([row.teacher["body_state"][0] for row in traces])
+  feedback = initial
+  with ExitStack() as stack:
+    env = None
+    if physical:
+      env = ManagerBasedRlEnv(
+        make_mz2603_distillation_env_cfg(
+          np.stack([e.q0 for e in episodes]), np.stack([e.v0 for e in episodes])
+        ),
+        device=physics_device,
+      )
+      stack.callback(env.close)
+      obs, _ = env.reset()
+      feedback = cast(torch.Tensor, obs["feedback"]).cpu().numpy().copy()
+      action_term = cast(
+        JointAcceleration, env.action_manager.get_term("joint_acceleration")
+      )
+    executors = [stack.enter_context(executor_factory()) for _ in episodes]
+    runners = [
+      StudentRunner(policy, ex, fb) for ex, fb in zip(executors, feedback, strict=True)
+    ]
+    buffers = [TargetPoseBuffer(e.stamps, e.arrivals, e.raw_poses) for e in episodes]
+    # A completed/terminated world may be advanced as padding while other lanes finish.
+    # Its subsequent states are excluded from every metric.
+    receipts: list[ExecutionReceipt] = [
+      ex.integrate(np.zeros(16), fb[AXES], np.zeros(16), 0, sequence=1)
+      for ex, fb in zip(executors, feedback, strict=True)
+    ]
+    for i, row in enumerate(traces):
+      row.initial_difference = float(np.max(np.abs(feedback[i, :38] - initial[i, :38])))
+    for tick in range(max(e.ticks for e in episodes)):
+      active = [
+        i for i, r in enumerate(traces) if r.error is None and tick < r.episode.ticks
+      ]
+      if not active:
+        break
+      now = int(traces[active[0]].teacher["decision_ns"][tick])
+      inputs = []
+      for i in active:
+        row = traces[i]
+        if int(row.teacher["decision_ns"][tick]) != now:
+          raise ValueError(
+            "Batch recordings must use the same reset-relative control clock"
+          )
+        fb = row.teacher["body_state"][tick] if env is None else feedback[i]
+        stamp = (
+          int(row.teacher["feedback_stamp_ns"][tick].min()) if env is None else now
+        )
+        inputs.append(runners[i].prepare(now, fb, buffers[i].advance(now), stamp))
+      predictions = predict_batch([runners[i] for i in active], now, inputs)
+      for i, action, (_, _, events) in zip(active, predictions, inputs, strict=True):
+        row, runner = traces[i], runners[i]
+        if not np.isfinite(action).all():
+          row.error = "Student produced a nonfinite acceleration"
+          continue
+        receipt, mode = runner.execute(now, action)
+        runner.accept(now, receipt)
+        receipts[i] = receipt
+        row.events.extend(events)
+        row.modes[mode] += 1
+        if not row.transitions or row.transitions[-1]["mode"] != mode:
+          row.transitions.append({"at_ms": now / 1e6, "mode": mode})
+        if tick >= 32:
+          row.inference_ms.append(runner.last_inference_ns / 1e6)
+        row.command[tick] = np.stack(
+          (receipt.position, receipt.velocity, receipt.effort), -1
+        )
+        row.acceleration[tick] = receipt.acceleration
+      if env is not None:
+        action_term.queue_receipts(receipts)
+        applied = torch.as_tensor(
+          np.stack([r.acceleration for r in receipts]),
+          device=physics_device,
+          dtype=torch.float32,
+        )
+        obs, _, done, timeout, _ = env.step(applied)
+        feedback = cast(torch.Tensor, obs["feedback"]).cpu().numpy().copy()
+        terminal = (done | timeout).cpu().numpy() | ~np.isfinite(feedback).all(axis=1)
+        depths = (-env.scene["self_collision"].data.dist_history).clamp_min(0).flatten(
+          1
+        ).amax(1).cpu().numpy() * 1000
+        for i in active:
+          if terminal[i]:
+            traces[
+              i
+            ].error = "Physical rollout terminated or yielded nonfinite feedback"
+          traces[i].state[tick] = feedback[i]
+          traces[i].penetration[tick] = depths[i]
+        if terminal.any():
+          env.reset(
+            env_ids=torch.as_tensor(np.flatnonzero(terminal), device=physics_device)
+          )
+      for i in active:
+        if traces[i].error is None:
+          traces[i].completed += 1
+  return traces
+
+
+def _rmse(x):
+  return float(np.sqrt(np.mean(np.square(np.asarray(x, dtype=np.float64)))))
+
+
+def _score_trajectory(row, bounds, physical, waveform_dir, stats, endpoint_stats):
+  ep, n = row.episode, row.completed
+  result: dict[str, Any] = {
+    "episode": ep.directory.name,
+    "ticks": n,
+    "expected_ticks": ep.ticks,
+    "complete": row.error is None and n == ep.ticks,
+    "initial_projection_difference": row.initial_difference,
+    "modes": dict(row.modes),
+    "mode_transitions": row.transitions,
+  }
+  if row.error is not None:
+    result["error"] = row.error
+  if n == 0:
+    return result
+  t = {k: v[:n] for k, v in row.teacher.items()}
+  cmd, a = row.command[:n], row.acceleration[:n]
+  err = cmd - t["body_cmd"]
+  for i, name in enumerate(("q_cmd", "v_cmd", "effort")):
+    stats[name].add(err[..., i], True)
+  q, v = err[..., 0], err[..., 1]
+  result["joint_error"] = {"q_cmd_rmse": _rmse(q), "v_cmd_rmse": _rmse(v)}
+  result["teacher_axis_modes"] = {
+    Status(int(k)).name.lower(): int(c)
+    for k, c in zip(*np.unique(t["status"], return_counts=True), strict=True)
+  }
+  result["first_command_deviation_s"] = first_sustained_deviation(q)
+  result["deviation_criterion"] = {
+    "q_rmse_rad": 0.1,
+    "consecutive_ticks": 20,
+    "clock": "post-step",
+  }
+  result["prefix"] = [
+    {
+      "seconds": h * CONTROL_NS / 1e9,
+      "q_rmse": _rmse(q[:h]),
+      "v_rmse": _rmse(v[:h]),
+      "q_endpoint_rmse": _rmse(q[h - 1]),
+    }
+    for h in sorted({h for h in (20, 40, 100, 200, 1000, 2000, n) if h <= n})
+  ]
+  result["saturation"] = {}
+  if bounds is not None:
+    for role, act, vel in (
+      ("student", a, cmd[..., 1]),
+      ("teacher", t["applied_acceleration"], t["body_cmd"][..., 1]),
+    ):
+      ad = np.abs(act) >= bounds[0] - 1e-6
+      vd = np.abs(vel) >= bounds[1] - 1e-6
+      result["saturation"][role] = {
+        "axis_ticks": n * 16,
+        "acceleration_axis_ticks": int(ad.sum()),
+        "velocity_axis_ticks": int(vd.sum()),
+        "acceleration_axis_fraction": float(ad.mean()),
+        "velocity_axis_fraction": float(vd.mean()),
+      }
+  if row.inference_ms:
+    values = row.inference_ms
+    result["inference_ms"] = {
+      "count": len(values),
+      "warmup_ticks": 32,
+      "mean": float(np.mean(values)),
+      "p50": float(np.percentile(values, 50)),
+      "p95": float(np.percentile(values, 95)),
+      "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics",
+    }
+  if not physical:
+    return result
+  states = {"student": row.state[:n], "teacher": t["body_state_next"]}
+  clocks = t["decision_ns"] + CONTROL_NS
+  delta = states["student"] - states["teacher"]
+  for name, ix in (("q_state", AXES), ("v_state", AXES + 19)):
+    stats[name].add(delta[:, ix], True)
+    result["joint_error"][name + "_rmse"] = _rmse(delta[:, ix])
+  result["first_state_deviation_s"] = first_sustained_deviation(delta[:, AXES])
+  result["contact"] = {
+    role: {
+      "positive_ticks": int(np.count_nonzero(depth > 0)),
+      "max_mm": float(depth.max()),
+      "positive_fraction": float((depth > 0).mean()),
+    }
+    for role, depth in (
+      ("student", row.penetration[:n]),
+      ("teacher", t["contact_penetration_mm"]),
+    )
+  }
+  result["command_to_feedback"] = {}
+  result["held_hand"] = {}
+  result["endpoints"] = {}
+  events = [e for e in row.events if e.available_ns <= t["decision_ns"][-1]]
+  count = len(events)
+  for role, state in states.items():
+    command = cmd if role == "student" else t["body_cmd"]
+    result["command_to_feedback"][role] = {}
+    for ix, name in enumerate(("q", "v")):
+      stat = ErrorStats((16,))
+      stat.add(command[..., ix] - state[:, AXES + 19 * ix], True)
+      result["command_to_feedback"][role][name] = stat.result()
+    fk = state[:, 38:].reshape(n, 3, 7)
+    effective = (
+      np.asarray([e.pose for e in events]) if role == "student" else ep.poses[:count]
+    )
+    sources = (
+      np.asarray([e.completion_source for e in events])
+      if role == "student"
+      else ep.completion_source[:count]
+    )
+    result["held_hand"][role] = (
+      held_hand_metrics(
+        ep.stamps[:count], ep.arrivals[:count], effective, sources, clocks, fk
+      )
+      if count
+      else {}
+    )
+    result["endpoints"][role] = {}
+    for side, hand in enumerate(("left_hand", "right_hand")):
+      scores = endpoint_errors(
+        ep.stamps[:count], ep.raw_poses[:count, side], clocks, fk[:, side]
+      )
+      hand_result = {}
+      for alignment, (offset, pos, ori) in scores.items():
+        metrics = {"offset_ms": offset / 1e6, "source_target_count": len(pos)}
+        for name, values in (("position_mm", pos), ("orientation_deg", ori)):
+          metrics[name] = {
+            "rmse": _rmse(values),
+            "p95": float(np.percentile(values, 95)),
+            "max": float(values.max()),
+          }
+          endpoint_stats.setdefault(
+            (role, hand, alignment, name), ErrorStats((1,))
+          ).add(values[:, None], True)
+        hand_result[alignment] = metrics
+      if role == "student" and "fitted_for_evaluation" in hand_result:
+        hand_result["fitted_for_evaluation"]["sustained_joint_deviation"] = (
+          result["first_state_deviation_s"] is not None
+        )
+      result["endpoints"][role][hand] = hand_result
+  if waveform_dir is not None:
+    waveform_dir = Path(waveform_dir)
+    waveform_dir.mkdir(parents=True, exist_ok=True)
+    path = waveform_dir / (ep.directory.name + ".npz")
+    np.savez_compressed(
+      path,
+      clock_ns=clocks,
+      student_cmd=cmd[:, :, :2],
+      teacher_cmd=t["body_cmd"][:, :, :2],
+      student_state=states["student"],
+      teacher_state=states["teacher"],
+      student_applied_a=a,
+      teacher_applied_a=t["applied_acceleration"],
+      raw_target=ep.raw_poses[:count],
+      target_stamp=ep.stamps[:count],
+      target_available=ep.arrivals[:count],
+      student_effective=np.asarray([e.pose for e in events]),
+      teacher_effective=ep.poses[:count],
+      student_completion_source=np.asarray([e.completion_source for e in events]),
+      teacher_completion_source=ep.completion_source[:count],
+    )
+    result["waveform"] = str(path.resolve())
+  return result
+
+
 @torch.inference_mode()
 def evaluate_integrated(
-  policy, episodes, executor_factory, *, device, physical=False, controller_config=None
+  policy,
+  episodes,
+  executor_factory,
+  *,
+  device,
+  physical=False,
+  controller_config=None,
+  waveform_dir=None,
+  batch_size=1,
 ):
-  """E2 uses recorded feedback; E3 uses only live mjlab feedback.
-
-  Both compare against existing matched Teacher Trace v2. E3 starts from the
-  original reset state and verifies projection before comparing trajectories.
-  """
+  """E2 uses recorded measured feedback. E3 closes the loop using only live feedback."""
   policy.eval()
   stats = {name: ErrorStats((16,)) for name in ("q_cmd", "v_cmd", "effort")}
   if physical:
     stats.update(q_state=ErrorStats((16,)), v_state=ErrorStats((16,)))
-  results: list[dict[str, Any]] = []
+  bounds = None
+  if controller_config is not None:
+    limits = DifferentiableExecutor(controller_config)
+    bounds = limits.a_max.numpy(), limits.v_max.numpy()
+  results = []
   endpoint_stats = {}
-  limits = (
-    DifferentiableExecutor(controller_config) if controller_config is not None else None
-  )
-  bounds = (limits.a_max.numpy(), limits.v_max.numpy()) if limits is not None else None
-  for episode in episodes:
-    modes = Counter()
-    completed = 0
-    env = None
-    q_err, v_err = [], []
-    student_states, teacher_states, clocks = [], [], []
-    contacts, teacher_contacts = [], []
-    saturation = {role: Counter() for role in ("student", "teacher")}
-    inference_ms = []
-    transitions = []
-    teacher_modes = Counter()
-    cmd_feedback = {
-      role: {name: ErrorStats((16,)) for name in ("q", "v")}
-      for role in ("student", "teacher")
-    }
-    try:
-      with executor_factory() as executor:
-        initial = episode.read(0, 1)["body_state"][0]
-        if physical:
-          env = ManagerBasedRlEnv(
-            make_mz2603_distillation_env_cfg(episode.q0[None], episode.v0[None]),
-            device=device,
-          )
-          obs, _ = env.reset()
-          feedback = cast(torch.Tensor, obs["feedback"])[0].cpu().numpy().copy()
-          initial_difference = float(np.max(np.abs(feedback[:38] - initial[:38])))
-          action_term = cast(
-            JointAcceleration, env.action_manager.get_term("joint_acceleration")
-          )
-        else:
-          feedback = initial
-          initial_difference = 0.0
-        runner = StudentRunner(policy, executor, feedback)
-        buffer = TargetPoseBuffer(episode.stamps, episode.arrivals, episode.poses)
-        for start in range(0, episode.ticks, 4096):
-          data = episode.read(start, start + 4096)
-          commands, actual, teacher = [], [], []
-          actions = []
-          for t, now in enumerate(data["decision_ns"]):
-            if not physical:
-              feedback = data["body_state"][t]
-            receipt, _, mode = runner.step(
-              int(now),
-              feedback,
-              buffer.advance(int(now)),
-              feedback_stamp_ns=int(now)
-              if physical
-              else int(data["feedback_stamp_ns"][t].min()),
-            )
-            if completed >= 32:
-              inference_ms.append(runner.last_inference_ns / 1e6)
-            if not transitions or mode != transitions[-1]["mode"]:
-              transitions.append({"at_ms": int(now) / 1e6, "mode": mode})
-            modes[mode] += 1
-            if env is not None:
-              action_term.queue_receipts([receipt])
-              obs, _, done, timeout, _ = env.step(
-                torch.as_tensor(
-                  receipt.acceleration, device=device, dtype=torch.float32
-                )[None]
-              )
-              next_feedback = (
-                cast(torch.Tensor, obs["feedback"])[0].cpu().numpy().copy()
-              )
-              if bool((done | timeout).any()) or not np.isfinite(next_feedback).all():
-                raise RuntimeError("Physical rollout terminated")
-              actual.append(next_feedback)
-              teacher.append(data["body_state_next"][t])
-              sensor = env.scene["self_collision"].data
-              contacts.append(float((-sensor.dist_history).clamp_min(0).max()) * 1000)
-              feedback = next_feedback
-            actions.append(receipt.acceleration)
-            commands.append(
-              np.stack((receipt.position, receipt.velocity, receipt.effort), -1)
-            )
-            completed += 1
-          cmd = np.stack(commands)
-          if bounds is not None:
-            for role, a, v in (
-              ("student", np.stack(actions), cmd[..., 1]),
-              ("teacher", data["applied_acceleration"], data["body_cmd"][..., 1]),
-            ):
-              saturation[role]["acceleration_axis_ticks"] += int(
-                (np.abs(a) >= bounds[0] - 1e-6).sum()
-              )
-              saturation[role]["velocity_axis_ticks"] += int(
-                (np.abs(v) >= bounds[1] - 1e-6).sum()
-              )
-          for value, count in zip(
-            *np.unique(data["status"], return_counts=True), strict=True
-          ):
-            teacher_modes[Status(int(value)).name.lower()] += int(count)
-          error = cmd - data["body_cmd"]
-          q_err.append(error[..., 0])
-          v_err.append(error[..., 1])
-          for i, name in enumerate(("q_cmd", "v_cmd", "effort")):
-            stats[name].add(error[..., i], np.ones_like(error[..., i], dtype=bool))
-          if actual:
-            teacher_contacts.extend(data["contact_penetration_mm"].tolist())
-            state_s, state_t = np.stack(actual), np.stack(teacher)
-            student_states.append(state_s)
-            teacher_states.append(state_t)
-            clocks.append(data["decision_ns"] + CONTROL_NS)
-            delta = state_s - state_t
-            for name, ix in (("q_state", AXES), ("v_state", AXES + 19)):
-              d = delta[:, ix]
-              stats[name].add(d, np.ones_like(d, dtype=bool))
-            for role, command, state in (
-              ("student", cmd, state_s),
-              ("teacher", data["body_cmd"], state_t),
-            ):
-              for i, name in enumerate(("q", "v")):
-                error_to_feedback = command[..., i] - state[:, AXES + 19 * i]
-                cmd_feedback[role][name].add(error_to_feedback, True)
-        result: dict[str, Any] = {
-          "episode": episode.directory.name,
-          "complete": True,
-          "ticks": completed,
-          "initial_projection_difference": initial_difference,
-          "modes": dict(modes),
-          "mode_transitions": transitions,
-          "teacher_axis_modes": dict(teacher_modes),
-        }
-        if inference_ms:
-          result["inference_ms"] = {
-            "count": len(inference_ms),
-            "warmup_ticks": 32,
-            "mean": float(np.mean(inference_ms)),
-            "p50": float(np.percentile(inference_ms, 50)),
-            "p95": float(np.percentile(inference_ms, 95)),
-            "includes": "input tensor creation through synchronized CPU action; excludes executor and physics",
-          }
-        q, v = np.concatenate(q_err), np.concatenate(v_err)
-        result["saturation"] = {
-          role: dict(counts) for role, counts in saturation.items()
-        }
-        if physical:
-          clock = np.concatenate(clocks)
-          result["contact"] = {
-            role: {
-              "positive_ticks": int(np.count_nonzero(np.asarray(depth) > 0)),
-              "max_mm": float(max(depth, default=0)),
-            }
-            for role, depth in (("student", contacts), ("teacher", teacher_contacts))
-          }
-          result["command_to_feedback"] = {
-            role: {name: stat.result() for name, stat in metrics.items()}
-            for role, metrics in cmd_feedback.items()
-          }
-          result["endpoints"] = {}
-          for role, states in (
-            ("student", student_states),
-            ("teacher", teacher_states),
-          ):
-            fk = np.concatenate(states)[:, 38:].reshape(-1, 3, 7)
-            result["endpoints"][role] = {}
-            for side, hand in enumerate(("left_hand", "right_hand")):
-              scores = endpoint_errors(
-                episode.stamps, episode.poses[:, side], clock, fk[:, side]
-              )
-              hand_result = {}
-              for alignment, (offset, pos, ori) in scores.items():
-                metrics = {"offset_ms": offset / 1e6}
-                for metric, values in (("position_mm", pos), ("orientation_deg", ori)):
-                  metrics[metric] = {
-                    "rmse": float(np.sqrt(np.square(values).mean())),
-                    "p95": float(np.percentile(values, 95)),
-                    "max": float(values.max()),
-                  }
-                  key = (role, hand, alignment, metric)
-                  stat = endpoint_stats.setdefault(key, ErrorStats((1,)))
-                  stat.add(values[:, None], np.ones((len(values), 1), dtype=bool))
-                hand_result[alignment] = metrics
-              result["endpoints"][role][hand] = hand_result
-        result["prefix"] = [
-          {
-            "seconds": h * CONTROL_NS / 1e9,
-            "q_rmse": float(np.sqrt(np.square(q[:h]).mean())),
-            "v_rmse": float(np.sqrt(np.square(v[:h]).mean())),
-            "q_endpoint_rmse": float(np.sqrt(np.square(q[h - 1]).mean())),
-          }
-          for h in sorted(
-            {n for n in (20, 40, 100, 200, 1000, 2000, len(q)) if n <= len(q)}
-          )
-        ]
-      results.append(result)
-    except (ValueError, RuntimeError, OSError) as error:
-      results.append(
-        {
-          "episode": episode.directory.name,
-          "complete": False,
-          "ticks": completed,
-          "error": str(error),
-          "modes": dict(modes),
-        }
+  for start in range(0, len(episodes), batch_size):
+    group = episodes[start : start + batch_size]
+    for row in _run_worlds(policy, group, executor_factory, device, physical):
+      result = _score_trajectory(
+        row, bounds, physical, waveform_dir, stats, endpoint_stats
       )
-    finally:
-      if env is not None:
-        env.close()
-      episode.release_cache()
+      results.append(result)
+      row.episode.release_cache()
   return {
     "level": "E3" if physical else "E2",
     "joint_names": JOINT_NAMES,

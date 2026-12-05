@@ -1,11 +1,13 @@
 """Prepare natural production sessions for the existing MZ2603 collector and QC."""
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import NotRequired, TypedDict
 
 import numpy as np
@@ -16,6 +18,9 @@ from rosbags.typesys import Stores, get_typestore
 SCRIPTS = Path(__file__).resolve().parent
 TOPICS = ("/target_pose", "/body_state")
 RATIOS = {"train": 17 / 21, "validation": 2 / 21, "test": 2 / 21}
+IK_CONFIG = SCRIPTS.parent / (
+  "controller-ik-source/mq02_kinematics/config/MZ2603_V1.1/analytic_ik_service_node.yaml"
+)
 
 
 class Recording(TypedDict):
@@ -31,7 +36,11 @@ class Recording(TypedDict):
 
 
 def write_json(path, payload):
-  path.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+  # Evaluators may read the live manifest while a production batch finishes.
+  with NamedTemporaryFile("w", dir=path.parent, delete=False) as output:
+    json.dump(payload, output, indent=2, allow_nan=False)
+    output.write("\n")
+  Path(output.name).replace(path)
 
 
 def join_recording(parts, directory):
@@ -94,7 +103,7 @@ def prepare(args):
       "target_messages": counts[TOPICS[0]],
       "state_messages": counts[TOPICS[1]],
     }
-    if not all(counts[t] for t in TOPICS):
+    if not counts["/target_pose"]:
       row["status"] = "missing_required_topic"
     elif directory in prior:
       split, trace = prior[directory]
@@ -168,12 +177,15 @@ def collect(args):
         args.device,
         "--num-envs",
         str(len(batch)),
+        "--shard-ticks",
+        str(args.shard_ticks),
       ],
       check=False,
     )
     # The collector returns 1 for rejected sessions and still writes their metadata.
     if len(list(directory.glob("*/meta.json"))) != len(sources):
       run.check_returncode()
+      raise RuntimeError(f"Missing episode output in {directory}")
     subprocess.run(
       [
         sys.executable,
@@ -186,6 +198,86 @@ def collect(args):
     )
 
 
+def select_stage(args):
+  """Sample whole sessions within the frozen split and regenerate every label."""
+  prior_path = args.plan / "plan.json"
+  prior = json.loads(prior_path.read_text())
+  root = args.out.resolve()
+  root.mkdir(parents=True, exist_ok=True)
+  destination = root / "plan.json"
+  prior_hash = hashlib.sha256(prior_path.read_bytes()).hexdigest()
+  ik_hash = hashlib.sha256(IK_CONFIG.read_bytes()).hexdigest()
+  previous = json.loads(destination.read_text()) if args.extend else None
+  if previous is None and destination.exists():
+    raise FileExistsError(destination)
+  if previous and (
+    previous["split_plan_sha256"] != prior_hash
+    or previous["seed"] != args.seed
+    or previous["ik_config_sha256"] != ik_hash
+  ):
+    raise ValueError("An extension must preserve the split, seed and IK configuration")
+  prior_ids = {i for batch in previous["batches"] for i in batch} if previous else set()
+  sessions = prior["sessions"]
+  selected = {}
+  hours = {key: getattr(args, f"{key}_hours") for key in RATIOS}
+  for split, budget in hours.items():
+    eligible = [r for r in sessions if r.get("split") == split]
+    permuted = np.random.default_rng(args.seed + list(RATIOS).index(split)).permutation(
+      len(eligible)
+    )
+    rows = []
+    expected_ns = 0
+    for index in permuted:
+      if expected_ns >= budget * 3.6e12:
+        break
+      row = eligible[index]
+      rows.append(row)
+      expected_ns += row["target_messages"] * 20_000_000
+    selected[split] = rows
+  chosen = {row["id"] for group in selected.values() for row in group}
+  if not prior_ids <= chosen:
+    raise ValueError("An extension must retain all previously selected sessions")
+  for row in sessions:
+    row.pop("trace", None)
+    if row["id"] not in chosen:
+      row["status"] = "excluded"
+      continue
+    row["status"] = "pending"
+    if "input" not in row:
+      if len(row["sources"]) == 1:
+        row["input"] = row["sources"][0]
+      else:
+        directory = root / "joined" / f"recording_{row['id']:05d}"
+        directory.parent.mkdir(exist_ok=True)
+        if not directory.exists():
+          join_recording([Path(p) for p in row["sources"]], directory)
+        row["input"] = str(directory)
+  batches = list(previous["batches"]) if previous else []
+  # Early held-out batches support fixed validation while the rest is produced.
+  for split in ("validation", "test", "train"):
+    rows = sorted(
+      (r for r in selected[split] if r["id"] not in prior_ids),
+      key=lambda row: (row["duration_ns"], row["id"]),
+    )
+    batches.extend(
+      [row["id"] for row in rows[i : i + args.batch_size]]
+      for i in range(0, len(rows), args.batch_size)
+    )
+  write_json(
+    destination,
+    {
+      "seed": args.seed,
+      "hours_requested": hours,
+      "sessions": sessions,
+      "batches": batches,
+      "split_plan_sha256": prior_hash,
+      "ik_config_sha256": ik_hash,
+      "target_completion": "fk_anchor_hold_v1",
+    },
+  )
+  print(json.dumps({key: len(rows) for key, rows in selected.items()}))
+
+
 def manifest(args):
   plan = json.loads((args.plan / "plan.json").read_text())
   accepted = {s: [] for s in RATIOS}
@@ -193,10 +285,16 @@ def manifest(args):
   ticks = dict.fromkeys(RATIOS, 0)
 
   def add(row, path):
+    meta = json.loads((path / "meta.json").read_text())
+    if "target_completion" in plan and (
+      meta.get("target_completion") != plan["target_completion"]
+      or meta["provenance"]["ik_config"] != plan["ik_config_sha256"]
+    ):
+      raise ValueError(f"Teacher contract differs for {path}")
     split = row["split"]
     accepted[split].append(str(path.resolve()))
     groups[split].append(row["id"])
-    ticks[split] += json.loads((path / "meta.json").read_text())["ticks"]
+    ticks[split] += meta["ticks"]
 
   by_input = {}
   for row in plan["sessions"]:
@@ -209,8 +307,14 @@ def manifest(args):
       path = quality.parent / name
       source = json.loads((path / "meta.json").read_text())["source"]
       add(by_input[source], path)
+  contract = {
+    k: plan[k]
+    for k in ("target_completion", "ik_config_sha256", "split_plan_sha256")
+    if k in plan
+  }
   write_json(
-    args.out, {**accepted, "groups": groups, "ticks": ticks, "seed": plan["seed"]}
+    args.out,
+    {**accepted, "groups": groups, "ticks": ticks, "seed": plan["seed"], **contract},
   )
 
 
@@ -227,10 +331,25 @@ def main():
   prep.add_argument("--batch-size", type=int, default=24)
   prep.add_argument("--seed", type=int, default=2603)
   prep.set_defaults(func=prepare)
+  stage = sub.add_parser("stage", help="Generate fresh labels from a frozen split")
+  stage.add_argument("--plan", type=Path, required=True)
+  stage.add_argument("--out", type=Path, required=True)
+  stage.add_argument(
+    "--extend",
+    action="store_true",
+    help="Append more sessions in the original draw order",
+  )
+  stage.add_argument("--seed", type=int, default=26031205)
+  stage.add_argument("--batch-size", type=int, default=16)
+  stage.add_argument("--train-hours", type=float, default=6.12)
+  stage.add_argument("--validation-hours", type=float, default=0.70)
+  stage.add_argument("--test-hours", type=float, default=0.70)
+  stage.set_defaults(func=select_stage)
   run = sub.add_parser("collect")
   run.add_argument("--plan", type=Path, required=True)
   run.add_argument("--batches", nargs="+", type=int, required=True)
   run.add_argument("--device", default="cuda:0")
+  run.add_argument("--shard-ticks", type=int, default=4096)
   run.set_defaults(func=collect)
   assemble = sub.add_parser("manifest")
   assemble.add_argument("--plan", type=Path, required=True)

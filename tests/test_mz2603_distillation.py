@@ -69,7 +69,9 @@ def test_ik_pitch_floor_matches_parallel_waist():
     assert config[section]["waist_joint_cmd"][1] == floor
     assert config[section]["reset_home_waist_qpos"][1] == floor
   assert (
-    config["wbs_solver"]["waist_sampling"]["waist_heuristic_targets"]["waistPitchTarget"]
+    config["wbs_solver"]["waist_sampling"]["waist_heuristic_targets"][
+      "waistPitchTarget"
+    ]
     == floor
   )
 
@@ -120,7 +122,8 @@ def test_npz_preserves_both_clocks_and_locked_roll(tmp_path):
   assert np.isnan(episode.poses[:, 2]).all()
 
 
-def test_rosbag_starts_with_preceding_feedback(tmp_path):
+@pytest.mark.parametrize("state_offset_ms", [-10, 12, None])
+def test_rosbag_uses_only_feedback_available_at_first_target(tmp_path, state_offset_ms):
   rosbag = pytest.importorskip("rosbags.rosbag2")
   typesys = pytest.importorskip("rosbags.typesys")
   store = typesys.get_typestore(typesys.Stores.ROS2_HUMBLE)
@@ -139,7 +142,7 @@ def test_rosbag_starts_with_preceding_feedback(tmp_path):
   )
   stamps = np.arange(3) * TARGET_NS + 1_000_000_000
   q = np.linspace(-0.1, 0.1, len(PUBLIC_JOINT_NAMES))
-  state_stamp = int(stamps[0] + 12_000_000)
+  state_stamp = int(stamps[0] + (state_offset_ms or 0) * 1_000_000)
   bag = tmp_path / "recording"
   with rosbag.Writer(
     bag, version=9, storage_plugin=rosbag.StoragePlugin.MCAP
@@ -153,21 +156,28 @@ def test_rosbag_starts_with_preceding_feedback(tmp_path):
       np.zeros_like(q),
       np.zeros_like(q),
     )
-    writer.write(
-      state, state_stamp + 1_000_000, store.serialize_cdr(feedback, state_type)
-    )
+    if state_offset_ms is not None:
+      writer.write(
+        state, state_stamp + 1_000_000, store.serialize_cdr(feedback, state_type)
+      )
     for source in stamps:
       msg = types[pose_type](header(int(source)), [pose, pose])
       writer.write(target, int(source + 2_000_000), store.serialize_cdr(msg, pose_type))
 
   episode = read_episode(bag)
-  assert episode.skipped_initial_targets == 1
-  np.testing.assert_array_equal(episode.stamp_ns + episode.origin_ns, stamps[1:])
+  assert episode.skipped_initial_targets == 0
+  np.testing.assert_array_equal(episode.stamp_ns + episode.origin_ns, stamps)
   np.testing.assert_array_equal(
-    episode.available_ns + episode.origin_ns, stamps[1:] + 2_000_000
+    episode.available_ns + episode.origin_ns, stamps + 2_000_000
   )
-  assert episode.initial_stamp_ns + episode.origin_ns == state_stamp
-  np.testing.assert_array_equal(episode.q0[AXES], q[AXES])
+  if state_offset_ms == -10:
+    assert episode.initial_state_source == "measured"
+    assert episode.initial_stamp_ns + episode.origin_ns == state_stamp
+    np.testing.assert_array_equal(episode.q0[AXES], q[AXES])
+  else:
+    assert episode.initial_state_source == "simulation_home"
+    assert episode.initial_stamp_ns == 0 and episode.measured_initial_roll is None
+    assert episode.q0[PUBLIC_JOINT_NAMES.index("Waist2_Joint")] == 0.025
 
 
 @pytest.fixture
@@ -463,7 +473,13 @@ def quality_episode(inputs, tmp_path, request):
       teacher, executor, TargetPoseBuffer(stamps, stamps, poses)
     )
     for now in range(0, int(stamps[-1]) + PLAYBACK_NS + CONTROL_NS, CONTROL_NS):
-      _, row, events = pipeline.step(now, q, v)
+      # Build the legacy raw-target trace exercised by the compatibility tests.
+      targets = pipeline.buffer.advance(now)
+      tick = teacher.teacher_tick(now, q, v, targets)
+      receipt = executor.execute(tick, tick.acceleration)
+      teacher.commit(receipt)
+      row = pipeline.record(now, targets, tick, receipt, tick.acceleration)
+      events = tick.ik_events
       row.update(
         body_state=feedback, body_state_next=feedback, contact_penetration_mm=0.0
       )
@@ -650,6 +666,24 @@ def test_dagger_quality_checks_sidecar_and_receipt_separately(quality_episode):
     np.savez(path, **raw)
   report = QUALITY["evaluate_episode"](directory, limits, settings, "cfg", "scene")
   assert report["result"] == "valid", report
+  # The final failed transaction is unrecorded. A checked continuous
+  # prefix is usable; a mismatched declaration of its takeover is not.
+  meta.update(
+    result="partial", error="physical terminal", expected_ticks=meta["ticks"] + 1
+  )
+  meta["student_stop_tick"] = meta["expected_ticks"]
+  (directory / "meta.json").write_text(json.dumps(meta))
+  prefix = QUALITY["evaluate_episode"](directory, limits, settings, "cfg", "scene")
+  assert prefix["result"] == "valid_difficult"
+  assert prefix["student_executed_ticks"] == meta["ticks"]
+  meta["student_start_tick"] = 2
+  (directory / "meta.json").write_text(json.dumps(meta))
+  wrong_actor = QUALITY["evaluate_episode"](directory, limits, settings, "cfg", "scene")
+  assert "invalid_execution_actor" in {
+    issue["code"] for issue in wrong_actor["hard_issues"]
+  }
+  meta["student_start_tick"] = 0
+  (directory / "meta.json").write_text(json.dumps(meta))
   path = sorted(directory.glob("trace_*.npz"))[-1]
   with np.load(path) as f:
     raw = dict(f)

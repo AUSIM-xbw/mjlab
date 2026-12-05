@@ -32,12 +32,29 @@ def main():
   parser.add_argument("--level", choices=("E1", "E2", "E3", "E4"), default="E1")
   parser.add_argument("--max-episodes", type=int)
   parser.add_argument(
+    "--recording-ids",
+    nargs="+",
+    type=int,
+    help="Preselected recording IDs in manifest.groups",
+  )
+  parser.add_argument(
+    "--prefix-seconds",
+    type=float,
+    help="Evaluate from reset through this time (explicitly reported)",
+  )
+  parser.add_argument(
+    "--waveforms", type=Path, help="Private matched E3 command/feedback waveforms"
+  )
+  parser.add_argument(
     "--shortest-first",
     action="store_true",
     help="Use the shortest complete episodes in the chosen split",
   )
   parser.add_argument("--device", default="cuda:0")
   parser.add_argument("--batch-size", type=int, default=8)
+  parser.add_argument(
+    "--policy-device", help="Inference device, independently of physics"
+  )
   parser.add_argument("--controller-config", type=Path, default=CONTROLLER)
   parser.add_argument("--urdf", type=Path, default=URDF)
   parser.add_argument("--executor-library", type=Path, default=EXECUTOR)
@@ -45,15 +62,23 @@ def main():
   if args.max_episodes is not None and args.max_episodes < 1:
     parser.error("--max-episodes must be positive")
   split = "test" if args.level == "E4" else args.split
-  policy, payload = load_policy(args.checkpoint, args.device)
-  episodes = load_split(args.manifest, split)
+  policy_device = args.policy_device or args.device
+  policy, payload = load_policy(args.checkpoint, policy_device)
+  if args.batch_size < 1:
+    parser.error("--batch-size must be positive")
+  episodes = load_split(args.manifest, split, args.recording_ids)
+  if args.prefix_seconds is not None:
+    if args.prefix_seconds < 0.005:
+      parser.error("--prefix-seconds must cover at least one 5 ms tick")
+    for episode in episodes:
+      episode.ticks = min(episode.ticks, round(args.prefix_seconds * 200))
   if args.shortest_first:
     episodes.sort(key=lambda episode: (episode.ticks, episode.directory.name))
   episodes = episodes[: args.max_episodes]
   if not episodes:
     parser.error("The requested split contains no selected episodes")
   if args.level == "E1":
-    report = evaluate_e1(policy, episodes, args.device, batch_size=args.batch_size)
+    report = evaluate_e1(policy, episodes, policy_device, batch_size=args.batch_size)
   else:
     report = evaluate_integrated(
       policy,
@@ -64,6 +89,8 @@ def main():
       device=args.device,
       physical=args.level in ("E3", "E4"),
       controller_config=args.controller_config,
+      waveform_dir=args.waveforms,
+      batch_size=args.batch_size,
     )
   report.update(
     level=args.level,
@@ -71,6 +98,12 @@ def main():
     checkpoint=str(args.checkpoint.resolve()),
     checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
     updates=payload["updates"],
+    recording_ids=args.recording_ids,
+    batch_size=args.batch_size,
+    physics_device=args.device,
+    inference_device=policy_device,
+    prefix_seconds=args.prefix_seconds,
+    recording_directories=[str(e.directory) for e in episodes],
   )
   args.out.parent.mkdir(parents=True, exist_ok=True)
   args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

@@ -8,6 +8,13 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added causal FK hand holds for MZ2603 teacher and student rollouts. Trace v2
+  records raw targets, applied targets, completion sources and reset provenance.
+- Added fresh-label production from a frozen MZ2603 session split with separate
+  training, validation and test time budgets.
+- Added teacher-warmed student takeovers, supervision exposure counts and paired
+  MZ2603 evaluation across recordings, including hand drift and first sustained
+  joint deviation.
 - Added pure-student MZ2603 DAgger collection with a native teacher observing
   executed states, quality checks for on-policy labels, and supervised
   continuation from mixed BC and DAgger traces.

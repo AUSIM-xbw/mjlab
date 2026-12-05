@@ -6,6 +6,7 @@ import json
 import subprocess
 from contextlib import ExitStack
 from dataclasses import asdict, dataclass, field
+from functools import cache
 from pathlib import Path
 from time import perf_counter
 from typing import Any
@@ -34,10 +35,15 @@ from mjlab.tasks.mz2603_distillation.dataset import (
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
 from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt, NativeController
 from mjlab.tasks.mz2603_distillation.pipeline import ControllerPipeline
+from mjlab.tasks.mz2603_distillation.target_completion import (
+  COMPLETION_VERSION,
+  CompletionSource,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 CONTROLLER_SOURCE = REPO / "controller-ik-source"
 NATIVE_DIR = REPO / "artifacts/mz2603_distillation/native"
+TASK_SRC = REPO / "src/mjlab/tasks/mz2603_distillation"
 ASSET_URDF = REPO / (
   "src/mjlab/asset_zoo/robots/mz2603/xmls/"
   "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf"
@@ -57,6 +63,22 @@ def digest(path: Path):
     return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+@cache
+def target_provenance():
+  paths = [
+    Path(__file__),
+    TASK_SRC / "target_completion.py",
+    TASK_SRC / "pipeline.py",
+    TASK_SRC / "dataset.py",
+  ]
+  return {
+    "target_completion": COMPLETION_VERSION,
+    "source_sha256": {
+      str(path.resolve().relative_to(REPO)): digest(path) for path in paths
+    },
+  }
+
+
 def read_feedback(observations):
   feedback = observations["feedback"]
   if not isinstance(feedback, torch.Tensor):
@@ -73,6 +95,34 @@ class Recorder:
     self.rows = []
     self.shards = 0
     self.ticks = 0
+    self.episode = None
+    self.target_rows = []
+
+  def record_targets(self, events):
+    self.target_rows.extend(events)
+
+  def write_targets(self):
+    if self.episode is None:
+      return
+    n = len(self.target_rows)
+    if any(event.index != i for i, event in enumerate(self.target_rows)):
+      raise ValueError("Recorded target events are not a contiguous causal prefix")
+    ep = self.episode
+    np.savez_compressed(
+      self.directory / "targets.npz",
+      stamp_ns=ep.stamp_ns[:n],
+      available_ns=ep.available_ns[:n],
+      poses=ep.poses[:n],
+      effective_poses=np.asarray([e.pose for e in self.target_rows]).reshape(n, 3, 7),
+      raw_valid=np.asarray([e.raw_valid for e in self.target_rows], dtype=bool).reshape(
+        n, 2
+      ),
+      completion_source=np.asarray(
+        [e.completion_source for e in self.target_rows], dtype=np.uint8
+      ).reshape(n, 2),
+      q0=ep.q0,
+      v0=ep.v0,
+    )
 
   def append(self, row):
     self.rows.append(row)
@@ -125,25 +175,23 @@ def start_episode(stack, args, source, directory, provenance, episode=None):
     "horizon_ns": HORIZON_NS,
     "ik_offset_ns": 0,
     "roll_locked": True,
-    "provenance": provenance,
+    "target_completion": COMPLETION_VERSION,
+    "completion_source_codes": {
+      item.name.lower(): int(item) for item in CompletionSource
+    },
+    "provenance": {**provenance, **target_provenance()},
     "result": "failed",
   }
   try:
     if episode is None:
       episode = read_episode(source)
-    np.savez_compressed(
-      directory / "targets.npz",
-      stamp_ns=episode.stamp_ns,
-      available_ns=episode.available_ns,
-      poses=episode.poses,
-      q0=episode.q0,
-      v0=episode.v0,
-    )
+    recorder.episode = episode
     meta.update(
       origin_ns=episode.origin_ns,
       initial_stamp_ns=episode.initial_stamp_ns,
       availability_source=episode.availability_source,
       measured_initial_roll=episode.measured_initial_roll,
+      initial_state_source=episode.initial_state_source,
       skipped_initial_targets=episode.skipped_initial_targets,
       expected_ticks=episode.steps,
     )
@@ -174,6 +222,7 @@ def start_episode(stack, args, source, directory, provenance, episode=None):
 def finish_episode(recorder, meta, ik_rows):
   directory = recorder.directory
   recorder.flush()
+  recorder.write_targets()
   if ik_rows:
     payload: dict[str, Any] = {
       key: np.stack([row[key] for row in ik_rows]) for key in ik_rows[0]
@@ -182,6 +231,13 @@ def finish_episode(recorder, meta, ik_rows):
   meta.update(ticks=recorder.ticks, shards=recorder.shards, ik_events=len(ik_rows))
   if "error" not in meta and recorder.ticks == meta["expected_ticks"]:
     meta["result"] = "complete"
+  if meta.get("data_source") == "dagger":
+    meta["teacher_warmup_ticks"] = min(
+      recorder.ticks, meta.get("student_start_tick", 0)
+    )
+    meta["student_executed_ticks"] = recorder.ticks - meta["teacher_warmup_ticks"]
+    if meta["result"] == "failed" and meta["student_executed_ticks"] > 0:
+      meta["result"] = "partial"
   (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
   print(
     json.dumps(
@@ -197,18 +253,26 @@ def finish_episode(recorder, meta, ik_rows):
   return meta["result"] == "complete"
 
 
-def student_decision(pipeline, runner, now, feedback):
-  """The student receives only causal raw inputs; label its visited state on the side."""
+def student_decision(
+  pipeline, runner, now, feedback, events, predicted, *, student=True
+):
+  """Execute the designated actor and label its pre-decision state on the side."""
   n = len(PUBLIC_JOINT_NAMES)
-  events = pipeline.buffer.advance(now)
-  q, v, a, start = (
-    runner.q.copy(),
-    runner.v.copy(),
-    runner.a.copy(),
-    runner.endpoint.copy(),
-  )
-  receipt, predicted, mode = runner.step(now, feedback, events)
   tick = pipeline.teacher.teacher_tick(now, feedback[:n], feedback[n : 2 * n], events)
+  if student:
+    q, v, a, start = runner.q, runner.v, runner.a, runner.endpoint
+    receipt, mode = runner.execute(now, predicted)
+    selected = runner.selected_acceleration
+  else:
+    q, v, a, start = (
+      tick.position_start,
+      tick.velocity_start,
+      tick.previous_acceleration,
+      tick.start_ns,
+    )
+    mode = runner.schedule.mode(now, runner.v)
+    selected = tick.acceleration
+    receipt = pipeline.executor.execute(tick, selected)
   if not all(
     np.array_equal(x, y)
     for x, y in (
@@ -223,9 +287,9 @@ def student_decision(pipeline, runner, now, feedback):
   # per physical decision. The sidecar must never commit a hypothetical command.
   if tick.sequence != receipt.sequence:
     raise RuntimeError("Teacher and student sequence differ")
-  row = pipeline.record(now, events, tick, receipt, runner.selected_acceleration)
+  row = pipeline.record(now, events, tick, receipt, selected)
   row.update(
-    execution_actor="student",
+    execution_actor="student" if student else "teacher",
     student_mode=mode,
     student_acceleration=predicted,
     teacher_position_start=tick.position_start,
@@ -263,26 +327,52 @@ def run_batch(env, rollouts, student_policy=None):
 
   students = []
   if student_policy is not None:
-    from mjlab.tasks.mz2603_distillation.rollout import StudentRunner
+    from mjlab.tasks.mz2603_distillation.rollout import StudentRunner, predict_batch
 
     students = [
       StudentRunner(student_policy, rollout.pipeline.executor, feedback[i])
       for i, rollout in enumerate(rollouts)
     ]
-  for step in range(max(rollout.episode.steps for rollout in rollouts)):
+  for step in range(max(rollout.meta["expected_ticks"] for rollout in rollouts)):
     pending = []
+    now = step * CONTROL_NS
+    predictions = {}
+    if students:
+      indices, inputs = [], []
+      for i, rollout in enumerate(rollouts):
+        if rollout.active:
+          try:
+            events = rollout.pipeline.advance_targets(now, feedback[i])
+            inputs.append(students[i].prepare(now, feedback[i], events))
+            indices.append(i)
+          except COLLECTION_ERRORS as error:
+            rollout.meta["error"] = str(error)
+      if indices:
+        predictions = dict(
+          zip(
+            indices,
+            predict_batch([students[i] for i in indices], now, inputs),
+            strict=True,
+          )
+        )
+
     for i, rollout in enumerate(rollouts):
       if not rollout.active:
         continue
       try:
-        now = step * CONTROL_NS
         if students:
           receipt, row, ik_results = student_decision(
-            rollout.pipeline, students[i], now, feedback[i]
+            rollout.pipeline,
+            students[i],
+            now,
+            feedback[i],
+            rollout.pipeline.last_targets,
+            predictions[i],
+            student=step >= rollout.meta.get("student_start_tick", 0),
           )
         else:
           receipt, row, ik_results = rollout.pipeline.step(
-            now, feedback[i, :n], feedback[i, n : 2 * n]
+            now, feedback[i, :n], feedback[i, n : 2 * n], feedback=feedback[i]
           )
       except COLLECTION_ERRORS as error:
         rollout.meta["error"] = str(error)
@@ -320,7 +410,13 @@ def run_batch(env, rollouts, student_policy=None):
         continue
       if students:
         try:
-          rollout.pipeline.teacher.commit(receipts[i], independent_student=True)
+          # The final warmup receipt also enables following the imported state
+          # on the takeover decision, including a startup-hold boundary.
+          takeover = rollout.meta.get("student_start_tick", 0)
+          rollout.pipeline.teacher.commit(
+            receipts[i], independent_student=step + 1 >= takeover
+          )
+          students[i].accept(now, receipts[i])
         except COLLECTION_ERRORS as error:
           rollout.meta["error"] = str(error)
           continue
@@ -330,6 +426,7 @@ def run_batch(env, rollouts, student_policy=None):
         contact_penetration_mm=float(penetration[i]) * 1000,
       )
       rollout.recorder.append(row)
+      rollout.recorder.record_targets(rollout.pipeline.last_targets)
       rollout.ik_rows.extend(
         {"decision_ns": row["decision_ns"], **asdict(result)} for result in ik_results
       )

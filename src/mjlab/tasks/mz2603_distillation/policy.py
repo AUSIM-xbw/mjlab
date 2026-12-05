@@ -15,7 +15,7 @@ from .observations import (
   TOKEN_DIM,
   N,
   Normalizer,
-  causal_window,
+  causal_window_indices,
   time_feature,
 )
 
@@ -195,13 +195,8 @@ class RecurrentPreviewPolicy(nn.Module):
 
     # Repack only the arrived causal window in each lane. Indices and masks
     # are CPU metadata; gathering retains gradients to each stored event.
-    windows = [causal_window(times[i], occupied[i], decision_ns[i]) for i in range(b)]
-    k = max(1, max(map(len, windows)))
-    index = np.zeros((b, k), dtype=np.int64)
-    valid = np.zeros((b, k), dtype=bool)
-    for i, window in enumerate(windows):
-      index[i, : len(window)] = window
-      valid[i, : len(window)] = True
+    index, valid = causal_window_indices(times, occupied, decision_ns)
+    k = valid.shape[1]
     if nodes.shape[1]:
       ix = torch.as_tensor(index, device=device)
       nodes = nodes.gather(1, ix[..., None].expand(-1, -1, TOKEN_DIM - 2))

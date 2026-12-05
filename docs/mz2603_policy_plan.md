@@ -42,7 +42,8 @@ Waist2 的 IK 采样下限 0.025 rad、上限仍为 0.5 rad。
 保留事件的两个源时钟和两个GRU的状态。正常缓存选参考起点前两个源时间
 前驱及之后已到达节点，保持到达顺序。严格依据已到达前缀，
 不使用原 `TargetPoseBuffer.preview_slice` 中的全Episode有序性属性。
-缺手填充有限值并保留Mask。300 ms目标接收间隔触发低频记忆重新初始化。
+真实单手事件用该手首次缺失时的实际 FK 作固定保持目标，有效目标参与 Mask。
+双手均无效和整段断流仍沿用调度器语义。300 ms目标接收间隔触发低频记忆重新初始化。
 80 ms是名义预瞄范围，不等待缓存凑满。空缓存也能有限推理。
 
 Teacher中间量仅用于监督。训练和部署下游均使用自身预测。模型参数、归一化
@@ -154,3 +155,26 @@ uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py manifest 
 ```
 
 本次计划共有 48 批，编号 0–47。`--batches` 接受多个编号。完成每批即独立质检，可随时重新生成包含已验收样本的 `training_split.json`。生产目录和 checkpoint 保存在本地。模型选择使用 Validation，Test 留作独立评价。
+
+### 在新教师配置上生产 Stage 1 数据
+
+已有完整生产计划时，用 `stage` 按原始录制划分独立抽取完整 session，
+再用当前教师、执行器和仿真重新标注每一条。预算按原始 50 Hz 事件数估算，
+最终可用训练小时数按质检后 Train 的 200 Hz 控制拍计算。按时长排批只影响执行顺序。
+
+```bash
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py stage \
+  --plan "$production" --out "$stage1" --train-hours 6.12 \
+  --validation-hours 0.70 --test-hours 0.70 --batch-size 16
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py collect \
+  --plan "$stage1" --batches 0 --device cuda:0 --shard-ticks 1200
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py manifest \
+  --plan "$stage1" --out "$stage1/training_split.json"
+```
+
+将 `--batches` 设为计划中的其余编号即可继续。清单从新批次的质检结果汇总，
+核对每个 session 的 IK 配置 SHA-256 和目标补齐策略版本。历史 checkpoint 可用于
+初始化模型，继续使用 checkpoint 中的归一化尺度。
+若质检后的训练时长尚未达到预算，使用同一个种子和划分重跑 `stage --extend`，
+将 `--train-hours` 调到新的累计候选时长。这会在原有批号之后按同一抽样顺序
+追加录制，已经完成的批次可以直接复用。

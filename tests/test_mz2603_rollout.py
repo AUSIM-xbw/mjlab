@@ -2,11 +2,16 @@
 
 import numpy as np
 import pytest
+import torch
 
 from mjlab.tasks.mz2603_distillation.commands import PoseEvent
 from mjlab.tasks.mz2603_distillation.evaluation import ErrorStats
 from mjlab.tasks.mz2603_distillation.policy import RecurrentPreviewPolicy
-from mjlab.tasks.mz2603_distillation.rollout import RawTargetSchedule, StudentRunner
+from mjlab.tasks.mz2603_distillation.rollout import (
+  RawTargetSchedule,
+  StudentRunner,
+  predict_batch,
+)
 
 
 def test_raw_student_schedule_start_brake_hold_and_reconnect():
@@ -70,3 +75,50 @@ def test_future_event_does_not_partially_advance_the_student():
     runner.step(0, np.zeros(59), arrivals)
   assert runner.schedule.latest_stamp is None
   assert runner.sequence == 0
+
+
+def test_batched_student_preserves_independent_history_and_masks():
+  torch.manual_seed(29)
+  policy = RecurrentPreviewPolicy(hidden=32, width=32, heads=4, attention_layers=1)
+  policy.eval()
+  feedback = np.zeros(59)
+  feedback[38:59].reshape(3, 7)[:, 6] = 1
+  runners = [
+    [StudentRunner(policy, None, feedback) for _ in range(2)] for _ in range(2)
+  ]
+  pose = np.zeros((3, 7))
+  pose[:, 6] = 1
+  for tick in range(5):
+    now = tick * 5_000_000
+    # Unequal arrivals and missing hands exercise both the row mask and anchor.
+    event_lanes = []
+    for lane in range(2):
+      p = pose.copy()
+      p[0, 0] = lane + tick
+      if lane and tick == 3:
+        p[1] = np.nan
+      event_lanes.append(
+        (PoseEvent(tick, now, now, p),) if (tick + lane) % 2 == 0 else ()
+      )
+    inputs = [
+      [r.prepare(now, feedback, event_lanes[i]) for i, r in enumerate(group)]
+      for group in runners
+    ]
+    batch = predict_batch(runners[0], now, inputs[0])
+    single = np.stack(
+      [
+        predict_batch([r], now, [inp])[0]
+        for r, inp in zip(runners[1], inputs[1], strict=True)
+      ]
+    )
+    np.testing.assert_allclose(batch, single, rtol=3e-5, atol=1e-5)
+    for left, right in zip(*runners, strict=True):
+      torch.testing.assert_close(
+        left.state.kinematic, right.state.kinematic, rtol=3e-5, atol=1e-5
+      )
+      torch.testing.assert_close(
+        left.state.control, right.state.control, rtol=3e-5, atol=1e-5
+      )
+      assert left.schedule == right.schedule
+      # Only command receipts advance this clock during a real rollout.
+      left.last_decision_ns = right.last_decision_ns = now

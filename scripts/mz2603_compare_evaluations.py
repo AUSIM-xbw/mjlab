@@ -1,0 +1,268 @@
+"""Summarize fixed validation evaluations and plot paired policy control traces."""
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import binomtest
+
+HANDS = ("left_hand", "right_hand")
+COLORS = {"Teacher": "#344654", "A · BC": "#ce7238", "B · DAgger": "#16807b"}
+
+
+def read_json(path):
+  return json.loads(path.read_text())
+
+
+def endpoint_value(ep, role, hand, alignment, metric):
+  metrics = ep.get("endpoints", {}).get(role, {}).get(hand, {}).get(alignment, {})
+  return metrics.get(metric, {}).get("p95")
+
+
+def summarize_e3(ep):
+  return {
+    key: ep[key]
+    for key in (
+      "complete",
+      "ticks",
+      "expected_ticks",
+      "error",
+      "initial_projection_difference",
+      "joint_error",
+      "first_command_deviation_s",
+      "first_state_deviation_s",
+      "saturation",
+      "contact",
+      "held_hand",
+      "endpoints",
+    )
+    if key in ep
+  }
+
+
+def paired_inference(deltas):
+  changes = np.asarray(deltas, dtype=float)
+  if not len(changes):
+    return {"count": 0}
+  rng = np.random.default_rng(26031205)
+  draws = rng.choice(changes, (10000, len(changes)), replace=True)
+  nonzero = changes[changes != 0]
+  p = binomtest(int((nonzero < 0).sum()), len(nonzero)).pvalue if len(nonzero) else 1
+  return {
+    "count": len(changes),
+    "improved_recordings": int((changes < 0).sum()),
+    "median_B_minus_A_mm": float(np.median(changes)),
+    "mean_B_minus_A_mm": float(changes.mean()),
+    "median_bootstrap_95_percent_interval_mm": np.percentile(
+      np.median(draws, axis=1), [2.5, 97.5]
+    ).tolist(),
+    "two_sided_exact_sign_p": float(p),
+  }
+
+
+def plot_pairs(rows, dest):
+  fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.3), layout="constrained")
+  for axis, (attr, ylabel) in zip(
+    axes,
+    (
+      ("fixed_p95_mm", "Hand position P95 at 80 ms (mm)"),
+      ("velocity_saturation_fraction", "Saturated axis-ticks (%)"),
+    ),
+    strict=True,
+  ):
+    for row in rows:
+      a, b = row["A"].get(attr), row["B"].get(attr)
+      if a is None or b is None:
+        continue
+      v = np.array([a, b]) * (100 if attr.endswith("fraction") else 1)
+      axis.plot([0, 1], v, color="#a1afb2", lw=1)
+      axis.scatter(
+        [0, 1], v, c=[COLORS["A · BC"], COLORS["B · DAgger"]], s=26, zorder=2
+      )
+    axis.set_xticks([0, 1], labels=["A · BC", "B · DAgger"])
+    axis.set_xlim(-0.18, 1.18)
+    axis.set_ylabel(ylabel)
+    axis.grid(axis="y", alpha=0.22)
+    axis.spines[["top", "right"]].set_visible(False)
+  fig.savefig(dest, dpi=180)
+  plt.close(fig)
+
+
+def plot_waveforms(first, second, dest):
+  # Chosen before seeing outputs: first primary validation recording, left elbow.
+  with (
+    np.load(first, allow_pickle=False) as a,
+    np.load(second, allow_pickle=False) as b,
+  ):
+    clock = a["clock_ns"]
+    if not np.array_equal(clock, b["clock_ns"]):
+      raise ValueError("Physical waveform timelines differ")
+    if not np.allclose(a["teacher_cmd"], b["teacher_cmd"]):
+      raise ValueError("Teacher reference differs between paired rollouts")
+    time = clock * 1e-9
+    stroke = np.arange(len(time)) % 4 == 0
+    fig, axes = plt.subplots(
+      4, 1, figsize=(11.2, 8.4), sharex=True, layout="constrained"
+    )
+    headings = (
+      "Left elbow command (rad)",
+      "Left elbow feedback (rad)",
+      "Left hand error (mm)",
+      "Right hand error (mm)",
+    )
+    for ax, title in zip(axes, headings, strict=True):
+      ax.set_ylabel(title)
+      ax.grid(alpha=0.18)
+      ax.spines[["top", "right"]].set_visible(False)
+    for name, data, role in (
+      ("Teacher", a, "teacher"),
+      ("A · BC", a, "student"),
+      ("B · DAgger", b, "student"),
+    ):
+      state = data[role + "_state"]
+      axes[0].plot(
+        time[stroke],
+        data[role + "_cmd"][stroke, 5, 0],
+        color=COLORS[name],
+        lw=1.1,
+        label=name,
+      )
+      axes[1].plot(time[stroke], state[stroke, 6], color=COLORS[name], lw=1.1)
+      for hand, ax in enumerate(axes[2:]):
+        goals = data["raw_target"][:, hand, :]
+        times = data["target_stamp"] + 80_000_000
+        valid = (
+          np.isfinite(goals).all(axis=1) & (times >= clock[0]) & (times <= clock[-1])
+        )
+        xyz = state[:, 38 + hand * 7 : 41 + hand * 7]
+        pos = np.column_stack([np.interp(times, clock, j) for j in xyz.T])
+        error = np.where(
+          valid, np.linalg.norm(goals[:, :3] - pos, axis=1) * 1e3, np.nan
+        )
+        ax.plot(times * 1e-9, error, color=COLORS[name], lw=1.05)
+    axes[0].legend(loc="upper right", ncols=3, frameon=False)
+    axes[-1].set_xlabel(
+      "Time since reset (s); endpoints use the source target at t − 80 ms"
+    )
+    fig.savefig(dest, dpi=180)
+    plt.close(fig)
+
+
+def main():
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("--evaluations", type=Path, required=True)
+  parser.add_argument("--fixed-ids", type=Path, required=True)
+  parser.add_argument("--out", type=Path, required=True)
+  args = parser.parse_args()
+  args.out.mkdir(parents=True, exist_ok=True)
+  fixed = read_json(args.fixed_ids)
+  ids = fixed["paired_final_E3"]
+  hold_id = fixed["extra_single_hand_validation"]
+  labels = [
+    json.loads(line)
+    for line in (args.evaluations / "results.jsonl").read_text().splitlines()
+    if line.strip()
+  ]
+  all_models = {}
+  paired = {}
+  held = {}
+  files = {}
+  for row in labels:
+    label = row["label"]
+    folder = args.evaluations / label
+    e1, e2, e3 = [read_json(folder / (level + ".json")) for level in ("E1", "E2", "E3")]
+    e1_stats = {
+      k: e1[k]
+      for k in (
+        "acceleration",
+        "normalized_acceleration",
+        "direction_agreement",
+        "reference_validity",
+        "delta_acceleration",
+        "ik_position",
+        "elbow_deg",
+      )
+    }
+    key_metrics = {
+      k: v for k, v in row.items() if k.startswith(("E1_", "E2_", "E3_", "complete_"))
+    }
+    all_models[label] = {
+      "checkpoint_sha256": row["sha256"],
+      "updates": row["updates"],
+      "selection": key_metrics,
+      "e1": e1_stats,
+      "e2_prefix": [r.get("prefix", []) for r in e2["episodes"]],
+      "e2_completed": [r["complete"] for r in e2["episodes"]],
+      "e3_primary": [summarize_e3(r) for r in e3["episodes"]],
+    }
+    if label not in ("group_A", "group_B"):
+      continue
+    ext = read_json(folder / "E3_paired_extra.json")
+    by_id = {
+      int(k): r
+      for report in (e3, ext)
+      for k, r in zip(report["recording_ids"], report["episodes"], strict=True)
+    }
+    files[label] = by_id[ids[0]].get("waveform")
+    held[label] = summarize_e3(by_id[hold_id])
+    paired[label] = by_id
+  output = {
+    "protocol": {
+      "fixed_E1_recordings": len(fixed["E1"]),
+      "fixed_E2_recordings": len(fixed["E2"]),
+      "primary_E3_recordings": len(fixed["E3"]),
+      "additional_paired_E3_recordings": len(ids) - len(fixed["E3"]),
+      "clock": "5 ms control; post-step state time is decision + 5 ms",
+      "endpoints": "Both actors scored against identical raw hand targets on common source support at 0, 80, and fitted 0..300 ms. Per-recording percentiles are exact.",
+      "hold": "Held hand position/orientation relative to each actor's causal fixed FK anchor, evaluated at 80 ms playback.",
+      "deviation": "First sample of 20 consecutive post-step ticks with 16-axis joint-position RMSE > 0.1 rad against the teacher trajectory.",
+      "paired_statistic": "Mean of the two source-hand fixed-80ms position P95s per session. B minus A in mm; negative favors B. Interval uses 10,000 paired session bootstrap medians, seed 26031205.",
+    },
+    "candidates": all_models,
+    "extra_single_hand": held,
+  }
+  if set(paired) == {"group_A", "group_B"}:
+    comparisons = []
+    for i, k in enumerate(ids):
+      comparison: dict[str, Any] = {"recording": f"V{i + 1:02d}"}
+      for label in paired:
+        ep = paired[label][k]
+        scored = summarize_e3(ep)
+        p95 = [
+          endpoint_value(ep, "student", h, "playback_80_ms", "position_mm")
+          for h in HANDS
+        ]
+        scored["fixed_p95_mm"] = (
+          float(np.mean(p95)) if ep["complete"] and None not in p95 else None
+        )
+        scored["velocity_saturation_fraction"] = (
+          ep.get("saturation", {}).get("student", {}).get("velocity_axis_fraction")
+        )
+        comparison[label[-1]] = scored
+      comparisons.append(comparison)
+    changes = [
+      r["B"]["fixed_p95_mm"] - r["A"]["fixed_p95_mm"]
+      for r in comparisons
+      if r["A"]["fixed_p95_mm"] is not None and r["B"]["fixed_p95_mm"] is not None
+    ]
+    output["paired_final"] = {
+      "sessions": comparisons,
+      "effect": paired_inference(changes),
+    }
+    plot_pairs(comparisons, args.out / "stage1_stage2_paired_e3.png")
+    if all(files.values()):
+      plot_waveforms(
+        files["group_A"],
+        files["group_B"],
+        args.out / "stage1_stage2_control_waveforms.png",
+      )
+  (args.out / "stage1_stage2_evaluation.json").write_text(
+    json.dumps(output, indent=2, allow_nan=False) + "\n"
+  )
+
+
+if __name__ == "__main__":
+  main()

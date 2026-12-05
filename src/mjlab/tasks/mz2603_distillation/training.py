@@ -11,7 +11,7 @@ import torch
 
 from .differentiable_executor import DifferentiableExecutor
 from .losses import DEFAULT_WEIGHTS, LossAccumulator, policy_tick, rollout_loss
-from .policy import PolicyState, RecurrentPreviewPolicy
+from .policy import PolicyOutput, PolicyState, RecurrentPreviewPolicy
 from .sequence_dataset import episode_groups, fit_normalizer, group_chunks
 
 
@@ -79,11 +79,19 @@ def train_chunk(
   selected = choose_rollout(batch, steps, rng) if weights["rollout"] else None
   seed = None
   optimizer.zero_grad(set_to_none=True)
+  predictions = []
   for t in range(batch["control"].shape[1]):
     if selected is not None and t == selected[0]:
       seed = state.detach()
     out, state = policy_tick(model, batch, t, state)
-    accumulator.supervised(out, batch, t, model.normalizer)
+    predictions.append(out)
+  outputs = PolicyOutput(
+    **{
+      field: torch.stack([getattr(row, field) for row in predictions], dim=1)
+      for field in PolicyOutput.__dataclass_fields__
+    }
+  )
+  accumulator.supervised(outputs, batch, slice(None), model.normalizer)
   means = accumulator.means()
   if selected is not None and seed is not None:
     start, lanes = selected
@@ -120,6 +128,62 @@ def standard_batches(episodes, batch_size, steps, device, rng, *, skip=0):
     ):
       yield "bc", offset == 0, batch
     skip = 0
+
+
+class TrainingExposure:
+  """Count unique and repeated supervised decision rows, by source and episode."""
+
+  def __init__(self, saved=None):
+    self.sources = {} if saved is None else saved
+
+  def observe(self, stream, batch):
+    stat = self.sources.setdefault(
+      stream,
+      {
+        "updates": 0,
+        "supervised_ticks": 0,
+        "context_ticks": 0,
+        "valid_action_axis_labels": 0,
+        "ranges": {},
+        "recordings": {},
+      },
+    )
+    learning = batch["learning"]
+    ticks = int(learning.sum())
+    stat["context_ticks"] += int(batch["active"].sum()) - ticks
+    stat["supervised_ticks"] += ticks
+    stat["updates"] += int(ticks > 0)
+    label_count = int(batch["action_mask"].sum().item()) if ticks else 0
+    stat["valid_action_axis_labels"] += label_count
+    for lane, name in enumerate(batch["episode_names"]):
+      local = np.flatnonzero(learning[lane])
+      if local.size:
+        # A BC episode or a contiguous Student takeover interval is always
+        # replayed from its start; repeated visits can extend the seen prefix.
+        stat["recordings"][batch["recording_sources"][lane]] = True
+        begin = batch["tick_offset"] + int(local[0])
+        end = batch["tick_offset"] + int(local[-1]) + 1
+        old = stat["ranges"].get(name)
+        stat["ranges"][name] = (
+          (begin, end) if old is None else (min(begin, old[0]), max(end, old[1]))
+        )
+    return ticks, label_count
+
+  def summary(self):
+    totals = {}
+    for name, stat in self.sources.items():
+      unique = sum(b - a for a, b in stat["ranges"].values())
+      shown = stat["supervised_ticks"]
+      totals[name] = {
+        k: v for k, v in stat.items() if k not in ("ranges", "recordings")
+      }
+      totals[name].update(
+        unique_episodes=len(stat["ranges"]),
+        unique_recording_sessions=len(stat["recordings"]),
+        unique_supervised_ticks=unique,
+        repeated_fraction=(shown - unique) / max(1, shown),
+      )
+    return totals
 
 
 def fit(
@@ -217,6 +281,7 @@ def fit(
     torch.cuda.reset_peak_memory_stats(device)
   started = time.monotonic()
   run_ticks = 0
+  exposure = TrainingExposure(cursor.get("exposure") if cursor is not None else None)
   with (output / "training_metrics.jsonl").open("a") as log:
     for epoch in range(epoch0, epoch0 + epochs):
       data_rng = np.random.default_rng(seed + epoch)
@@ -249,6 +314,13 @@ def fit(
           if first
           else states[stream]
         )
+        batch_ticks, valid_labels = exposure.observe(stream, batch)
+        if not batch_ticks:
+          with torch.no_grad():
+            for t in range(batch["control"].shape[1]):
+              _, state = policy_tick(model, batch, t, state)
+          states[stream] = state.detach()
+          continue
         state, metrics = train_chunk(
           model,
           executor,
@@ -263,7 +335,6 @@ def fit(
         states[stream] = state
         scheduler.step()
         updates += 1
-        batch_ticks = int(batch["active"].sum())
         run_ticks += batch_ticks
         elapsed = time.monotonic() - started
         row = dict(
@@ -272,6 +343,9 @@ def fit(
           stage=stage,
           source=stream,
           batch_ticks=batch_ticks,
+          valid_action_axis_labels=valid_labels,
+          group_sha256=batch["group_sha256"],
+          tick_offset=batch["tick_offset"],
           run_ticks=run_ticks,
           seconds=elapsed,
           ticks_per_second=run_ticks / elapsed,
@@ -295,6 +369,7 @@ def fit(
             "sampling": sampling,
             "next_batch": index + 1,
             "rng": rollout_rng.bit_generator.state,
+            "exposure": exposure.sources,
             "states": {
               key: {
                 name: torch.as_tensor(v).detach().cpu()
@@ -315,7 +390,13 @@ def fit(
             epoch_complete=False,
             cursor=cursor,
           )
+          (output / "training_exposure.json").write_text(
+            json.dumps(exposure.summary(), indent=2) + "\n"
+          )
           return
+      (output / "training_exposure.json").write_text(
+        json.dumps(exposure.summary(), indent=2) + "\n"
+      )
       checkpoint(
         output / "latest.pt",
         model,
