@@ -198,6 +198,14 @@ def collect(args):
     )
 
 
+def draw_order(sessions, split, seed):
+  eligible = [r for r in sessions if r.get("split") == split]
+  order = np.random.default_rng(seed + list(RATIOS).index(split)).permutation(
+    len(eligible)
+  )
+  return (eligible[i] for i in order)
+
+
 def select_stage(args):
   """Sample whole sessions within the frozen split and regenerate every label."""
   prior_path = args.plan / "plan.json"
@@ -221,16 +229,11 @@ def select_stage(args):
   selected = {}
   hours = {key: getattr(args, f"{key}_hours") for key in RATIOS}
   for split, budget in hours.items():
-    eligible = [r for r in sessions if r.get("split") == split]
-    permuted = np.random.default_rng(args.seed + list(RATIOS).index(split)).permutation(
-      len(eligible)
-    )
     rows = []
     expected_ns = 0
-    for index in permuted:
+    for row in draw_order(sessions, split, args.seed):
       if expected_ns >= budget * 3.6e12:
         break
-      row = eligible[index]
       rows.append(row)
       expected_ns += row["target_messages"] * 20_000_000
     selected[split] = rows
@@ -283,6 +286,7 @@ def manifest(args):
   accepted = {s: [] for s in RATIOS}
   groups = {s: [] for s in RATIOS}
   ticks = dict.fromkeys(RATIOS, 0)
+  ticks_by_id = {}
 
   def add(row, path):
     meta = json.loads((path / "meta.json").read_text())
@@ -295,6 +299,7 @@ def manifest(args):
     accepted[split].append(str(path.resolve()))
     groups[split].append(row["id"])
     ticks[split] += meta["ticks"]
+    ticks_by_id[row["id"]] = meta["ticks"]
 
   by_input = {}
   for row in plan["sessions"]:
@@ -312,6 +317,25 @@ def manifest(args):
     for k in ("target_completion", "ik_config_sha256", "split_plan_sha256")
     if k in plan
   }
+  if args.train_hours is not None:
+    budget = round(args.train_hours * 3600 * 200)
+    if budget <= 0 or ticks["train"] < budget:
+      raise ValueError(
+        f"Train has {ticks['train']} accepted ticks for a {budget}-tick budget"
+      )
+    paths = dict(zip(groups["train"], accepted["train"], strict=True))
+    chosen = []
+    count = 0
+    for recording in draw_order(plan["sessions"], "train", plan["seed"]):
+      rid = recording["id"]
+      if rid in paths:
+        chosen.append(rid)
+        count += ticks_by_id[rid]
+        if count >= budget:
+          break
+    accepted["train"] = [paths[rid] for rid in chosen]
+    groups["train"], ticks["train"] = chosen, count
+    contract["train_budget_hours"] = args.train_hours
   write_json(
     args.out,
     {**accepted, "groups": groups, "ticks": ticks, "seed": plan["seed"], **contract},
@@ -354,6 +378,11 @@ def main():
   assemble = sub.add_parser("manifest")
   assemble.add_argument("--plan", type=Path, required=True)
   assemble.add_argument("--out", type=Path, required=True)
+  assemble.add_argument(
+    "--train-hours",
+    type=float,
+    help="Take whole accepted train sessions in frozen draw order",
+  )
   assemble.set_defaults(func=manifest)
   args = parser.parse_args()
   args.func(args)

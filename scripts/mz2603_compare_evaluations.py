@@ -63,6 +63,47 @@ def paired_inference(deltas):
   }
 
 
+def plot_stages(rows, dest):
+  order = [
+    "warm_start",
+    "stage1a_epoch1",
+    "stage1a_epoch2",
+    "stage1a_epoch3",
+    "R1",
+    "R2",
+    "R3",
+    "group_A",
+    "group_B",
+  ]
+  short = ["Warm", "BC 1", "BC 2", "BC 3", "R1", "R2", "R3", "A", "B"]
+  by_name = {r["label"]: r for r in rows}
+  fig, axes = plt.subplots(3, 1, figsize=(10, 6.4), sharex=True, layout="constrained")
+  measures = (
+    ("E1_acceleration_RMSE_rad_s2", "E1 · acceleration RMSE (rad/s²)"),
+    ("E2_q_cmd_prefix_5s_rmse_rad", "E2 · 5 s command RMSE (rad)"),
+    ("E3_fixed_80ms_mean_hand_position_P95_mm", "E3 · endpoint P95 at 80 ms (mm)"),
+  )
+  for ax, (key, title) in zip(axes, measures, strict=True):
+    for j, name in enumerate(order):
+      value = by_name.get(name, {}).get(key)
+      if value is not None:
+        color = (
+          COLORS["A · BC"]
+          if name == "group_A"
+          else COLORS["B · DAgger"]
+          if name == "group_B"
+          else COLORS["Teacher"]
+        )
+        ax.bar(j, value, color=color, width=0.62)
+    ax.set_title(title, loc="left", fontsize=11)
+    ax.grid(axis="y", alpha=0.2)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+  axes[-1].set_xticks(np.arange(len(order)), labels=short)
+  fig.savefig(dest, dpi=180)
+  plt.close(fig)
+
+
 def plot_pairs(rows, dest):
   fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.3), layout="constrained")
   for axis, (attr, ylabel) in zip(
@@ -97,13 +138,12 @@ def plot_waveforms(first, second, dest):
     np.load(first, allow_pickle=False) as a,
     np.load(second, allow_pickle=False) as b,
   ):
-    clock = a["clock_ns"]
-    if not np.array_equal(clock, b["clock_ns"]):
+    common = min(len(a["clock_ns"]), len(b["clock_ns"]))
+    teacher = a if len(a["clock_ns"]) >= len(b["clock_ns"]) else b
+    if not np.array_equal(a["clock_ns"][:common], b["clock_ns"][:common]):
       raise ValueError("Physical waveform timelines differ")
-    if not np.allclose(a["teacher_cmd"], b["teacher_cmd"]):
+    if not np.allclose(a["teacher_cmd"][:common], b["teacher_cmd"][:common]):
       raise ValueError("Teacher reference differs between paired rollouts")
-    time = clock * 1e-9
-    stroke = np.arange(len(time)) % 4 == 0
     fig, axes = plt.subplots(
       4, 1, figsize=(11.2, 8.4), sharex=True, layout="constrained"
     )
@@ -118,10 +158,13 @@ def plot_waveforms(first, second, dest):
       ax.grid(alpha=0.18)
       ax.spines[["top", "right"]].set_visible(False)
     for name, data, role in (
-      ("Teacher", a, "teacher"),
+      ("Teacher", teacher, "teacher"),
       ("A · BC", a, "student"),
       ("B · DAgger", b, "student"),
     ):
+      clock = data["clock_ns"]
+      time = clock * 1e-9
+      stroke = np.arange(len(time)) % 4 == 0
       state = data[role + "_state"]
       axes[0].plot(
         time[stroke],
@@ -224,6 +267,7 @@ def main():
     "candidates": all_models,
     "extra_single_hand": held,
   }
+  plot_stages(labels, args.out / "stage1_stage2_evaluation_progress.png")
   if set(paired) == {"group_A", "group_B"}:
     comparisons = []
     for i, k in enumerate(ids):

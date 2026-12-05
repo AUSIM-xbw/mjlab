@@ -52,3 +52,28 @@ def test_stage_extension_only_appends_new_recordings(tmp_path):
   assert len(added) == 2
   assert all(sessions[i]["split"] == "train" for i in added)
   assert all("trace" not in row for row in plan["sessions"])
+  batch_dir = opts.out / "batch_000"
+  batch_dir.mkdir()
+  usable = []
+  for i in reversed(all_ids):
+    row = plan["sessions"][i]
+    ep = batch_dir / str(i)
+    ep.mkdir()
+    (ep / "meta.json").write_text(
+      json.dumps(
+        {
+          "source": row["input"],
+          "ticks": 200,
+          "target_completion": plan["target_completion"],
+          "provenance": {"ik_config": plan["ik_config_sha256"]},
+        }
+      )
+    )
+    usable.append(ep.name)
+  (batch_dir / "quality.json").write_text(json.dumps({"usable_episodes": usable}))
+  mf = opts.out / "subset.json"
+  PLANNER["manifest"](Namespace(plan=opts.out, out=mf, train_hours=1.5 / 3600))
+  subset = json.loads(mf.read_text())
+  train_draw = [r["id"] for r in PLANNER["draw_order"](sessions, "train", opts.seed)]
+  assert subset["groups"]["train"] == train_draw[:2]
+  assert subset["ticks"] == {"train": 400, "validation": 200, "test": 200}

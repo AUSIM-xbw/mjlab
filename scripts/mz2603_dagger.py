@@ -1,11 +1,13 @@
-"""Collect pure-Student physics rollouts with a sidecar Teacher or train on the mix."""
+"""Collect Student takeovers with sidecar expert labels and train on the checked mix."""
 
 import argparse
 import json
+import multiprocessing
 import subprocess
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 from time import perf_counter
 
@@ -64,10 +66,78 @@ def from_trace(path, prefix_seconds):
     )
 
 
+@lru_cache(maxsize=1)
+def worker_policy(checkpoint, device):
+  policy, _ = load_policy(checkpoint, device)
+  return policy.eval()
+
+
 @torch.inference_mode()
+def collect_windows(batch, *, args, provenance):
+  """Each spawned process owns its model, native handles and GPU environments."""
+  policy = worker_policy(args.checkpoint, args.device)
+  total_student = total_warmup = 0
+  failures = []
+  with ExitStack() as stack:
+    rollouts = []
+    for window in batch:
+      path = Path(window["parent"])
+      stop, ordinal, start = window["stop"], window["ordinal"], window["start"]
+      episode = from_trace(path, args.prefix_seconds)
+      length = stop - start
+      out_name = (
+        path.name
+        if args.curriculum == "full"
+        and args.student_seconds is None
+        and args.takeover_seconds is None
+        else f"{ordinal:05d}_{path.name}"
+      )
+      rollout = start_episode(
+        stack, args, Path(episode.source), args.out / out_name, provenance, episode
+      )
+      if rollout is None:
+        failures.append(out_name)
+        continue
+      rollout.meta.update(
+        data_source="dagger",
+        bc_parent=str(path),
+        collection_actor="student",
+        target_prefix_seconds=args.prefix_seconds,
+        curriculum=args.curriculum,
+        takeover_stratum=window["stratum"],
+        student_start_tick=start,
+        student_stop_tick=start + length,
+        expected_ticks=start + length,
+        full_source_ticks=episode.steps,
+      )
+      rollouts.append(rollout)
+    if rollouts:
+      try:
+        env = ManagerBasedRlEnv(
+          make_mz2603_distillation_env_cfg(
+            np.stack([r.episode.q0 for r in rollouts]),
+            np.stack([r.episode.v0 for r in rollouts]),
+          ),
+          device=args.device,
+        )
+        stack.callback(env.close)
+        run_batch(env, rollouts, student_policy=policy)
+      except COLLECTION_ERRORS as error:
+        for rollout in rollouts:
+          if rollout.active:
+            rollout.meta["error"] = str(error)
+      for rollout in rollouts:
+        finish_episode(rollout.recorder, rollout.meta, rollout.ik_rows)
+        meta = rollout.meta
+        total_student += meta["student_executed_ticks"]
+        total_warmup += meta["teacher_warmup_ticks"]
+        if meta["result"] != "complete":
+          failures.append(rollout.recorder.directory.name)
+  return total_student, total_warmup, failures
+
+
 def collect(args):
-  policy, checkpoint = load_policy(args.checkpoint, args.device)
-  policy.eval()
+  checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
   manifest = json.loads(args.manifest.read_text())
   paths = [(args.manifest.parent / path).resolve() for path in manifest["train"]]
   if args.episode:
@@ -94,22 +164,54 @@ def collect(args):
     ).strip(),
     scene=digest(SCENE),
     checkpoint_sha256=digest(args.checkpoint),
+    train_manifest_sha256=digest(args.manifest),
+    collector_source_sha256={
+      name: digest(REPO / name)
+      for name in (
+        "scripts/mz2603_collect.py",
+        "scripts/mz2603_dagger.py",
+        "src/mjlab/tasks/mz2603_distillation/rollout.py",
+        "src/mjlab/tasks/mz2603_distillation/target_completion.py",
+        "src/mjlab/tasks/mz2603_distillation/pipeline.py",
+        "src/mjlab/tasks/mz2603_distillation/policy.py",
+      )
+    },
     checkpoint_updates=int(checkpoint["updates"]),
   )
   args.out.mkdir(parents=True)
+  with ExitStack() as stack:
+    worker = partial(collect_windows, args=args, provenance=provenance)
+    if args.workers > 1:
+      pool = stack.enter_context(
+        ProcessPoolExecutor(
+          max_workers=args.workers, mp_context=multiprocessing.get_context("spawn")
+        )
+      )
+      run = partial(pool.map, worker)
+    else:
+      run = partial(map, worker)
+    plan_collection(args, paths, provenance, run)
+
+
+def plan_collection(args, paths, provenance, run):
   rng = np.random.default_rng(args.seed)
   budget = (
     round(args.student_seconds * 1e9 / CONTROL_NS) if args.student_seconds else None
   )
+  whole_episode = args.curriculum in ("full", "D4")
   order = (
-    list(rng.permutation(len(paths)))
-    if args.curriculum != "full"
-    else list(range(len(paths)))
+    list(rng.permutation(len(paths))) if not whole_episode else list(range(len(paths)))
   )
   total_student = total_warmup = attempted = planned = 0
   windows = {"D1": (100, 401), "D2": (400, 1001), "D3": (1000, 4001)}
   failures = []
   queue = []
+  used = {}
+  for prior in args.exclude_windows:
+    for line in prior.read_text().splitlines():
+      w = json.loads(line)
+      used.setdefault(Path(w["parent"]).resolve(), set()).add(w["start"])
+  plan_file = args.out / "windows.jsonl"
   began = perf_counter()
   while (
     queue
@@ -126,95 +228,109 @@ def collect(args):
         if planned and planned % len(paths) == 0:
           rng.shuffle(order)
         path = paths[order[planned % len(paths)]]
-        episode = from_trace(path, args.prefix_seconds)
-        if args.curriculum == "full":
-          length, start = episode.steps, 0
+        steps = (
+          json.loads((path / "meta.json").read_text())["ticks"]
+          if args.prefix_seconds is None
+          else from_trace(path, args.prefix_seconds).steps
+        )
+        if whole_episode:
+          length, start = steps, 0
+          stratum_name = "reset"
         else:
           lo, hi = windows[args.curriculum]
           if args.window_max_seconds is not None:
             hi = min(hi, round(args.window_max_seconds * 1e9 / CONTROL_NS) + 1)
             if hi <= lo:
               raise ValueError("Window cap must permit the curriculum minimum")
-          length = min(episode.steps, int(rng.integers(lo, hi)))
-          latest = episode.steps - length
+          length = min(steps, int(rng.integers(lo, hi)))
+          if remaining is not None and 0 < remaining - length < lo:
+            # Avoid a last window shorter than this curriculum's minimum
+            # where the exact budget can instead fit one or two legal windows.
+            if lo <= remaining <= min(hi - 1, steps):
+              length = remaining
+            elif lo <= remaining - lo <= min(hi - 1, steps):
+              length = remaining - lo
+          latest = steps - length
           # Start at reset, in early motion, or anywhere later in the source.
           # Every lane executes the full teacher history preceding takeover.
           stratum = planned % 3
           horizon = 0 if stratum == 0 else min(latest, 800) if stratum == 1 else latest
           start = int(rng.integers(horizon + 1))
+          stratum_name = ("reset", "early_4s", "full_session")[stratum]
         if args.takeover_seconds is not None:
-          start = min(
-            episode.steps - 1, round(args.takeover_seconds * 1e9 / CONTROL_NS)
-          )
-          length = min(length, episode.steps - start)
+          stratum_name = "fixed"
+          start = min(steps - 1, round(args.takeover_seconds * 1e9 / CONTROL_NS))
+          length = min(length, steps - start)
         if remaining is not None:
-          length = min(remaining, length)
+          if args.curriculum != "D4":
+            length = min(remaining, length)
           remaining -= length
-        queue.append((start + length, planned, start, path, episode))
+        prior = used.setdefault(path, set())
+        if start in prior and not whole_episode and args.takeover_seconds is None:
+          # Different lengths from the same takeover repeat the same policy
+          # trajectory prefix. Draw another causal starting state instead.
+          latest = steps - length
+          if stratum_name == "reset":
+            stratum_name = "repeated_reset_to_early"
+          horizon = latest if stratum_name == "full_session" else min(latest, 800)
+          candidates = np.setdiff1d(
+            np.arange(horizon + 1), np.fromiter(prior, dtype=int)
+          )
+          if not len(candidates):
+            candidates = np.setdiff1d(
+              np.arange(latest + 1), np.fromiter(prior, dtype=int)
+            )
+            stratum_name = "unused_session_phase"
+          if not len(candidates):
+            raise ValueError(
+              f"No distinct takeover remains in {path}; select more train sessions"
+            )
+          start = int(rng.choice(candidates))
+        elif start in prior:
+          raise ValueError(
+            f"Duplicate full/fixed takeover in {path}; select another train session"
+          )
+        prior.add(start)
+        queue.append(
+          {
+            "ordinal": planned,
+            "parent": str(path),
+            "start": start,
+            "stop": start + length,
+            "stratum": stratum_name,
+          }
+        )
         planned += 1
       # Only reorder independent, already sampled windows. Similar warmup
       # lengths share a GPU launch instead of stepping mostly finished worlds.
-      queue.sort(key=lambda item: (item[0], item[1]))
-    batch, queue = queue[: args.num_envs], queue[args.num_envs :]
-    with ExitStack() as stack:
-      rollouts = []
-      for stop, ordinal, start, path, episode in batch:
-        length = stop - start
-        out_name = (
-          path.name
-          if args.curriculum == "full"
-          and budget is None
-          and args.takeover_seconds is None
-          else f"{ordinal:05d}_{path.name}"
-        )
-        attempted += 1
-        rollout = start_episode(
-          stack, args, Path(episode.source), args.out / out_name, provenance, episode
-        )
-        if rollout is None:
-          failures.append(out_name)
-          continue
-        rollout.meta.update(
-          data_source="dagger",
-          bc_parent=str(path),
-          collection_actor="student",
-          target_prefix_seconds=args.prefix_seconds,
-          curriculum=args.curriculum,
-          student_start_tick=start,
-          student_stop_tick=start + length,
-          expected_ticks=start + length,
-          full_source_ticks=episode.steps,
-        )
-        rollouts.append(rollout)
-      if rollouts:
-        try:
-          env = ManagerBasedRlEnv(
-            make_mz2603_distillation_env_cfg(
-              np.stack([r.episode.q0 for r in rollouts]),
-              np.stack([r.episode.v0 for r in rollouts]),
-            ),
-            device=args.device,
-          )
-          stack.callback(env.close)
-          run_batch(env, rollouts, student_policy=policy)
-        except COLLECTION_ERRORS as error:
-          for rollout in rollouts:
-            if rollout.active:
-              rollout.meta["error"] = str(error)
-        for rollout in rollouts:
-          finish_episode(rollout.recorder, rollout.meta, rollout.ik_rows)
-          meta = rollout.meta
-          total_student += meta["student_executed_ticks"]
-          total_warmup += meta["teacher_warmup_ticks"]
-          if meta["result"] != "complete":
-            failures.append(rollout.recorder.directory.name)
+      with plan_file.open("a") as handle:
+        for item in queue:
+          handle.write(json.dumps(item) + "\n")
+      queue.sort(key=lambda item: (item["stop"], item["ordinal"]))
+    count = len(queue) if args.workers > 1 else min(len(queue), args.num_envs)
+    groups = [
+      queue[i : min(i + args.num_envs, count)] for i in range(0, count, args.num_envs)
+    ]
+    queue = queue[count:]
+    if args.workers > 1:
+      # Release long-warmup groups first so another worker can fill in the
+      # short groups while the longest independent replay is still running.
+      groups.reverse()
+    attempted += sum(map(len, groups))
+    for n_student, n_warmup, failed in run(groups):
+      total_student += n_student
+      total_warmup += n_warmup
+      failures.extend(failed)
     summary = {
       "curriculum": args.curriculum,
       "wall_seconds": perf_counter() - began,
+      "workers": args.workers,
+      "worlds_per_worker": args.num_envs,
       "seed": args.seed,
       "attempted": attempted,
       "student_executed_ticks": total_student,
       "teacher_warmup_ticks": total_warmup,
+      "teacher_warmup_seconds": total_warmup * CONTROL_NS / 1e9,
       "student_seconds": total_student * CONTROL_NS / 1e9,
       "incomplete_episodes": failures,
       "requested_student_ticks": budget,
@@ -238,11 +354,26 @@ def distribution(quality_paths, controller_config):
   """Describe only actually executed and QC-accepted Student states."""
   vmax = DifferentiableExecutor(controller_config).v_max.numpy()
   stages, parents, seen = Counter(), set(), set()
+  takeover_strata = Counter()
+  distinct_takeover_ticks = {}
   valid_labels = total = warm = saturated = contacts = partial = 0
-  error_q, error_a, phase, lengths = [], [], [], []
+  error_q, error_a, phase, lengths, takeover_error = [], [], [], [], []
   last_quarter_rows = severe_last_quarter = 0
   time_bins = np.array([0, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, np.inf])
-  time_metrics = np.zeros((len(time_bins) - 1, 5), dtype=np.float64)
+  time_metrics = {
+    name: np.zeros(len(time_bins) - 1)
+    for name in (
+      "ticks",
+      "bc_state_squared",
+      "above_01",
+      "above_05",
+      "velocity_saturation",
+      "sidecar_q_squared",
+      "sidecar_v_squared",
+      "sidecar_a_squared",
+      "valid_axis_labels",
+    )
+  }
   for quality_path in quality_paths:
     qc = json.loads(quality_path.read_text())
     for name in qc["usable_episodes"]:
@@ -256,10 +387,19 @@ def distribution(quality_paths, controller_config):
       parent = TraceEpisode(meta["bc_parent"])
       takeover = meta.get("student_start_tick", 0)
       parents.add(parent.directory.resolve())
+      trajectory = (
+        parent.directory.resolve(),
+        takeover,
+        meta["provenance"].get("checkpoint_sha256"),
+      )
+      distinct_takeover_ticks[trajectory] = max(
+        distinct_takeover_ticks.get(trajectory, 0), meta["ticks"] - takeover
+      )
       warm += min(meta["ticks"], takeover)
       partial += int(meta["result"] == "partial")
       lengths.append(max(0, meta["ticks"] - takeover) * CONTROL_NS / 1e9)
       phase.append(takeover / max(1, parent.ticks - 1))
+      takeover_strata[meta.get("takeover_stratum", "unspecified")] += 1
       for shard in sorted(d.glob("trace_*.npz")):
         with np.load(shard) as f:
           local = np.flatnonzero(f["execution_actor"] == "student")
@@ -273,6 +413,9 @@ def distribution(quality_paths, controller_config):
             ref["decision_ns"], clock
           ):
             raise ValueError("Student and its BC source have different control clocks")
+          if start == takeover:
+            initial = f["body_state"][local[0], AXES] - ref["body_state"][0, AXES]
+            takeover_error.append(float(np.sqrt(np.mean(np.square(initial)))))
           q = f["body_state_next"][local][:, AXES] - ref["body_state_next"][:, AXES]
           qnorm = np.sqrt(np.mean(np.square(q), axis=1))
           final_quarter = (clock // CONTROL_NS - takeover + 1) >= 0.75 * (
@@ -283,15 +426,27 @@ def distribution(quality_paths, controller_config):
           error_q.append(qnorm)
           elapsed = (clock // CONTROL_NS - takeover + 1) * CONTROL_NS / 1e9
           bins = np.searchsorted(time_bins[1:], elapsed, side="left")
-          sat = (np.abs(f["body_cmd"][local, :, 1]) >= vmax - 1e-6).mean(axis=1)
-          for col, weights in enumerate(
-            (np.ones(len(q)), qnorm**2, qnorm > 0.1, qnorm > 0.5, sat)
-          ):
-            time_metrics[:, col] += np.bincount(
-              bins, weights=weights, minlength=len(time_metrics)
-            )
+          command = f["body_cmd"][local]
+          candidate_error = command - f["teacher_body_cmd"][local]
+          sat = (np.abs(command[:, :, 1]) >= vmax - 1e-6).mean(axis=1)
           mask = f["label_valid"][local]
-          delta = (f["applied_acceleration"][local] - f["acceleration"][local])[mask]
+          action_error = f["applied_acceleration"][local] - f["acceleration"][local]
+          weights = {
+            "ticks": np.ones(len(q)),
+            "bc_state_squared": qnorm**2,
+            "above_01": qnorm > 0.1,
+            "above_05": qnorm > 0.5,
+            "velocity_saturation": sat,
+            "sidecar_q_squared": np.square(candidate_error[..., 0]).mean(axis=1),
+            "sidecar_v_squared": np.square(candidate_error[..., 1]).mean(axis=1),
+            "sidecar_a_squared": np.where(mask, action_error**2, 0).sum(axis=1),
+            "valid_axis_labels": mask.sum(axis=1),
+          }
+          for key, values in weights.items():
+            time_metrics[key] += np.bincount(
+              bins, weights=values, minlength=len(time_bins) - 1
+            )
+          delta = action_error[mask]
           if len(delta):
             error_a.append(delta)
           total += len(local)
@@ -310,12 +465,25 @@ def distribution(quality_paths, controller_config):
         "from_s": float(time_bins[i]),
         "through_s": float(time_bins[i + 1]) if np.isfinite(time_bins[i + 1]) else None,
         "ticks": int(n),
-        "state_q_rmse_rad": float(np.sqrt(qs / n)),
-        "fraction_state_q_rmse_over_0.1rad": f / n,
-        "fraction_state_q_rmse_over_0.5rad": g / n,
-        "velocity_saturation_axis_fraction": sat / n,
+        "state_q_rmse_rad": float(np.sqrt(time_metrics["bc_state_squared"][i] / n)),
+        "fraction_state_q_rmse_over_0.1rad": time_metrics["above_01"][i] / n,
+        "fraction_state_q_rmse_over_0.5rad": time_metrics["above_05"][i] / n,
+        "velocity_saturation_axis_fraction": time_metrics["velocity_saturation"][i] / n,
+        "one_step_sidecar_cmd_q_rmse_rad": float(
+          np.sqrt(time_metrics["sidecar_q_squared"][i] / n)
+        ),
+        "one_step_sidecar_cmd_v_rmse_rad_s": float(
+          np.sqrt(time_metrics["sidecar_v_squared"][i] / n)
+        ),
+        "one_step_sidecar_action_rmse_rad_s2": float(
+          np.sqrt(
+            time_metrics["sidecar_a_squared"][i] / time_metrics["valid_axis_labels"][i]
+          )
+        )
+        if time_metrics["valid_axis_labels"][i]
+        else None,
       }
-      for i, (n, qs, f, g, sat) in enumerate(time_metrics)
+      for i, n in enumerate(time_metrics["ticks"])
       if n
     ],
     "last_quarter_fraction_state_q_rmse_over_0.5rad": severe_last_quarter
@@ -323,11 +491,22 @@ def distribution(quality_paths, controller_config):
     "usable_rollouts": len(seen),
     "unique_source_sessions": len(parents),
     "retained_partial_rollouts": partial,
+    "unique_source_start_checkpoint_combinations": len(distinct_takeover_ticks),
+    "repeated_source_start_checkpoints": len(seen) - len(distinct_takeover_ticks),
+    "nonduplicated_student_prefix_ticks": sum(distinct_takeover_ticks.values()),
     "actual_student_ticks": total,
     "actual_student_seconds": total * CONTROL_NS / 1e9,
     "teacher_warmup_ticks": warm,
+    "teacher_warmup_seconds": warm * CONTROL_NS / 1e9,
+    "takeover_initial_q_rmse_rad_p50_p95_max": np.percentile(
+      takeover_error, [50, 95, 100]
+    ).tolist(),
     "student_ticks_by_curriculum": dict(stages),
     "student_duration_s_p10_p50_p90": np.percentile(lengths, [10, 50, 90]).tolist(),
+    "takeover_strata": dict(takeover_strata),
+    "actual_takeover_source_quartile_counts": np.histogram(
+      phase, bins=[0, 0.25, 0.5, 0.75, 1.0]
+    )[0].tolist(),
     "takeover_fraction_of_source_p10_p50_p90": np.percentile(
       phase, [10, 50, 90]
     ).tolist(),
@@ -355,7 +534,20 @@ def main():
   collect_cmd.add_argument("--max-episodes", type=int)
   collect_cmd.add_argument("--num-envs", type=int, default=1)
   collect_cmd.add_argument(
-    "--curriculum", choices=("D1", "D2", "D3", "full"), default="full"
+    "--workers",
+    type=int,
+    default=1,
+    help="Independent processes consuming the same frozen window plan",
+  )
+  collect_cmd.add_argument(
+    "--exclude-windows",
+    type=Path,
+    nargs="*",
+    default=[],
+    help="Earlier windows.jsonl lists whose source takeovers are already represented",
+  )
+  collect_cmd.add_argument(
+    "--curriculum", choices=("D1", "D2", "D3", "D4", "full"), default="full"
   )
   collect_cmd.add_argument(
     "--student-seconds",
@@ -417,9 +609,16 @@ def main():
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report), flush=True)
   elif args.mode == "collect":
+    if args.curriculum == "D4" and (
+      args.prefix_seconds is not None
+      or args.takeover_seconds
+      or args.window_max_seconds is not None
+    ):
+      parser.error("D4 runs a complete source episode from reset")
     if (
       args.shard_ticks < 1
       or args.num_envs < 1
+      or args.workers < 1
       or (args.student_seconds is not None and args.student_seconds < CONTROL_NS / 1e9)
       or (args.takeover_seconds is not None and args.takeover_seconds < 0)
       or (args.max_episodes is not None and args.max_episodes < 1)

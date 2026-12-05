@@ -169,7 +169,7 @@ uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py stage \
 uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py collect \
   --plan "$stage1" --batches 0 --device cuda:0 --shard-ticks 1200
 uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py manifest \
-  --plan "$stage1" --out "$stage1/training_split.json"
+  --plan "$stage1" --train-hours 6.0 --out "$stage1/training_split.json"
 ```
 
 将 `--batches` 设为计划中的其余编号即可继续。清单从新批次的质检结果汇总，
@@ -178,3 +178,5 @@ uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py manifest 
 若质检后的训练时长尚未达到预算，使用同一个种子和划分重跑 `stage --extend`，
 将 `--train-hours` 调到新的累计候选时长。这会在原有批号之后按同一抽样顺序
 追加录制，已经完成的批次可以直接复用。
+`manifest --train-hours` 按同一抽样顺序保留质检通过的完整录制，直到实际控制拍首次达到指定时长。
+省略此选项会列出全部已通过质检的录制。

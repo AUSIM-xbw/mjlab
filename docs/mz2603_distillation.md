@@ -211,12 +211,14 @@ uv run python scripts/mz2603_dagger.py fit \
   --resume "$stage1_checkpoint" --out "$fit1" --dagger-fraction 0.5 --stage integration
 ```
 
-D1、D2、D3 分别让 Student 连续接管 0.5–2、2–5、5–20 秒。默认的
-`--curriculum full` 从头运行完整录制。短窗口从三个时间范围取样，依次覆盖
+D1、D2、D3 分别让 Student 连续接管 0.5–2、2–5、5–20 秒。D4 从头执行完整
+录制，达到预算时运行到该录制结束。默认 `--curriculum full` 保留原有完整回放入口。短窗口从三个时间范围取样，依次覆盖
 起点、前 4 秒和整条录制。每个窗口从原始起点重放，接管前由 Teacher 驱动
 仿真，同时推进 Student 的两个 GRU、参考缓存和固定手目标。交接时使用刚刚
 获得的反馈与已执行回执。若需复查某个时刻，用 `--takeover-seconds` 固定接管时间。
-`--num-envs` 控制同时运行的独立世界数量。
+`--num-envs` 控制每个进程同时运行的独立世界数。`--workers` 指定采集进程数。
+采样端先将父录制、接管拍和结束拍写入 `windows.jsonl`，再分给独立进程。
+后续采集可用 `--exclude-windows` 传入既有计划，避免复用同一父录制的同一接管起点。
 
 `collection.json` 分开记录已执行的 Student 拍数、Teacher 预热拍数和墙钟时间。
 `--student-seconds` 对应物理执行预算。最终训练预算以 `stats` 汇总质检接纳的

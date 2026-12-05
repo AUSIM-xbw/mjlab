@@ -122,3 +122,58 @@ def test_batched_student_preserves_independent_history_and_masks():
       assert left.schedule == right.schedule
       # Only command receipts advance this clock during a real rollout.
       left.last_decision_ns = right.last_decision_ns = now
+
+
+def test_dagger_window_plan_independent_of_workers_and_excludes_used_takeovers(
+  tmp_path, monkeypatch
+):
+  import json
+  from argparse import Namespace
+  from importlib import import_module
+  from pathlib import Path
+
+  root = Path(__file__).resolve().parents[1]
+  monkeypatch.syspath_prepend(str(root / "scripts"))
+  plan = import_module("mz2603_dagger").plan_collection
+  parents = []
+  for k in range(12):
+    path = tmp_path / f"source_{k}"
+    path.mkdir()
+    (path / "meta.json").write_text(json.dumps({"ticks": 2000}))
+    parents.append(path)
+
+  def execute(groups):
+    for group in groups:
+      yield (
+        sum(w["stop"] - w["start"] for w in group),
+        sum(w["start"] for w in group),
+        [],
+      )
+
+  def build(name, workers, exclude=()):
+    out = tmp_path / name
+    out.mkdir()
+    args = Namespace(
+      out=out,
+      seed=96,
+      num_envs=2,
+      workers=workers,
+      student_seconds=10.0,
+      curriculum="D1",
+      prefix_seconds=None,
+      window_max_seconds=None,
+      takeover_seconds=None,
+      exclude_windows=exclude,
+    )
+    plan(args, parents, {"checkpoint_sha256": "test"}, execute)
+    window_file = out / "windows.jsonl"
+    windows = list(map(json.loads, window_file.read_text().splitlines()))
+    assert sum(w["stop"] - w["start"] for w in windows) == 2000
+    return window_file, windows
+
+  first_path, first = build("one", 1)
+  _, parallel = build("parallel", 3)
+  assert parallel == first
+  _, new = build("later", 3, [first_path])
+  visited = [(w["parent"], w["start"]) for w in first + new]
+  assert len(set(visited)) == len(visited)
