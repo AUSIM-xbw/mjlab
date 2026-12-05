@@ -1,0 +1,525 @@
+{
+  "protocol": {
+    "seed": 26120553,
+    "scope": "Train-source DAgger action-label fit, excluded from validation, checkpoint selection and the physical A/B efficacy conclusion.",
+    "strata": {
+      "initial": [
+        "000_D1_initial",
+        "001_D1_initial"
+      ],
+      "short": [
+        "002_D1_fill"
+      ]
+    },
+    "windows_per_stratum": 8,
+    "sampling": "After the named collections pass independent per-window QC, include only valid/valid_difficult windows with at least one successfully executed Student tick. In each stratum rank parent recordings by SHA256(seed, stratum, parent filename). Select one window per parent ranked by SHA256(seed, stratum, parent filename, local window directory). Prefer parents distinct across the two strata. No model result, label or severity enters window ranking.",
+    "order": [
+      "initial",
+      "short"
+    ],
+    "time_since_first_student_command_ms": [
+      0,
+      100,
+      250,
+      500,
+      1000,
+      2000
+    ],
+    "metric": "Pooled RMSE of raw Student output vs finite valid teacher candidate on each of 16 axes, rad/s2. Direction agreement uses identical valid labels with |teacher| > 0.1 rad/s2. Both A/B read identical recorded measured feedback, causal effective raw events and actual executor endpoints/prior a; teacher latents and candidate are used only for scoring. Both policies start from episode reset and process the complete actual warm-up and entire actual Student prefix.",
+    "training_exposure": "Use group_B final checkpoint cursor.exposure.dagger.ranges per absolute episode and half-open tick interval. Split observed Student ticks into seen and unseen by B; a previously unseen tick can share a Train parent recording. Neither partition is an independent held-out physical validation.",
+    "created_utc": "2026-12-05 before group B run and any group B results"
+  },
+  "checkpoint_sha256": {
+    "A": "e44e9ad3e19b7238495d7ce3a48664e6dd33c915499c1a2682ae91cd9194ab9f",
+    "B": "ba0e0e090c6adb8a6edaa6a94468d59143766719b7b7580a8d0a017554cf34a1"
+  },
+  "warmup_ticks": 22472,
+  "distinct_train_parent_recordings": 16,
+  "windows": [
+    {
+      "window": "initial_01",
+      "stratum": "initial",
+      "warmup_ticks": 9919,
+      "student_ticks": 360,
+      "B_seen_student_ticks": 360,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 360,
+        "valid_axis_labels": 5760,
+        "nonzero_direction_labels": 5687,
+        "A": {
+          "action_rmse_rad_s2": 33.40277825615111,
+          "direction_agreement": 0.7295586425180236
+        },
+        "B": {
+          "action_rmse_rad_s2": 19.21275884521792,
+          "direction_agreement": 0.8950237383506242
+        }
+      }
+    },
+    {
+      "window": "initial_02",
+      "stratum": "initial",
+      "warmup_ticks": 0,
+      "student_ticks": 136,
+      "B_seen_student_ticks": 136,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 136,
+        "valid_axis_labels": 2112,
+        "nonzero_direction_labels": 2056,
+        "A": {
+          "action_rmse_rad_s2": 21.32090067592398,
+          "direction_agreement": 0.6254863813229572
+        },
+        "B": {
+          "action_rmse_rad_s2": 12.136011447661183,
+          "direction_agreement": 0.8287937743190662
+        }
+      }
+    },
+    {
+      "window": "initial_03",
+      "stratum": "initial",
+      "warmup_ticks": 0,
+      "student_ticks": 301,
+      "B_seen_student_ticks": 301,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 301,
+        "valid_axis_labels": 4800,
+        "nonzero_direction_labels": 4772,
+        "A": {
+          "action_rmse_rad_s2": 37.24239832885976,
+          "direction_agreement": 0.7196144174350377
+        },
+        "B": {
+          "action_rmse_rad_s2": 27.37482042340036,
+          "direction_agreement": 0.8595976529756916
+        }
+      }
+    },
+    {
+      "window": "initial_04",
+      "stratum": "initial",
+      "warmup_ticks": 691,
+      "student_ticks": 201,
+      "B_seen_student_ticks": 201,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 201,
+        "valid_axis_labels": 3216,
+        "nonzero_direction_labels": 3152,
+        "A": {
+          "action_rmse_rad_s2": 22.836489472319577,
+          "direction_agreement": 0.688769035532995
+        },
+        "B": {
+          "action_rmse_rad_s2": 11.102520767149823,
+          "direction_agreement": 0.8407360406091371
+        }
+      }
+    },
+    {
+      "window": "initial_05",
+      "stratum": "initial",
+      "warmup_ticks": 385,
+      "student_ticks": 132,
+      "B_seen_student_ticks": 132,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 132,
+        "valid_axis_labels": 2112,
+        "nonzero_direction_labels": 2030,
+        "A": {
+          "action_rmse_rad_s2": 7.5905241691625855,
+          "direction_agreement": 0.6147783251231527
+        },
+        "B": {
+          "action_rmse_rad_s2": 5.662608812387997,
+          "direction_agreement": 0.6798029556650246
+        }
+      }
+    },
+    {
+      "window": "initial_06",
+      "stratum": "initial",
+      "warmup_ticks": 0,
+      "student_ticks": 226,
+      "B_seen_student_ticks": 226,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 226,
+        "valid_axis_labels": 3568,
+        "nonzero_direction_labels": 3524,
+        "A": {
+          "action_rmse_rad_s2": 27.060184943312034,
+          "direction_agreement": 0.7082860385925085
+        },
+        "B": {
+          "action_rmse_rad_s2": 15.121202094207339,
+          "direction_agreement": 0.8530079455164585
+        }
+      }
+    },
+    {
+      "window": "initial_07",
+      "stratum": "initial",
+      "warmup_ticks": 0,
+      "student_ticks": 100,
+      "B_seen_student_ticks": 100,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 100,
+        "valid_axis_labels": 1536,
+        "nonzero_direction_labels": 1459,
+        "A": {
+          "action_rmse_rad_s2": 10.18798747659312,
+          "direction_agreement": 0.6833447566826594
+        },
+        "B": {
+          "action_rmse_rad_s2": 5.816656657450934,
+          "direction_agreement": 0.7936943111720356
+        }
+      }
+    },
+    {
+      "window": "initial_08",
+      "stratum": "initial",
+      "warmup_ticks": 776,
+      "student_ticks": 351,
+      "B_seen_student_ticks": 351,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 351,
+        "valid_axis_labels": 5616,
+        "nonzero_direction_labels": 5578,
+        "A": {
+          "action_rmse_rad_s2": 23.948432566997443,
+          "direction_agreement": 0.7395123700250986
+        },
+        "B": {
+          "action_rmse_rad_s2": 13.438510584269817,
+          "direction_agreement": 0.8730727859447831
+        }
+      }
+    },
+    {
+      "window": "short_01",
+      "stratum": "short",
+      "warmup_ticks": 0,
+      "student_ticks": 125,
+      "B_seen_student_ticks": 125,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 125,
+        "valid_axis_labels": 1920,
+        "nonzero_direction_labels": 1852,
+        "A": {
+          "action_rmse_rad_s2": 9.770470546486836,
+          "direction_agreement": 0.7251619870410367
+        },
+        "B": {
+          "action_rmse_rad_s2": 7.320272977700433,
+          "direction_agreement": 0.7429805615550756
+        }
+      }
+    },
+    {
+      "window": "short_02",
+      "stratum": "short",
+      "warmup_ticks": 780,
+      "student_ticks": 108,
+      "B_seen_student_ticks": 108,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 108,
+        "valid_axis_labels": 1728,
+        "nonzero_direction_labels": 1706,
+        "A": {
+          "action_rmse_rad_s2": 21.94343349426054,
+          "direction_agreement": 0.7966002344665886
+        },
+        "B": {
+          "action_rmse_rad_s2": 15.021740272362303,
+          "direction_agreement": 0.8604923798358733
+        }
+      }
+    },
+    {
+      "window": "short_03",
+      "stratum": "short",
+      "warmup_ticks": 624,
+      "student_ticks": 124,
+      "B_seen_student_ticks": 124,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 124,
+        "valid_axis_labels": 1984,
+        "nonzero_direction_labels": 1932,
+        "A": {
+          "action_rmse_rad_s2": 9.120581633440084,
+          "direction_agreement": 0.7437888198757764
+        },
+        "B": {
+          "action_rmse_rad_s2": 6.557305968931814,
+          "direction_agreement": 0.781055900621118
+        }
+      }
+    },
+    {
+      "window": "short_04",
+      "stratum": "short",
+      "warmup_ticks": 254,
+      "student_ticks": 137,
+      "B_seen_student_ticks": 137,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 137,
+        "valid_axis_labels": 2192,
+        "nonzero_direction_labels": 2158,
+        "A": {
+          "action_rmse_rad_s2": 14.059442256864225,
+          "direction_agreement": 0.7043558850787767
+        },
+        "B": {
+          "action_rmse_rad_s2": 10.917386455657683,
+          "direction_agreement": 0.7812789620018535
+        }
+      }
+    },
+    {
+      "window": "short_05",
+      "stratum": "short",
+      "warmup_ticks": 7884,
+      "student_ticks": 112,
+      "B_seen_student_ticks": 112,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 112,
+        "valid_axis_labels": 1792,
+        "nonzero_direction_labels": 1749,
+        "A": {
+          "action_rmse_rad_s2": 8.71009664958153,
+          "direction_agreement": 0.7381360777587193
+        },
+        "B": {
+          "action_rmse_rad_s2": 8.219367714361606,
+          "direction_agreement": 0.8284734133790738
+        }
+      }
+    },
+    {
+      "window": "short_06",
+      "stratum": "short",
+      "warmup_ticks": 349,
+      "student_ticks": 137,
+      "B_seen_student_ticks": 137,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 137,
+        "valid_axis_labels": 2192,
+        "nonzero_direction_labels": 2150,
+        "A": {
+          "action_rmse_rad_s2": 15.599728812968523,
+          "direction_agreement": 0.7516279069767442
+        },
+        "B": {
+          "action_rmse_rad_s2": 9.629996268150542,
+          "direction_agreement": 0.8
+        }
+      }
+    },
+    {
+      "window": "short_07",
+      "stratum": "short",
+      "warmup_ticks": 263,
+      "student_ticks": 142,
+      "B_seen_student_ticks": 142,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 142,
+        "valid_axis_labels": 2272,
+        "nonzero_direction_labels": 2217,
+        "A": {
+          "action_rmse_rad_s2": 8.444524502682265,
+          "direction_agreement": 0.6589986468200271
+        },
+        "B": {
+          "action_rmse_rad_s2": 8.317690060521512,
+          "direction_agreement": 0.7374830852503383
+        }
+      }
+    },
+    {
+      "window": "short_08",
+      "stratum": "short",
+      "warmup_ticks": 547,
+      "student_ticks": 109,
+      "B_seen_student_ticks": 109,
+      "B_unseen_student_ticks": 0,
+      "fit": {
+        "student_ticks": 109,
+        "valid_axis_labels": 1744,
+        "nonzero_direction_labels": 1732,
+        "A": {
+          "action_rmse_rad_s2": 31.04720315718347,
+          "direction_agreement": 0.7494226327944573
+        },
+        "B": {
+          "action_rmse_rad_s2": 17.342889120954826,
+          "direction_agreement": 0.8308314087759815
+        }
+      }
+    }
+  ],
+  "overall": {
+    "student_ticks": 2801,
+    "valid_axis_labels": 44544,
+    "nonzero_direction_labels": 43754,
+    "A": {
+      "action_rmse_rad_s2": 24.14225131024145,
+      "direction_agreement": 0.7137861681217718
+    },
+    "B": {
+      "action_rmse_rad_s2": 15.151517333847208,
+      "direction_agreement": 0.8283128399689171
+    }
+  },
+  "B_training_exposure": {
+    "seen": {
+      "student_ticks": 2801,
+      "valid_axis_labels": 44544,
+      "nonzero_direction_labels": 43754,
+      "A": {
+        "action_rmse_rad_s2": 24.14225131024145,
+        "direction_agreement": 0.7137861681217718
+      },
+      "B": {
+        "action_rmse_rad_s2": 15.151517333847208,
+        "direction_agreement": 0.8283128399689171
+      }
+    },
+    "unseen": {
+      "student_ticks": 0,
+      "valid_axis_labels": 0,
+      "nonzero_direction_labels": 0,
+      "A": {
+        "action_rmse_rad_s2": null,
+        "direction_agreement": null
+      },
+      "B": {
+        "action_rmse_rad_s2": null,
+        "direction_agreement": null
+      }
+    }
+  },
+  "by_stratum": {
+    "initial": {
+      "student_ticks": 1807,
+      "valid_axis_labels": 28720,
+      "nonzero_direction_labels": 28258,
+      "A": {
+        "action_rmse_rad_s2": 27.573804070836378,
+        "direction_agreement": 0.7044376813645693
+      },
+      "B": {
+        "action_rmse_rad_s2": 17.082088128258757,
+        "direction_agreement": 0.8479014792271216
+      }
+    },
+    "short": {
+      "student_ticks": 994,
+      "valid_axis_labels": 15824,
+      "nonzero_direction_labels": 15496,
+      "A": {
+        "action_rmse_rad_s2": 16.147851635657197,
+        "direction_agreement": 0.7308337635518843
+      },
+      "B": {
+        "action_rmse_rad_s2": 10.799285983820914,
+        "direction_agreement": 0.7925916365513681
+      }
+    }
+  },
+  "since_takeover_ms": {
+    "0_100": {
+      "student_ticks": 320,
+      "valid_axis_labels": 4848,
+      "nonzero_direction_labels": 4433,
+      "A": {
+        "action_rmse_rad_s2": 10.233308125545173,
+        "direction_agreement": 0.8265283103992781
+      },
+      "B": {
+        "action_rmse_rad_s2": 10.692582068205702,
+        "direction_agreement": 0.7854725919242048
+      }
+    },
+    "100_250": {
+      "student_ticks": 480,
+      "valid_axis_labels": 7680,
+      "nonzero_direction_labels": 7495,
+      "A": {
+        "action_rmse_rad_s2": 14.595912644545352,
+        "direction_agreement": 0.6908605737158106
+      },
+      "B": {
+        "action_rmse_rad_s2": 10.56934796415993,
+        "direction_agreement": 0.7803869246164109
+      }
+    },
+    "250_500": {
+      "student_ticks": 800,
+      "valid_axis_labels": 12800,
+      "nonzero_direction_labels": 12657,
+      "A": {
+        "action_rmse_rad_s2": 19.71723679346494,
+        "direction_agreement": 0.6917120960733191
+      },
+      "B": {
+        "action_rmse_rad_s2": 12.928351443091973,
+        "direction_agreement": 0.8168602354428379
+      }
+    },
+    "500_1000": {
+      "student_ticks": 762,
+      "valid_axis_labels": 12192,
+      "nonzero_direction_labels": 12151,
+      "A": {
+        "action_rmse_rad_s2": 26.834655236801996,
+        "direction_agreement": 0.7002715825857954
+      },
+      "B": {
+        "action_rmse_rad_s2": 16.645688635900136,
+        "direction_agreement": 0.8317833923133898
+      }
+    },
+    "1000_2000": {
+      "student_ticks": 439,
+      "valid_axis_labels": 7024,
+      "nonzero_direction_labels": 7018,
+      "A": {
+        "action_rmse_rad_s2": 37.85023343841369,
+        "direction_agreement": 0.7302650327728698
+      },
+      "B": {
+        "action_rmse_rad_s2": 21.662504549352803,
+        "direction_agreement": 0.9212026218295811
+      }
+    },
+    "2000_plus": {
+      "student_ticks": 0,
+      "valid_axis_labels": 0,
+      "nonzero_direction_labels": 0,
+      "A": {
+        "action_rmse_rad_s2": null,
+        "direction_agreement": null
+      },
+      "B": {
+        "action_rmse_rad_s2": null,
+        "direction_agreement": null
+      }
+    }
+  }
+}

@@ -3,7 +3,8 @@
 控制链基准为 `87d8842`，统一 Policy 工程从 `2a9a02c` 开始联调。
 已验收基础设施见 [控制链](mz2603_distillation.md) 和
 [规模化验收](../reports/mz2603_pipeline_alignment/SCALE_VALIDATION.md)。
-本文件记录策略接口和课程。真实训练、原生执行器对照及闭环结果见[本轮验收](../reports/mz2603_policy_distillation/REPORT.md)。
+本文件记录策略接口和课程。早期 45.69 分钟数据的工程验证见[首轮验收](../reports/mz2603_policy_distillation/REPORT.md)。
+6 小时正式训练、逐步积分课程和首次 DAgger 配对闭环结果见[正式 Stage 1 与 Stage 2 实验报告](../reports/mz2603_policy_distillation/STAGE1_STAGE2_REPORT.md)。
 
 ## 固定契约
 

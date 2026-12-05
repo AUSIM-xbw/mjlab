@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Published the MZ2603 six-hour distillation experiment with an independently
+  evaluated BC control group, 15 minutes of student takeovers, and paired
+  physical tracking results for eight validation recordings.
 - Added causal FK hand holds for MZ2603 teacher and student rollouts. Trace v2
   records raw targets, applied targets, completion sources and reset provenance.
 - Added fresh-label production from a frozen MZ2603 session split with separate
