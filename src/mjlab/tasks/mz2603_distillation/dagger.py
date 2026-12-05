@@ -1,0 +1,64 @@
+"""Alternate BC and on-policy labels without resetting either recurrent stream."""
+
+import json
+from pathlib import Path
+
+from .sequence_dataset import TraceEpisode, episode_groups, group_chunks
+
+
+def training_episodes(manifest, quality_files):
+  """Retain all accepted historical rounds and reject validation/test targets."""
+  manifest = Path(manifest)
+  splits = json.loads(manifest.read_text())
+  train = {(manifest.parent / path).resolve() for path in splits["train"]}
+  seen, dagger = set(), []
+  for quality_file in quality_files:
+    report = json.loads(Path(quality_file).read_text())
+    for name in report["usable_episodes"]:
+      path = (Path(report["input"]) / name).resolve()
+      if path in seen:
+        continue
+      episode = TraceEpisode(path)
+      if (
+        episode.meta.get("data_source") != "dagger"
+        or Path(episode.meta["bc_parent"]).resolve() not in train
+      ):
+        raise ValueError("DAgger supervision requires a verified train-split parent")
+      seen.add(path)
+      dagger.append(episode)
+  if not dagger:
+    raise ValueError("The quality manifests contain no usable DAgger episodes")
+  return [TraceEpisode(path) for path in sorted(train)] + dagger
+
+
+def mixed_batches(episodes, batch_size, steps, device, rng, *, dagger_fraction=0.5):
+  """One epoch consumes BC once. Repeat DAgger rounds for their update share.
+
+  Each update is source-homogeneous, so an hour-long BC collection cannot drown
+  out a small first DAgger round. Long episodes preserve hidden state across
+  interleaved updates. Normalization is inherited from the BC checkpoint.
+  """
+  if not 0 < dagger_fraction < 1:
+    raise ValueError("dagger_fraction must lie strictly between zero and one")
+  sources = {name: [] for name in ("bc", "dagger")}
+  for episode in episodes:
+    sources[episode.meta.get("data_source", "bc")].append(episode)
+  if not all(sources.values()):
+    raise ValueError("Both BC and DAgger episodes are required")
+
+  def stream(name):
+    while True:
+      for group in episode_groups(sources[name], batch_size, rng):
+        for i, batch in enumerate(group_chunks(group, steps, device)):
+          yield name, i == 0, batch
+      if name == "bc":
+        return
+
+  labels = stream("dagger")
+  n_dagger = 0
+  for n_bc, item in enumerate(stream("bc"), start=1):
+    yield item
+    desired = round(n_bc * dagger_fraction / (1 - dagger_fraction))
+    while n_dagger < desired:
+      yield next(labels)
+      n_dagger += 1

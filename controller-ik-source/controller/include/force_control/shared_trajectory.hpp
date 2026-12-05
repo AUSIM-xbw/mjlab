@@ -67,6 +67,11 @@ class SharedTrajectory {
   };
   void commitExecutedAcceleration(
       std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed);
+  // Offline sidecar only: accept a verified standalone integration or hold
+  // even when the independently scheduled IK controller chose another mode.
+  void commitExecutedAcceleration(
+      std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed,
+      bool independent_execution);
   const std::unordered_set<std::string>& ownedJoints() const { return owned_; }
   const std::vector<JointDiagnostic>& diagnostics() const { return diagnostics_; }
   // Read under the same serialization as process(); copy before releasing it.
@@ -82,6 +87,7 @@ class SharedTrajectory {
   const char* profileName() const { return !profiles_ ? "LEGACY" : active_profile_ ? "MODEL" : "TELEOP"; }
   Source source() const { return source_; }
  private:
+  bool independent_execution_{false};
   struct Joint {
     std::string name;
     GroupType type;

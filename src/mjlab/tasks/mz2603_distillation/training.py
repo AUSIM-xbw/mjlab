@@ -2,6 +2,8 @@
 
 import json
 import math
+import time
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +11,7 @@ import torch
 
 from .differentiable_executor import DifferentiableExecutor
 from .losses import DEFAULT_WEIGHTS, LossAccumulator, policy_tick, rollout_loss
-from .policy import RecurrentPreviewPolicy
+from .policy import PolicyState, RecurrentPreviewPolicy
 from .sequence_dataset import episode_groups, fit_normalizer, group_chunks
 
 
@@ -17,15 +19,32 @@ def make_policy(config):
   return RecurrentPreviewPolicy(**config["model"])
 
 
-def checkpoint(path, model, optimizer, scheduler, config, epoch, updates, manifest,
-               *, epoch_complete):
+def checkpoint(
+  path,
+  model,
+  optimizer,
+  scheduler,
+  config,
+  epoch,
+  updates,
+  manifest,
+  *,
+  epoch_complete,
+  cursor=None,
+):
   path = Path(path)
   path.parent.mkdir(parents=True, exist_ok=True)
   payload = {
-    "schema_version": 1, "model": model.state_dict(),
-    "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
-    "config": config, "epoch": epoch, "updates": updates,
-    "manifest": str(Path(manifest).resolve()), "epoch_complete": epoch_complete,
+    "schema_version": 2,
+    "cursor": cursor,
+    "model": model.state_dict(),
+    "optimizer": optimizer.state_dict(),
+    "scheduler": scheduler.state_dict(),
+    "config": config,
+    "epoch": epoch,
+    "updates": updates,
+    "manifest": str(Path(manifest).resolve()),
+    "epoch_complete": epoch_complete,
   }
   tmp = path.with_suffix(".tmp")
   torch.save(payload, tmp)
@@ -42,7 +61,9 @@ def load_policy(path, device):
 def choose_rollout(batch, steps, rng):
   if steps <= 0 or steps > batch["rollout_mask"].shape[1]:
     return None
-  windows = np.lib.stride_tricks.sliding_window_view(batch["rollout_mask"], steps, axis=1)
+  windows = np.lib.stride_tricks.sliding_window_view(
+    batch["rollout_mask"], steps, axis=1
+  )
   valid = windows.all(axis=-1)
   starts = np.flatnonzero(valid.any(axis=0))
   if not len(starts):
@@ -51,8 +72,9 @@ def choose_rollout(batch, steps, rng):
   return start, valid[:, start]
 
 
-def train_chunk(model, executor, batch, state, optimizer, weights, steps, rng,
-                gradient_clip):
+def train_chunk(
+  model, executor, batch, state, optimizer, weights, steps, rng, gradient_clip
+):
   accumulator = LossAccumulator()
   selected = choose_rollout(batch, steps, rng) if weights["rollout"] else None
   seed = None
@@ -77,17 +99,61 @@ def train_chunk(model, executor, batch, state, optimizer, weights, steps, rng,
   return state.detach(), values
 
 
-def fit(config, episodes, manifest, output, device, controller_config, *,
-        resume=None, stage="bc", epochs=None, max_updates=None):
+def restore_state(saved, device):
+  return PolicyState(
+    *(saved[key].to(device) for key in ("kinematic", "control", "nodes")),
+    *(
+      saved[key].cpu().numpy()
+      for key in ("stamps", "arrivals", "occupied", "last_arrival")
+    ),
+  )
+
+
+def standard_batches(episodes, batch_size, steps, device, rng, *, skip=0):
+  for group in episode_groups(episodes, batch_size, rng):
+    count = (max(e.ticks for e in group) + steps - 1) // steps
+    if skip >= count:
+      skip -= count
+      continue
+    for offset, batch in enumerate(
+      group_chunks(group, steps, device, start=skip * steps), skip
+    ):
+      yield "bc", offset == 0, batch
+    skip = 0
+
+
+def fit(
+  config,
+  episodes,
+  manifest,
+  output,
+  device,
+  controller_config,
+  *,
+  resume=None,
+  stage="bc",
+  epochs=None,
+  max_updates=None,
+  batches_fn=None,
+  start_new_epoch=False,
+):
   output = Path(output)
   output.mkdir(parents=True, exist_ok=True)
   settings = config["training"]
+  sampling = {
+    "batch_size": settings["batch_size"],
+    "bptt_steps": settings["bptt_steps"],
+    "seed": settings["seed"],
+    "episodes": [(str(ep.directory.resolve()), ep.ticks) for ep in episodes],
+  }
   seed = settings["seed"]
   torch.manual_seed(seed)
   model = make_policy(config).to(device)
   executor = DifferentiableExecutor(controller_config).to(device)
   optimizer = torch.optim.AdamW(
-    model.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"]
+    model.parameters(),
+    lr=settings["learning_rate"],
+    weight_decay=settings["weight_decay"],
   )
   warmup = settings["warmup_updates"]
   total = settings["schedule_updates"]
@@ -95,11 +161,12 @@ def fit(config, episodes, manifest, output, device, controller_config, *,
   def factor(step):
     if step < warmup:
       return max(1e-3, (step + 1) / max(warmup, 1))
-    phase = min(1.0, (step-warmup)/max(1, total-warmup))
-    return 0.1 + 0.9*0.5*(1+math.cos(math.pi*phase))
+    phase = min(1.0, (step - warmup) / max(1, total - warmup))
+    return 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * phase))
 
   scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, factor)
   epoch0, updates = 0, 0
+  cursor = None
   if resume is not None:
     payload = torch.load(resume, map_location=device, weights_only=True)
     model.load_state_dict(payload["model"])
@@ -108,10 +175,35 @@ def fit(config, episodes, manifest, output, device, controller_config, *,
     if not config["training"].get("restart_optimizer", False):
       optimizer.load_state_dict(payload["optimizer"])
       scheduler.load_state_dict(payload["scheduler"])
-    epoch0 = payload["epoch"] + int(payload["epoch_complete"])
+    epoch0 = payload["epoch"] + int(payload["epoch_complete"] or start_new_epoch)
     updates = payload["updates"]
+    if not payload["epoch_complete"] and not start_new_epoch:
+      cursor = payload.get("cursor")
+      if cursor is None or "next_batch" not in cursor:
+        raise ValueError(
+          "Partial legacy checkpoint has no sequence cursor; use an epoch checkpoint"
+        )
+      if (
+        cursor["stage"] != stage
+        or payload["manifest"] != str(Path(manifest).resolve())
+        or cursor["sampling"] != sampling
+      ):
+        raise ValueError(
+          "Pass --start-new-epoch to change the curriculum or the training split"
+        )
   else:
     fit_normalizer(model, episodes)
+    checkpoint(
+      output / "untrained.pt",
+      model,
+      optimizer,
+      scheduler,
+      config,
+      -1,
+      0,
+      manifest,
+      epoch_complete=True,
+    )
 
   weights = DEFAULT_WEIGHTS | config["loss"][stage]
   steps = config["integration"]["steps"] if stage == "integration" else 0
@@ -120,31 +212,131 @@ def fit(config, episodes, manifest, output, device, controller_config, *,
   if max_updates is not None and updates >= max_updates:
     raise ValueError("max-updates is an absolute optimizer-update budget")
   model.train()
+  device = torch.device(device)
+  if device.type == "cuda":
+    torch.cuda.reset_peak_memory_stats(device)
+  started = time.monotonic()
+  run_ticks = 0
   with (output / "training_metrics.jsonl").open("a") as log:
     for epoch in range(epoch0, epoch0 + epochs):
-      rng = np.random.default_rng(seed + epoch)
-      for group in episode_groups(episodes, settings["batch_size"], rng):
-        state = None
-        for batch in group_chunks(group, settings["bptt_steps"], device):
-          if state is None:
-            state = model.initial_state(batch["control"][:, 0, 48:64])
-          state, metrics = train_chunk(
-            model, executor, batch, state, optimizer, weights, steps, rng,
-            settings["gradient_clip"],
+      data_rng = np.random.default_rng(seed + epoch)
+      rollout_rng = np.random.default_rng(seed + epoch)
+      states = {}
+      skip = 0
+      if cursor is not None:
+        skip = cursor["next_batch"]
+        rollout_rng.bit_generator.state = cursor["rng"]
+        states = {
+          key: restore_state(state, device) for key, state in cursor["states"].items()
+        }
+        cursor = None
+      args = (
+        episodes,
+        settings["batch_size"],
+        settings["bptt_steps"],
+        device,
+        data_rng,
+      )
+      if batches_fn is None:
+        batches = standard_batches(*args, skip=skip)
+      else:
+        # The mixed sampler is deterministic from the epoch seed. Replaying its
+        # iterator advances only the input cursor, never the policy or optimizer.
+        batches = islice(batches_fn(*args), skip, None)
+      for index, (stream, first, batch) in enumerate(batches, skip):
+        state = (
+          model.initial_state(batch["control"][:, 0, 48:64])
+          if first
+          else states[stream]
+        )
+        state, metrics = train_chunk(
+          model,
+          executor,
+          batch,
+          state,
+          optimizer,
+          weights,
+          steps,
+          rollout_rng,
+          settings["gradient_clip"],
+        )
+        states[stream] = state
+        scheduler.step()
+        updates += 1
+        batch_ticks = int(batch["active"].sum())
+        run_ticks += batch_ticks
+        elapsed = time.monotonic() - started
+        row = dict(
+          epoch=epoch,
+          updates=updates,
+          stage=stage,
+          source=stream,
+          batch_ticks=batch_ticks,
+          run_ticks=run_ticks,
+          seconds=elapsed,
+          ticks_per_second=run_ticks / elapsed,
+          peak_gpu_mib=(
+            torch.cuda.max_memory_allocated(device) / 2**20
+            if device.type == "cuda"
+            else 0
+          ),
+          lr=optimizer.param_groups[0]["lr"],
+          **metrics,
+        )
+        log.write(json.dumps(row) + "\n")
+        log.flush()
+        if updates % settings["log_every"] == 0:
+          print(json.dumps(row), flush=True)
+        if max_updates is not None and updates >= max_updates:
+          if next(batches, None) is None:
+            break
+          cursor = {
+            "stage": stage,
+            "sampling": sampling,
+            "next_batch": index + 1,
+            "rng": rollout_rng.bit_generator.state,
+            "states": {
+              key: {
+                name: torch.as_tensor(v).detach().cpu()
+                for name, v in vars(value).items()
+              }
+              for key, value in states.items()
+            },
+          }
+          checkpoint(
+            output / "latest.pt",
+            model,
+            optimizer,
+            scheduler,
+            config,
+            epoch,
+            updates,
+            manifest,
+            epoch_complete=False,
+            cursor=cursor,
           )
-          scheduler.step()
-          updates += 1
-          row = dict(epoch=epoch, updates=updates, stage=stage,
-                     lr=optimizer.param_groups[0]["lr"], **metrics)
-          log.write(json.dumps(row) + "\n")
-          log.flush()
-          if updates % settings["log_every"] == 0:
-            print(json.dumps(row), flush=True)
-          if max_updates is not None and updates >= max_updates:
-            checkpoint(output / "latest.pt", model, optimizer, scheduler, config,
-                       epoch, updates, manifest, epoch_complete=False)
-            return
-      checkpoint(output / "latest.pt", model, optimizer, scheduler, config,
-                 epoch, updates, manifest, epoch_complete=True)
-      checkpoint(output / f"epoch_{epoch:04d}.pt", model, optimizer, scheduler, config,
-                 epoch, updates, manifest, epoch_complete=True)
+          return
+      checkpoint(
+        output / "latest.pt",
+        model,
+        optimizer,
+        scheduler,
+        config,
+        epoch,
+        updates,
+        manifest,
+        epoch_complete=True,
+      )
+      checkpoint(
+        output / f"epoch_{epoch:04d}.pt",
+        model,
+        optimizer,
+        scheduler,
+        config,
+        epoch,
+        updates,
+        manifest,
+        epoch_complete=True,
+      )
+      if max_updates is not None and updates >= max_updates:
+        return

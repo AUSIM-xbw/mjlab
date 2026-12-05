@@ -212,6 +212,13 @@ class NativeController:
       ),
     ):
       bind(self.dll, "mz2603_" + name, args, result)
+    if hasattr(self.dll, "mz2603_commit_student_execution"):
+      bind(
+        self.dll,
+        "mz2603_commit_student_execution",
+        (ptr, C.c_uint64, DoublePtr, DoublePtr, DoublePtr, TimePtr),
+        C.c_int,
+      )
     names = tuple(self.dll.mz2603_joint_name(i).decode() for i in range(BODY_AXES))
     if names != PUBLIC_JOINT_NAMES:
       raise ValueError(f"Teacher joint order differs from MZ2603: {names}")
@@ -344,7 +351,8 @@ class NativeController:
       self.pending = tick
     return tick
 
-  def commit(self, receipt: ExecutionReceipt):
+  def commit(self, receipt: ExecutionReceipt, *, independent_student: bool = False):
+    """Import an executed receipt, opting into independent scheduling only for DAgger."""
     tick = self.pending
     if tick is None or tick.sequence != receipt.sequence:
       raise ValueError("Execution receipt does not belong to the pending teacher tick")
@@ -362,7 +370,12 @@ class NativeController:
       for value in (receipt.position, receipt.velocity, receipt.acceleration)
     )
     endpoint = expand(receipt.endpoint_ns, tick.roll_endpoint_ns, np.int64)
-    if self.dll.mz2603_commit_execution(
+    commit = self.dll.mz2603_commit_execution
+    if independent_student:
+      if not hasattr(self.dll, "mz2603_commit_student_execution"):
+        raise RuntimeError("Rebuild the native teacher with DAgger receipt support")
+      commit = self.dll.mz2603_commit_student_execution
+    if commit(
       self.handle,
       receipt.sequence,
       double_ptr(q),

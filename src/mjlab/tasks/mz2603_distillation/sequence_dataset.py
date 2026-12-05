@@ -1,7 +1,6 @@
 """Trace v2 sequence reader. No hidden state or teacher latent is stored."""
 
 import json
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -9,16 +8,33 @@ import torch
 
 from .commands import AXES, CONTROL_NS, JOINT_NAMES, PLAYBACK_NS
 from .observations import (
-  CONTROL_DIM, EVENT_DIM, N, REFERENCE_COUNT, control_observation,
-  event_observation, hand_features,
+  EVENT_DIM,
+  REFERENCE_COUNT,
+  N,
+  control_observation,
+  event_observation,
+  hand_features,
 )
 
 TRACE_FIELDS = (
-  "decision_ns", "body_state", "position_start", "velocity_start",
-  "previous_acceleration", "feedback_stamp_ns", "integration_period_ns",
-  "reference_stamp_ns", "reference_count", "reference_position",
-  "reference_velocity", "acceleration", "label_valid", "status", "body_cmd",
-  "applied_acceleration", "integration_end_ns", "body_state_next",
+  "decision_ns",
+  "body_state",
+  "position_start",
+  "velocity_start",
+  "previous_acceleration",
+  "feedback_stamp_ns",
+  "integration_period_ns",
+  "reference_stamp_ns",
+  "reference_count",
+  "reference_position",
+  "reference_velocity",
+  "acceleration",
+  "label_valid",
+  "status",
+  "body_cmd",
+  "applied_acceleration",
+  "integration_end_ns",
+  "body_state_next",
   "contact_penetration_mm",
 )
 
@@ -27,7 +43,9 @@ class TraceEpisode:
   def __init__(self, directory):
     self.directory = Path(directory)
     self.meta = json.loads((self.directory / "meta.json").read_text())
-    if self.meta["schema_version"] != 2 or tuple(self.meta["joint_names"]) != JOINT_NAMES:
+    if (
+      self.meta["schema_version"] != 2 or tuple(self.meta["joint_names"]) != JOINT_NAMES
+    ):
       raise ValueError(f"Expected 16-axis Trace v2: {directory}")
     self.ticks = int(self.meta["ticks"])
     with np.load(self.directory / "targets.npz", allow_pickle=False) as data:
@@ -60,10 +78,12 @@ class TraceEpisode:
           self._cached = {key: data[key] for key in TRACE_FIELDS}
         self._cached_index = i
       end = min(stop, int(self.offsets[i + 1]))
-      parts.append({
-        k: v[start-self.offsets[i]:end-self.offsets[i]]
-        for k, v in self._cached.items()
-      })
+      parts.append(
+        {
+          k: v[start - self.offsets[i] : end - self.offsets[i]]
+          for k, v in self._cached.items()
+        }
+      )
       start = end
       i += 1
     if not parts:
@@ -99,8 +119,12 @@ class TraceEpisode:
       previous = np.maximum(ids - 1, 0)
       n = len(ids)
       event_x[t, :n] = event_observation(
-        self.poses[ids], np.broadcast_to(data["body_state"][t, AXES], (n, N)),
-        self.stamps[ids], self.arrivals[ids], self.stamps[previous], self.arrivals[previous],
+        self.poses[ids],
+        np.broadcast_to(data["body_state"][t, AXES], (n, N)),
+        self.stamps[ids],
+        self.arrivals[ids],
+        self.stamps[previous],
+        self.arrivals[previous],
       )
       event_stamp[t, :n], event_arrival[t, :n] = self.stamps[ids], self.arrivals[ids]
       event_mask[t, :n] = True
@@ -121,24 +145,42 @@ class TraceEpisode:
     stamp = np.where(counts > 0, self.stamps[latest], clock - 1_000_000_000)
     arrival = np.where(counts > 0, self.arrivals[latest], clock - 1_000_000_000)
     ctrl = control_observation(
-      data["body_state"], data["position_start"], data["velocity_start"],
-      data["previous_acceleration"], clock, stamp, arrival,
+      data["body_state"],
+      data["position_start"],
+      data["velocity_start"],
+      data["previous_acceleration"],
+      clock,
+      stamp,
+      arrival,
       data["feedback_stamp_ns"].min(axis=-1),
     )
     ref_q, ref_v, ref_mask = reference_labels(data)
     cmd = data["body_cmd"]
     return {
-      "control": ctrl, "events": event_x, "stamps": event_stamp,
-      "arrivals": event_arrival, "event_mask": event_mask, "decision": clock,
+      "control": ctrl,
+      "events": event_x,
+      "stamps": event_stamp,
+      "arrivals": event_arrival,
+      "event_mask": event_mask,
+      "decision": clock,
       "active": np.ones(rows, dtype=bool),
-      "ik_position": ik_q, "ik_mask": ik_mask, "elbow": elbow, "elbow_mask": elbow_mask,
-      "ref_q": ref_q, "ref_v": ref_v, "ref_mask": ref_mask,
+      "ik_position": ik_q,
+      "ik_mask": ik_mask,
+      "elbow": elbow,
+      "elbow_mask": elbow_mask,
+      "ref_q": ref_q,
+      "ref_v": ref_v,
+      "ref_mask": ref_mask,
       "action": data["acceleration"].astype(np.float32),
       "action_mask": data["label_valid"].astype(bool),
-      "q_end": cmd[..., 0].astype(np.float32), "v_end": cmd[..., 1].astype(np.float32),
-      "rollout_mask": np.all(
-        data["label_valid"] & (data["status"] == 1)
-        & (data["integration_period_ns"] == CONTROL_NS), axis=-1
+      "q_end": cmd[..., 0].astype(np.float32),
+      "v_end": cmd[..., 1].astype(np.float32),
+      "rollout_mask": (self.meta.get("data_source") != "dagger")
+      & np.all(
+        data["label_valid"]
+        & (data["status"] == 1)
+        & (data["integration_period_ns"] == CONTROL_NS),
+        axis=-1,
       ),
     }
 
@@ -151,8 +193,11 @@ def reference_labels(data):
   slot = rel // CONTROL_NS
   valid = (
     (np.arange(stamps.shape[-1]) < data["reference_count"][..., None])
-    & (rel % CONTROL_NS == 0) & (slot >= 0) & (slot < REFERENCE_COUNT)
-    & np.isfinite(data["reference_position"]) & np.isfinite(data["reference_velocity"])
+    & (rel % CONTROL_NS == 0)
+    & (slot >= 0)
+    & (slot < REFERENCE_COUNT)
+    & np.isfinite(data["reference_position"])
+    & np.isfinite(data["reference_velocity"])
   )
   t, j, i = np.where(valid)
   shape = (len(clock), REFERENCE_COUNT, N)
@@ -166,8 +211,16 @@ def reference_labels(data):
 
 
 CPU_FIELDS = {"stamps", "arrivals", "event_mask", "decision", "active", "rollout_mask"}
-EVENT_FIELDS = {"events", "stamps", "arrivals", "event_mask",
-                "ik_position", "ik_mask", "elbow", "elbow_mask"}
+EVENT_FIELDS = {
+  "events",
+  "stamps",
+  "arrivals",
+  "event_mask",
+  "ik_position",
+  "ik_mask",
+  "elbow",
+  "elbow_mask",
+}
 
 
 def pack(chunks, device):
@@ -188,9 +241,9 @@ def pack(chunks, device):
         continue
       v = c[key]
       if key in EVENT_FIELDS:
-        out[lane, :len(v), :v.shape[1]] = v
+        out[lane, : len(v), : v.shape[1]] = v
       else:
-        out[lane, :len(v)] = v
+        out[lane, : len(v)] = v
     # Padded lanes retain a monotonically progressing decision clock.
     if key == "decision":
       for lane, c in enumerate(chunks):
@@ -207,18 +260,22 @@ def episode_groups(episodes, batch_size, rng=None):
   if rng is not None:
     rng.shuffle(indices)
   groups = []
-  for i in range(0, len(indices), 8*batch_size):
-    bucket = sorted(indices[i:i+8*batch_size], key=lambda j: episodes[j].ticks)
-    groups.extend([bucket[k:k+batch_size] for k in range(0, len(bucket), batch_size)])
+  for i in range(0, len(indices), 8 * batch_size):
+    bucket = sorted(indices[i : i + 8 * batch_size], key=lambda j: episodes[j].ticks)
+    groups.extend(
+      [bucket[k : k + batch_size] for k in range(0, len(bucket), batch_size)]
+    )
   if rng is not None:
     rng.shuffle(groups)
   for group in groups:
     yield [episodes[i] for i in group]
 
 
-def group_chunks(group, steps, device):
-  for start in range(0, max(e.ticks for e in group), steps):
-    chunks = [e.chunk(start, start+steps) if start < e.ticks else None for e in group]
+def group_chunks(group, steps, device, *, start=0):
+  for offset in range(start, max(e.ticks for e in group), steps):
+    chunks = [
+      e.chunk(offset, offset + steps) if offset < e.ticks else None for e in group
+    ]
     yield pack(chunks, device)
   for episode in group:
     episode.release_cache()
@@ -248,21 +305,36 @@ def build_split(collection, quality, output, groups, seed=2603):
   names = sorted(by_group)
   rng.shuffle(names)
   total = sum(t for items in by_group.values() for _, t in items)
-  targets = {"train": total*17/21, "validation": total*2/21, "test": total*2/21}
+  targets = {
+    "train": total * 17 / 21,
+    "validation": total * 2 / 21,
+    "test": total * 2 / 21,
+  }
   counts = dict.fromkeys(targets, 0)
   result = {k: [] for k in targets}
   for name in sorted(names, key=lambda n: -sum(t for _, t in by_group[n])):
-    split = max(targets, key=lambda s: (targets[s]-counts[s])/targets[s])
+    split = max(targets, key=lambda s: (targets[s] - counts[s]) / targets[s])
     for path, ticks in by_group[name]:
       result[split].append(str(path))
       counts[split] += ticks
   if not all(result.values()):
     raise ValueError("Recording group sizes cannot produce three nonempty splits")
   output.parent.mkdir(parents=True, exist_ok=True)
-  output.write_text(json.dumps({
-    **result, "seed": seed, "ticks": counts,
-    "groups": {s: sorted({grouping[Path(p).name] for p in paths}) for s, paths in result.items()},
-  }, indent=2) + "\n")
+  output.write_text(
+    json.dumps(
+      {
+        **result,
+        "seed": seed,
+        "ticks": counts,
+        "groups": {
+          s: sorted({grouping[Path(p).name] for p in paths})
+          for s, paths in result.items()
+        },
+      },
+      indent=2,
+    )
+    + "\n"
+  )
 
 
 def fit_normalizer(model, episodes):
@@ -272,11 +344,15 @@ def fit_normalizer(model, episodes):
     p = hand_features(episode.poses[::8])
     poses.append(np.where(p[:, 18:20].repeat(9, axis=1) > 0, p[:, :18], np.nan))
     for start in range(0, episode.ticks, 4096):
-      data = episode.read(start, start+4096)
+      data = episode.read(start, start + 4096)
       rows = slice(None, None, 32)
       q.append(data["position_start"][rows].astype(np.float32))
       v.append(data["velocity_start"][rows].astype(np.float32))
-      a.append(np.where(data["label_valid"][rows], data["acceleration"][rows], np.nan).astype(np.float32))
+      a.append(
+        np.where(data["label_valid"][rows], data["acceleration"][rows], np.nan).astype(
+          np.float32
+        )
+      )
     episode.release_cache()
   p = np.concatenate(poses)
   q, v, a = map(np.concatenate, (q, v, a))
@@ -285,7 +361,8 @@ def fit_normalizer(model, episodes):
   pm[xyz] = np.nanmean(p[:, xyz], axis=0)
   ps[xyz] = np.maximum(np.nanstd(p[:, xyz], axis=0), 0.01)
   values = {
-    "pose_mean": pm, "pose_scale": ps,
+    "pose_mean": pm,
+    "pose_scale": ps,
     "q_mean": np.nanmean(q, axis=0),
     "q_scale": np.maximum(np.nanstd(q, axis=0), 0.05),
     "v_scale": np.maximum(np.nanstd(v, axis=0), 0.1),

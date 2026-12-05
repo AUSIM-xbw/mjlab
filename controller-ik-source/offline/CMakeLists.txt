@@ -69,6 +69,12 @@ if(MZ2603_BUILD_DISTILLATION)
   target_link_libraries(mz2603_distillation_native
     PRIVATE mz2603_streaming_core mz2603_target_feedforward)
 
+  if(BUILD_TESTING)
+    add_executable(mz2603_student_receipt_test student_receipt_test.cpp)
+    target_link_libraries(mz2603_student_receipt_test PRIVATE mz2603_streaming_core)
+    add_test(NAME mz2603_student_receipt_test COMMAND mz2603_student_receipt_test)
+  endif()
+
   add_library(mz2603_acceleration_executor SHARED acceleration_executor.cpp)
   target_compile_definitions(mz2603_acceleration_executor PRIVATE FORCE_CONTROL_STANDALONE)
   target_include_directories(mz2603_acceleration_executor PRIVATE "${IK_ROOT}/src")

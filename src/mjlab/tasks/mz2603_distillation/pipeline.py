@@ -42,8 +42,15 @@ class ControllerPipeline:
     selected = tick.acceleration if select_action is None else select_action(tick)
     receipt = self.executor.execute(tick, selected)
     self.teacher.commit(receipt)
+    return (
+      receipt,
+      self.record(decision_ns, events, tick, receipt, selected),
+      tick.ik_events,
+    )
+
+  def record(self, decision_ns, events, tick, receipt, selected):
     preview = self.buffer.preview_slice
-    record = {
+    return {
       "decision_ns": decision_ns,
       "sequence": tick.sequence,
       "target_event_id": events[-1].index if events else -1,
@@ -74,4 +81,3 @@ class ControllerPipeline:
       "command_valid": tick.command_valid,
       "label_valid": (tick.status == Status.TRACKING) & tick.command_valid,
     }
-    return receipt, record, tick.ik_events

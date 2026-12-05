@@ -8,6 +8,13 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added pure-student MZ2603 DAgger collection with a native teacher observing
+  executed states, quality checks for on-policy labels, and supervised
+  continuation from mixed BC and DAgger traces.
+- Added session-preserving production planning for real MZ2603 recordings,
+  recurrent training checkpoints, and measured validation of the offline and
+  closed-loop policy evaluation paths.
+
 - Added batched MZ2603 collection with independent simulation worlds and
   native controller state per episode.
 

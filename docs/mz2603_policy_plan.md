@@ -1,9 +1,9 @@
 # MZ2603 统一运动控制 Policy：主干方案与实施边界
 
-基准：`87d88421f35dfd3c337a7931562f780e3068e8d7`。
+控制链基准为 `87d8842`，统一 Policy 工程从 `2a9a02c` 开始联调。
 已验收基础设施见 [控制链](mz2603_distillation.md) 和
 [规模化验收](../reports/mz2603_pipeline_alignment/SCALE_VALIDATION.md)。
-本文件是策略阶段的实施契约，不是训练结果报告。
+本文件记录策略接口和课程。真实训练、原生执行器对照及闭环结果见[本轮验收](../reports/mz2603_policy_distillation/REPORT.md)。
 
 ## 固定契约
 
@@ -100,72 +100,52 @@ Teacher候选命令不等于实际命令是正常的，质检不得以此拒绝D
 模型选择优先独立闭环完成率、末端跟踪和时延，再考虑关节一致性、
 自积分、Action和辅助预测。非阻塞性能问题记录，不增加硬门槛。
 
-## 当前提交实施范围
+## 训练与评价入口
 
-| 模块 | 实现 |
+| 实现 | 作用 |
 |---|---|
-| observations.py / policy.py | 单一双频GRU+Preview Attention、显式因果缓存 |
-| sequence_dataset.py | 直接读取Trace v2、跨片时序、组划分、训练集统计 |
-| losses.py / differentiable_executor.py | 多任务监督及自积分Loss |
-| training.py / scripts/mz2603_train.py | BC和积分蒸馏、日志、epoch checkpoint/resume |
-| rollout.py | 初版独立Student + Native Executor；原始目标启动/超时/短缺调度 |
-| evaluation.py / scripts/mz2603_evaluate.py | E1、E2、E3、E4初版独立评估 |
-| configs/mz2603_distillation.yaml | 初始模型、训练、Loss、积分课程设置 |
-| tests/test_mz2603_policy.py | CPU合成schema测试及训练回归 |
+| `observations.py`、`policy.py` | 在线与离线共用的输入、两个 GRU、17 个 Preview Query 和因果缓存 |
+| `sequence_dataset.py`、`losses.py` | 跨分片读取 Trace v2、训练集归一化、掩码监督及多步积分损失 |
+| `mz2603_train.py` | 按录制 session 划分、BC、可微积分课程和断点恢复 |
+| `rollout.py`、`mz2603_evaluate.py` | Student 独立调度与执行，E1 至 E4 评价 |
+| `mz2603_dagger.py` | 使用训练集目标采集 Student 访问状态、Teacher 旁路标注、混合历轮监督 |
+| `mz2603_prepare_corpus.py` | 为完整真实数据冻结划分、连接同次录制的 MCAP、分批生产并汇总已通过质检的样本 |
 
-上述为源码实现。实际环境中尚需执行测试、格式检查、Native数值对比、
-真实数据Sanity训练及闭环评价。不能将本文视为已训练的模型。
+为试产数据准备录制分组 JSON，键为采集目录名，值为原始录制 session ID。同一次录制只有一个分组。以官方采集、独立质检生成的 Trace v2 为输入：
 
-## 使用（本地验证后）
-
-已有采集/质检入口不变。组映射JSON以采集目录名为key、真实录制session为value；
-由本地数据来源确认，不从文件名猜测。示例：
 ```bash
 uv run python scripts/mz2603_train.py split \
-  --collection "$collection" --quality "$collection/quality.json" \
+  --collection "$collection" --quality "$quality" \
   --groups "$recording_groups" --out "$split_manifest"
-uv run pytest tests/test_mz2603_policy.py -q
 uv run python scripts/mz2603_train.py fit \
-  --manifest "$split_manifest" --out "$run" --stage bc --device cuda:0
+  --manifest "$split_manifest" --out "$bc" --stage bc --device cuda:0
+uv run python scripts/mz2603_train.py fit \
+  --manifest "$split_manifest" --out "$integration" --stage integration \
+  --resume "$bc/latest.pt" --config "$integration_config" --device cuda:0
 uv run python scripts/mz2603_evaluate.py --manifest "$split_manifest" \
-  --checkpoint "$run/latest.pt" --level E1 --out "$run/evaluation/e1.json"
+  --checkpoint "$integration/latest.pt" --level E1 --out "$eval_dir/e1.json"
 uv run python scripts/mz2603_evaluate.py --manifest "$split_manifest" \
-  --checkpoint "$run/latest.pt" --level E3 --max-episodes 3 \
-  --out "$run/evaluation/e3.json"
+  --checkpoint "$integration/latest.pt" --level E2 --out "$eval_dir/e2.json"
+uv run python scripts/mz2603_evaluate.py --manifest "$split_manifest" \
+  --checkpoint "$integration/latest.pt" --level E3 --shortest-first --max-episodes 2 --out "$eval_dir/e3.json"
 ```
-在独立运行目录进行积分课程，使用 `--stage integration --resume <checkpoint>`；
-配置中修改H和权重，必要时设置training.restart_optimizer=true。
-Checkpoint在epoch结束精确恢复；max-updates提前停止后重启该epoch，
-不声称支持中间recurrent lane的精确恢复。max-updates是累计更新上限。
-普通训练日志JSONL，独立评估JSON。P95全局指标为确定性子采样估计，
-每Episode末端P95精确计算。第一版E2/E3逐Episode执行，后续按实测需要优化。
 
-## Codex本地接续任务
+`latest.pt` 保存参数、归一化、优化器和调度器。在一个训练轮次中途通过
+`--max-updates` 停止时，也保存两个 GRU、节点缓存、随机数和下一批的游标。继续同一实验时保持数据及采样设置一致。这个上限按累计优化次数计。新课程可从完整轮次的 checkpoint 开始，调整 YAML 中的积分步数、权重以及是否重启优化器。
+DAgger 的采集、质检、续训命令见[数据生产使用说明](mz2603_distillation.md)。
 
-1. 运行新测试、原验收回归，修复实际发现的代码问题，检查PyTorch、Ruff、ty。
-   用真实Trace v2验证字段、跨片、事件重复/缺失、长期记忆、归一化及Loss；
-   不把合成fixture当机器人实测。
-2. 逐轴及随机合法状态比较DifferentiableExecutor与实际Native integrate，
-   包括a/v饱和；比较离线及在线同一输入/hidden。
-3. 使用已验收约1h数据划分真实session，执行BC-Sanity及积分课程，
-   报告真实Loss、训练吞吐、显存、E1/E2和少量E3；评估模型200 Hz推理耗时。
-   本提交以连续TBPTT正确性优先，逐拍CPU metadata及GPU调用开销待优化。
-4. 验证独立Student调度与Native启动/断流行为。当前raw schedule只根据
-   双手有效事件、时钟和自身积分状态决定执行；它是初版，不声称复制
-   所有Teacher非Tracking分支。修正真实发现的问题，保证无Teacher运行。
-5. **纯Student DAgger采集器尚未实现**。现有
-   `ControllerPipeline.step(select_action)` 和 `NativeAccelerationExecutor.execute`
-   在非Tracking分支由Teacher控制；`SharedTrajectory::commitExecutedAcceleration`
-   还要求非Tracking回执等于Teacher原候选。这不能用于宣称完全独立的DAgger。
-   在本地对照Native/C++后实现最小的离线旁路标注和实际状态提交接口，
-   处理独立Student与Teacher模式不一致、Hold/Brake/Reuse及Reset，
-   保留原ROS执行语义。逐拍测试实际状态同步及Teacher信息隔离后再实现
-   mz2603_dagger.py、执行者标记、来源混采及DAgger质检语义。
-   旧BC质检仍校验候选/执行一致，不能直接用来筛DAgger。
-6. 根据真实BC实验完善评估统计、诊断图、数据课程和后续DAgger；
-   初版E3/E4为评价入口，不代表已完成物理闭环验收。
-   新报告放reports/mz2603_policy_distillation/，包含实测、配置、
-   checkpoint、代码版本及剩余边界，禁止推送原始物流记录和完整训练数据。
+### 准备完整真实录制
 
-不需要在所有小问题处理完成后才训练；修正因果、标签、积分、状态隔离等
-真正的正确性问题即可启动。网络容量和Loss权重按学习曲线调整。
+输入选生产录制目录。同次录制的 MCAP 位于同一叶目录。计划复用已质检的试产数据及其划分，通过完整 session 的录制时长分配其余数据。含多个 MCAP 的 session 会按记录时钟合并所需的两个 topic，保留原始消息、接收时间、缺目标区间和一个连续的仿真初态。每批按时长组织，减少并行时的空等。
+
+```bash
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py prepare \
+  "$recordings"/*/env_prod --pilot-split "$split_manifest" \
+  --pilot-quality "$quality" --out "$production"
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py collect \
+  --plan "$production" --batches 0
+uv run --with rosbags==0.11.11 python scripts/mz2603_prepare_corpus.py manifest \
+  --plan "$production" --out "$production/training_split.json"
+```
+
+本次计划共有 48 批，编号 0–47。`--batches` 接受多个编号。完成每批即独立质检，可随时重新生成包含已验收样本的 `training_split.json`。生产目录和 checkpoint 保存在本地。模型选择使用 Validation，Test 留作独立评价。

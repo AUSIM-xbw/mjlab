@@ -1,7 +1,7 @@
 # MZ2603 V1.1：控制链对齐与数据生产
 
 本文维护已验收的底层控制与数据生产契约。统一 Policy 的 Observation、网络、Loss、
-训练课程、独立评价以及待完成的 DAgger 联调见 [策略主干方案](mz2603_policy_plan.md)。
+训练课程、独立评价和 DAgger 设计见 [策略主干方案](mz2603_policy_plan.md)。
 现有 Native、ROS 对照及仿真验收结果见文末报告。
 
 ## 固定控制契约
@@ -163,3 +163,46 @@ uv run pytest tests/test_mz2603_distillation.py -q
 
 复现实测方法、统计与已知限制见 [Pipeline 验收报告](../reports/mz2603_pipeline_alignment/REPORT.md)。
 试产规模、监督标签有效性和训练准入结论见 [训练准入验证](../reports/mz2603_pipeline_alignment/SCALE_VALIDATION.md)。
+
+## DAgger 旁路标注与混合训练
+
+每拍独立 Student 先用真实目标、mjlab 反馈和自己的积分状态产生动作，Native
+Executor 给出限幅后的执行回执。另一路 Teacher 在同一个访问状态计算候选。
+mjlab 成功执行五个物理步之后，Teacher 通过新增的
+`mz2603_commit_student_execution` 导入实际回执。下一拍，Teacher 的初始
+q/v、上一拍 applied_a 及端点时间都与上拍执行回执逐项核对。每条录制重新初始化。
+首次使用时按上文编译 `mz2603_distillation_native`，默认 BC 提交接口和 ABI 版本保留。
+
+```bash
+uv run python scripts/mz2603_dagger.py collect \
+  --manifest "$split_manifest" --checkpoint "$bc_run/latest.pt" --out "$round1"
+uv run python scripts/mz2603_data_quality.py "$round1" --out "$round1/quality.json"
+uv run python scripts/mz2603_dagger.py fit \
+  --manifest "$split_manifest" --quality "$round1/quality.json" \
+  --resume "$bc_run/latest.pt" --out "$fit1" --dagger-fraction 0.5
+```
+
+采集入口仅读取 Train 父轨迹保存的原始目标、时钟和初始状态。用
+`--episode <Train轨迹目录名>` 选择一条，或用 `--max-episodes N` 限定条数。
+工程验证可用 `--prefix-seconds` 选真实目标前缀，默认采完整条。采集器始终由
+Student 选动作并控制仿真，字段如下。
+
+| 字段 | 含义 |
+| --- | --- |
+| `acceleration`、`teacher_body_cmd`、`status` | 访问状态上的 Teacher 候选及逐轴求解模式，Tracking 轴用于动作监督 |
+| `student_acceleration` | 网络原始输出 |
+| `student_mode`、`selected_acceleration` | 独立调度器选择的模式和送给执行器的动作 |
+| `execution_actor`、`applied_acceleration`、`body_cmd` | 实际执行者 student、执行器限幅后的动作和物理执行命令 |
+| `body_state`、`body_state_next` | 物理步进前、后的反馈 |
+
+质检根据 `meta.data_source=dagger` 分别校验 Teacher 候选积分、Student 选中动作、
+执行器限幅、物理反馈连续性以及下一拍的 Teacher 初态。跟踪误差、学生命令位置超界
+或接触等访问状态会标记为 difficult。回执损坏、限幅或时钟错误仍会使轨迹无效。
+常规 BC 采集仍核对 Teacher 候选和实际执行逐项一致。
+
+后续轮次将各轮质量清单一起传给 `--quality` 并从上一轮模型继续。默认一半优化
+更新用 BC，另一半用 DAgger，每个来源独立保留连续序列的 GRU 状态，两种来源的
+实际有效拍数写入训练日志。默认逐拍监督；通过 `--stage integration` 加入多步
+积分训练时，积分监督只取 BC，DAgger 保留逐拍标签。
+增加新一轮数据或调整配比时使用新的输出目录。同一轮中断后，传入该轮
+`latest.pt` 和原输出目录可恢复优化器、两个来源的时序状态及数据游标。

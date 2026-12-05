@@ -107,7 +107,7 @@ class Rollout:
     )
 
 
-def start_episode(stack, args, source, directory, provenance):
+def start_episode(stack, args, source, directory, provenance, episode=None):
   directory.mkdir()
   recorder = Recorder(directory, args.shard_ticks)
   meta = {
@@ -129,7 +129,8 @@ def start_episode(stack, args, source, directory, provenance):
     "result": "failed",
   }
   try:
-    episode = read_episode(source)
+    if episode is None:
+      episode = read_episode(source)
     np.savez_compressed(
       directory / "targets.npz",
       stamp_ns=episode.stamp_ns,
@@ -196,7 +197,52 @@ def finish_episode(recorder, meta, ik_rows):
   return meta["result"] == "complete"
 
 
-def run_batch(env, rollouts):
+def student_decision(pipeline, runner, now, feedback):
+  """The student receives only causal raw inputs; label its visited state on the side."""
+  n = len(PUBLIC_JOINT_NAMES)
+  events = pipeline.buffer.advance(now)
+  q, v, a, start = (
+    runner.q.copy(),
+    runner.v.copy(),
+    runner.a.copy(),
+    runner.endpoint.copy(),
+  )
+  receipt, predicted, mode = runner.step(now, feedback, events)
+  tick = pipeline.teacher.teacher_tick(now, feedback[:n], feedback[n : 2 * n], events)
+  if not all(
+    np.array_equal(x, y)
+    for x, y in (
+      (tick.position_start, q),
+      (tick.velocity_start, v),
+      (tick.previous_acceleration, a),
+      (tick.start_ns, start),
+    )
+  ):
+    raise RuntimeError("Sidecar teacher did not start from actual Student state")
+  # A fresh rollout has an independent runner/teacher and one sequential receipt
+  # per physical decision. The sidecar must never commit a hypothetical command.
+  if tick.sequence != receipt.sequence:
+    raise RuntimeError("Teacher and student sequence differ")
+  row = pipeline.record(now, events, tick, receipt, runner.selected_acceleration)
+  row.update(
+    execution_actor="student",
+    student_mode=mode,
+    student_acceleration=predicted,
+    teacher_position_start=tick.position_start,
+    teacher_velocity_start=tick.velocity_start,
+    teacher_previous_acceleration=tick.previous_acceleration,
+    teacher_integration_start_ns=tick.start_ns,
+    teacher_integration_period_ns=tick.period_ns,
+    position_start=q,
+    velocity_start=v,
+    previous_acceleration=a,
+    integration_start_ns=start,
+    integration_period_ns=receipt.endpoint_ns - start,
+  )
+  return receipt, row, tick.ik_events
+
+
+def run_batch(env, rollouts, student_policy=None):
   if not np.isclose(env.step_dt, CONTROL_NS / 1e9, rtol=0, atol=1e-9) or not np.isclose(
     env.physics_dt, 0.001, rtol=0, atol=1e-9
   ):
@@ -215,15 +261,29 @@ def run_batch(env, rollouts):
   if not isinstance(action, JointAcceleration):
     raise RuntimeError("MZ2603 requires the native receipt action term")
 
+  students = []
+  if student_policy is not None:
+    from mjlab.tasks.mz2603_distillation.rollout import StudentRunner
+
+    students = [
+      StudentRunner(student_policy, rollout.pipeline.executor, feedback[i])
+      for i, rollout in enumerate(rollouts)
+    ]
   for step in range(max(rollout.episode.steps for rollout in rollouts)):
     pending = []
     for i, rollout in enumerate(rollouts):
       if not rollout.active:
         continue
       try:
-        receipt, row, ik_results = rollout.pipeline.step(
-          step * CONTROL_NS, feedback[i, :n], feedback[i, n : 2 * n]
-        )
+        now = step * CONTROL_NS
+        if students:
+          receipt, row, ik_results = student_decision(
+            rollout.pipeline, students[i], now, feedback[i]
+          )
+        else:
+          receipt, row, ik_results = rollout.pipeline.step(
+            now, feedback[i, :n], feedback[i, n : 2 * n]
+          )
       except COLLECTION_ERRORS as error:
         rollout.meta["error"] = str(error)
         continue
@@ -258,6 +318,12 @@ def run_batch(env, rollouts):
       if terminal[i] or not np.isfinite(next_feedback[i]).all():
         rollout.meta["error"] = "Unexpected physical termination or nonfinite feedback"
         continue
+      if students:
+        try:
+          rollout.pipeline.teacher.commit(receipts[i], independent_student=True)
+        except COLLECTION_ERRORS as error:
+          rollout.meta["error"] = str(error)
+          continue
       row.update(
         body_state=feedback[i],
         body_state_next=next_feedback[i],

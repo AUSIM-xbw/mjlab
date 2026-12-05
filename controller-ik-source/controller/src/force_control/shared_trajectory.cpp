@@ -363,6 +363,7 @@ void SharedTrajectory::stop() {
   }
 }
 void SharedTrajectory::reset() {
+  independent_execution_=false;
   invalidate();
   for (auto& joint:joints_) {
     joint.selected=false; joint.awaiting_first_target=true;
@@ -626,7 +627,9 @@ void SharedTrajectory::stepJoint(
     // to this pose rather than following its own measured drift.
     if (!joint.startup_hold_position) joint.startup_hold_position=measured->second.position;
     if (!joint.seeded) joint.solver->reset();
-    joint.state={joint_time,*joint.startup_hold_position,0}; joint.acceleration=0;
+    if (!independent_execution_ || !mpc || !joint.seeded) {
+      joint.state={joint_time,*joint.startup_hold_position,0}; joint.acceleration=0;
+    }
     joint.seeded=true; joint.selected=true; joint.streaming=false;
     joint.generation=generation_;
     if (!joint.has_curve) {
@@ -899,6 +902,12 @@ TrajectoryOutput SharedTrajectory::process(TimeNs absolute_now, TimeNs now) {
 
 void SharedTrajectory::commitExecutedAcceleration(
     std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed) {
+  commitExecutedAcceleration(sequence,executed,false);
+}
+
+void SharedTrajectory::commitExecutedAcceleration(
+    std::uint64_t sequence, const std::vector<ExecutedAcceleration>& executed,
+    bool independent_execution) {
   if (!sequence || sequence != output_.reference.sequence || source_ != Source::Ik)
     throw std::invalid_argument("Execution receipt does not match the IK decision");
   std::size_t count=0;
@@ -921,21 +930,31 @@ void SharedTrajectory::commitExecutedAcceleration(
       throw std::invalid_argument("Invalid execution receipt for "+joint.name);
     auto expected=joint.state;
     auto expected_a=joint.acceleration;
-    if (step.acceleration_status==AccelerationStatus::Tracking) {
+    const auto period=it->end.time_ns-step.acceleration_start.time_ns;
+    const bool student_hold=independent_execution && period>0 &&
+        it->end.q==step.acceleration_start.q && it->end.v==0 && it->acceleration==0;
+    // An already-issued endpoint may be re-used without any elapsed time.
+    // Its q/v and previous acceleration must stay exactly as committed.
+    const bool student_integrates=independent_execution &&
+        !(step.acceleration_status==AccelerationStatus::Reused && period==0);
+    if (student_hold) {
+      expected=it->end; expected_a=0;
+    } else if (student_integrates || step.acceleration_status==AccelerationStatus::Tracking) {
       const auto applied=joint.solver->applyAcceleration(step.acceleration_start,
-          it->acceleration,joint.bounds,step.integration_period_ns);
+          it->acceleration,joint.bounds,independent_execution ? period : step.integration_period_ns);
       if (applied.status!=AccelerationMpcStatus::kSolved)
         throw std::invalid_argument("Infeasible execution receipt for "+joint.name);
       expected=applied.next;
       expected_a=applied.acceleration;
     }
-    // Non-tracking branches (hold, brake and reuse) remain controller-owned.
+    // The original receipt API keeps fallback decisions controller-owned.
     if (std::abs(expected.q-it->end.q)>1e-10 ||
         std::abs(expected.v-it->end.v)>1e-10 ||
         std::abs(expected_a-it->acceleration)>1e-10)
       throw std::invalid_argument("Execution receipt differs from the applied step: "+joint.name);
     updates.emplace_back(i,&*it);
   }
+  independent_execution_=independent_execution;
   for (const auto& update:updates) {
     auto& joint=joints_[update.first];
     const auto& value=*update.second;

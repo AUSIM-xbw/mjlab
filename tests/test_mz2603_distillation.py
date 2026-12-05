@@ -547,3 +547,130 @@ def test_quality_retains_missing_pose_when_ik_rejects_it(quality_episode):
   assert report["tracking_label_fraction"] > 0
   assert report["target_speed"] is not None
   assert set(report["tracking"]) == {"left_hand", "right_hand"}
+
+
+@requires_native
+def test_sidecar_receives_student_state_even_in_hold_and_after_reset(inputs):
+  cfg, q, v, _, _ = inputs
+  with (
+    NativeController(LIBRARY, IK, cfg, URDF) as teacher,
+    NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
+  ):
+    previous = None
+    for i in range(8):
+      tick = teacher.teacher_tick(i * CONTROL_NS, q, v)
+      assert np.all(tick.status == Status.HOLD)
+      if previous is not None:
+        for actual, expected in (
+          (tick.position_start, previous.position),
+          (tick.velocity_start, previous.velocity),
+          (tick.previous_acceleration, previous.acceleration),
+          (tick.start_ns, previous.endpoint_ns),
+        ):
+          np.testing.assert_array_equal(actual, expected)
+      student_hold = i == 4
+      actual = executor.integrate(
+        np.full(16, 0.0 if student_hold else 0.75),
+        tick.position_start,
+        np.zeros(16) if student_hold else tick.velocity_start,
+        tick.start_ns,
+        sequence=tick.sequence,
+      )
+      if i == 0:
+        with pytest.raises(RuntimeError, match="differs"):
+          teacher.commit(actual)  # Protected legacy fallback.
+        with pytest.raises(RuntimeError, match="differs"):
+          teacher.commit(
+            replace(actual, velocity=actual.velocity + 1), independent_student=True
+          )
+        with pytest.raises(RuntimeError, match="Invalid execution receipt"):
+          teacher.commit(
+            replace(actual, endpoint_ns=actual.endpoint_ns + 1),
+            independent_student=True,
+          )
+      teacher.commit(actual, independent_student=True)
+      previous = actual
+    teacher.reset()
+    tick = teacher.teacher_tick(0, q, v)
+    np.testing.assert_array_equal(tick.position_start, q[AXES])
+    np.testing.assert_array_equal(tick.previous_acceleration, 0)
+
+
+@requires_native
+def test_dagger_quality_checks_sidecar_and_receipt_separately(quality_episode):
+  directory, limits, settings = quality_episode
+  meta = json.loads((directory / "meta.json").read_text())
+  meta["data_source"] = "dagger"
+  (directory / "meta.json").write_text(json.dumps(meta))
+  for path in sorted(directory.glob("trace_*.npz")):
+    with np.load(path) as f:
+      raw = dict(f)
+    n = len(raw["decision_ns"])
+    for key in (
+      "position_start",
+      "velocity_start",
+      "previous_acceleration",
+      "integration_start_ns",
+      "integration_period_ns",
+    ):
+      raw["teacher_" + key] = raw[key].copy()
+    raw["execution_actor"] = np.repeat("student", n)
+    raw["student_mode"] = np.repeat("tracking", n)
+    raw["student_acceleration"] = raw["selected_acceleration"].copy()
+    raw["integration_period_ns"] = np.full((n, 16), CONTROL_NS, dtype=np.int64)
+    # Keep the same visited state but give its sidecar a different legal candidate.
+    t, j = np.argwhere(raw["status"] == Status.TRACKING)[0]
+    raw["acceleration"][t, j] += 0.2
+    dt = CONTROL_NS / 1e9
+    raw["teacher_body_cmd"][t, j, 0] += 0.5 * 0.2 * dt**2
+    raw["teacher_body_cmd"][t, j, 1] += 0.2 * dt
+    np.savez(path, **raw)
+  report = QUALITY["evaluate_episode"](directory, limits, settings, "cfg", "scene")
+  assert report["result"] == "valid", report
+  path = sorted(directory.glob("trace_*.npz"))[-1]
+  with np.load(path) as f:
+    raw = dict(f)
+  raw["applied_acceleration"][1, 3] += 1
+  np.savez(path, **raw)
+  report = QUALITY["evaluate_episode"](directory, limits, settings, "cfg", "scene")
+  assert "student_applied_mismatch" in {
+    issue["code"] for issue in report["hard_issues"]
+  }
+
+
+@requires_native
+def test_sidecar_tracking_and_braking_do_not_select_student_actions(inputs):
+  cfg, q, v, stamps, poses = inputs
+  # Four valid IK knots, then an actual data gap long enough for a native brake.
+  stream = TargetPoseBuffer(stamps[:4], stamps[:4], poses[:4])
+  with (
+    NativeController(LIBRARY, IK, cfg, URDF) as teacher,
+    NativeAccelerationExecutor(EXECUTOR, cfg, URDF) as executor,
+  ):
+    previous = None
+    reversed_modes = set()
+    for i in range(75):
+      now = i * CONTROL_NS
+      tick = teacher.teacher_tick(now, q, v, stream.advance(now))
+      if previous is not None:
+        np.testing.assert_array_equal(tick.position_start, previous.position)
+        np.testing.assert_array_equal(tick.velocity_start, previous.velocity)
+        np.testing.assert_array_equal(tick.previous_acceleration, previous.acceleration)
+      student_hold = np.all(tick.status == Status.TRACKING) and i % 5 == 0
+      if student_hold:
+        reversed_modes.add("tracking_teacher_holding_student")
+      if np.any(tick.status == Status.BRAKING):
+        reversed_modes.add("braking_teacher_tracking_student")
+      actual = executor.integrate(
+        np.full(16, 0.0 if student_hold else 1.25),
+        tick.position_start,
+        np.zeros(16) if student_hold else tick.velocity_start,
+        tick.start_ns,
+        sequence=tick.sequence,
+      )
+      teacher.commit(actual, independent_student=True)
+      previous = actual
+    assert reversed_modes == {
+      "tracking_teacher_holding_student",
+      "braking_teacher_tracking_student",
+    }

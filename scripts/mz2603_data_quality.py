@@ -308,7 +308,9 @@ def sustained(issues, code, mask, clock, duration_ms, **details):
     )
 
 
-def validate_shard(raw, targets, clock, previous, hard, last_admitted):
+def validate_shard(
+  raw, targets, clock, previous, hard, last_admitted, *, student_limits=None
+):
   """Check clocks and the executed command receipt, not shifted training rows."""
   stamps, available = targets["stamp_ns"], targets["available_ns"]
   count = np.searchsorted(available, clock, side="right")
@@ -365,9 +367,100 @@ def validate_shard(raw, targets, clock, previous, hard, last_admitted):
   )
   add_first_issue(hard, "invalid_label_mask", raw["label_valid"] != tracking, clock)
   h = raw["integration_period_ns"] / 1e9
-  q = raw["position_start"] + h * raw["velocity_start"] + 0.5 * applied * h**2
-  v = raw["velocity_start"] + applied * h
+  start_v = raw["velocity_start"]
   integrated = tracking | (status == 3)
+  if student_limits is not None:
+    mode = raw["student_mode"]
+    add_first_issue(
+      hard, "invalid_execution_actor", raw["execution_actor"] != "student", clock
+    )
+    add_first_issue(
+      hard,
+      "invalid_student_mode",
+      ~np.isin(mode, ("hold", "tracking", "braking")),
+      clock,
+    )
+    add_first_issue(
+      hard,
+      "nonfinite_student_prediction",
+      ~np.isfinite(raw["student_acceleration"]),
+      clock,
+    )
+    for key in (
+      "position_start",
+      "velocity_start",
+      "previous_acceleration",
+      "integration_start_ns",
+    ):
+      add_first_issue(
+        hard,
+        "teacher_not_at_visited_state",
+        raw["teacher_" + key] != raw[key],
+        clock,
+        field=key,
+      )
+    add_first_issue(
+      hard, "wrong_student_period", raw["integration_period_ns"] != CONTROL_NS, clock
+    )
+    add_first_issue(
+      hard,
+      "wrong_student_epoch",
+      raw["integration_start_ns"] != (clock - PLAYBACK_NS)[:, None],
+      clock,
+    )
+    dt = CONTROL_NS / 1e9
+    requested = np.where(
+      (mode == "tracking")[:, None],
+      raw["student_acceleration"],
+      np.where((mode == "braking")[:, None], -start_v / dt, 0.0),
+    )
+    add_first_issue(
+      hard,
+      "student_selection_mismatch",
+      ~np.isclose(requested, raw["selected_acceleration"], atol=1e-9, rtol=0),
+      clock,
+      names=AXES,
+    )
+    start_v = np.where((mode == "hold")[:, None], 0.0, start_v)
+    velocity, acceleration = student_limits
+    candidate = raw["acceleration"]
+    teacher_h = raw["teacher_integration_period_ns"] / 1e9
+    teacher_v = raw["teacher_velocity_start"]
+    candidate_q = (
+      raw["teacher_position_start"]
+      + teacher_h * teacher_v
+      + 0.5 * candidate * teacher_h**2
+    )
+    candidate_v = teacher_v + candidate * teacher_h
+    teacher_integrated = tracking | (status == 3)
+    add_first_issue(
+      hard,
+      "invalid_teacher_candidate",
+      teacher_integrated
+      & (
+        (teacher_h <= 0)
+        | (np.abs(candidate) > acceleration + 1e-7)
+        | ~np.isclose(raw["teacher_body_cmd"][..., 0], candidate_q, atol=1e-10, rtol=0)
+        | ~np.isclose(raw["teacher_body_cmd"][..., 1], candidate_v, atol=1e-10, rtol=0)
+      ),
+      clock,
+      names=AXES,
+    )
+    expected_a = np.clip(
+      requested,
+      np.maximum(-acceleration, (-velocity - start_v) / dt),
+      np.minimum(acceleration, (velocity - start_v) / dt),
+    )
+    add_first_issue(
+      hard,
+      "student_applied_mismatch",
+      ~np.isclose(expected_a, applied, atol=1e-9, rtol=0),
+      clock,
+      names=AXES,
+    )
+    integrated = np.ones_like(tracking)
+  q = raw["position_start"] + h * start_v + 0.5 * applied * h**2
+  v = start_v + applied * h
   add_first_issue(
     hard,
     "integration_mismatch",
@@ -384,36 +477,38 @@ def validate_shard(raw, targets, clock, previous, hard, last_admitted):
     clock,
     names=AXES,
   )
-  # This is teacher-only production: the original streaming command is the oracle.
-  add_first_issue(
-    hard,
-    "teacher_executor_mismatch",
-    ~np.isclose(raw["teacher_body_cmd"], cmd, atol=1e-8, rtol=1e-9),
-    clock,
-    names=AXES,
-  )
-  add_first_issue(
-    hard,
-    "teacher_action_mismatch",
-    ~np.isclose(raw["acceleration"], applied, atol=1e-10, rtol=0),
-    clock,
-    names=AXES,
-  )
-  add_first_issue(
-    hard,
-    "unexpected_selected_action",
-    raw["selected_acceleration"] != raw["acceleration"],
-    clock,
-    names=AXES,
-  )
+  if student_limits is None:
+    # This is teacher-only production: the original streaming command is the oracle.
+    add_first_issue(
+      hard,
+      "teacher_executor_mismatch",
+      ~np.isclose(raw["teacher_body_cmd"], cmd, atol=1e-8, rtol=1e-9),
+      clock,
+      names=AXES,
+    )
+    add_first_issue(
+      hard,
+      "teacher_action_mismatch",
+      ~np.isclose(raw["acceleration"], applied, atol=1e-10, rtol=0),
+      clock,
+      names=AXES,
+    )
+    add_first_issue(
+      hard,
+      "unexpected_selected_action",
+      raw["selected_acceleration"] != raw["acceleration"],
+      clock,
+      names=AXES,
+    )
 
+  continuity = tracking if student_limits is None else integrated
   for key, end in (
     ("position_start", cmd[..., 0]),
     ("velocity_start", cmd[..., 1]),
     ("previous_acceleration", applied),
   ):
     if previous is None:
-      start, before, ticks, mask = raw[key][1:], end[:-1], clock[1:], tracking[1:]
+      start, before, ticks, mask = raw[key][1:], end[:-1], clock[1:], continuity[1:]
     else:
       if key == "position_start":
         last = previous["body_cmd"][-1, :, 0]
@@ -425,7 +520,7 @@ def validate_shard(raw, targets, clock, previous, hard, last_admitted):
         raw[key],
         np.vstack((last, end[:-1])),
         clock,
-        tracking,
+        continuity,
       )
     add_first_issue(
       hard,
@@ -524,8 +619,13 @@ def fitted_lag(stamps, poses, clock, state, cfg):
 def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   meta = json.loads((directory / "meta.json").read_text())
   hard, difficult = [], []
+  data_source = meta.get("data_source", "bc")
+  if data_source not in ("bc", "dagger"):
+    raise ValueError("Unknown data source")
+  dagger = data_source == "dagger"
   result = {
     "episode": directory.name,
+    "data_source": data_source,
     "source": meta.get("source"),
     "hard_issues": hard,
     "difficult_issues": difficult,
@@ -634,7 +734,15 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
       np.arange(offset, offset + len(raw["decision_ns"]), dtype=np.int64) * CONTROL_NS
     )
     latest = admissible[np.searchsorted(available, clock, side="right")]
-    validate_shard(raw, targets, clock, previous, hard, latest)
+    validate_shard(
+      raw,
+      targets,
+      clock,
+      previous,
+      hard,
+      latest,
+      student_limits=(limits[2], limits[3]) if dagger else None,
+    )
     offset += len(clock)
     previous = raw
     for key in keys:
@@ -716,7 +824,7 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
     ("body_state", data["body_state"][:, BODY_INDEX]),
   ):
     add_first_issue(
-      hard,
+      difficult if dagger and name == "body_cmd" else hard,
       "joint_position_limit",
       np.maximum(lower - values, values - upper) > cfg.position_tolerance_rad,
       clock,
@@ -761,8 +869,9 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
       cfg.saturation_max_ms,
       channel=name,
     )
+  # In DAgger, a collision is a visited failure state with valid expert labels.
   sustained(
-    hard,
+    difficult if dagger else hard,
     "self_collision",
     data["contact_penetration_mm"] > cfg.contact_penetration_mm,
     clock,

@@ -302,13 +302,13 @@ struct NativeRuntime {
   }
 
   void commit(std::uint64_t sequence,const double* q,const double* v,
-              const double* a,const TimeNs* endpoint) {
+              const double* a,const TimeNs* endpoint,bool independent_execution=false) {
     if (!trajectory_sequence || sequence!=last_sequence || sequence==committed_sequence)
       throw std::invalid_argument("Stale or duplicate execution receipt");
     std::vector<fc::SharedTrajectory::ExecutedAcceleration> executed;
     for (std::size_t i=0;i<kMpcJoints;++i)
       executed.push_back({bodyNames()[i],{ros_origin+endpoint[i],q[i],v[i]},a[i]});
-    trajectory->commitExecutedAcceleration(trajectory_sequence,executed);
+    trajectory->commitExecutedAcceleration(trajectory_sequence,executed,independent_execution);
     committed_sequence=sequence;
   }
 
@@ -378,6 +378,10 @@ int mz2603_teacher_step(NativeRuntime* runtime, TimeNs elapsed, const double* q,
   });
 }
 
+int mz2603_commit_student_execution(NativeRuntime* runtime,std::uint64_t sequence,
+    const double* q,const double* v,const double* a,const TimeNs* endpoint) {
+  return checked([&] { runtime->commit(sequence,q,v,a,endpoint,true); });
+}
 int mz2603_commit_execution(NativeRuntime* runtime,std::uint64_t sequence,
     const double* q,const double* v,const double* a,const TimeNs* endpoint) {
   return checked([&] { runtime->commit(sequence,q,v,a,endpoint); });

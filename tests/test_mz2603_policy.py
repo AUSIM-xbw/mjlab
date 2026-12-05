@@ -7,16 +7,31 @@ import numpy as np
 import pytest
 import torch
 
-from mjlab.tasks.mz2603_distillation.commands import CONTROL_NS, JOINT_NAMES, PLAYBACK_NS
-from mjlab.tasks.mz2603_distillation.differentiable_executor import DifferentiableExecutor
+from mjlab.tasks.mz2603_distillation.commands import (
+  CONTROL_NS,
+  JOINT_NAMES,
+  PLAYBACK_NS,
+)
+from mjlab.tasks.mz2603_distillation.differentiable_executor import (
+  DifferentiableExecutor,
+)
 from mjlab.tasks.mz2603_distillation.evaluation import evaluate_e1
-from mjlab.tasks.mz2603_distillation.losses import DEFAULT_WEIGHTS, masked_terms, policy_tick
+from mjlab.tasks.mz2603_distillation.losses import (
+  DEFAULT_WEIGHTS,
+  masked_terms,
+  policy_tick,
+)
 from mjlab.tasks.mz2603_distillation.observations import (
-  causal_window, event_observation, hand_features,
+  causal_window,
+  hand_features,
 )
 from mjlab.tasks.mz2603_distillation.policy import RecurrentPreviewPolicy
 from mjlab.tasks.mz2603_distillation.sequence_dataset import (
-  TraceEpisode, fit_normalizer, group_chunks, pack, reference_labels,
+  TraceEpisode,
+  fit_normalizer,
+  group_chunks,
+  pack,
+  reference_labels,
 )
 from mjlab.tasks.mz2603_distillation.training import train_chunk
 
@@ -25,92 +40,118 @@ CONTROLLER = REPO / "controller-ik-source/controller/config/MZ2603_V1.1/controll
 
 
 def tiny_policy():
-  return RecurrentPreviewPolicy(hidden=32,width=32,heads=4,attention_layers=1)
+  return RecurrentPreviewPolicy(hidden=32, width=32, heads=4, attention_layers=1)
 
 
 def test_pose_sign_and_missing_hand():
-  pose = np.zeros((3,7))
-  pose[:,6] = 1
+  pose = np.zeros((3, 7))
+  pose[:, 6] = 1
   expected = hand_features(pose)
-  pose[0,3:] *= -1
-  np.testing.assert_array_equal(hand_features(pose),expected)
+  pose[0, 3:] *= -1
+  np.testing.assert_array_equal(hand_features(pose), expected)
   pose[1] = np.nan
   feature = hand_features(pose)
   assert np.isfinite(feature).all()
-  assert feature[-2:].tolist() == [1,0]
-  np.testing.assert_array_equal(feature[9:18],0)
+  assert feature[-2:].tolist() == [1, 0]
+  np.testing.assert_array_equal(feature[9:18], 0)
 
 
 def test_causal_window_only_uses_arrived_nodes():
-  stamps = np.arange(8,dtype=np.int64)*20_000_000
-  occupied = np.ones(8,dtype=bool)
-  expected = causal_window(stamps,occupied,140_000_000)
-  extended = np.r_[stamps,0]
+  stamps = np.arange(8, dtype=np.int64) * 20_000_000
+  occupied = np.ones(8, dtype=bool)
+  expected = causal_window(stamps, occupied, 140_000_000)
+  extended = np.r_[stamps, 0]
   np.testing.assert_array_equal(
-    causal_window(extended,np.r_[occupied,False],140_000_000),expected
+    causal_window(extended, np.r_[occupied, False], 140_000_000), expected
   )
-  np.testing.assert_array_equal(expected,[2,3,4,5,6,7])
+  np.testing.assert_array_equal(expected, [2, 3, 4, 5, 6, 7])
 
 
 def test_empty_event_and_multi_event_gradients():
   torch.manual_seed(3)
   policy = tiny_policy()
-  state = policy.initial_state(torch.zeros(2,16))
-  control = torch.zeros(2,102)
-  z = np.empty((2,0),dtype=np.int64)
-  out, state = policy(control,torch.zeros(2,0,39),z,z,z.astype(bool),np.zeros(2,dtype=np.int64),state)
-  assert out.acceleration.shape == (2,16)
-  assert out.reference_position.shape == (2,13,16)
+  state = policy.initial_state(torch.zeros(2, 16))
+  control = torch.zeros(2, 102)
+  z = np.empty((2, 0), dtype=np.int64)
+  out, state = policy(
+    control,
+    torch.zeros(2, 0, 39),
+    z,
+    z,
+    z.astype(bool),
+    np.zeros(2, dtype=np.int64),
+    state,
+  )
+  assert out.acceleration.shape == (2, 16)
+  assert out.reference_position.shape == (2, 13, 16)
   assert torch.isfinite(out.acceleration).all()
   old_h = state.kinematic.clone()
-  stamps = np.array([[0,2_000_000],[0,0]])
-  valid = np.array([[True,True],[False,False]])
-  events = torch.randn(2,2,39)
-  out, state = policy(control,events,stamps,stamps,valid,np.full(2,CONTROL_NS),state)
-  assert out.ik_position.shape == (2,2,16)
-  assert state.occupied.sum(axis=1).tolist() == [2,0]
-  torch.testing.assert_close(state.kinematic[1],old_h[1])
+  stamps = np.array([[0, 2_000_000], [0, 0]])
+  valid = np.array([[True, True], [False, False]])
+  events = torch.randn(2, 2, 39)
+  out, state = policy(
+    control, events, stamps, stamps, valid, np.full(2, CONTROL_NS), state
+  )
+  assert out.ik_position.shape == (2, 2, 16)
+  assert state.occupied.sum(axis=1).tolist() == [2, 0]
+  torch.testing.assert_close(state.kinematic[1], old_h[1])
   out.acceleration.square().mean().backward()
   assert policy.kinematic_gru.weight_ih.grad is not None
   assert torch.isfinite(policy.kinematic_gru.weight_ih.grad).all()
 
 
 def test_masked_loss_handles_nan_before_subtraction():
-  x = torch.tensor([[1.,2.]],requires_grad=True)
-  target = torch.tensor([[float("nan"),3.]])
-  num, den = masked_terms(x,target,torch.tensor([[False,True]]))
-  (num.sum()/den.sum()).backward()
+  x = torch.tensor([[1.0, 2.0]], requires_grad=True)
+  target = torch.tensor([[float("nan"), 3.0]])
+  num, den = masked_terms(x, target, torch.tensor([[False, True]]))
+  (num.sum() / den.sum()).backward()
+  assert x.grad is not None
   assert torch.isfinite(x.grad).all()
-  assert x.grad[0,0] == 0
+  assert x.grad[0, 0] == 0
 
 
 def test_reference_grid_exact_timestamp_not_array_index():
   now = np.array([100_000_000])
-  stamps = np.full((1,16,13),-1,dtype=np.int64)
-  stamps[0,0,:3] = [now[0]-PLAYBACK_NS-1,now[0]-PLAYBACK_NS+CONTROL_NS,
-                     now[0]-PLAYBACK_NS+2*CONTROL_NS]
-  count = np.zeros((1,16),dtype=np.int64)
-  count[0,0] = 3
-  q = np.zeros((1,16,13))
-  q[0,0,:3] = [1,2,3]
-  rq,rv,mask = reference_labels(dict(decision_ns=now,reference_stamp_ns=stamps,
-    reference_count=count,reference_position=q,reference_velocity=q))
-  assert not mask[0,0,0]
-  assert mask[0,1:3,0].all()
-  np.testing.assert_array_equal(rq[0,1:3,0],[2,3])
-  np.testing.assert_array_equal(rv,rq)
+  stamps = np.full((1, 16, 13), -1, dtype=np.int64)
+  stamps[0, 0, :3] = [
+    now[0] - PLAYBACK_NS - 1,
+    now[0] - PLAYBACK_NS + CONTROL_NS,
+    now[0] - PLAYBACK_NS + 2 * CONTROL_NS,
+  ]
+  count = np.zeros((1, 16), dtype=np.int64)
+  count[0, 0] = 3
+  q = np.zeros((1, 16, 13))
+  q[0, 0, :3] = [1, 2, 3]
+  rq, rv, mask = reference_labels(
+    dict(
+      decision_ns=now,
+      reference_stamp_ns=stamps,
+      reference_count=count,
+      reference_position=q,
+      reference_velocity=q,
+    )
+  )
+  assert not mask[0, 0, 0]
+  assert mask[0, 1:3, 0].all()
+  np.testing.assert_array_equal(rq[0, 1:3, 0], [2, 3])
+  np.testing.assert_array_equal(rv, rq)
 
 
 def test_differentiable_integrator_constraints():
   executor = DifferentiableExecutor(CONTROLLER)
-  q = torch.zeros(2,16)
-  v = torch.stack((executor.v_max-0.01,-executor.v_max+0.01))
-  a = torch.stack((torch.full((16,),1000.),torch.full((16,),-1000.))).requires_grad_()
-  q1,v1,applied = executor(q,v,a)
-  assert torch.all(v1.abs() <= executor.v_max+1e-6)
-  torch.testing.assert_close(applied.abs(),torch.full_like(applied,2.),atol=1e-3,rtol=0)
-  torch.testing.assert_close(q1,q+0.005*v+0.5*0.005**2*applied)
+  q = torch.zeros(2, 16)
+  v = torch.stack((executor.v_max - 0.01, -executor.v_max + 0.01))
+  a = torch.stack(
+    (torch.full((16,), 1000.0), torch.full((16,), -1000.0))
+  ).requires_grad_()
+  q1, v1, applied = executor(q, v, a)
+  assert torch.all(v1.abs() <= executor.v_max + 1e-6)
+  torch.testing.assert_close(
+    applied.abs(), torch.full_like(applied, 2.0), atol=1e-3, rtol=0
+  )
+  torch.testing.assert_close(q1, q + 0.005 * v + 0.5 * 0.005**2 * applied)
   q1.sum().backward()
+  assert a.grad is not None
   assert torch.isfinite(a.grad).all()
 
 
@@ -118,72 +159,172 @@ def test_differentiable_integrator_constraints():
 def trace(tmp_path):
   """A tiny valid schema fixture, not measured robot data."""
   n = 12
-  clock = np.arange(n,dtype=np.int64)*CONTROL_NS
+  clock = np.arange(n, dtype=np.int64) * CONTROL_NS
   stamps = clock[::4]
-  poses = np.zeros((len(stamps),3,7))
-  poses[...,6] = 1
-  poses[:,0,0] = np.arange(len(stamps))*0.01
-  poses[:,2] = np.nan
-  np.savez(tmp_path/"targets.npz",stamp_ns=stamps,available_ns=stamps,
-           poses=poses,q0=np.zeros(19),v0=np.zeros(19))
-  np.savez(tmp_path/"ik_events.npz",event_id=np.arange(len(stamps)),decision_ns=stamps,
-           stamp_ns=stamps,result=np.ones(len(stamps),dtype=np.int32),
-           admitted=np.ones(len(stamps),dtype=bool),position=np.zeros((len(stamps),16)),
-           elbow_angle=np.zeros((len(stamps),2)),residual=np.zeros((len(stamps),2,2)))
-  (tmp_path/"meta.json").write_text(json.dumps(dict(schema_version=2,joint_names=JOINT_NAMES,ticks=n)))
-  feedback = np.zeros((n,59),dtype=np.float32)
-  feedback[:,[44,51,58]] = 1
-  zero = np.zeros((n,16))
-  times = np.broadcast_to(clock[:,None],(n,16)).copy()
-  refs = np.broadcast_to(clock[:,None,None]-PLAYBACK_NS+np.arange(13)[None,None,:]*CONTROL_NS,(n,16,13)).copy()
+  poses = np.zeros((len(stamps), 3, 7))
+  poses[..., 6] = 1
+  poses[:, 0, 0] = np.arange(len(stamps)) * 0.01
+  poses[:, 2] = np.nan
+  np.savez(
+    tmp_path / "targets.npz",
+    stamp_ns=stamps,
+    available_ns=stamps,
+    poses=poses,
+    q0=np.zeros(19),
+    v0=np.zeros(19),
+  )
+  np.savez(
+    tmp_path / "ik_events.npz",
+    event_id=np.arange(len(stamps)),
+    decision_ns=stamps,
+    stamp_ns=stamps,
+    result=np.ones(len(stamps), dtype=np.int32),
+    admitted=np.ones(len(stamps), dtype=bool),
+    position=np.zeros((len(stamps), 16)),
+    elbow_angle=np.zeros((len(stamps), 2)),
+    residual=np.zeros((len(stamps), 2, 2)),
+  )
+  (tmp_path / "meta.json").write_text(
+    json.dumps(dict(schema_version=2, joint_names=JOINT_NAMES, ticks=n))
+  )
+  feedback = np.zeros((n, 59), dtype=np.float32)
+  feedback[:, [44, 51, 58]] = 1
+  zero = np.zeros((n, 16))
+  times = np.broadcast_to(clock[:, None], (n, 16)).copy()
+  refs = np.broadcast_to(
+    clock[:, None, None] - PLAYBACK_NS + np.arange(13)[None, None, :] * CONTROL_NS,
+    (n, 16, 13),
+  ).copy()
   data = dict(
-    decision_ns=clock,body_state=feedback,body_state_next=feedback.copy(),
-    position_start=zero,velocity_start=zero,previous_acceleration=zero,
-    feedback_stamp_ns=times,integration_period_ns=np.full_like(times,CONTROL_NS),
-    reference_stamp_ns=refs,reference_count=np.full((n,16),13),
-    reference_position=np.zeros((n,16,13)),reference_velocity=np.zeros((n,16,13)),
-    acceleration=zero,label_valid=np.ones((n,16),dtype=bool),status=np.ones((n,16),dtype=np.int32),
-    body_cmd=np.zeros((n,16,3)),applied_acceleration=zero,integration_end_ns=times-PLAYBACK_NS+CONTROL_NS,
+    decision_ns=clock,
+    body_state=feedback,
+    body_state_next=feedback.copy(),
+    position_start=zero,
+    velocity_start=zero,
+    previous_acceleration=zero,
+    feedback_stamp_ns=times,
+    integration_period_ns=np.full_like(times, CONTROL_NS),
+    reference_stamp_ns=refs,
+    reference_count=np.full((n, 16), 13),
+    reference_position=np.zeros((n, 16, 13)),
+    reference_velocity=np.zeros((n, 16, 13)),
+    acceleration=zero,
+    label_valid=np.ones((n, 16), dtype=bool),
+    status=np.ones((n, 16), dtype=np.int32),
+    body_cmd=np.zeros((n, 16, 3)),
+    applied_acceleration=zero,
+    integration_end_ns=times - PLAYBACK_NS + CONTROL_NS,
     contact_penetration_mm=np.zeros(n),
   )
-  for i,(start,end) in enumerate(((0,5),(5,n))):
-    np.savez(tmp_path/f"trace_{i:06d}.npz",**{k:v[start:end] for k,v in data.items()})
+  for i, (start, end) in enumerate(((0, 5), (5, n))):
+    np.savez(
+      tmp_path / f"trace_{i:06d}.npz",
+      allow_pickle=False,
+      **{k: v[start:end] for k, v in data.items()},
+    )
   return TraceEpisode(tmp_path)
 
 
 def test_cross_shard_recurrent_training_and_e1(trace):
   torch.manual_seed(5)
   policy = tiny_policy()
-  fit_normalizer(policy,[trace])
+  fit_normalizer(policy, [trace])
   executor = DifferentiableExecutor(CONTROLLER)
-  optimizer = torch.optim.AdamW(policy.parameters(),lr=1e-3)
-  batches = group_chunks([trace],6,"cpu")
+  optimizer = torch.optim.AdamW(policy.parameters(), lr=1e-3)
+  batches = group_chunks([trace], 6, "cpu")
   first = next(batches)
   assert first["event_mask"].sum() == 2
-  state = policy.initial_state(first["control"][:,0,48:64])
-  state, losses = train_chunk(policy,executor,first,state,optimizer,
-    DEFAULT_WEIGHTS|{"rollout":0.1},4,np.random.default_rng(3),1.0)
+  state = policy.initial_state(first["control"][:, 0, 48:64])
+  state, losses = train_chunk(
+    policy,
+    executor,
+    first,
+    state,
+    optimizer,
+    DEFAULT_WEIGHTS | {"rollout": 0.1},
+    4,
+    np.random.default_rng(3),
+    1.0,
+  )
   assert all(np.isfinite(v) for v in losses.values())
   second = next(batches)
   assert second["event_mask"].sum() == 1
-  state, losses = train_chunk(policy,executor,second,state,optimizer,
-    DEFAULT_WEIGHTS,0,np.random.default_rng(4),1.0)
+  state, losses = train_chunk(
+    policy,
+    executor,
+    second,
+    state,
+    optimizer,
+    DEFAULT_WEIGHTS,
+    0,
+    np.random.default_rng(4),
+    1.0,
+  )
   assert all(np.isfinite(v) for v in losses.values())
-  report = evaluate_e1(policy,[trace],"cpu",batch_size=1,steps=6)
-  assert report["acceleration"]["count"] == [12]*16
-  assert report["ik_position"]["count"] == [3]*16
-  json.dumps(report,allow_nan=False)
+  report = evaluate_e1(policy, [trace], "cpu", batch_size=1, steps=6)
+  assert report["acceleration"]["count"] == [12] * 16
+  assert report["ik_position"]["count"] == [3] * 16
+  json.dumps(report, allow_nan=False)
 
 
 def test_batch_padding_does_not_update_other_lane(trace):
   torch.manual_seed(6)
   policy = tiny_policy().eval()
-  batch = pack([trace.chunk(0,4),trace.chunk(0,1)],"cpu")
-  state = policy.initial_state(batch["control"][:,0,48:64])
+  batch = pack([trace.chunk(0, 4), trace.chunk(0, 1)], "cpu")
+  state = policy.initial_state(batch["control"][:, 0, 48:64])
   with torch.no_grad():
-    _,state = policy_tick(policy,batch,0,state)
-    h,g = state.kinematic[1].clone(),state.control[1].clone()
-    for t in range(1,4):
-      _,state = policy_tick(policy,batch,t,state)
-    torch.testing.assert_close(h,state.kinematic[1])
-    torch.testing.assert_close(g,state.control[1])
+    _, state = policy_tick(policy, batch, 0, state)
+    h, g = state.kinematic[1].clone(), state.control[1].clone()
+    for t in range(1, 4):
+      _, state = policy_tick(policy, batch, t, state)
+    torch.testing.assert_close(h, state.kinematic[1])
+    torch.testing.assert_close(g, state.control[1])
+
+
+def test_partial_checkpoint_tracks_both_grus_and_sequence_cursor(trace, tmp_path):
+  from mjlab.tasks.mz2603_distillation.training import fit, load_policy
+
+  config = {
+    "model": {"hidden": 32, "width": 32, "heads": 4, "attention_layers": 1},
+    "training": {
+      "seed": 17,
+      "learning_rate": 3e-4,
+      "weight_decay": 1e-4,
+      "warmup_updates": 2,
+      "schedule_updates": 8,
+      "batch_size": 1,
+      "bptt_steps": 6,
+      "gradient_clip": 1.0,
+      "epochs": 1,
+      "log_every": 20,
+    },
+    "loss": {"integration": {"rollout": 0.1}},
+    "integration": {"steps": 3},
+  }
+  args = (config, [trace], tmp_path / "manifest.json")
+  full, resumed = tmp_path / "full", tmp_path / "resumed"
+  fit(*args, full, "cpu", CONTROLLER, stage="integration")
+  fit(*args, resumed, "cpu", CONTROLLER, stage="integration", max_updates=1)
+  fit(
+    *args, resumed, "cpu", CONTROLLER, stage="integration", resume=resumed / "latest.pt"
+  )
+  expected, full_checkpoint = load_policy(full / "latest.pt", "cpu")
+  actual, resumed_checkpoint = load_policy(resumed / "latest.pt", "cpu")
+  assert full_checkpoint["epoch_complete"] and resumed_checkpoint["epoch_complete"]
+  assert full_checkpoint["updates"] == resumed_checkpoint["updates"] == 2
+  for name, value in expected.state_dict().items():
+    torch.testing.assert_close(value, actual.state_dict()[name], rtol=0, atol=0)
+  metrics = [
+    json.loads(row)
+    for row in (resumed / "training_metrics.jsonl").read_text().splitlines()
+  ]
+  assert [r["batch_ticks"] for r in metrics] == [6, 6]
+  assert [r["updates"] for r in metrics] == [1, 2]
+
+
+def test_dagger_labels_do_not_supervise_future_student_command_targets(trace):
+  trace.meta["data_source"] = "dagger"
+  rows = trace.chunk(0, trace.ticks)
+  assert rows["action_mask"].all()
+  assert rows["ik_mask"].any()
+  assert not rows["rollout_mask"].any()

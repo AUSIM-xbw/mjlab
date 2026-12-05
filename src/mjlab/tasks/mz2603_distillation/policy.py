@@ -8,8 +8,15 @@ from torch import nn
 
 from .commands import CONTROL_NS, PLAYBACK_NS
 from .observations import (
-  CONTROL_DIM, EVENT_DIM, N, QUERY_COUNT, REFERENCE_COUNT, TOKEN_DIM,
-  Normalizer, causal_window, time_feature,
+  CONTROL_DIM,
+  EVENT_DIM,
+  QUERY_COUNT,
+  REFERENCE_COUNT,
+  TOKEN_DIM,
+  N,
+  Normalizer,
+  causal_window,
+  time_feature,
 )
 
 
@@ -25,8 +32,13 @@ class PolicyState:
 
   def detach(self):
     return PolicyState(
-      self.kinematic.detach(), self.control.detach(), self.nodes.detach(),
-      self.stamps, self.arrivals, self.occupied, self.last_arrival,
+      self.kinematic.detach(),
+      self.control.detach(),
+      self.nodes.detach(),
+      self.stamps,
+      self.arrivals,
+      self.occupied,
+      self.last_arrival,
     )
 
 
@@ -89,13 +101,21 @@ class RecurrentPreviewPolicy(nn.Module):
     self.token_encoder = mlp(TOKEN_DIM, 256, width)
     self.temporal = nn.ModuleList(
       nn.TransformerEncoderLayer(
-        width, heads, dim_feedforward=256, dropout=0.0,
-        activation="gelu", batch_first=True, norm_first=True,
-      ) for _ in range(attention_layers)
+        width,
+        heads,
+        dim_feedforward=256,
+        dropout=0.0,
+        activation="gelu",
+        batch_first=True,
+        norm_first=True,
+      )
+      for _ in range(attention_layers)
     )
     self.query_encoder = mlp(1 + hidden + 48, 256, width)
     self.relative_bias = mlp(1, 32, heads)
-    self.cross = nn.ModuleList(CrossBlock(width, heads) for _ in range(attention_layers))
+    self.cross = nn.ModuleList(
+      CrossBlock(width, heads) for _ in range(attention_layers)
+    )
     self.ref_q = nn.Linear(width, N)
     self.ref_v = nn.Linear(width, N)
     self.ref_valid = nn.Linear(width, N)
@@ -109,13 +129,18 @@ class RecurrentPreviewPolicy(nn.Module):
     h = self.initial((initial_q - norm.q_mean) / norm.q_scale)
     b = h.shape[0]
     return PolicyState(
-      h, h.new_zeros((b, self.hidden)), h.new_zeros((b, 0, TOKEN_DIM - 2)),
-      np.zeros((b, 0), dtype=np.int64), np.zeros((b, 0), dtype=np.int64),
-      np.zeros((b, 0), dtype=bool), np.full(b, np.iinfo(np.int64).min, dtype=np.int64),
+      h,
+      h.new_zeros((b, self.hidden)),
+      h.new_zeros((b, 0, TOKEN_DIM - 2)),
+      np.zeros((b, 0), dtype=np.int64),
+      np.zeros((b, 0), dtype=np.int64),
+      np.zeros((b, 0), dtype=bool),
+      np.full(b, np.iinfo(np.int64).min, dtype=np.int64),
     )
 
-  def forward(self, control, events, stamps, arrivals, event_mask, decision_ns, state,
-              active=None):
+  def forward(
+    self, control, events, stamps, arrivals, event_mask, decision_ns, state, active=None
+  ):
     b = control.shape[0]
     device = control.device
     if active is None:
@@ -124,7 +149,12 @@ class RecurrentPreviewPolicy(nn.Module):
     event_mask = np.asarray(event_mask, dtype=bool) & active[:, None]
     h = state.kinematic
     norm = self.normalizer
-    nodes, times, received, occupied = state.nodes, state.stamps, state.arrivals, state.occupied
+    nodes, times, received, occupied = (
+      state.nodes,
+      state.stamps,
+      state.arrivals,
+      state.occupied,
+    )
     last = state.last_arrival.copy()
     ik_outputs, elbow_outputs, new_nodes, new_slots = [], [], [], []
     encoded_events = norm.event(events)
@@ -149,7 +179,9 @@ class RecurrentPreviewPolicy(nn.Module):
       elbow = self.elbow_head(h)
       ik_outputs.append(ik * norm.q_scale + norm.q_mean)
       elbow_outputs.append(elbow)
-      new_nodes.append(torch.cat((encoded_events[:, i, :20], self.latent(h), ik, elbow), -1))
+      new_nodes.append(
+        torch.cat((encoded_events[:, i, :20], self.latent(h), ik, elbow), -1)
+      )
       last[exists] = arrivals[exists, i]
     if new_nodes:
       nodes = torch.cat((nodes, torch.stack(new_nodes, 1)), 1)
@@ -157,7 +189,9 @@ class RecurrentPreviewPolicy(nn.Module):
       received = np.concatenate((received, arrivals[:, new_slots]), 1)
       occupied = np.concatenate((occupied, event_mask[:, new_slots]), 1)
     ik_out = torch.stack(ik_outputs, 1) if ik_outputs else h.new_zeros((b, 0, N))
-    elbow_out = torch.stack(elbow_outputs, 1) if elbow_outputs else h.new_zeros((b, 0, 4))
+    elbow_out = (
+      torch.stack(elbow_outputs, 1) if elbow_outputs else h.new_zeros((b, 0, 4))
+    )
 
     # Repack only the arrived causal window in each lane. Indices and masks
     # are CPU metadata; gathering retains gradients to each stored event.
@@ -166,8 +200,8 @@ class RecurrentPreviewPolicy(nn.Module):
     index = np.zeros((b, k), dtype=np.int64)
     valid = np.zeros((b, k), dtype=bool)
     for i, window in enumerate(windows):
-      index[i, :len(window)] = window
-      valid[i, :len(window)] = True
+      index[i, : len(window)] = window
+      valid[i, : len(window)] = True
     if nodes.shape[1]:
       ix = torch.as_tensor(index, device=device)
       nodes = nodes.gather(1, ix[..., None].expand(-1, -1, TOKEN_DIM - 2))
@@ -188,7 +222,8 @@ class RecurrentPreviewPolicy(nn.Module):
     dt = times - (np.asarray(decision_ns)[:, None] - PLAYBACK_NS)
     timing = torch.as_tensor(
       np.stack((time_feature(dt), time_feature(received - times)), -1),
-      device=device, dtype=nodes.dtype,
+      device=device,
+      dtype=nodes.dtype,
     )
     tokens = self.token_encoder(torch.cat((nodes, timing), -1))
     for layer in self.temporal:
@@ -198,13 +233,19 @@ class RecurrentPreviewPolicy(nn.Module):
     query_ns = np.arange(QUERY_COUNT, dtype=np.int64) * CONTROL_NS
     query_time = torch.as_tensor(time_feature(query_ns), device=device, dtype=x.dtype)
     context = torch.cat((state.control, x[:, :48]), -1)
-    query = self.query_encoder(torch.cat(
-      (query_time[None, :, None].expand(b, -1, -1),
-       context[:, None, :].expand(-1, QUERY_COUNT, -1)), -1
-    ))
+    query = self.query_encoder(
+      torch.cat(
+        (
+          query_time[None, :, None].expand(b, -1, -1),
+          context[:, None, :].expand(-1, QUERY_COUNT, -1),
+        ),
+        -1,
+      )
+    )
     delta = torch.as_tensor(
       time_feature(dt[:, None, :] - query_ns[None, :, None]),
-      device=device, dtype=x.dtype,
+      device=device,
+      dtype=x.dtype,
     )
     bias = self.relative_bias(delta[..., None]).permute(0, 3, 1, 2)
     bias = bias.masked_fill(padding[:, None, None, :], float("-inf"))
@@ -214,14 +255,20 @@ class RecurrentPreviewPolicy(nn.Module):
     ref = query[:, :REFERENCE_COUNT]
     q_ref, v_ref, validity = self.ref_q(ref), self.ref_v(ref), self.ref_valid(ref)
     errors = torch.cat(
-      (q_ref - x[:, None, :N], v_ref - x[:, None, N:2*N], validity.sigmoid()), -1
+      (q_ref - x[:, None, :N], v_ref - x[:, None, N : 2 * N], validity.sigmoid()), -1
     )
     fusion = self.fusion(torch.cat((query.flatten(1), errors.flatten(1)), -1))
     u = torch.cat((x, self.latent(h), fusion), -1)
     g_candidate = self.control_gru(self.control_encoder(u), state.control)
-    g = torch.where(torch.as_tensor(active, device=device)[:, None], g_candidate, state.control)
+    g = torch.where(
+      torch.as_tensor(active, device=device)[:, None], g_candidate, state.control
+    )
     action = self.decoder(torch.cat((u, g), -1)) * norm.a_scale
     return PolicyOutput(
-      action, ik_out, elbow_out, q_ref * norm.q_scale + norm.q_mean,
-      v_ref * norm.v_scale, validity,
+      action,
+      ik_out,
+      elbow_out,
+      q_ref * norm.q_scale + norm.q_mean,
+      v_ref * norm.v_scale,
+      validity,
     ), PolicyState(h, g, nodes, times, received, valid, last)
