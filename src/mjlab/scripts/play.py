@@ -14,7 +14,6 @@ import tyro
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.scripts._cli import maybe_print_top_level_help
-from mjlab.tasks.mz2603_distillation.commands import TeleopTrajectoryCfg
 from mjlab.tasks.registry import list_tasks, load_env_cfg, load_rl_cfg, load_runner_cls
 from mjlab.tasks.tracking.mdp import MotionCommandCfg
 from mjlab.utils.os import get_checkpoint_path, get_wandb_checkpoint_path
@@ -130,10 +129,6 @@ def run_play(task_id: str, cfg: PlayConfig):
           if art is None:
             raise RuntimeError("No motion artifact found in the run.")
           motion_cmd.motion_file = str(Path(art.download()) / "motion.npz")
-
-  teleop_cmd = env_cfg.commands.get("teleop")
-  if isinstance(teleop_cmd, TeleopTrajectoryCfg) and cfg.motion_file is not None:
-    teleop_cmd.trajectory_file = cfg.motion_file
 
   log_dir: Path | None = None
   resume_path: Path | None = None

@@ -166,6 +166,8 @@ Changed
 Fixed
 ^^^^^
 
+- Restored the play CLI after removal of the legacy MZ2603 teleoperation task.
+
 - Start MZ2603 bag collection on the first target with preceding measured
   feedback and count the skipped startup targets. Retain episodes with missing
   hand targets when IK rejects those targets and the other checks pass.
