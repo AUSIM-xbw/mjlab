@@ -1,0 +1,55 @@
+"""Evaluate one checkpoint on fixed Trace v2 episodes, independently of training."""
+
+import argparse
+import json
+from pathlib import Path
+
+from mjlab.tasks.mz2603_distillation.evaluation import evaluate_e1, evaluate_integrated
+from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
+from mjlab.tasks.mz2603_distillation.sequence_dataset import load_split
+from mjlab.tasks.mz2603_distillation.training import load_policy
+
+REPO = Path(__file__).resolve().parents[1]
+CONTROLLER = REPO / "controller-ik-source/controller/config/MZ2603_V1.1/controller.yaml"
+URDF = REPO / (
+  "src/mjlab/asset_zoo/robots/mz2603/xmls/"
+  "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf"
+)
+EXECUTOR = REPO / "artifacts/mz2603_distillation/native/libmz2603_acceleration_executor.so"
+
+
+def main():
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("--checkpoint", type=Path, required=True)
+  parser.add_argument("--manifest", type=Path, required=True)
+  parser.add_argument("--out", type=Path, required=True)
+  parser.add_argument("--split", choices=("train","validation","test"), default="validation")
+  parser.add_argument("--level", choices=("E1","E2","E3","E4"), default="E1")
+  parser.add_argument("--max-episodes", type=int)
+  parser.add_argument("--device", default="cuda:0")
+  parser.add_argument("--batch-size", type=int, default=8)
+  parser.add_argument("--controller-config", type=Path, default=CONTROLLER)
+  parser.add_argument("--urdf", type=Path, default=URDF)
+  parser.add_argument("--executor-library", type=Path, default=EXECUTOR)
+  args = parser.parse_args()
+  split = "test" if args.level == "E4" else args.split
+  policy, payload = load_policy(args.checkpoint,args.device)
+  episodes = load_split(args.manifest,split)
+  episodes = episodes[:args.max_episodes]
+  if args.level == "E1":
+    report = evaluate_e1(policy,episodes,args.device,batch_size=args.batch_size)
+  else:
+    report = evaluate_integrated(
+      policy,episodes,lambda:NativeAccelerationExecutor(
+        args.executor_library,args.controller_config,args.urdf
+      ),device=args.device,physical=args.level in ("E3","E4"),
+      controller_config=args.controller_config,
+    )
+  report.update(level=args.level,split=split,checkpoint=str(args.checkpoint.resolve()),
+                updates=payload["updates"])
+  args.out.parent.mkdir(parents=True,exist_ok=True)
+  args.out.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+
+
+if __name__ == "__main__":
+  main()

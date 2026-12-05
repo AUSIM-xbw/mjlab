@@ -1,7 +1,8 @@
 # MZ2603 V1.1：控制链对齐与数据生产
 
-本阶段只维护蒸馏基础设施，不包含神经网络、BC、DAgger 训练器或 RL。
-正式数据生产前，必须完成 native、原 ROS 控制器、仿真三个层级的对齐验收。
+本文维护已验收的底层控制与数据生产契约。统一 Policy 的 Observation、网络、Loss、
+训练课程、独立评价以及待完成的 DAgger 联调见 [策略主干方案](mz2603_policy_plan.md)。
+现有 Native、ROS 对照及仿真验收结果见文末报告。
 
 ## 固定控制契约
 
@@ -157,7 +158,8 @@ uv run pytest tests/test_mz2603_distillation.py -q
    不改变团队现有仿真参数来掩盖差异。
 6. 小规模真实数据采集与质检通过后再生成全部20小时训练数据。
 
-本阶段无网络和训练器；下一阶段才讨论可微积分训练、时序 Policy 和 DAgger。
+底层已通过训练准入验证。策略阶段复用本链路，按策略主干方案实施及验收，
+不为追求ROS回放逐拍零误差再次重构核心控制器。
 
 复现实测方法、统计与已知限制见 [Pipeline 验收报告](../reports/mz2603_pipeline_alignment/REPORT.md)。
 试产规模、监督标签有效性和训练准入结论见 [训练准入验证](../reports/mz2603_pipeline_alignment/SCALE_VALIDATION.md)。

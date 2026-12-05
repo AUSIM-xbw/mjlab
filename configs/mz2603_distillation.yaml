@@ -1,0 +1,37 @@
+# Initial hyperparameters, not convergence gates. Teacher remains 60 ms.
+model:
+  hidden: 256
+  width: 128
+  heads: 4
+  attention_layers: 2
+training:
+  seed: 2603
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  warmup_updates: 200
+  schedule_updates: 20000
+  batch_size: 16
+  bptt_steps: 128
+  gradient_clip: 1.0
+  epochs: 1
+  log_every: 20
+loss:
+  bc:
+    action: 1.0
+    ik: 0.3
+    elbow: 0.1
+    ref_q: 0.5
+    ref_v: 0.3
+    validity: 0.05
+    rollout: 0.0
+  integration:
+    action: 1.0
+    ik: 0.3
+    elbow: 0.1
+    ref_q: 0.5
+    ref_v: 0.3
+    validity: 0.05
+    rollout: 0.1
+integration:
+  # Increase 4 -> 12 -> 20 -> 40 in separate continuation runs.
+  steps: 4

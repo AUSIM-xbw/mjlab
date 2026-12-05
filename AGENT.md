@@ -1,8 +1,9 @@
 # MZ2603 IK+MPC 蒸馏
 
 在 mjlab 的 MZ2603 V1.1 上复现真机 IK+MPC 遥操的闭环跟踪能力。
-本阶段验收控制、物理仿真、真实数据采集和质检。下一阶段的策略输出
-16 轴关节加速度，复用已验收的动作执行接口。
+底层控制、物理仿真、真实数据采集和质检已经验收。当前进入统一Policy蒸馏，
+输出16轴关节加速度，复用已验收的动作执行接口。
+[策略主干方案与本地接续任务](docs/mz2603_policy_plan.md)。
 [当前架构和使用说明](docs/mz2603_distillation.md) ·
 [验收报告](reports/mz2603_pipeline_alignment/REPORT.md) ·
 [历史设计](IK+MPC蒸馏方案.md)
