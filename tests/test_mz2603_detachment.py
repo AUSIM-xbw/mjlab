@@ -106,6 +106,9 @@ def test_mixed_takeovers_cover_session_quartiles_and_keep_full_episodes(
   assert len(waves) == 2
   planned, actual, _ = waves[0]
   deficit = 4000 - actual
-  assert waves[1][0] >= min(2 * deficit, (deficit * planned + actual - 1) // actual)
+  forecast = min(2 * deficit, (deficit * planned + actual - 1) // actual)
+  # A complete D1/D2 cycle is budgeted after the forecast. Both windows are
+  # real, so their minimum 0.5 s + 2 s contributes at least 500 more ticks.
+  assert waves[1][0] >= forecast + 500
   for _, _, sizes in waves:
     assert max(sizes) <= (sum(sizes) + opts.workers - 1) // opts.workers

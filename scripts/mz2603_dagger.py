@@ -230,7 +230,11 @@ def plan_collection(args, paths, provenance, run):
   ):
     if not queue:
       remaining = None if budget is None else budget - total_student
+      reserve_windows = 0
       if remaining is not None and total_student and len(curricula) > 1:
+        # Keep one whole curriculum cycle in reserve: a few lost decisions
+        # should not require another long Teacher preamble on their own.
+        reserve_windows = len(curricula)
         # Physical prefixes are shorter than their plan after a detachment.
         # Size the next wave from the observed retention; keep any excess valid
         # decisions instead of doing a long new warmup for a few missing ticks.
@@ -240,8 +244,10 @@ def plan_collection(args, paths, provenance, run):
         )
       # Freeze the whole requested set before any physical execution. Keep
       # all independent batches available to workers while long preambles run.
-      while (remaining is None and planned < len(paths)) or (
-        remaining is not None and remaining > 0
+      while (
+        (remaining is None and planned < len(paths))
+        or (remaining is not None and remaining > 0)
+        or reserve_windows
       ):
         if planned and planned % len(paths) == 0:
           rng.shuffle(order)
@@ -287,7 +293,7 @@ def plan_collection(args, paths, provenance, run):
           stratum_name = "fixed"
           start = min(steps - 1, round(args.takeover_seconds * 1e9 / CONTROL_NS))
           length = min(length, steps - start)
-        if remaining is not None:
+        if remaining is not None and remaining > 0:
           if stage != "D4":
             if len(curricula) > 1:
               # A mixed-stage top-up can exceed its budget slightly to honor
@@ -296,6 +302,8 @@ def plan_collection(args, paths, provenance, run):
             else:
               length = min(remaining, length)
           remaining -= length
+        elif reserve_windows:
+          reserve_windows -= 1
         prior = used.setdefault(path, set())
         if start in prior and not whole_episode and args.takeover_seconds is None:
           # Different lengths from the same takeover repeat the same policy
