@@ -60,11 +60,12 @@ def round_scores(checkpoint, evaluation, collection):
 def plot(rows, teacher, output):
   """Rates use the denominator in each legend; fitted lag never scores tracking."""
   hours = [r["cumulative_dagger_hours"] for r in rows]
+  suffixes = {"early": "e", "mid": "m"}
   labels = [
     (
       "B"
       if r["round"] == 1
-      else f"R{r['round']}" + ("m" if r["label"].endswith("_mid") else "")
+      else f"R{r['round']}" + suffixes.get(r["label"].rsplit("_", 1)[-1], "")
     )
     for r in rows
   ]
@@ -140,8 +141,11 @@ def plot(rows, teacher, output):
     ax.set_ylabel(unit, fontsize=9)
     ax.set_xticks(
       x,
-      [f"{h:.2f}\n{label}" for h, label in zip(hours, labels, strict=True)],
-      fontsize=8,
+      [
+        f"\n{label}" if label.endswith(("e", "m")) else f"{h:.2f}\n{label}"
+        for h, label in zip(hours, labels, strict=True)
+      ],
+      fontsize=7 if len(rows) > 12 else 8,
     )
     ax.grid(axis="y", alpha=0.23)
     ax.spines[["top", "right"]].set_visible(False)
@@ -149,7 +153,9 @@ def plot(rows, teacher, output):
     if len(series) > 1 or reference is not None:
       ax.legend(loc="best", fontsize=7, frameon=False)
   fig.supxlabel(
-    "Checkpoint and cumulative QC-accepted Student execution (hours)", fontsize=11
+    "Checkpoint and cumulative QC-accepted Student execution (hours)  ·  "
+    "e = early, m = midpoint",
+    fontsize=11,
   )
   fig.savefig(output, dpi=160)
   plt.close(fig)
