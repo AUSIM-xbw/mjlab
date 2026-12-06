@@ -418,6 +418,33 @@ def test_dagger_aligned_takeovers_preserve_live_histories_and_exposure(
   assert exposure.summary()["dagger"]["supervised_ticks"] == 17
   assert exposure.summary()["dagger"]["context_ticks"] == 7
 
+  # A lane starting on its Student at t=0 must keep the reset encoder's
+  # gradient even if other lanes had several chunks of pure preamble.
+  aligned = group_chunks(episodes, 3, "cpu", align_takeovers=True)
+  state = None
+  optimizer = torch.optim.AdamW(policy.parameters(), lr=1e-4)
+  for batch in aligned:
+    if state is None:
+      state = policy.initial_state(batch["initial_q"])
+    if batch["learning"].any():
+      assert batch["delayed_resets"][0] == [0]
+      train_chunk(
+        policy,
+        DifferentiableExecutor(CONTROLLER),
+        batch,
+        state.detach(),
+        optimizer,
+        DEFAULT_WEIGHTS,
+        0,
+        np.random.default_rng(5),
+        1.0,
+      )
+      assert float(policy.initial[-1].weight.grad.abs().sum()) > 0
+      break
+    with torch.no_grad():
+      for t in range(batch["active"].shape[1]):
+        _, state = policy_tick(policy, batch, t, state)
+
   episodes[1].meta["training_stream"] = "dagger_latest"
   counts = {}
   for stream, _, batch in mixed_batches(

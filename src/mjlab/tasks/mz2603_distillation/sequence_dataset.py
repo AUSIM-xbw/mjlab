@@ -356,6 +356,11 @@ def group_chunks(group, steps, device, *, start=0, align_takeovers=False):
         batch["initial_q"] = torch.as_tensor(
           initial_q, device=device, dtype=torch.float32
         )
+      if align_takeovers and offset and not context_only:
+        lanes = [i for i, local in enumerate(lane_offsets) if -steps < local <= 0]
+        if lanes:
+          rows = [-lane_offsets[i] for i in lanes]
+          batch["delayed_resets"] = (lanes, batch["control"][lanes, rows, 48:64])
       batch["episode_offsets"] = lane_offsets
       batch["episode_names"] = episode_names
       batch["recording_sources"] = recordings

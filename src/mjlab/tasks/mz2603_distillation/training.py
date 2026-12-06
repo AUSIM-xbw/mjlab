@@ -75,6 +75,14 @@ def choose_rollout(batch, steps, rng):
 def train_chunk(
   model, executor, batch, state, optimizer, weights, steps, rng, gradient_clip
 ):
+  if "delayed_resets" in batch:
+    # Pure left padding carries no history. Preserve the initial encoder's
+    # gradient when a lane first becomes active inside a supervised segment.
+    lanes, q0 = batch["delayed_resets"]
+    initial = model.initial_state(q0).kinematic
+    state.kinematic = state.kinematic.index_copy(
+      0, torch.as_tensor(lanes, device=q0.device), initial
+    )
   accumulator = LossAccumulator()
   selected = choose_rollout(batch, steps, rng) if weights["rollout"] else None
   seed = None
@@ -161,7 +169,11 @@ class TrainingExposure:
         # A BC episode or a contiguous Student takeover interval is always
         # replayed from its start; repeated visits can extend the seen prefix.
         stat["recordings"][batch["recording_sources"][lane]] = True
-        offset = batch["episode_offsets"][lane]
+        offset = (
+          batch["episode_offsets"][lane]
+          if "episode_offsets" in batch
+          else batch["tick_offset"]
+        )
         begin = offset + int(local[0])
         end = offset + int(local[-1]) + 1
         old = stat["ranges"].get(name)
