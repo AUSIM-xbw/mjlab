@@ -1,6 +1,7 @@
 """Core offline-policy regressions, independent of ROS and training convergence."""
 
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -8,10 +9,12 @@ import pytest
 import torch
 
 from mjlab.tasks.mz2603_distillation.commands import (
+  AXES,
   CONTROL_NS,
   JOINT_NAMES,
   PLAYBACK_NS,
 )
+from mjlab.tasks.mz2603_distillation.dagger import mixed_batches
 from mjlab.tasks.mz2603_distillation.differentiable_executor import (
   DifferentiableExecutor,
 )
@@ -33,7 +36,7 @@ from mjlab.tasks.mz2603_distillation.sequence_dataset import (
   pack,
   reference_labels,
 )
-from mjlab.tasks.mz2603_distillation.training import train_chunk
+from mjlab.tasks.mz2603_distillation.training import TrainingExposure, train_chunk
 
 REPO = Path(__file__).resolve().parents[1]
 CONTROLLER = REPO / "controller-ik-source/controller/config/MZ2603_V1.1/controller.yaml"
@@ -292,6 +295,8 @@ def test_partial_checkpoint_tracks_both_grus_and_sequence_cursor(trace, tmp_path
       "weight_decay": 1e-4,
       "warmup_updates": 2,
       "schedule_updates": 8,
+      "restart_optimizer": True,
+      "save_every_updates": 1,
       "batch_size": 1,
       "bptt_steps": 6,
       "gradient_clip": 1.0,
@@ -320,6 +325,114 @@ def test_partial_checkpoint_tracks_both_grus_and_sequence_cursor(trace, tmp_path
   ]
   assert [r["batch_ticks"] for r in metrics] == [6, 6]
   assert [r["updates"] for r in metrics] == [1, 2]
+
+  periodic = torch.load(full / "update_00001.pt", weights_only=True)
+  assert not periodic["epoch_complete"] and periodic["cursor"]["next_batch"] == 1
+  config["training"].update(
+    restart_optimizer=False, restart_schedule=True, learning_rate=1e-4
+  )
+  new = tmp_path / "new_round"
+  fit(
+    *args,
+    new,
+    "cpu",
+    CONTROLLER,
+    stage="integration",
+    resume=full / "latest.pt",
+    start_new_epoch=True,
+    max_updates=3,
+  )
+  updated = torch.load(new / "latest.pt", weights_only=True)
+  assert updated["scheduler"]["last_epoch"] == 1
+  assert float(next(iter(updated["optimizer"]["state"].values()))["step"]) == 3
+  row = json.loads((new / "training_metrics.jsonl").read_text())
+  assert row["lr_used"] == pytest.approx(5e-5)
+  for name, value in full_checkpoint["model"].items():
+    if name.startswith("normalizer."):
+      torch.testing.assert_close(value, updated["model"][name], rtol=0, atol=0)
+
+
+def test_dagger_aligned_takeovers_preserve_live_histories_and_exposure(
+  trace, tmp_path_factory
+):
+  torch.manual_seed(19)
+  policy = tiny_policy().eval()
+  base = tmp_path_factory.mktemp("windows")
+  episodes = []
+  for i, takeover in enumerate((0, 7)):
+    dest = base / str(i)
+    shutil.copytree(trace.directory, dest)
+    shard = dest / "trace_000000.npz"
+    with np.load(shard) as raw:
+      values = dict(raw)
+    values["body_state"][:, AXES] = (i + 1) * 0.19
+    np.savez(shard, **values)
+    ep = TraceEpisode(dest)
+    ep.meta.update(data_source="dagger", student_start_tick=takeover)
+    episodes.append(ep)
+
+  def replay(group, align):
+    rows = [[] for ep in group]
+    exposure = TrainingExposure()
+    with torch.no_grad():
+      for index, batch in enumerate(
+        group_chunks(group, 3, "cpu", align_takeovers=align)
+      ):
+        if index == 0:
+          state = policy.initial_state(
+            batch.get("initial_q", batch["control"][:, 0, 48:64])
+          )
+        exposure.observe("dagger", batch)
+        for t in range(batch["active"].shape[1]):
+          out, state = policy_tick(policy, batch, t, state)
+          for lane in np.flatnonzero(batch["active"][:, t]):
+            live = state.occupied[lane]
+            rows[lane].append(
+              (
+                batch["decision"][lane, t],
+                batch["learning"][lane, t],
+                state.stamps[lane, live].tolist(),
+                torch.cat(
+                  (
+                    out.acceleration[lane],
+                    state.kinematic[lane],
+                    state.control[lane],
+                    state.nodes[lane, live].flatten(),
+                  )
+                ),
+              )
+            )
+    return rows, exposure
+
+  result, exposure = replay(episodes, True)
+  for ep, lane in zip(episodes, result, strict=True):
+    expected = replay([ep], False)[0][0]
+    assert len(lane) == ep.ticks
+    for actual, single in zip(lane, expected, strict=True):
+      assert actual[:3] == single[:3]
+      torch.testing.assert_close(actual[3], single[3], rtol=1e-5, atol=2e-6)
+    assert exposure.sources["dagger"]["ranges"][str(ep.directory.resolve())] == (
+      ep.meta["student_start_tick"],
+      ep.ticks,
+    )
+  assert exposure.summary()["dagger"]["supervised_ticks"] == 17
+  assert exposure.summary()["dagger"]["context_ticks"] == 7
+
+  episodes[1].meta["training_stream"] = "dagger_latest"
+  counts = {}
+  for stream, _, batch in mixed_batches(
+    [trace, *episodes],
+    1,
+    2,
+    "cpu",
+    np.random.default_rng(71),
+    dagger_fraction=0.5,
+    latest_fraction=2 / 3,
+  ):
+    counts[stream] = counts.get(stream, 0) + int(batch["learning"].any())
+    if stream != "bc":
+      assert not batch["rollout_mask"].any()
+  assert counts == {"bc": 6, "dagger": 2, "dagger_latest": 4}
 
 
 def test_dagger_labels_do_not_supervise_future_student_command_targets(trace):

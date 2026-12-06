@@ -211,9 +211,8 @@ uv run python scripts/mz2603_dagger.py fit \
   --resume "$stage1_checkpoint" --out "$fit1" --dagger-fraction 0.5 --stage integration
 ```
 
-D1、D2、D3 分别让 Student 连续接管 0.5–2、2–5、5–20 秒。D4 从头执行完整
-录制，达到预算时运行到该录制结束。默认 `--curriculum full` 保留原有完整回放入口。短窗口从三个时间范围取样，依次覆盖
-起点、前 4 秒和整条录制。每个窗口从原始起点重放，接管前由 Teacher 驱动
+D1、D2、D3 分别让 Student 连续接管 0.5–2、2–5、5–20 秒。D4 从录制首拍接管，计划结束点为录制末拍；采集时若确认严重积分脱离，就保留有效前缀。默认 `--curriculum full` 保留原有完整回放入口。局部窗口按真实轨迹总时长分四段，轮流在各段抽取能容纳该窗口的接管点。
+用 `--curriculum-mix D1 D2 D3` 可按窗口数循环分配课程；重复课程名即可提高其占比。每个窗口从原始起点重放，接管前由 Teacher 驱动
 仿真，同时推进 Student 的两个 GRU、参考缓存和固定手目标。交接时使用刚刚
 获得的反馈与已执行回执。若需复查某个时刻，用 `--takeover-seconds` 固定接管时间。
 `--num-envs` 控制每个进程同时运行的独立世界数。`--workers` 指定采集进程数。
@@ -229,8 +228,8 @@ Student 拍数为准。每条 `meta.json` 的 `student_start_tick` 为接管首�
 
 采集入口仅读取 Train 父轨迹保存的原始目标、时钟和初始状态。用
 `--episode <Train轨迹目录名>` 选择一条，或用 `--max-episodes N` 限定条数。
-工程验证可用 `--prefix-seconds` 选真实目标前缀，默认采完整条。采集器始终由
-Student 选动作并控制仿真，字段如下。
+工程验证可用 `--prefix-seconds` 选真实目标前缀，默认采完整条。接管后，
+Student 独立选动作并控制仿真。各字段对应的物理量见下表。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -251,3 +250,38 @@ Student 选动作并控制仿真，字段如下。
 积分训练时，积分监督只取 BC，DAgger 保留逐拍标签。
 增加新一轮数据或调整配比时使用新的输出目录。同一轮中断后，传入该轮
 `latest.pt` 和原输出目录可恢复优化器、两个来源的时序状态及数据游标。
+
+### 多轮续训与严重积分脱离
+
+在一个已执行的 5 ms 控制拍末，将实际回执中的名义位置、速度与同一拍末的
+物理位置对齐。对某个关节，名义位置越过相应边界超过 0.15 rad、指令与反馈沿
+同一方向相差超过 0.15 rad，且实测位置已到边界内侧 0.03 rad 以内或更远，
+若名义速度仍连续十拍向外，则保留含确认拍在内的完整前缀，结束该采集窗口。
+`meta.json` 的 `detachment` 记录关节、决策与反馈时间、名义 q/v、实测 q 和实际
+接管拍数。后续另起真实窗口并重新预热。手臂使用仿真关节范围；锁定 Roll 时，
+腰部 Pitch 指令可行区间为 [0.025, 0.55] rad，物理状态的 Pitch 上界为软边界。
+正式 E3 全程执行，离线按相同规则统计脱离拍数。参数及单位见
+[采集配置](../configs/mz2603_dagger.yaml)。
+
+多轮训练时，把全部已接纳的历轮质检清单传入 `--quality`，把当前轮的
+清单传入 `--latest-quality`。下面示例给 BC、历史 DAgger、最新 DAgger 分配
+约 65%、12.25%、22.75% 的优化更新。每个来源的实际监督拍数、有效轴标签、
+唯一窗口和重复比例可在 `training_exposure.json` 核对。预热行只推进两个
+GRU 和参考缓存。DAgger 批次可将不同录制的接管点放在同一列，各行沿用其
+自己的初始化与原始时钟。BC 的 200 ms 积分监督使用 40 个控制拍，权重 0.15。
+
+```bash
+uv run python scripts/mz2603_dagger.py fit \
+  --manifest "$split_manifest" --resume "$incumbent_checkpoint" \
+  --quality "${historical_quality[@]}" --latest-quality "${latest_quality[@]}" \
+  --stage integration --config configs/mz2603_stage2.yaml --out "$round_fit" \
+  --dagger-fraction 0.35 --latest-fraction 0.65 --dagger-batch-size 64 \
+  --max-updates "$absolute_end_update"
+```
+
+`historical_quality` 和 `latest_quality` 是 Bash 路径数组。`--max-updates` 包含
+起始权重已有的累计更新数。下一轮从 Validation 选定的权重出发，并沿用其
+归一化。若需单独重启本轮学习率曲线，设 `training.restart_schedule: true`、
+`training.restart_optimizer: false`，保留 AdamW 的一阶和二阶矩；同轮中断时
+从同一目录的检查点继续。训练日志同时记录当次实际使用的 `lr_used` 和下一次的
+`lr`。

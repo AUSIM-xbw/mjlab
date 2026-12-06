@@ -306,7 +306,7 @@ def student_decision(
   return receipt, row, tick.ik_events
 
 
-def run_batch(env, rollouts, student_policy=None):
+def run_batch(env, rollouts, student_policy=None, detachment_rule=None):
   if not np.isclose(env.step_dt, CONTROL_NS / 1e9, rtol=0, atol=1e-9) or not np.isclose(
     env.physics_dt, 0.001, rtol=0, atol=1e-9
   ):
@@ -333,6 +333,7 @@ def run_batch(env, rollouts, student_policy=None):
       StudentRunner(student_policy, rollout.pipeline.executor, feedback[i])
       for i, rollout in enumerate(rollouts)
     ]
+  streaks = np.zeros((len(rollouts), len(JOINT_NAMES)), dtype=np.int32)
   for step in range(max(rollout.meta["expected_ticks"] for rollout in rollouts)):
     pending = []
     now = step * CONTROL_NS
@@ -430,6 +431,26 @@ def run_batch(env, rollouts, student_policy=None):
       rollout.ik_rows.extend(
         {"decision_ns": row["decision_ns"], **asdict(result)} for result in ik_results
       )
+      if detachment_rule is not None and row["execution_actor"] == "student":
+        receipt = receipts[i]
+        measured_q = next_feedback[i, AXES]
+        mask = detachment_rule.axis_mask(receipt.position, receipt.velocity, measured_q)
+        streaks[i] = np.where(mask, streaks[i] + 1, 0)
+        axes = np.flatnonzero(streaks[i] >= detachment_rule.sustained_ticks)
+        if len(axes):
+          rollout.meta["detachment"] = {
+            "decision_ns": now,
+            "endpoint_ns": now + CONTROL_NS,
+            "student_executed_ticks": step + 1 - rollout.meta["student_start_tick"],
+            "joints": [JOINT_NAMES[j] for j in axes],
+            "nominal_q": receipt.position[axes].tolist(),
+            "nominal_v": receipt.velocity[axes].tolist(),
+            "actual_q": measured_q[axes].tolist(),
+          }
+          # Keep the triggering decision: its input, label, receipt and measured
+          # endpoint are complete. Suppress only subsequent Student decisions.
+          if step + 1 < rollout.meta["expected_ticks"]:
+            rollout.meta["error"] = "severe_nominal_detachment"
     reset_ids = np.flatnonzero(terminal | ~np.isfinite(next_feedback).all(axis=1))
     if reset_ids.size:
       env.reset(env_ids=torch.as_tensor(reset_ids, device=env.device))

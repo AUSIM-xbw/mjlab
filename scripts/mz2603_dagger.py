@@ -34,6 +34,7 @@ from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
 from mjlab.tasks.mz2603_distillation.commands import AXES, CONTROL_NS
 from mjlab.tasks.mz2603_distillation.dagger import mixed_batches, training_episodes
 from mjlab.tasks.mz2603_distillation.dataset import Episode
+from mjlab.tasks.mz2603_distillation.detachment import DEFAULT_CONFIG, DetachmentRule
 from mjlab.tasks.mz2603_distillation.differentiable_executor import (
   DifferentiableExecutor,
 )
@@ -76,6 +77,7 @@ def worker_policy(checkpoint, device):
 def collect_windows(batch, *, args, provenance):
   """Each spawned process owns its model, native handles and GPU environments."""
   policy = worker_policy(args.checkpoint, args.device)
+  rule = DetachmentRule.from_config(args.detachment_config)
   total_student = total_warmup = 0
   failures = []
   with ExitStack() as stack:
@@ -88,6 +90,7 @@ def collect_windows(batch, *, args, provenance):
       out_name = (
         path.name
         if args.curriculum == "full"
+        and not args.curriculum_mix
         and args.student_seconds is None
         and args.takeover_seconds is None
         else f"{ordinal:05d}_{path.name}"
@@ -103,7 +106,7 @@ def collect_windows(batch, *, args, provenance):
         bc_parent=str(path),
         collection_actor="student",
         target_prefix_seconds=args.prefix_seconds,
-        curriculum=args.curriculum,
+        curriculum=window["curriculum"],
         takeover_stratum=window["stratum"],
         student_start_tick=start,
         student_stop_tick=start + length,
@@ -121,7 +124,7 @@ def collect_windows(batch, *, args, provenance):
           device=args.device,
         )
         stack.callback(env.close)
-        run_batch(env, rollouts, student_policy=policy)
+        run_batch(env, rollouts, student_policy=policy, detachment_rule=rule)
       except COLLECTION_ERRORS as error:
         for rollout in rollouts:
           if rollout.active:
@@ -170,12 +173,16 @@ def collect(args):
       for name in (
         "scripts/mz2603_collect.py",
         "scripts/mz2603_dagger.py",
+        "src/mjlab/tasks/mz2603_distillation/detachment.py",
+        "src/mjlab/asset_zoo/robots/mz2603/kinematics.py",
+        "src/mjlab/asset_zoo/robots/mz2603/xmls/geometry.json",
         "src/mjlab/tasks/mz2603_distillation/rollout.py",
         "src/mjlab/tasks/mz2603_distillation/target_completion.py",
         "src/mjlab/tasks/mz2603_distillation/pipeline.py",
         "src/mjlab/tasks/mz2603_distillation/policy.py",
       )
     },
+    detachment_config_sha256=digest(args.detachment_config),
     checkpoint_updates=int(checkpoint["updates"]),
   )
   args.out.mkdir(parents=True)
@@ -198,9 +205,12 @@ def plan_collection(args, paths, provenance, run):
   budget = (
     round(args.student_seconds * 1e9 / CONTROL_NS) if args.student_seconds else None
   )
-  whole_episode = args.curriculum in ("full", "D4")
+  curricula = getattr(args, "curriculum_mix", None) or (args.curriculum,)
+  all_full = all(stage in ("full", "D4") for stage in curricula)
   order = (
-    list(rng.permutation(len(paths))) if not whole_episode else list(range(len(paths)))
+    list(rng.permutation(len(paths)))
+    if budget is not None or not all_full
+    else list(range(len(paths)))
   )
   total_student = total_warmup = attempted = planned = 0
   windows = {"D1": (100, 401), "D2": (400, 1001), "D3": (1000, 4001)}
@@ -228,6 +238,13 @@ def plan_collection(args, paths, provenance, run):
         if planned and planned % len(paths) == 0:
           rng.shuffle(order)
         path = paths[order[planned % len(paths)]]
+        stage = curricula[planned % len(curricula)]
+        whole_episode = stage in ("full", "D4")
+        if whole_episode and 0 in used.get(path, ()):
+          remaining_parents = [p for p in paths if 0 not in used.get(p, ())]
+          if not remaining_parents:
+            raise ValueError("No unused full-episode Train takeover remains")
+          path = remaining_parents[int(rng.integers(len(remaining_parents)))]
         steps = (
           json.loads((path / "meta.json").read_text())["ticks"]
           if args.prefix_seconds is None
@@ -237,7 +254,7 @@ def plan_collection(args, paths, provenance, run):
           length, start = steps, 0
           stratum_name = "reset"
         else:
-          lo, hi = windows[args.curriculum]
+          lo, hi = windows[stage]
           if args.window_max_seconds is not None:
             hi = min(hi, round(args.window_max_seconds * 1e9 / CONTROL_NS) + 1)
             if hi <= lo:
@@ -251,30 +268,33 @@ def plan_collection(args, paths, provenance, run):
             elif lo <= remaining - lo <= min(hi - 1, steps):
               length = remaining - lo
           latest = steps - length
-          # Start at reset, in early motion, or anywhere later in the source.
-          # Every lane executes the full teacher history preceding takeover.
-          stratum = planned % 3
-          horizon = 0 if stratum == 0 else min(latest, 800) if stratum == 1 else latest
-          start = int(rng.integers(horizon + 1))
-          stratum_name = ("reset", "early_4s", "full_session")[stratum]
+          # Stratify starts on the *source* clock; a long window that cannot
+          # fit in the last quartile starts at its latest admissible tick.
+          phase = (planned // len(curricula) + planned % len(curricula)) % 4
+          phase_lo = min(latest, (phase * steps + 3) // 4)
+          phase_hi = min(latest, ((phase + 1) * steps + 3) // 4 - 1)
+          start = int(rng.integers(phase_lo, phase_hi + 1))
+          stratum_name = f"source_q{phase + 1}"
         if args.takeover_seconds is not None:
           stratum_name = "fixed"
           start = min(steps - 1, round(args.takeover_seconds * 1e9 / CONTROL_NS))
           length = min(length, steps - start)
         if remaining is not None:
-          if args.curriculum != "D4":
-            length = min(remaining, length)
+          if stage != "D4":
+            if len(curricula) > 1:
+              # A mixed-stage top-up can exceed its budget slightly to honor
+              # the selected stage's shortest window.
+              length = min(max(remaining, min(steps, windows[stage][0])), length)
+            else:
+              length = min(remaining, length)
           remaining -= length
         prior = used.setdefault(path, set())
         if start in prior and not whole_episode and args.takeover_seconds is None:
           # Different lengths from the same takeover repeat the same policy
           # trajectory prefix. Draw another causal starting state instead.
           latest = steps - length
-          if stratum_name == "reset":
-            stratum_name = "repeated_reset_to_early"
-          horizon = latest if stratum_name == "full_session" else min(latest, 800)
           candidates = np.setdiff1d(
-            np.arange(horizon + 1), np.fromiter(prior, dtype=int)
+            np.arange(phase_lo, phase_hi + 1), np.fromiter(prior, dtype=int)
           )
           if not len(candidates):
             candidates = np.setdiff1d(
@@ -294,6 +314,7 @@ def plan_collection(args, paths, provenance, run):
         queue.append(
           {
             "ordinal": planned,
+            "curriculum": stage,
             "parent": str(path),
             "start": start,
             "stop": start + length,
@@ -322,7 +343,7 @@ def plan_collection(args, paths, provenance, run):
       total_warmup += n_warmup
       failures.extend(failed)
       summary = {
-        "curriculum": args.curriculum,
+        "curriculum": list(curricula) if len(curricula) > 1 else curricula[0],
         "wall_seconds": perf_counter() - began,
         "workers": args.workers,
         "worlds_per_worker": args.num_envs,
@@ -354,6 +375,9 @@ def distribution(quality_paths, controller_config):
   """Describe only actually executed and QC-accepted Student states."""
   vmax = DifferentiableExecutor(controller_config).v_max.numpy()
   stages, parents, seen = Counter(), set(), set()
+  attempts, truncated_joints, truncated_stages = set(), Counter(), Counter()
+  truncation_seconds = []
+  retained_truncated = 0
   takeover_strata = Counter()
   distinct_takeover_ticks = {}
   valid_labels = total = warm = saturated = contacts = partial = 0
@@ -376,6 +400,18 @@ def distribution(quality_paths, controller_config):
   }
   for quality_path in quality_paths:
     qc = json.loads(quality_path.read_text())
+    for record in qc["episodes"]:
+      directory = (Path(qc["input"]) / record["episode"]).resolve()
+      if directory in attempts:
+        continue
+      attempts.add(directory)
+      meta = json.loads((directory / "meta.json").read_text())
+      if meta.get("error") == "severe_nominal_detachment":
+        event = meta["detachment"]
+        truncated_joints.update(event["joints"])
+        truncated_stages[meta["curriculum"]] += 1
+        truncation_seconds.append(event["student_executed_ticks"] * CONTROL_NS / 1e9)
+        retained_truncated += int(record["result"] != "invalid")
     for name in qc["usable_episodes"]:
       d = (Path(qc["input"]) / name).resolve()
       if d in seen:
@@ -488,6 +524,19 @@ def distribution(quality_paths, controller_config):
     ],
     "last_quarter_fraction_state_q_rmse_over_0.5rad": severe_last_quarter
     / max(1, last_quarter_rows),
+    "collection_truncation": {
+      "attempted_windows": len(attempts),
+      "severe_detachment_windows": len(truncation_seconds),
+      "fraction_of_attempts": len(truncation_seconds) / len(attempts),
+      "retained_causal_prefixes": retained_truncated,
+      "trigger_joints": dict(truncated_joints),
+      "by_curriculum": dict(truncated_stages),
+      "student_seconds_to_truncation_p10_p50_p90": (
+        np.percentile(truncation_seconds, [10, 50, 90]).tolist()
+        if truncation_seconds
+        else []
+      ),
+    },
     "usable_rollouts": len(seen),
     "unique_source_sessions": len(parents),
     "retained_partial_rollouts": partial,
@@ -532,6 +581,13 @@ def main():
     "--episode", action="append", help="Name of a train trace directory"
   )
   collect_cmd.add_argument("--max-episodes", type=int)
+  collect_cmd.add_argument("--detachment-config", type=Path, default=DEFAULT_CONFIG)
+  collect_cmd.add_argument(
+    "--curriculum-mix",
+    nargs="+",
+    choices=("D1", "D2", "D3", "D4"),
+    help="Cycle these window types, with repeated names weighting the number of takeovers",
+  )
   collect_cmd.add_argument("--num-envs", type=int, default=1)
   collect_cmd.add_argument(
     "--workers",
@@ -589,6 +645,24 @@ def main():
     required=True,
     help="Accepted DAgger manifests from this and previous rounds",
   )
+  train.add_argument(
+    "--latest-quality",
+    type=Path,
+    nargs="+",
+    default=[],
+    help="QC files from the new round, kept separate from historical --quality",
+  )
+  train.add_argument(
+    "--latest-fraction",
+    type=float,
+    default=0.65,
+    help="Fraction of DAgger updates given to --latest-quality",
+  )
+  train.add_argument(
+    "--dagger-batch-size",
+    type=int,
+    help="Number of concurrent DAgger windows per batch",
+  )
   train.add_argument("--resume", type=Path, required=True)
   train.add_argument("--dagger-fraction", type=float, default=0.5)
   train.add_argument(
@@ -609,7 +683,7 @@ def main():
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report), flush=True)
   elif args.mode == "collect":
-    if args.curriculum == "D4" and (
+    if "D4" in (args.curriculum_mix or [args.curriculum]) and (
       args.prefix_seconds is not None
       or args.takeover_seconds
       or args.window_max_seconds is not None
@@ -628,7 +702,9 @@ def main():
     collect(args)
   else:
     config = yaml.safe_load(args.config.read_text())
-    episodes = training_episodes(args.manifest, args.quality)
+    if args.dagger_batch_size is not None and args.dagger_batch_size < 1:
+      parser.error("--dagger-batch-size must be positive")
+    episodes = training_episodes(args.manifest, args.quality, args.latest_quality)
     args.out.mkdir(parents=True, exist_ok=True)
     mixture_path = args.out / "mixture.json"
     mixture = {
@@ -638,6 +714,13 @@ def main():
       "dagger_update_fraction": args.dagger_fraction,
       "stage": args.stage,
     }
+    if args.latest_quality:
+      mixture["latest_quality_manifests"] = {
+        str(p.resolve()): digest(p) for p in args.latest_quality
+      }
+      mixture["latest_dagger_update_fraction"] = args.latest_fraction
+    if args.dagger_batch_size is not None:
+      mixture["dagger_batch_size"] = args.dagger_batch_size
     continuing = args.resume.resolve().parent == args.out.resolve()
     if continuing:
       if json.loads(mixture_path.read_text()) != mixture:
@@ -665,7 +748,12 @@ def main():
       epochs=args.epochs,
       max_updates=args.max_updates,
       start_new_epoch=not continuing,
-      batches_fn=partial(mixed_batches, dagger_fraction=args.dagger_fraction),
+      batches_fn=partial(
+        mixed_batches,
+        dagger_fraction=args.dagger_fraction,
+        latest_fraction=args.latest_fraction if args.latest_quality else None,
+        dagger_batch_size=args.dagger_batch_size,
+      ),
     )
 
 

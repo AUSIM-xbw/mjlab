@@ -8,6 +8,12 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added multi-round MZ2603 DAgger with phase-balanced takeovers, calibrated
+  collection cutoffs for severe nominal joint drift, and distinct supervised
+  update shares for expert, historical student and current student states.
+- Added matched physical evaluation of tracking, recovery and nominal drift,
+  plus retrospective correction scoring on the actual executed states.
+
 - Published the MZ2603 six-hour distillation experiment with an independently
   evaluated BC control group, 15 minutes of student takeovers, and paired
   physical tracking results for eight validation recordings.

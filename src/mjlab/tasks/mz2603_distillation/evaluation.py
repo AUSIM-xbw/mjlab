@@ -260,6 +260,7 @@ class _StudentTrajectory:
   completed: int = 0
   error: str | None = None
   initial_difference: float = 0.0
+  initial_feedback: np.ndarray | None = None
 
   @classmethod
   def allocate(cls, episode):
@@ -321,6 +322,7 @@ def _run_worlds(policy, episodes, executor_factory, physics_device, physical):
       for ex, fb in zip(executors, feedback, strict=True)
     ]
     for i, row in enumerate(traces):
+      row.initial_feedback = feedback[i].copy()
       row.initial_difference = float(np.max(np.abs(feedback[i, :38] - initial[i, :38])))
     for tick in range(max(e.ticks for e in episodes)):
       active = [
@@ -538,6 +540,8 @@ def _score_trajectory(row, bounds, physical, waveform_dir, stats, endpoint_stats
     np.savez_compressed(
       path,
       clock_ns=clocks,
+      student_initial_feedback=row.initial_feedback,
+      teacher_initial_feedback=row.teacher["body_state"][0],
       student_cmd=cmd[:, :, :2],
       teacher_cmd=t["body_cmd"][:, :, :2],
       student_state=states["student"],

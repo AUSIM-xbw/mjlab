@@ -50,3 +50,44 @@ def test_fixed_lag_compares_same_valid_source_targets():
   assert scores["fitted_for_evaluation"][0] == 80 * ms
   assert scores["playback_80_ms"][1].max() < 1e-8
   assert np.allclose(scores["source_clock"][1], 80)
+
+
+def test_recovery_ignores_brief_reversals_and_censors_last_interval():
+  from mjlab.tasks.mz2603_distillation.stage2_evaluation import deviation_recovery
+
+  errors = np.zeros((140, 16))
+  errors[0:19] = 1
+  errors[25:50] = 1
+  errors[53:75] = 1
+  errors[100:135] = 1
+  scored = deviation_recovery(errors)
+  assert scored["first_deviation_s"] == pytest.approx(0.13)
+  assert scored["first_recovery_s"] == pytest.approx(0.38)
+  assert scored["completed_recovery_times_s"] == pytest.approx([0.25])
+  assert scored["sustained_deviations"] == 2
+  assert scored["recovered_deviations"] == 1
+  assert scored["deviated_ticks"] == 90
+
+
+def test_waist_soft_excursion_and_outward_nominal_detachment():
+  from mjlab.tasks.mz2603_distillation.commands import AXES
+  from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
+  from mjlab.tasks.mz2603_distillation.stage2_evaluation import physical_diagnostics
+
+  rule = DetachmentRule.from_config()
+  n = rule.sustained_ticks + 3
+  q = np.broadcast_to((rule.lower + rule.upper) * 0.5, (n, len(AXES))).copy()
+  q[:, 1] = rule.upper[1] + 0.001
+  q[:, 2] = rule.upper[2]
+  state = np.zeros((n, 59))
+  state[:, AXES] = q
+  nominal = q.copy()
+  nominal[:, 2] += 0.2
+  cmd = np.stack([nominal, np.ones_like(nominal)], axis=-1)
+  result = physical_diagnostics(cmd, state, rule)
+  assert result["severe_ticks"] == 4
+  assert result["first_severe_s"] == pytest.approx(rule.sustained_ticks * 0.005)
+  assert result["pitch_soft_upper_exceedance_ticks"] == n
+  assert result["physical_hard_violation_ticks"] == 0
+  state[:, AXES[2]] += 0.05
+  assert physical_diagnostics(cmd, state, rule)["physical_hard_violation_ticks"] == n

@@ -18,13 +18,15 @@ from .observations import (
 )
 from .target_completion import COMPLETION_VERSION, pose_valid
 
-TRACE_FIELDS = (
+OBSERVATION_FIELDS = (
   "decision_ns",
   "body_state",
   "position_start",
   "velocity_start",
   "previous_acceleration",
   "feedback_stamp_ns",
+)
+TRACE_FIELDS = OBSERVATION_FIELDS + (
   "integration_period_ns",
   "reference_stamp_ns",
   "reference_count",
@@ -81,34 +83,37 @@ class TraceEpisode:
     self._cached_index = -1
     self._cached = {}
 
-  def read(self, start, stop):
+  def read(self, start, stop, fields=TRACE_FIELDS):
     stop = min(stop, self.ticks)
     parts = []
     i = int(np.searchsorted(self.offsets, start, side="right") - 1)
     while start < stop:
       if i != self._cached_index:
-        with np.load(self.shards[i], allow_pickle=False) as data:
-          self._cached = {key: data[key] for key in TRACE_FIELDS}
+        self._cached.clear()
         self._cached_index = i
+      missing = [k for k in fields if k not in self._cached]
+      if missing:
+        with np.load(self.shards[i], allow_pickle=False) as data:
+          self._cached.update({key: data[key] for key in missing})
       end = min(stop, int(self.offsets[i + 1]))
       parts.append(
         {
-          k: v[start - self.offsets[i] : end - self.offsets[i]]
-          for k, v in self._cached.items()
+          k: self._cached[k][start - self.offsets[i] : end - self.offsets[i]]
+          for k in fields
         }
       )
       start = end
       i += 1
     if not parts:
       raise ValueError("Cannot read an empty trace slice")
-    return {key: np.concatenate([part[key] for part in parts]) for key in TRACE_FIELDS}
+    return {key: np.concatenate([part[key] for part in parts]) for key in fields}
 
   def release_cache(self):
     self._cached_index = -1
     self._cached.clear()
 
-  def chunk(self, start, stop):
-    data = self.read(start, stop)
+  def chunk(self, start, stop, *, context_only=False):
+    data = self.read(start, stop, OBSERVATION_FIELDS if context_only else TRACE_FIELDS)
     clock = data["decision_ns"]
     counts = np.searchsorted(self.arrivals, clock, side="right")
     first = np.searchsorted(self.arrivals, clock - CONTROL_NS, side="right")
@@ -121,10 +126,6 @@ class TraceEpisode:
     event_stamp = np.zeros((rows, e), dtype=np.int64)
     event_arrival = np.zeros_like(event_stamp)
     event_mask = np.zeros((rows, e), dtype=bool)
-    ik_q = np.zeros((rows, e, N), dtype=np.float32)
-    ik_mask = np.zeros_like(ik_q, dtype=bool)
-    elbow = np.zeros((rows, e, 4), dtype=np.float32)
-    elbow_mask = np.zeros_like(elbow, dtype=bool)
     # One vectorized operation per chunk; each event still uses the measured
     # state from its own causal decision, even when multiple arrivals coincide.
     slots = np.arange(e)[None, :]
@@ -144,13 +145,6 @@ class TraceEpisode:
     ii = self.event_rows[ids]
     if np.any(ii < 0) or not np.all(self.ik["decision_ns"][ii] == clock[tt]):
       raise ValueError("IK event does not match the causal decision clock")
-    accepted = np.isin(self.ik["result"][ii], (1, 2)) & self.ik["admitted"][ii]
-    pos, angle = self.ik["position"][ii], self.ik["elbow_angle"][ii]
-    sc = np.stack((np.sin(angle), np.cos(angle)), -1).reshape(len(ii), 4)
-    ik_q[tt, ee] = pos
-    ik_mask[tt, ee] = accepted[:, None] & np.isfinite(pos)
-    elbow[tt, ee] = sc
-    elbow_mask[tt, ee] = accepted[:, None] & np.isfinite(sc)
     latest = np.maximum(counts - 1, 0)
     stamp = np.where(counts > 0, self.stamps[latest], clock - 1_000_000_000)
     arrival = np.where(counts > 0, self.arrivals[latest], clock - 1_000_000_000)
@@ -164,18 +158,13 @@ class TraceEpisode:
       arrival,
       data["feedback_stamp_ns"].min(axis=-1),
     )
-    ref_q, ref_v, ref_mask = reference_labels(data)
-    cmd = data["body_cmd"]
     # DAgger's teacher prefix must advance both GRUs and all causal events.
     # Only Student-controlled rows describe the distribution being distilled.
     ticks = np.arange(start, start + rows)
     learning = (ticks >= self.meta.get("student_start_tick", 0)) & (
       ticks < self.meta.get("student_stop_tick", self.ticks)
     )
-    ik_mask &= learning[:, None, None]
-    elbow_mask &= learning[:, None, None]
-    ref_mask &= learning[:, None, None]
-    return {
+    observations = {
       "control": ctrl,
       "events": event_x,
       "stamps": event_stamp,
@@ -184,6 +173,28 @@ class TraceEpisode:
       "decision": clock,
       "active": np.ones(rows, dtype=bool),
       "learning": learning,
+    }
+    if context_only:
+      # All lanes in this chunk precede takeover. The recurrent pass uses
+      # every observation but never transfers a large unused MPC label grid.
+      return observations | {"rollout_mask": np.zeros(rows, dtype=bool)}
+    ik_q = np.zeros((rows, e, N), dtype=np.float32)
+    ik_mask = np.zeros_like(ik_q, dtype=bool)
+    elbow = np.zeros((rows, e, 4), dtype=np.float32)
+    elbow_mask = np.zeros_like(elbow, dtype=bool)
+    accepted = np.isin(self.ik["result"][ii], (1, 2)) & self.ik["admitted"][ii]
+    pos, angle = self.ik["position"][ii], self.ik["elbow_angle"][ii]
+    sc = np.stack((np.sin(angle), np.cos(angle)), -1).reshape(len(ii), 4)
+    ik_q[tt, ee] = pos
+    ik_mask[tt, ee] = accepted[:, None] & np.isfinite(pos)
+    elbow[tt, ee] = sc
+    elbow_mask[tt, ee] = accepted[:, None] & np.isfinite(sc)
+    ref_q, ref_v, ref_mask = reference_labels(data)
+    cmd = data["body_cmd"]
+    ik_mask &= learning[:, None, None]
+    elbow_mask &= learning[:, None, None]
+    ref_mask &= learning[:, None, None]
+    return observations | {
       "ik_position": ik_q,
       "ik_mask": ik_mask,
       "elbow": elbow,
@@ -251,10 +262,13 @@ EVENT_FIELDS = {
 }
 
 
-def pack(chunks, device):
+def pack(chunks, device, *, left_pad=None):
   """Pad shorter lanes and variable event counts without creating labels."""
   b = len(chunks)
-  t = max(len(c["decision"]) for c in chunks if c is not None)
+  left_pad = [0] * b if left_pad is None else left_pad
+  t = max(
+    left_pad[i] + len(c["decision"]) for i, c in enumerate(chunks) if c is not None
+  )
   e = max(c["events"].shape[1] for c in chunks if c is not None)
   example = next(c for c in chunks if c is not None)
   batch = {}
@@ -268,28 +282,41 @@ def pack(chunks, device):
       if c is None:
         continue
       v = c[key]
+      first = left_pad[lane]
+      rows = slice(first, first + len(v))
       if key in EVENT_FIELDS:
-        out[lane, : len(v), : v.shape[1]] = v
+        out[lane, rows, : v.shape[1]] = v
       else:
-        out[lane, : len(v)] = v
+        out[lane, rows] = v
     # Padded lanes retain a monotonically progressing decision clock.
     if key == "decision":
       for lane, c in enumerate(chunks):
-        n = 0 if c is None else len(c["decision"])
-        start = 0 if n == 0 else int(out[lane, n - 1]) + CONTROL_NS
-        out[lane, n:] = start + np.arange(t - n) * CONTROL_NS
+        first = left_pad[lane] if c is not None else 0
+        if first:
+          out[lane, :first] = c["decision"][0] + np.arange(-first, 0) * CONTROL_NS
+        end = 0 if c is None else first + len(c["decision"])
+        start = 0 if end == 0 else int(out[lane, end - 1]) + CONTROL_NS
+        out[lane, end:] = start + np.arange(t - end) * CONTROL_NS
     batch[key] = out if key in CPU_FIELDS else torch.as_tensor(out, device=device)
   return batch
 
 
-def episode_groups(episodes, batch_size, rng=None):
+def episode_groups(episodes, batch_size, rng=None, *, align_takeovers=False):
   """Length-bucket independent episodes; recurrent lanes never change mid-group."""
   indices = np.arange(len(episodes))
   if rng is not None:
     rng.shuffle(indices)
+
+  def length(index):
+    episode = episodes[index]
+    if align_takeovers:
+      student = episode.ticks - episode.meta["student_start_tick"]
+      return student.bit_length(), episode.ticks
+    return episode.ticks
+
   groups = []
   for i in range(0, len(indices), 8 * batch_size):
-    bucket = sorted(indices[i : i + 8 * batch_size], key=lambda j: episodes[j].ticks)
+    bucket = sorted(indices[i : i + 8 * batch_size], key=length)
     groups.extend(
       [bucket[k : k + batch_size] for k in range(0, len(bucket), batch_size)]
     )
@@ -299,24 +326,45 @@ def episode_groups(episodes, batch_size, rng=None):
     yield [episodes[i] for i in group]
 
 
-def group_chunks(group, steps, device, *, start=0):
+def group_chunks(group, steps, device, *, start=0, align_takeovers=False):
   episode_names = [str(e.directory.resolve()) for e in group]
   recordings = [
     e.meta.get("source", name) for e, name in zip(group, episode_names, strict=True)
   ]
   group_hash = hashlib.sha256("\0".join(episode_names).encode()).hexdigest()
-  for offset in range(start, max(e.ticks for e in group), steps):
-    chunks = [
-      e.chunk(offset, offset + steps) if offset < e.ticks else None for e in group
-    ]
-    batch = pack(chunks, device)
-    batch["episode_names"] = episode_names
-    batch["recording_sources"] = recordings
-    batch["group_sha256"] = group_hash
-    batch["tick_offset"] = offset
-    yield batch
-  for episode in group:
-    episode.release_cache()
+  # Align the first Student decisions in the batch, while replaying each
+  # complete Teacher prefix on its own recorded clock and measured reset pose.
+  takeovers = [e.meta["student_start_tick"] if align_takeovers else 0 for e in group]
+  longest = max(takeovers)
+  delays = [longest - tick for tick in takeovers]
+  end = max(e.ticks + delay for e, delay in zip(group, delays, strict=True))
+  try:
+    for offset in range(start, end, steps):
+      lane_offsets = [offset - delay for delay in delays]
+      context_only = align_takeovers and offset + steps <= longest
+      chunks = [
+        e.chunk(max(0, local), local + steps, context_only=context_only)
+        if -steps < local < e.ticks
+        else None
+        for e, local in zip(group, lane_offsets, strict=True)
+      ]
+      batch = pack(chunks, device, left_pad=[max(0, -local) for local in lane_offsets])
+      if align_takeovers and offset == 0:
+        initial_q = np.stack(
+          [e.read(0, 1, ("body_state",))["body_state"][0, AXES] for e in group]
+        )
+        batch["initial_q"] = torch.as_tensor(
+          initial_q, device=device, dtype=torch.float32
+        )
+      batch["episode_offsets"] = lane_offsets
+      batch["episode_names"] = episode_names
+      batch["recording_sources"] = recordings
+      batch["group_sha256"] = group_hash
+      batch["tick_offset"] = offset
+      yield batch
+  finally:
+    for episode in group:
+      episode.release_cache()
 
 
 def load_split(manifest, split, recording_ids=None):

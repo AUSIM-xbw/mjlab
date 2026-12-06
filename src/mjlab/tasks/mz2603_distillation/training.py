@@ -161,8 +161,9 @@ class TrainingExposure:
         # A BC episode or a contiguous Student takeover interval is always
         # replayed from its start; repeated visits can extend the seen prefix.
         stat["recordings"][batch["recording_sources"][lane]] = True
-        begin = batch["tick_offset"] + int(local[0])
-        end = batch["tick_offset"] + int(local[-1]) + 1
+        offset = batch["episode_offsets"][lane]
+        begin = offset + int(local[0])
+        end = offset + int(local[-1]) + 1
         old = stat["ranges"].get(name)
         stat["ranges"][name] = (
           (begin, end) if old is None else (min(begin, old[0]), max(end, old[1]))
@@ -236,9 +237,20 @@ def fit(
     model.load_state_dict(payload["model"])
     # Continue optimization at epoch boundaries, or restart the schedule for
     # a new curriculum/configuration while retaining the trained policy.
-    if not config["training"].get("restart_optimizer", False):
+    same_run = Path(resume).resolve().parent == output.resolve() and not start_new_epoch
+    if same_run or not settings.get("restart_optimizer", False):
       optimizer.load_state_dict(payload["optimizer"])
-      scheduler.load_state_dict(payload["scheduler"])
+      if same_run or not settings.get("restart_schedule", False):
+        scheduler.load_state_dict(payload["scheduler"])
+      else:
+        # Preserve Adam moments but start this round at its configured LR.
+        for group, base_lr, lr in zip(
+          optimizer.param_groups,
+          scheduler.base_lrs,
+          scheduler.get_last_lr(),
+          strict=True,
+        ):
+          group["initial_lr"], group["lr"] = base_lr, lr
     epoch0 = payload["epoch"] + int(payload["epoch_complete"] or start_new_epoch)
     updates = payload["updates"]
     if not payload["epoch_complete"] and not start_new_epoch:
@@ -281,6 +293,8 @@ def fit(
     torch.cuda.reset_peak_memory_stats(device)
   started = time.monotonic()
   run_ticks = 0
+  start_updates = updates
+  save_every = settings.get("save_every_updates", 0)
   exposure = TrainingExposure(cursor.get("exposure") if cursor is not None else None)
   with (output / "training_metrics.jsonl").open("a") as log:
     for epoch in range(epoch0, epoch0 + epochs):
@@ -310,7 +324,7 @@ def fit(
         batches = islice(batches_fn(*args), skip, None)
       for index, (stream, first, batch) in enumerate(batches, skip):
         state = (
-          model.initial_state(batch["control"][:, 0, 48:64])
+          model.initial_state(batch.get("initial_q", batch["control"][:, 0, 48:64]))
           if first
           else states[stream]
         )
@@ -321,6 +335,7 @@ def fit(
               _, state = policy_tick(model, batch, t, state)
           states[stream] = state.detach()
           continue
+        lr_used = optimizer.param_groups[0]["lr"]
         state, metrics = train_chunk(
           model,
           executor,
@@ -355,16 +370,19 @@ def fit(
             else 0
           ),
           lr=optimizer.param_groups[0]["lr"],
+          lr_used=lr_used,
           **metrics,
         )
         log.write(json.dumps(row) + "\n")
         log.flush()
         if updates % settings["log_every"] == 0:
           print(json.dumps(row), flush=True)
-        if max_updates is not None and updates >= max_updates:
-          if next(batches, None) is None:
+        finished = max_updates is not None and updates >= max_updates
+        periodic = save_every and (updates - start_updates) % save_every == 0
+        if finished or periodic:
+          if finished and next(batches, None) is None:
             break
-          cursor = {
+          saved_cursor = {
             "stage": stage,
             "sampling": sampling,
             "next_batch": index + 1,
@@ -379,7 +397,7 @@ def fit(
             },
           }
           checkpoint(
-            output / "latest.pt",
+            output / ("latest.pt" if finished else f"update_{updates:05d}.pt"),
             model,
             optimizer,
             scheduler,
@@ -388,12 +406,13 @@ def fit(
             updates,
             manifest,
             epoch_complete=False,
-            cursor=cursor,
+            cursor=saved_cursor,
           )
-          (output / "training_exposure.json").write_text(
-            json.dumps(exposure.summary(), indent=2) + "\n"
-          )
-          return
+          if finished:
+            (output / "training_exposure.json").write_text(
+              json.dumps(exposure.summary(), indent=2) + "\n"
+            )
+            return
       (output / "training_exposure.json").write_text(
         json.dumps(exposure.summary(), indent=2) + "\n"
       )
