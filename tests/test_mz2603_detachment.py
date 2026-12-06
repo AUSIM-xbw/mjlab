@@ -85,3 +85,27 @@ def test_mixed_takeovers_cover_session_quartiles_and_keep_full_episodes(
   assert all(w["start"] == 0 and w["stop"] == 15000 for w in full)
   other = [w for w in windows if w["curriculum"] != "D4"]
   assert {w["start"] * 4 // 15000 for w in other} == {0, 1, 2, 3}
+
+  # A detached first wave returns only half of its planned decisions. The
+  # refill should use the observed retention and spread a small queue across
+  # processes, instead of restarting a long preamble for every residual tick.
+  opts.out = tmp_path / "refill"
+  opts.out.mkdir()
+  opts.student_seconds, opts.curriculum_mix = 20.0, ["D1", "D2"]
+  opts.num_envs, opts.workers, opts.exclude_windows = 16, 6, []
+  waves = []
+
+  def shortened(groups):
+    expected = [sum(w["stop"] - w["start"] for w in group) for group in groups]
+    actual = [v // 2 for v in expected] if not waves else expected
+    waves.append((sum(expected), sum(actual), [len(group) for group in groups]))
+    for value in actual:
+      yield value, 0, []
+
+  plan_collection(opts, parents, {"checkpoint_sha256": "test"}, shortened)
+  assert len(waves) == 2
+  planned, actual, _ = waves[0]
+  deficit = 4000 - actual
+  assert waves[1][0] >= min(2 * deficit, (deficit * planned + actual - 1) // actual)
+  for _, _, sizes in waves:
+    assert max(sizes) <= (sum(sizes) + opts.workers - 1) // opts.workers

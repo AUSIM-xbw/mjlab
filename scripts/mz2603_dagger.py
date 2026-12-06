@@ -212,7 +212,7 @@ def plan_collection(args, paths, provenance, run):
     if budget is not None or not all_full
     else list(range(len(paths)))
   )
-  total_student = total_warmup = attempted = planned = 0
+  total_student = total_warmup = attempted = planned = scheduled_ticks = 0
   windows = {"D1": (100, 401), "D2": (400, 1001), "D3": (1000, 4001)}
   failures = []
   queue = []
@@ -230,6 +230,14 @@ def plan_collection(args, paths, provenance, run):
   ):
     if not queue:
       remaining = None if budget is None else budget - total_student
+      if remaining is not None and total_student and len(curricula) > 1:
+        # Physical prefixes are shorter than their plan after a detachment.
+        # Size the next wave from the observed retention; keep any excess valid
+        # decisions instead of doing a long new warmup for a few missing ticks.
+        remaining = min(
+          2 * remaining,
+          (remaining * scheduled_ticks + total_student - 1) // total_student,
+        )
       # Freeze the whole requested set before any physical execution. Keep
       # all independent batches available to workers while long preambles run.
       while (remaining is None and planned < len(paths)) or (
@@ -311,6 +319,7 @@ def plan_collection(args, paths, provenance, run):
             f"Duplicate full/fixed takeover in {path}; select another train session"
           )
         prior.add(start)
+        scheduled_ticks += length
         queue.append(
           {
             "ordinal": planned,
@@ -329,8 +338,11 @@ def plan_collection(args, paths, provenance, run):
           handle.write(json.dumps(item) + "\n")
       queue.sort(key=lambda item: (item["stop"], item["ordinal"]))
     count = len(queue) if args.workers > 1 else min(len(queue), args.num_envs)
+    # A short refill should use the available workers too. Larger waves keep
+    # the usual worlds-per-worker GPU batching.
+    group_size = min(args.num_envs, (count + args.workers - 1) // args.workers)
     groups = [
-      queue[i : min(i + args.num_envs, count)] for i in range(0, count, args.num_envs)
+      queue[i : min(i + group_size, count)] for i in range(0, count, group_size)
     ]
     queue = queue[count:]
     if args.workers > 1:
@@ -355,6 +367,7 @@ def plan_collection(args, paths, provenance, run):
         "student_seconds": total_student * CONTROL_NS / 1e9,
         "incomplete_episodes": failures,
         "requested_student_ticks": budget,
+        "scheduled_student_ticks": scheduled_ticks,
         "checkpoint_sha256": provenance["checkpoint_sha256"],
       }
       (args.out / "collection.json").write_text(json.dumps(summary, indent=2) + "\n")
