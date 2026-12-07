@@ -492,6 +492,50 @@ def clipping_by_state(study):
   write(study / "gradient_clipping_by_state.json", output)
 
 
+SEVERITY_STATES = (
+  "large_nominal_position_gap_0p15",
+  "predecision_outward_at_limit",
+  "predecision_severe_confirmed",
+  "poststep_severe_confirmed",
+  "last_500ms_before_poststep_severe_onset",
+  "first_500ms_after_poststep_severe_end",
+)
+
+
+def severity_states(row, rule):
+  """Classify native physical severity before slicing to the accepted Student suffix."""
+  masks = [[], [], []]
+  for p in sorted(Path(row["path"]).glob("trace_*.npz")):
+    with np.load(p, allow_pickle=False) as data:
+      q, v = data["position_start"], data["velocity_start"]
+      actual = data["body_state"][:, AXES]
+      command = data["body_cmd"]
+      masks[0].append(np.abs(q - actual) > 0.15)
+      masks[1].append(rule.axis_mask(q, v, actual))
+      masks[2].append(
+        rule.axis_mask(
+          command[:, :, 0], command[:, :, 1], data["body_state_next"][:, AXES]
+        )
+      )
+  gap, raw, after = map(np.concatenate, masks)
+  confirmed = rule.sustained(after)
+  before = np.zeros_like(confirmed)
+  released = np.zeros_like(confirmed)
+  for j in range(len(JOINT_NAMES)):
+    starts = np.flatnonzero(confirmed[:, j] & ~np.r_[False, confirmed[:-1, j]])
+    ends = np.flatnonzero(~confirmed[:, j] & np.r_[False, confirmed[:-1, j]])
+    for tick in starts:
+      before[max(0, tick - 100) : tick, j] = True
+    for tick in ends:
+      released[tick : tick + 100, j] = True
+  before &= ~confirmed
+  released &= ~confirmed
+  return tuple(
+    m[row["start"] : row["end"]]
+    for m in (gap, raw, rule.sustained(raw), confirmed, before, released)
+  )
+
+
 def severe_exposure(study, workers, *, fit=False):
   """Measure learned high-error states, including accepted pre-truncation prefixes."""
   rows = read(study / "catalog.json")
@@ -502,14 +546,7 @@ def severe_exposure(study, workers, *, fit=False):
   }
   with np.load(study / "lineage_exposure.npz") as file:
     appearances = {row["id"]: file[str(row["id"])] for row in rows}
-  names = [
-    "large_nominal_position_gap_0p15",
-    "predecision_outward_at_limit",
-    "predecision_severe_confirmed",
-    "poststep_severe_confirmed",
-    "last_500ms_before_poststep_severe_onset",
-    "first_500ms_after_poststep_severe_end",
-  ]
+  names = SEVERITY_STATES
   if fit:
     model = STAGE / "training/round8/latest.pt"
     assert digest(model) == R8_SHA256
@@ -541,32 +578,6 @@ def severe_exposure(study, workers, *, fit=False):
   ]
 
   def one(row):
-    masks = [[], [], []]
-    for p in sorted(Path(row["path"]).glob("trace_*.npz")):
-      with np.load(p, allow_pickle=False) as data:
-        q, v = data["position_start"], data["velocity_start"]
-        actual = data["body_state"][:, AXES]
-        command = data["body_cmd"]
-        masks[0].append(np.abs(q - actual) > 0.15)
-        masks[1].append(rule.axis_mask(q, v, actual))
-        masks[2].append(
-          rule.axis_mask(
-            command[:, :, 0], command[:, :, 1], data["body_state_next"][:, AXES]
-          )
-        )
-    gap, raw, after = map(np.concatenate, masks)
-    confirmed = rule.sustained(after)
-    before = np.zeros_like(confirmed)
-    released = np.zeros_like(confirmed)
-    for j in range(len(JOINT_NAMES)):
-      starts = np.flatnonzero(confirmed[:, j] & ~np.r_[False, confirmed[:-1, j]])
-      ends = np.flatnonzero(~confirmed[:, j] & np.r_[False, confirmed[:-1, j]])
-      for tick in starts:
-        before[max(0, tick - 100) : tick, j] = True
-      for tick in ends:
-        released[tick : tick + 100, j] = True
-    before &= ~confirmed
-    released &= ~confirmed
     visit = appearances[row["id"]].copy()
     if row["origin"] == "bc":
       visit += 2
@@ -603,10 +614,7 @@ def severe_exposure(study, workers, *, fit=False):
         ),
         axis=-1,
       )
-    for i, mask in enumerate(
-      (gap, raw, rule.sustained(raw), confirmed, before, released)
-    ):
-      mask = mask[row["start"] : row["end"]]
+    for i, mask in enumerate(severity_states(row, rule)):
       eligible = mask & valid
       for k, w in enumerate((np.ones(len(visit), np.int16), visit > 0, visit)):
         tc[i, k] = [

@@ -49,15 +49,89 @@ def training_outputs(root, seed, groups):
   for role in groups:
     d = root / "training" / f"seed_{seed}" / role
     result, scores = read(d / "result.json"), read(d / "evaluation/summary.json")
+    common = read(d / "evaluation/stored_b0_candidate.json")
     digest = sha(d / "latest.pt")
     if digest != result["checkpoint_sha256"] or digest != scores["checkpoint_sha256"]:
       raise ValueError(f"Inconsistent checkpoint for {seed}/{role}")
+    if (
+      result["initial_checkpoint_sha256"] != R8_SHA
+      or result["optimizer_updates"] != 400
+      or result["model_update"] != 9867
+      or len(result["normalizer_tensors_equal"]) != 6
+      or {name: stream["updates"] for name, stream in result["streams"].items()}
+      != {"bc": 240, "dagger": 88, "dagger_latest": 72}
+    ):
+      raise ValueError(f"Continuation controls changed for {seed}/{role}")
     if scores["common_state_r8_sha256"] != R8_SHA:
       raise ValueError("Training-group correction scores are not on common R8 visits")
+    if (
+      common["acting_r8_b0_sha256"] != R8_SHA
+      or common["checkpoint_sha256"] != digest
+      or tuple(common["recording_ids"]) != FIXED
+      or common["cohorts"]["all"]["pooled"]["axis_labels"] != 1674296
+    ):
+      raise ValueError(f"Raw actions for {seed}/{role} are not on the common B0 cohort")
     if tuple(scores["groups"]["fixed_8"]["recording_ids"]) != FIXED:
       raise ValueError(f"Fixed Validation cohort changed for {role}")
-    outcomes[role] = {"training": result, "evaluation": scores}
+    outcomes[role] = {
+      "training": result,
+      "actual_sampling": read(d / "sampling.json"),
+      "evaluation": scores,
+      "same_state_raw_common": common,
+    }
+  for a, b in (("E0", "E1"), ("E2", "E3")):
+    if (
+      a in outcomes
+      and b in outcomes
+      and (
+        outcomes[a]["training"]["actual_sample_order_sha256"]
+        != outcomes[b]["training"]["actual_sample_order_sha256"]
+      )
+    ):
+      raise ValueError(
+        f"Paired loss treatments changed the sample order for seed {seed}"
+      )
   return outcomes
+
+
+def principal_table(physical, raw_actions, drift, adaptation, training):
+  raw = {
+    mode: record["all"]["raw_vs_candidate"]["pooled"]["action_rmse_rad_s2"]
+    for mode, record in raw_actions["R8"]["score"].items()
+  }
+  raw["R8"] = raw["B0"]
+  raw.update(
+    {
+      role: score["rmse_rad_s2"]
+      for role, score in drift["same_state_native_action_fixed_8"].items()
+    }
+  )
+  raw["F1"] = adaptation["pooled"]["F1"]["rmse_rad_s2"]
+  raw.update(
+    {
+      role: row["same_state_raw_common"]["cohorts"]["all"]["pooled"][
+        "action_rmse_rad_s2"
+      ]
+      for role, row in training.items()
+    }
+  )
+  table = {}
+  for role, tracking in physical["tracking"].items():
+    row = {}
+    for side, values in tracking.items():
+      fitted = values.get("own_fit", {})
+      row[side] = {
+        "lag_ms": values["lag_mean_ms"],
+        "own_fit_position_mm": fitted.get("position_mean_mm"),
+        "own_fit_orientation_deg": fitted.get("orientation_mean_deg"),
+        "fitted_samples": fitted.get("samples"),
+      }
+    row["same_state_action_rmse_rad_s2"] = raw.get(role)
+    safe = physical["physics"][role]
+    row["severe_tick_fraction"] = safe["severe_tick_fraction"]
+    row["contact_tick_fraction"] = safe["contact_tick_fraction"]
+    table[role] = row
+  return table
 
 
 def package(root, report_dir, seed, confirm_seed, confirm_groups):
@@ -84,16 +158,29 @@ def package(root, report_dir, seed, confirm_seed, confirm_groups):
   if (
     len(recover["cases"]) != 5
     or sum(len(x["branches"]) for x in recover["cases"]) != 75
-    or not all(x["D0_reproduced_selected_severe_within_100ms"] for x in recover["cases"])
+    or not all(
+      x["D0_reproduced_selected_severe_within_100ms"] for x in recover["cases"]
+    )
   ):
     raise ValueError("Incomplete boundary intervention series")
   oracle = root / "oracle"
   layer = {role: read(oracle / f"layers_{role}.json") for role in ("Teacher", "R8")}
   action = {role: read(oracle / f"action_{role}.json") for role in ("Teacher", "R8")}
   continuation = training_outputs(root, seed, TRAINED)
+  adaptation_scores = read(root / "control_adaptation/same_state.json")
   confirmation = (
     training_outputs(root, confirm_seed, confirm_groups) if confirm_seed else None
   )
+  confirmed_physical = (
+    read(root / "confirmation_physical_comparison.json") if confirm_seed else None
+  )
+  if (
+    confirmed_physical
+    and not set(confirm_groups) <= confirmed_physical["tracking"].keys()
+  ):
+    raise ValueError(
+      "Missing a registered confirmation group in the paired physical comparison"
+    )
   lock = {
     "baseline_revision": BASE_REVISION,
     "diagnostic_revision": subprocess.check_output(
@@ -125,6 +212,9 @@ def package(root, report_dir, seed, confirm_seed, confirm_groups):
   cohort["slow_recording_segments"] = static_segments
   metrics = {
     "provenance": lock,
+    "principal_table": principal_table(
+      physical, action, drift, adaptation_scores, continuation
+    ),
     "frozen_baseline": {k: v for k, v in cohort.items() if k != "recordings"},
     "layer_and_action": read(oracle / "layer_and_action_summary.json"),
     "feedback": drift,
@@ -133,25 +223,39 @@ def package(root, report_dir, seed, confirm_seed, confirm_groups):
     "boundary_takeover_summary": recover["paired"],
     "train_loss_and_exposure": read(root / "training/loss_audit_full_lineage.json"),
     "training_lineage": read(root / "training/lineage_check.json"),
+    "training_historical_gradient_clipping": read(
+      root / "training/gradient_clipping_by_state.json"
+    ),
+    "training_severe_exposure": read(root / "training/severe_training_exposure.json"),
+    "training_severe_action_fit": read(root / "training/severe_action_fit.json"),
     "training_continuation": continuation,
     "training_confirmation_seed": confirm_seed,
     "training_confirmation": confirmation,
+    "training_confirmation_primary_table": (
+      principal_table(
+        confirmed_physical, action, drift, adaptation_scores, confirmation
+      )
+      if confirmed_physical
+      else None
+    ),
     "linear_control_probe": read(root / "linear_control_probe.json"),
     "control_adaptation": {
       "training": read(root / "control_adaptation/training.json"),
-      "same_state": read(root / "control_adaptation/same_state.json"),
+      "same_state": adaptation_scores,
     },
   }
   evaluation = {
     "provenance": lock,
     "paired_fixed_8_physical": physical,
+    "paired_confirmation_physical": confirmed_physical,
     "paired_supplemental_native_physical": read(
       root / "native_supplemental_compare.json"
     ),
     "frozen_validation_recordings": cohort["recordings"],
+    "oracle_run_provenance": read(oracle / "experiment.json"),
     "oracle_coverage": {
       group: read(oracle / f"coverage_{group}.json")
-      for group in ("B0", "B1", "B2", "B3", "BV")
+      for group in ("Teacher", "B0", "B1", "B2", "B3", "BV")
     },
     "oracle_layers_by_recording": {
       role: value["recordings"] for role, value in layer.items()
@@ -161,6 +265,7 @@ def package(root, report_dir, seed, confirm_seed, confirm_groups):
     },
     "native_reference_positive_control": read(root / "native_reference_parity.json"),
     "boundary_interventions": recover,
+    "boundary_validation_replay_parity": read(root / "boundary/validation_parity.json"),
   }
   store(report_dir / "stage2_root_cause_metrics.json", metrics)
   store(report_dir / "stage2_root_cause_evaluation.json", evaluation)

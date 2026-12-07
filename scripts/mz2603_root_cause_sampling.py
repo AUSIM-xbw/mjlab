@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
+from mz2603_root_cause_loss_audit import SEVERITY_STATES, severity_states
 from mz2603_root_cause_training import (
   STAGE,
   STUDY,
@@ -21,6 +22,7 @@ from mz2603_root_cause_training import (
 from mz2603_root_cause_training_audit import correction_masks, intervals
 
 from mjlab.tasks.mz2603_distillation import dagger
+from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 
 
 def audit(study, group, seed, budget, forecast):
@@ -110,6 +112,7 @@ def audit(study, group, seed, budget, forecast):
         break
   totals = defaultdict(Counter)
   by_origin = defaultdict(Counter)
+  rule = DetachmentRule.from_config()
   for r in catalog:
     wt = np.cumsum(diffs[r["id"]][:-1])
     alive = wt > 0
@@ -147,6 +150,16 @@ def audit(study, group, seed, budget, forecast):
       }.items():
         row[k + "_unique"] = int((arr * alive).sum())
         row[k + "_exposures"] = int((arr * wt).sum())
+      if origin != "bc":
+        # The same final action can come from a corrected or nominal physical
+        # history. Preserve the complete prefix before applying the row mask.
+        for name, state in zip(SEVERITY_STATES, severity_states(r, rule), strict=True):
+          observed = state & valid
+          ticks = state.any(1)
+          labels = observed.sum(1)
+          for kind, val in (("ticks", ticks), ("valid_axis_labels", labels)):
+            row[f"{name}_{kind}_unique"] = int(np.dot(alive.astype(np.int64), val))
+            row[f"{name}_{kind}_exposures"] = int(np.dot(wt, val))
       row["distinct_windows"] = 1
       totals[stream].update(row)
       by_origin[origin].update(row)
@@ -157,7 +170,8 @@ def audit(study, group, seed, budget, forecast):
     assert len(log) == budget and all(
       naxis[s] == v["valid_axis_labels_exposures"] for s, v in totals.items()
     )
-  d_all = totals["dagger"] + totals["dagger_latest"]
+  d_all = totals["dagger"].copy()
+  d_all.update(totals["dagger_latest"])
   totals["all_dagger"] = d_all
   objective_fraction = (all_hard / np.maximum(1, all_valid)).sum(1) / np.maximum(
     1, np.count_nonzero(all_valid, axis=1)

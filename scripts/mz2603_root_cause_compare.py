@@ -187,6 +187,40 @@ def tracking_contrasts(records):
   return result
 
 
+def safety_contrasts(records):
+  """Pair aggregate safety differences by recording and count changed episodes."""
+  result = {}
+  rng = np.random.default_rng(26040834)
+  for name, terms in CONTRASTS.items():
+    if not terms.keys() <= records[0]["physics"].keys():
+      continue
+    differences, counts = [], []
+    for row in records:
+      cells = {g: row["physics"][g] for g in terms}
+      ticks = {values["ticks"] for values in cells.values()}
+      if len(ticks) != 1:
+        raise ValueError("Safety contrast must pair the same complete clock")
+      counts.append(ticks.pop())
+      differences.append(
+        [
+          sum(cells[g][metric] * weight for g, weight in terms.items())
+          for metric in ("severe_ticks", "contact_ticks")
+        ]
+      )
+    delta, n = np.asarray(differences), np.asarray(counts)
+    indices = rng.integers(len(n), size=(4000, len(n)))
+    pp = 100 * delta[indices].sum(axis=1) / n[indices].sum(axis=1)[:, None]
+    result[name] = {
+      "measure_order": ["severe", "contact"],
+      "delta_ticks": delta.sum(axis=0).tolist(),
+      "delta_percentage_points": (100 * delta.sum(axis=0) / n.sum()).tolist(),
+      "recording_bootstrap_95pct_pp": np.percentile(pp, (2.5, 97.5), axis=0).T.tolist(),
+      "negative_delta_recordings": (delta < 0).sum(axis=0).tolist(),
+      "positive_delta_recordings": (delta > 0).sum(axis=0).tolist(),
+    }
+  return result
+
+
 def compare(root, ids, trace_roles, trained_roles, training_seed):
   inputs = validation_inputs()
   rule = DetachmentRule.from_config()
@@ -271,6 +305,7 @@ def compare(root, ids, trace_roles, trained_roles, training_seed):
     "tracking": aggregate(records),
     "physics": {role: _sum_safety(records, role) for role in traces},
     "tracking_contrasts": tracking_contrasts(records),
+    "safety_contrasts": safety_contrasts(records),
     "recordings": records,
   }
 
