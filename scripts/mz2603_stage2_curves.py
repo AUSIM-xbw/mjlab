@@ -72,7 +72,7 @@ def plot(rows, teacher, output):
   x = np.arange(len(rows))
   endpoint = teacher["endpoints"]["teacher"]["playback_80_ms"]
   physics = teacher["physics"]["teacher"]
-  fig, axes = plt.subplots(3, 3, figsize=(12.8, 8.3), constrained_layout=True)
+  fig, axes = plt.subplots(3, 3, figsize=(14.0, 8.6), constrained_layout=True)
   colors = ("#076c78", "#b44e27", "#6456a0")
   panels = [
     ("E1 action error", "RMSE (rad/s²)", [("action_rmse", "Student", 1)], None),
@@ -142,7 +142,7 @@ def plot(rows, teacher, output):
     ax.set_xticks(
       x,
       [
-        f"\n{label}" if label.endswith(("e", "m")) else f"{h:.2f}\n{label}"
+        f"\n{label[-1]}" if label.endswith(("e", "m")) else f"{h:.2f}\n{label}"
         for h, label in zip(hours, labels, strict=True)
       ],
       fontsize=7 if len(rows) > 12 else 8,
@@ -154,7 +154,7 @@ def plot(rows, teacher, output):
       ax.legend(loc="best", fontsize=7, frameon=False)
   fig.supxlabel(
     "Checkpoint and cumulative QC-accepted Student execution (hours)  ·  "
-    "e = early, m = midpoint",
+    "e / m = early / midpoint before each round endpoint",
     fontsize=11,
   )
   fig.savefig(output, dpi=160)

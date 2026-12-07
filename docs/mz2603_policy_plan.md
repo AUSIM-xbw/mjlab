@@ -141,6 +141,34 @@ uv run python scripts/mz2603_evaluate.py --manifest "$split_manifest" \
 `--max-updates` 停止时，也保存两个 GRU、节点缓存、随机数和下一批的游标。继续同一实验时保持数据及采样设置一致。这个上限按累计优化次数计。新课程可从完整轮次的 checkpoint 开始，调整 YAML 中的积分步数、权重以及是否重启优化器。
 DAgger 的采集、质检、续训命令见[数据生产使用说明](mz2603_distillation.md)。
 
+### Stage 2 多轮检查点对照
+
+每个候选权重单独使用一个输出目录。以下示例沿用冻结划分和同一组固定
+Validation 编号，运行 E1、E2、八条完整 E3 及单手保持专题。结果写入
+`metrics.json`，其中 `e3.recordings` 可按相同录制逐项比较两版模型。
+
+```bash
+uv run python scripts/mz2603_stage2_evaluate.py \
+  --manifest "$split_manifest" --fixed-ids "$fixed_validation_ids" \
+  --checkpoint "$candidate_checkpoint" --suite fixed --out "$candidate_evaluation"
+```
+
+选定最终权重并记录 SHA-256 后，再对完整 Validation 和独立 Test 运行下列
+两步。`--reuse-fixed` 校验检查点、划分、物理判据及评分程序，复用同一
+权重已经完成的 Validation 录制。Test 从各录制的原始初态独立执行。
+
+```bash
+uv run python scripts/mz2603_stage2_evaluate.py \
+  --manifest "$split_manifest" --fixed-ids "$fixed_validation_ids" \
+  --checkpoint "$selected_checkpoint" --suite validation \
+  --reuse-fixed "$selected_fixed_evaluation" --out "$full_validation_evaluation"
+uv run python scripts/mz2603_stage2_evaluate.py \
+  --manifest "$split_manifest" --fixed-ids "$fixed_validation_ids" \
+  --checkpoint "$selected_checkpoint" --suite test --out "$independent_test_evaluation"
+```
+
+正式实验的初始权重、各轮采集量和选模依据见[多轮 DAgger 实验报告](../reports/mz2603_policy_distillation/STAGE2_REPORT.md)。
+
 ### 准备完整真实录制
 
 输入选生产录制目录。同次录制的 MCAP 位于同一叶目录。计划复用已质检的试产数据及其划分，通过完整 session 的录制时长分配其余数据。含多个 MCAP 的 session 会按记录时钟合并所需的两个 topic，保留原始消息、接收时间、缺目标区间和一个连续的仿真初态。每批按时长组织，减少并行时的空等。
