@@ -58,6 +58,7 @@ def mixed_batches(
   dagger_fraction=0.5,
   latest_fraction=None,
   dagger_batch_size=None,
+  resample_windows=None,
 ):
   """Consume one BC epoch and give the newest collection its own update share.
 
@@ -83,7 +84,10 @@ def mixed_batches(
       batch_size if name == "bc" or dagger_batch_size is None else dagger_batch_size
     )
     while True:
-      for group in episode_groups(sources[name], size, rng, align_takeovers=align):
+      windows = sources[name]
+      if resample_windows is not None and name != "bc":
+        windows = resample_windows(windows, rng)
+      for group in episode_groups(windows, size, rng, align_takeovers=align):
         chunks = group_chunks(group, steps, device, align_takeovers=align)
         for i, batch in enumerate(chunks):
           yield name, i == 0, batch

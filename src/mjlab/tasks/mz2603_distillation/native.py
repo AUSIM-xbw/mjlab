@@ -237,6 +237,9 @@ class NativeController:
     self.solver_workers = self.dll.mz2603_solver_workers(self.handle)
     self.decision_ns = -CONTROL_NS
 
+  def _native_step(self, *args):
+    return self.dll.mz2603_teacher_step(*args)
+
   def _fail(self):
     raise RuntimeError(self.dll.mz2603_error().decode(errors="replace"))
 
@@ -281,7 +284,7 @@ class NativeController:
     stamps = np.array([event.stamp_ns for event in events], dtype=np.int64)
     arrivals = np.array([event.available_ns for event in events], dtype=np.int64)
     raw, ik = _TeacherFrame(), (_IkResult * len(events))()
-    if self.dll.mz2603_teacher_step(
+    if self._native_step(
       self.handle,
       decision_ns,
       double_ptr(q),

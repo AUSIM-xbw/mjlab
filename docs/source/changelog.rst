@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added offline MZ2603 attribution experiments with timestamp-matched reference
+  interventions, nominal-state feedback probes, and paired physical tracking
+  metrics on the frozen Validation recordings.
 - Added multi-round MZ2603 DAgger with phase-balanced takeovers, calibrated
   collection cutoffs for severe nominal joint drift, and distinct supervised
   update shares for expert, historical student and current student states.

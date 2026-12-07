@@ -73,7 +73,18 @@ def choose_rollout(batch, steps, rng):
 
 
 def train_chunk(
-  model, executor, batch, state, optimizer, weights, steps, rng, gradient_clip
+  model,
+  executor,
+  batch,
+  state,
+  optimizer,
+  weights,
+  steps,
+  rng,
+  gradient_clip,
+  *,
+  quadratic_action=False,
+  measure_update=False,
 ):
   if "delayed_resets" in batch:
     # Pure left padding carries no history. Preserve the initial encoder's
@@ -83,7 +94,7 @@ def train_chunk(
     state.kinematic = state.kinematic.index_copy(
       0, torch.as_tensor(lanes, device=q0.device), initial
     )
-  accumulator = LossAccumulator()
+  accumulator = LossAccumulator(quadratic_action=quadratic_action)
   selected = choose_rollout(batch, steps, rng) if weights["rollout"] else None
   seed = None
   optimizer.zero_grad(set_to_none=True)
@@ -109,9 +120,15 @@ def train_chunk(
   grad = torch.nn.utils.clip_grad_norm_(model.parameters(), gradient_clip)
   if not torch.isfinite(grad):
     raise RuntimeError("Nonfinite training gradient")
+  if measure_update:
+    before = torch.nn.utils.parameters_to_vector(model.parameters()).detach()
   optimizer.step()
   values = {name: float(value.detach()) for name, value in means.items()}
   values.update(total=float(loss.detach()), grad_norm=float(grad))
+  if measure_update:
+    with torch.no_grad():
+      after = torch.nn.utils.parameters_to_vector(model.parameters())
+      values["parameter_step_l2"] = float(torch.linalg.vector_norm(after - before))
   return state.detach(), values
 
 
@@ -358,6 +375,8 @@ def fit(
           steps,
           rollout_rng,
           settings["gradient_clip"],
+          quadratic_action=settings.get("quadratic_action", False),
+          measure_update=settings.get("measure_parameter_step", False),
         )
         states[stream] = state
         scheduler.step()

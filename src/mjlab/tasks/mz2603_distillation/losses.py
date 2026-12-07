@@ -31,9 +31,10 @@ def masked_terms(pred, target, mask, scale=1.0, *, squared=False):
 class LossAccumulator:
   """Accumulate per-channel sums across time, then average represented channels."""
 
-  def __init__(self):
+  def __init__(self, *, quadratic_action=False):
     self.sums = {}
     self.counts = {}
+    self.quadratic_action = quadratic_action
 
   def add(self, name, numerator, denominator):
     self.sums[name] = self.sums.get(name, 0) + numerator
@@ -47,7 +48,7 @@ class LossAccumulator:
         batch["action"][:, t],
         batch["action_mask"][:, t],
         norm.a_scale,
-        False,
+        self.quadratic_action,
       ),
       (
         "ik",
@@ -82,7 +83,10 @@ class LossAccumulator:
         False,
       ),
     ):
-      self.add(name, *masked_terms(pred, target, mask, scale, squared=squared))
+      value, count = masked_terms(pred, target, mask, scale, squared=squared)
+      if name == "action" and self.quadratic_action:
+        value = 0.5 * value  # Match Huber's curvature around zero.
+      self.add(name, value, count)
     logits = output.reference_validity
     active = torch.as_tensor(batch["learning"][:, t], device=logits.device)[
       ..., None, None

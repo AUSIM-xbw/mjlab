@@ -139,6 +139,13 @@ def causal_window(stamps, occupied, decision_ns):
 class Normalizer(nn.Module):
   """Fixed training-set statistics stored in the policy state_dict."""
 
+  pose_mean: torch.Tensor
+  pose_scale: torch.Tensor
+  q_mean: torch.Tensor
+  q_scale: torch.Tensor
+  v_scale: torch.Tensor
+  a_scale: torch.Tensor
+
   def __init__(self):
     super().__init__()
     for name, value in (

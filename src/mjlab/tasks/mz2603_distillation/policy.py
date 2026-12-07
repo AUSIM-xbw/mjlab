@@ -141,6 +141,25 @@ class RecurrentPreviewPolicy(nn.Module):
   def forward(
     self, control, events, stamps, arrivals, event_mask, decision_ns, state, active=None
   ):
+    return self._forward(
+      control, events, stamps, arrivals, event_mask, decision_ns, state, active
+    )
+
+  def _forward(
+    self,
+    control,
+    events,
+    stamps,
+    arrivals,
+    event_mask,
+    decision_ns,
+    state,
+    active,
+    *,
+    oracle=None,
+  ):
+    # Diagnostic overrides operate on explicit channels only. The production
+    # entry point always runs the original recurrent and attention computation.
     b = control.shape[0]
     device = control.device
     if active is None:
@@ -177,6 +196,11 @@ class RecurrentPreviewPolicy(nn.Module):
       h = torch.where(mask, candidate, h)
       ik = self.ik_head(h)
       elbow = self.elbow_head(h)
+      if oracle is not None and oracle.ik is not None:
+        ik = torch.where(
+          oracle.ik_mask[:, i], (oracle.ik[:, i] - norm.q_mean) / norm.q_scale, ik
+        )
+        elbow = torch.where(oracle.elbow_mask[:, i], oracle.elbow[:, i], elbow)
       ik_outputs.append(ik * norm.q_scale + norm.q_mean)
       elbow_outputs.append(elbow)
       new_nodes.append(
@@ -249,8 +273,16 @@ class RecurrentPreviewPolicy(nn.Module):
       query = layer(query, tokens, bias)
     ref = query[:, :REFERENCE_COUNT]
     q_ref, v_ref, validity = self.ref_q(ref), self.ref_v(ref), self.ref_valid(ref)
+    probability = validity.sigmoid()
+    if oracle is not None and oracle.q_ref is not None:
+      q_ref = torch.where(
+        oracle.ref_mask, (oracle.q_ref - norm.q_mean) / norm.q_scale, q_ref
+      )
+      v_ref = torch.where(oracle.ref_mask, oracle.v_ref / norm.v_scale, v_ref)
+      if oracle.replace_validity:
+        probability = oracle.ref_mask.to(probability.dtype)
     errors = torch.cat(
-      (q_ref - x[:, None, :N], v_ref - x[:, None, N : 2 * N], validity.sigmoid()), -1
+      (q_ref - x[:, None, :N], v_ref - x[:, None, N : 2 * N], probability), -1
     )
     fusion = self.fusion(torch.cat((query.flatten(1), errors.flatten(1)), -1))
     u = torch.cat((x, self.latent(h), fusion), -1)

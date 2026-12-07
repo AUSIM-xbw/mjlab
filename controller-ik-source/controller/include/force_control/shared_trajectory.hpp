@@ -58,6 +58,13 @@ class SharedTrajectory {
   // Discard every unexecuted target and seed a new hold from feedback on recovery.
   void reset();
   TrajectoryOutput process(TimeNs absolute_now, TimeNs steady_now);
+#ifdef FORCE_CONTROL_STANDALONE
+  // Offline attribution only. An external reference replaces a complete
+  // solver grid on exact timestamp equality, independently per joint.
+  using DiagnosticGrids = std::unordered_map<std::string, ReferenceGrid>;
+  TrajectoryOutput processDiagnostic(TimeNs absolute_now, TimeNs steady_now,
+                                     const DiagnosticGrids& grids);
+#endif
   // Offline imitation: replace the just-planned endpoint with the executed
   // acceleration command, without resetting IK, curve or solver history.
   struct ExecutedAcceleration {
@@ -87,6 +94,9 @@ class SharedTrajectory {
   const char* profileName() const { return !profiles_ ? "LEGACY" : active_profile_ ? "MODEL" : "TELEOP"; }
   Source source() const { return source_; }
  private:
+#ifdef FORCE_CONTROL_STANDALONE
+  const DiagnosticGrids* diagnostic_grids_{nullptr};
+#endif
   bool independent_execution_{false};
   struct Joint {
     std::string name;

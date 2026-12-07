@@ -196,7 +196,7 @@ def start_episode(stack, args, source, directory, provenance, episode=None):
       expected_ticks=episode.steps,
     )
     teacher = stack.enter_context(
-      NativeController(
+      getattr(args, "teacher_factory", NativeController)(
         args.teacher_library,
         args.ik_config,
         args.controller_config,
@@ -254,15 +254,28 @@ def finish_episode(recorder, meta, ik_rows):
 
 
 def student_decision(
-  pipeline, runner, now, feedback, events, predicted, *, student=True
+  pipeline,
+  runner,
+  now,
+  feedback,
+  events,
+  predicted,
+  *,
+  student=True,
+  tick=None,
+  override=None,
 ):
   """Execute the designated actor and label its pre-decision state on the side."""
   n = len(PUBLIC_JOINT_NAMES)
-  tick = pipeline.teacher.teacher_tick(now, feedback[:n], feedback[n : 2 * n], events)
+  if tick is None:
+    tick = pipeline.teacher.teacher_tick(now, feedback[:n], feedback[n : 2 * n], events)
   if student:
     q, v, a, start = runner.q, runner.v, runner.a, runner.endpoint
-    receipt, mode = runner.execute(now, predicted)
-    selected = runner.selected_acceleration
+    if override is None:
+      receipt, mode = runner.execute(now, predicted)
+      selected = runner.selected_acceleration
+    else:
+      receipt, mode, selected = override
   else:
     q, v, a, start = (
       tick.position_start,
@@ -306,7 +319,9 @@ def student_decision(
   return receipt, row, tick.ik_events
 
 
-def run_batch(env, rollouts, student_policy=None, detachment_rule=None):
+def run_batch(
+  env, rollouts, student_policy=None, detachment_rule=None, *, diagnostic=None
+):
   if not np.isclose(env.step_dt, CONTROL_NS / 1e9, rtol=0, atol=1e-9) or not np.isclose(
     env.physics_dt, 0.001, rtol=0, atol=1e-9
   ):
@@ -338,6 +353,7 @@ def run_batch(env, rollouts, student_policy=None, detachment_rule=None):
     pending = []
     now = step * CONTROL_NS
     predictions = {}
+    diag_rows = {}
     if students:
       indices, inputs = [], []
       for i, rollout in enumerate(rollouts):
@@ -349,13 +365,14 @@ def run_batch(env, rollouts, student_policy=None, detachment_rule=None):
           except COLLECTION_ERRORS as error:
             rollout.meta["error"] = str(error)
       if indices:
-        predictions = dict(
-          zip(
-            indices,
-            predict_batch([students[i] for i in indices], now, inputs),
-            strict=True,
+        runners = [students[i] for i in indices]
+        if diagnostic is None:
+          actions = predict_batch(runners, now, inputs)
+        else:
+          actions, diag_rows = diagnostic.decide(
+            runners, now, inputs, indices, rollouts, feedback
           )
-        )
+        predictions = dict(zip(indices, actions, strict=True))
 
     for i, rollout in enumerate(rollouts):
       if not rollout.active:
@@ -370,7 +387,10 @@ def run_batch(env, rollouts, student_policy=None, detachment_rule=None):
             rollout.pipeline.last_targets,
             predictions[i],
             student=step >= rollout.meta.get("student_start_tick", 0),
+            **(diag_rows[i][0] if diagnostic is not None else {}),
           )
+          if diagnostic is not None:
+            row.update(diag_rows[i][1])
         else:
           receipt, row, ik_results = rollout.pipeline.step(
             now, feedback[i, :n], feedback[i, n : 2 * n], feedback=feedback[i]

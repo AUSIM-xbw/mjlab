@@ -755,6 +755,22 @@ void SharedTrajectory::stepJoint(
           joint.state,joint.policy_acceleration,joint.bounds,first_period);
     } else if (reference.time_ns.size()>=2) {
       solve_attempted=true;
+#ifdef FORCE_CONTROL_STANDALONE
+      if (diagnostic_grids_) {
+        const auto it=diagnostic_grids_->find(joint.name);
+        if (it!=diagnostic_grids_->end()) {
+          const auto& grid=it->second;
+          const auto from=std::lower_bound(grid.time_ns.begin(),grid.time_ns.end(),reference.time_ns.front());
+          const auto offset=static_cast<std::size_t>(from-grid.time_ns.begin());
+          const auto size=reference.time_ns.size();
+          if (size<=grid.time_ns.size()-offset &&
+              std::equal(reference.time_ns.begin(),reference.time_ns.end(),from)) {
+            std::copy_n(grid.q.begin()+offset,size,reference.q.begin());
+            std::copy_n(grid.v.begin()+offset,size,reference.v.begin());
+          }
+        }
+      }
+#endif
       result=joint.solver->solve(joint.state,reference,joint.acceleration);
     } else if (!stopped_ && joint.state.v!=0.0 &&
                (policy_joint || (joint.streaming && joint.generation==generation_ &&
@@ -837,6 +853,18 @@ void SharedTrajectory::stepJoint(
 // Advance the original per-joint command path, then retain scalar evidence for
 // actual brake calls. Evidence never changes solver admission or control state;
 // the publisher consumes it once per epoch/sequence and logs after unlocking.
+#ifdef FORCE_CONTROL_STANDALONE
+TrajectoryOutput SharedTrajectory::processDiagnostic(TimeNs absolute_now,
+    TimeNs steady_now, const DiagnosticGrids& grids) {
+  struct Clear {
+    const DiagnosticGrids*& slot;
+    ~Clear() { slot=nullptr; }
+  } clear{diagnostic_grids_};
+  diagnostic_grids_=&grids;
+  return process(absolute_now,steady_now);
+}
+#endif
+
 TrajectoryOutput SharedTrajectory::process(TimeNs absolute_now, TimeNs now) {
   if (!started_) {
     if (absolute_now<=delay_) return {};

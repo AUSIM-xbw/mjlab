@@ -50,6 +50,13 @@ struct TeacherIkResult {
   double residual[2][2];  // Per arm: metres and radians.
 };
 
+// Diagnostic side channel, leaving the deployed TeacherIkResult ABI unchanged.
+struct DiagnosticIkRepair {
+  std::int32_t available = 0;
+  std::int32_t exact[2]{}, repaired[2]{};
+  double translation[2][3]{};
+};
+
 struct NativeRuntime {
   NativeRuntime(YAML::Node ik_yaml, const YAML::Node& params, const char* urdf,
                 const double* urdf_limits, TimeNs clock_origin)
@@ -117,7 +124,8 @@ struct NativeRuntime {
   }
 
   void solveTarget(const double* poses, TimeNs target_time, TimeNs available,
-                   TimeNs ros_now, TimeNs steady_now, TeacherIkResult& ik_result) {
+                   TimeNs ros_now, TimeNs steady_now, TeacherIkResult& ik_result,
+                   const double* diagnostic_ik = nullptr, DiagnosticIkRepair* repair = nullptr) {
     ik_result = {};
     ik_result.stamp = target_time - ros_origin;
     ik_result.result = 3;  // Failed until a valid output plan is built.
@@ -174,13 +182,39 @@ struct NativeRuntime {
     const auto plan = masked ? output->prepare(*masked) : std::nullopt;
     if (!plan) return fail("ik_reference_rejected");
 
-    const auto& waypoint = plan->trajectory.points.front();
+    // Leave the production publication untouched and avoid copying it in
+    // ordinary streaming. Keep Express history separate from this intervention.
+    std::optional<fc::transport::JointTrajectory> replacement;
+    if (diagnostic_ik) {
+      for (std::size_t i = 0; i < kRollHeldJoints; ++i) {
+        if (!std::isfinite(diagnostic_ik[i])) return fail("diagnostic_ik_not_finite");
+      }
+      replacement = plan->trajectory;
+      auto& point = replacement->points.front();
+      for (std::size_t i = 0; i < replacement->joint_names.size(); ++i) {
+        const auto axis = bodyIndex(replacement->joint_names[i]);
+        if (axis<kMpcJoints && axis!=kWaistRollAxis)
+          point.positions[i] = diagnostic_ik[axis < kWaistRollAxis ? axis : axis-1];
+      }
+    }
+    const auto& trajectory_input = replacement ? *replacement : plan->trajectory;
+    const auto& waypoint = trajectory_input.points.front();
     for (std::size_t i = 0; i < plan->trajectory.joint_names.size(); ++i) {
       const auto axis = bodyIndex(plan->trajectory.joint_names[i]);
       if (axis < kMpcJoints) ik_result.position[axis] = waypoint.positions[i];
     }
     const auto& selected = result->diagnostic.candidate;
     const auto& diagnostic = result->diagnostic.diagnostic;
+    if (repair) {
+      repair->available = 1;
+      for (int side = 0; side < 2; ++side) {
+        const auto& arm = side == 0 ? diagnostic.left : diagnostic.right;
+        repair->exact[side] = side == 0 ? selected.left_exact : selected.right_exact;
+        repair->repaired[side] = arm.collision_repaired;
+        for (int axis = 0; axis < 3; ++axis)
+          repair->translation[side][axis] = arm.target_translation_body[axis];
+      }
+    }
     ik_result.elbow_angle[0] = selected.left_theta;
     ik_result.elbow_angle[1] = selected.right_theta;
     ik_result.residual[0][0] = diagnostic.left.error.ep;
@@ -195,7 +229,7 @@ struct NativeRuntime {
     ik_result.result = result->diagnostic.candidate.exact() ? 1 : 2;
     ik_result.stamp = stampNs(plan->trajectory.header.stamp) - ros_origin;
     std::string reason;
-    ik_result.admitted = trajectory->submit(plan->trajectory, Source::Ik, steady_now, reason);
+    ik_result.admitted = trajectory->submit(trajectory_input, Source::Ik, steady_now, reason);
     if (!reason.empty()) fail(reason);
   }
 
@@ -206,7 +240,9 @@ struct NativeRuntime {
   void tick(TimeNs elapsed, const double* q, const double* dq, TimeNs feedback_stamp,
             TimeNs feedback_available, const double* targets, const TimeNs* target_times,
             const TimeNs* arrivals, std::size_t target_count,
-            TeacherFrame& frame, TeacherIkResult* ik_results) {
+            TeacherFrame& frame, TeacherIkResult* ik_results,
+            const double* diagnostic_ik = nullptr,
+            const fc::SharedTrajectory::DiagnosticGrids* diagnostic_grids = nullptr) {
     if (feedback_stamp <= -ros_origin || feedback_available < -kReplayEpochNs ||
         feedback_stamp > feedback_available ||
         feedback_available > elapsed)
@@ -250,12 +286,17 @@ struct NativeRuntime {
     feedback.position = measured.position;
     feedback.received_at = steadyTime(kReplayEpochNs + feedback_available);
     preprocess->pushDecoded("analytic", feedback);
+    if (record_ik_repairs) ik_repairs.assign(target_count, {});
     for (std::size_t i = 0; i < target_count; ++i) {
       solveTarget(targets + 21 * i, ros_origin + target_times[i],
-                  kReplayEpochNs + arrivals[i], ros_now, steady_now, ik_results[i]);
+                  kReplayEpochNs + arrivals[i], ros_now, steady_now, ik_results[i],
+                  diagnostic_ik ? diagnostic_ik + kRollHeldJoints*i : nullptr,
+                  record_ik_repairs ? &ik_repairs[i] : nullptr);
     }
 
-    auto result = trajectory->process(ros_now, steady_now);
+    auto result = diagnostic_grids
+        ? trajectory->processDiagnostic(ros_now, steady_now, *diagnostic_grids)
+        : trajectory->process(ros_now, steady_now);
     trajectory_sequence = result.reference.sequence;
     frame.sequence = ++last_sequence;
     frame.command_valid = applyFeedforward(result.command,
@@ -312,6 +353,8 @@ struct NativeRuntime {
     committed_sequence=sequence;
   }
 
+  bool record_ik_repairs = false;
+  std::vector<DiagnosticIkRepair> ik_repairs;
   std::uint64_t last_sequence{}, committed_sequence{}, trajectory_sequence{};
   YAML::Node ik_config;
   MQ02GeneralConfig general;
@@ -327,6 +370,18 @@ struct NativeRuntime {
   std::unique_ptr<ik::postprocess::AnalyticPostprocess> output;
   std::unique_ptr<fc::SharedTrajectory> trajectory;
   fc::TargetFeedforward force;
+};
+
+struct DiagnosticMpc {
+  explicit DiagnosticMpc(const YAML::Node& params, const double* limits)
+      : axes(executionAxes(teleopConfig(params, limits))) {}
+  std::vector<JointMpc> axes;
+};
+
+struct DiagnosticSolution {
+  double acceleration, max_abs_a, max_abs_v;
+  double endpoint_q, endpoint_v;
+  std::int32_t status, active_constraints;
 };
 
 thread_local std::string last_error;
@@ -375,6 +430,94 @@ int mz2603_teacher_step(NativeRuntime* runtime, TimeNs elapsed, const double* q,
   return checked([&] {
     runtime->tick(elapsed, q, dq, feedback_stamp, feedback_available, targets,
                   target_times, arrivals, target_count, *result, ik_results);
+  });
+}
+
+void mz2603_diagnostic_enable_ik_repairs(NativeRuntime* runtime) {
+  runtime->record_ik_repairs = true;
+}
+
+int mz2603_diagnostic_ik_repairs(const NativeRuntime* runtime, DiagnosticIkRepair* out,
+                                 std::size_t count) {
+  return checked([&] {
+    if (!runtime->record_ik_repairs || count != runtime->ik_repairs.size())
+      throw std::runtime_error("IK repair diagnostics do not match the last tick");
+    std::copy(runtime->ik_repairs.begin(), runtime->ik_repairs.end(), out);
+  });
+}
+
+int mz2603_diagnostic_step(NativeRuntime* runtime, TimeNs elapsed, const double* q,
+                        const double* v, TimeNs feedback_stamp, TimeNs feedback_available,
+                        const double* poses, const TimeNs* stamps, const TimeNs* arrivals,
+                        std::size_t size, TeacherFrame* frame, TeacherIkResult* ik_results,
+                        const double* ik_q, const TimeNs* ref_stamp,
+                        const double* ref_q, const double* ref_v) {
+  return checked([&] {
+    fc::SharedTrajectory::DiagnosticGrids grids;
+    if (ref_q) {
+      for (std::size_t j=0; j<kRollHeldJoints; ++j) {
+        auto& grid=grids[bodyNames()[rollHeldAxis(j)]];
+        for (std::size_t k=0; k<kReferenceNodes; ++k) {
+          const auto i=k*kRollHeldJoints+j;
+          if (!std::isfinite(ref_q[i]) || !std::isfinite(ref_v[i])) continue;
+          if (!grid.time_ns.empty() && ref_stamp[k]+runtime->ros_origin<=grid.time_ns.back())
+            throw std::invalid_argument("Diagnostic preview stamps must increase");
+          grid.time_ns.push_back(ref_stamp[k]+runtime->ros_origin);
+          grid.q.push_back(ref_q[i]);
+          grid.v.push_back(ref_v[i]);
+        }
+      }
+    }
+    runtime->tick(elapsed,q,v,feedback_stamp,feedback_available,poses,stamps,arrivals,
+                  size,*frame,ik_results,ik_q,ref_q ? &grids : nullptr);
+  });
+}
+
+DiagnosticMpc* mz2603_diagnostic_mpc_create(const char* mpc_file, const double* limits) {
+  DiagnosticMpc* result=nullptr;
+  checked([&] {
+    const auto params=YAML::LoadFile(mpc_file)["/**"]["ros__parameters"];
+    result=new DiagnosticMpc(params,limits);
+  });
+  return result;
+}
+
+void mz2603_diagnostic_mpc_destroy(DiagnosticMpc* probe) { delete probe; }
+
+int mz2603_diagnostic_mpc_solve(DiagnosticMpc* probe, const TimeNs* start,
+    const TimeNs* period, const double* q, const double* v, const double* previous_a,
+    const std::int32_t* count, const TimeNs* ref_stamp, const double* ref_q,
+    const double* ref_v, DiagnosticSolution* output) {
+  return checked([&] {
+    for (auto& joint : probe->axes) {
+      const auto axis=joint.axis < kWaistRollAxis ? joint.axis : joint.axis-1;
+      auto& out=output[axis];
+      out={kNaN,kNaN,kNaN,kNaN,kNaN,static_cast<int>(fc::AccelerationMpcStatus::kInvalidInput),0};
+      if (count[axis]<2 || count[axis]>static_cast<int>(kReferenceNodes)) continue;
+      const auto nodes=count[axis];
+      const auto k=axis*kReferenceNodes;
+      fc::ReferenceGrid grid{
+          {ref_stamp+k,ref_stamp+k+nodes},{ref_q+k,ref_q+k+nodes},
+          {ref_v+k,ref_v+k+nodes},joint.bounds,period[axis]};
+      // No perturbation inherits the workspace of a preceding perturbation.
+      joint.solver.reset();
+      const auto result=joint.solver.solve({start[axis],q[axis],v[axis]},grid,previous_a[axis]);
+      const auto& cfg=joint.solver.config();
+      out.status=static_cast<int>(result.status);
+      out.active_constraints=result.boundary_infeasible ? 4 : 0;
+      if (result.status!=fc::AccelerationMpcStatus::kSolved) continue;
+      out.acceleration=result.acceleration;
+      out.endpoint_q=result.next.q;
+      out.endpoint_v=result.next.v;
+      out.max_abs_a=std::abs(result.acceleration);
+      for (const auto a : result.acceleration_plan)
+        out.max_abs_a=std::max(out.max_abs_a,std::abs(a));
+      out.max_abs_v=std::abs(result.next.v);
+      for (const auto& state : result.prediction)
+        out.max_abs_v=std::max(out.max_abs_v,std::abs(state.v));
+      if (out.max_abs_a>=cfg.max_acceleration-1e-4) out.active_constraints|=1;
+      if (out.max_abs_v>=cfg.max_velocity-1e-5) out.active_constraints|=2;
+    }
   });
 }
 

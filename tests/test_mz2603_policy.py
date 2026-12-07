@@ -21,6 +21,7 @@ from mjlab.tasks.mz2603_distillation.differentiable_executor import (
 from mjlab.tasks.mz2603_distillation.evaluation import evaluate_e1
 from mjlab.tasks.mz2603_distillation.losses import (
   DEFAULT_WEIGHTS,
+  LossAccumulator,
   masked_terms,
   policy_tick,
 )
@@ -226,6 +227,34 @@ def trace(tmp_path):
       **{k: v[start:end] for k, v in data.items()},
     )
   return TraceEpisode(tmp_path)
+
+
+def test_quadratic_action_changes_only_action_curvature(trace):
+  policy = tiny_policy()
+  batch = next(group_chunks([trace], 6, "cpu"))
+  state = policy.initial_state(batch["control"][:, 0, 48:64])
+  out, _ = policy_tick(policy, batch, 0, state)
+  scale = policy.normalizer.a_scale
+  residual = torch.tensor([0.5, 2.0])
+  batch["action_mask"][:, 0] = False
+  batch["action_mask"][:, 0, :2] = True
+  batch["action"][:, 0, :2] = out.acceleration[:, :2].detach() - scale[:2] * residual
+  losses = []
+  for quadratic in (False, True):
+    accumulator = LossAccumulator(quadratic_action=quadratic)
+    accumulator.supervised(out, batch, 0, policy.normalizer)
+    losses.append(accumulator.means())
+  huber, squared = losses
+  torch.testing.assert_close(huber["action"], torch.tensor((0.125 + 1.5) / 2))
+  torch.testing.assert_close(squared["action"], torch.tensor((0.125 + 2.0) / 2))
+  for result, expected in zip(losses, ([0.25, 0.5], [0.25, 1.0]), strict=True):
+    derivative = torch.autograd.grad(
+      result["action"], out.acceleration, retain_graph=True
+    )[0]
+    torch.testing.assert_close(derivative[0, :2] * scale[:2], torch.tensor(expected))
+    assert torch.count_nonzero(derivative[0, 2:]) == 0
+  for name in set(huber) - {"action"}:
+    torch.testing.assert_close(huber[name], squared[name], rtol=0, atol=0)
 
 
 def test_cross_shard_recurrent_training_and_e1(trace):

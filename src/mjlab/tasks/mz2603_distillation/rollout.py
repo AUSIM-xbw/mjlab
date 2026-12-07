@@ -172,7 +172,13 @@ class StudentRunner:
 
 @torch.inference_mode()
 def predict_batch(runners, now, inputs):
-  """One independent recurrent state per lane, one inference for all active worlds."""
+  """Return the production acceleration from each independent recurrent lane."""
+  return predict_batch_output(runners, now, inputs, actions_only=True)
+
+
+@torch.inference_mode()
+def predict_batch_output(runners, now, inputs, *, forward=None, actions_only=False):
+  """Advance all recurrent states once and expose their complete physical outputs."""
   began = perf_counter_ns()
   device, policy = runners[0].device, runners[0].policy
   batch = len(runners)
@@ -228,7 +234,7 @@ def predict_batch(runners, now, inputs):
       columns("occupied"),
       np.concatenate([s.last_arrival for s in states]),
     )
-  out, state = policy(
+  out, state = (policy if forward is None else forward)(
     torch.as_tensor(controls, device=device),
     torch.as_tensor(event_obs, device=device),
     stamps,
@@ -237,7 +243,7 @@ def predict_batch(runners, now, inputs):
     np.full(batch, now, dtype=np.int64),
     prior,
   )
-  actions = out.acceleration.cpu().numpy()
+  result = out.acceleration.cpu().numpy() if actions_only else out
   elapsed = perf_counter_ns() - began
   for i, runner in enumerate(runners):
     sl = slice(i, i + 1)
@@ -256,4 +262,4 @@ def predict_batch(runners, now, inputs):
     )
     runner.batch_state, runner.batch_lane = state, i
     runner.last_inference_ns = elapsed
-  return actions
+  return result
