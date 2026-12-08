@@ -290,3 +290,13 @@ do not promise the design meets Teacher accuracy before measured evaluation.
 The model and helpers in this branch are initial engineering implementation,
 not a new policy performance result. Local validation and actual data/training
 are essential before accepting the new controller.
+
+## Remote implementation validation (2026-12-08)
+
+Implementation commit: `570f3a413837da1b534c99dc35d536bb2fef537b`.
+
+The seven new package source files and the unit-test file were reconstructed in an isolated CPU environment. Each local Git blob hash was verified against its remote file. The parent mjlab packages were stubbed only to avoid importing unrelated simulator dependencies; no implementation or test code was changed. With PyTorch 2.10.0+cpu, `python -m pytest tests/test_mz2603_unified_policy.py -q` returned **10 passed (1.89 s)**. The suite checks the exact 482-input/3,942,628-parameter contract, feature layout, C1 reference decoding, explicit history and padding, rejected/missing-event hold, action gradients to all three networks, Control-only response gradients and rebuilt errors, NaN-safe supervision, reference timestamp alignment, and nominal recurrence gradients.
+
+Additional CPU checks passed: strict checkpoint round trip, rejection of an old contract, and numerical agreement of the six outputs before and after fixed batch-1 `torch.export`. The traced graph uses ordinary tensor/linear operators, including the explicit presence gate. This is **not** an ONNX/RKNN conversion result. ONNX, MuJoCo and CUDA were unavailable in that environment.
+
+Codex must repeat tests in the full repository, integrate the actual 200 Hz native Teacher/executor and data pipeline, perform physical E3 closed-loop verification, and check the ONNX/RKNN conversion. No model training or real-robot deployment has been performed by this change.
