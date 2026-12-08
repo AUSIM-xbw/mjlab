@@ -207,7 +207,7 @@
 
     forcectrl_processor:
       enabled: true
-      dynamics_mode: full_dynamics
+      dynamics_mode: target_feedforward
       use_target_waist_context: false # 双臂 RNEA 使用腰部实测位置
       waist_feedforward:
         enabled: true
@@ -342,8 +342,8 @@
           Larm3_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
           Larm4_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
           Larm5_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
-          Larm6_Joint: {max_velocity: 8.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
-          Larm7_Joint: {max_velocity: 8.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm6_Joint: {max_velocity: 8.0, max_acceleration: 80.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
+          Larm7_Joint: {max_velocity: 8.0, max_acceleration: 80.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
           Rarm1_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
           Rarm2_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
           Rarm3_Joint: {max_velocity: 6.0, max_acceleration: 60.0, stopping_distance_enabled: false, stopping_position_margin: 0.0}
