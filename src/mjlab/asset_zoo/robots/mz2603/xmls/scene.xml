@@ -50,7 +50,7 @@
       <body name="waist01_link" pos="0.00073908999999999997 0 0.063450000000000006" quat="1 0 0 0">
         <joint name="Waist1_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.5 0.5" damping="0" armature="0" />
         <body name="waist02_link" pos="0 0 0.072600635094699995" quat="0.70710678118654624 0.70710678118654879 0 0">
-          <joint name="Waist2_Joint" type="hinge" axis="0 0 -1" limited="true" range="0.025 0.55" damping="0" armature="0" />
+          <joint name="Waist2_Joint" type="hinge" axis="0 0 -1" limited="true" range="0 0.8" damping="0" armature="0" />
           <body name="waist03_link" pos="0 0.0050000000000000001 0" quat="0.70710678118654624 -0 0.70710678118654879 -0">
             <joint name="Waist3_Joint" type="hinge" axis="0 0 1" limited="true" range="-0.52 0.52" damping="0" armature="0" />
             <body name="head01_link" pos="0 0.43149999999999999 0" quat="0.50000367319498407 -0.49999816339070202 -0.50000183659580544 -0.49999632678477723">
@@ -240,7 +240,7 @@
     <exclude body1="waist03_link" body2="head02_link" />
   </contact>
   <actuator>
-    <pid name="motor_Waist1_Joint" joint="Waist1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="50.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18 18" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="1" />
+    <pid name="motor_Waist1_Joint" joint="Waist1_Joint" gear="1" input="pos vel ff" kp="2000.0" kv="200.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18 18" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="1" />
     <pid name="motor_Head1_Joint" joint="Head1_Joint" gear="1" input="pos vel ff" kp="120" kv="12" ki="0" nsample="128" velrange="-18 18" ffrange="-12.5 12.5" forcelimited="true" forcerange="-12.5 12.5" />
     <pid name="motor_Head2_Joint" joint="Head2_Joint" gear="1" input="pos vel ff" kp="120" kv="12" ki="0" nsample="128" velrange="-18 18" ffrange="-12.5 12.5" forcelimited="true" forcerange="-12.5 12.5" />
     <pid name="motor_Rarm1_Joint" joint="Rarm1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="0" />
@@ -248,18 +248,18 @@
     <pid name="motor_Rarm3_Joint" joint="Rarm3_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
     <pid name="motor_Rarm4_Joint" joint="Rarm4_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
     <pid name="motor_Rarm5_Joint" joint="Rarm5_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
-    <pid name="motor_Rarm6_Joint" joint="Rarm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
-    <pid name="motor_Rarm7_Joint" joint="Rarm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Rarm6_Joint" joint="Rarm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-8 8" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Rarm7_Joint" joint="Rarm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-8 8" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
     <pid name="motor_Larm1_Joint" joint="Larm1_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-150 150" forcelimited="true" forcerange="-150 150" group="0" />
     <pid name="motor_Larm2_Joint" joint="Larm2_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
     <pid name="motor_Larm3_Joint" joint="Larm3_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
     <pid name="motor_Larm4_Joint" joint="Larm4_Joint" gear="1" input="pos vel ff" kp="500.0" kv="10.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-120 120" forcelimited="true" forcerange="-120 120" group="0" />
     <pid name="motor_Larm5_Joint" joint="Larm5_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
-    <pid name="motor_Larm6_Joint" joint="Larm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
-    <pid name="motor_Larm7_Joint" joint="Larm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-18.0 18.0" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
-    <pid name="tendon_motor_left" joint="tendon_motor_left" input="pos vel ff" kp="500.0" kv="50.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
+    <pid name="motor_Larm6_Joint" joint="Larm6_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-8 8" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="motor_Larm7_Joint" joint="Larm7_Joint" gear="1" input="pos vel ff" kp="200.0" kv="5.0" ki="0" delay="0.058" nsample="128" interp="zoh" velrange="-8 8" ffrange="-30 30" forcelimited="true" forcerange="-30 30" group="0" />
+    <pid name="tendon_motor_left" joint="tendon_motor_left" input="pos vel ff" kp="2000.0" kv="200.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
     <general name="tendon_gas_left" tendon="tendon_gas_left" gear="1" gaintype="fixed" gainprm="1" biastype="affine" biasprm="0 0 0" />
-    <pid name="tendon_motor_right" joint="tendon_motor_right" input="pos vel ff" kp="500.0" kv="50.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
+    <pid name="tendon_motor_right" joint="tendon_motor_right" input="pos vel ff" kp="2000.0" kv="200.0" ki="0" velrange="-18 18" ffrange="-120 120" forcelimited="true" forcerange="-120 120" nsample="128" />
     <general name="tendon_gas_right" tendon="tendon_gas_right" gear="1" gaintype="fixed" gainprm="1" biastype="affine" biasprm="0 0 0" />
   </actuator>
   <equality>
