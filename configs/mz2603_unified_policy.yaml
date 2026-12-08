@@ -1,0 +1,62 @@
+# Design defaults, not trained or calibrated hyperparameters.
+contract:
+  version: unified_markov_200hz_v1
+  teacher_commit: 55af492238ad869ba2a7c7b573818cea8287bcab
+  teacher_config_dir: configs/mz2603_teacher_20261208
+  control_hz: 200
+  control_dt_sec: 0.005
+  target_frames: 8
+  feedback_frames: 4
+  ik_history_frames: 7
+  observation_dim: 482
+  action_dim: 16
+  reference_nodes: 4  # auxiliary labels only, not a Student playback horizon
+  teacher_reference_playback_ns: 25000000  # label construction only
+  teacher_reference_horizon_ns: 15000000
+model:
+  width: 512
+  blocks_per_module: 2
+  kinematic_input: 95
+  reference_input: 300
+  control_input: 918
+  parameter_count: 3942628
+  activation: relu
+  recurrence: explicit_student_state
+  # Fit normalization and resolve effective q/v bounds from the frozen Train
+  # data and new assets; store them in every checkpoint. No legacy defaults.
+training:
+  seed: 26031208
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  # Benchmark batch size and sequence length locally with actual GPU/physics.
+  initial_bptt_steps: 64
+  nominal_rollout_steps: [4, 10, 20, 40]
+loss:
+  base:
+    action: 1.0
+    ik: 0.3
+    elbow: 0.1
+    elbow_unit: 0.01
+    fk_position: 0.1
+    fk_rotation: 0.1
+    ref_q: 0.5
+    ref_v: 0.3
+    validity: 0.05
+  rollout_total: 0.15
+  # Start disabled; calibrate from actual Train gradient norms per phase.
+  ref_consistency: 0.0
+  response_q: 0.0
+  response_v: 0.0
+  recovery: 0.0
+  command_fk: 0.0
+  delay_aware: 0.0
+  # No fictitious gradient through physical feedback.
+  actual_state_q: 0.0
+  actual_state_fk: 0.0
+deployment:
+  static_batch: 1
+  preferred_dtype: fp16
+  target_period_ms: 5
+  # Conversion feasibility is an early gate, board latency is a later target.
