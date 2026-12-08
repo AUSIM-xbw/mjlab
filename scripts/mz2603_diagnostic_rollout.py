@@ -75,6 +75,7 @@ def run_diagnostic(
   *,
   stop_ticks=None,
   names=None,
+  lane_metadata=None,
   device="cuda:0",
   policy_device="cpu",
   teacher_library=TEACHER_LIBRARY,
@@ -87,6 +88,7 @@ def run_diagnostic(
   episodes = [Path(p) for p in episodes]
   names = names if names is not None else [p.name for p in episodes]
   stops = stop_ticks if stop_ticks is not None else [None] * len(episodes)
+  metadata = lane_metadata if lane_metadata is not None else [{} for _ in episodes]
   model = load_policy(Path(checkpoint), policy_device)[0].eval()
   args = SimpleNamespace(
     teacher_library=Path(teacher_library),
@@ -115,7 +117,7 @@ def run_diagnostic(
   results = []
   with ExitStack() as stack:
     worlds = []
-    for path, name, stop in zip(episodes, names, stops, strict=True):
+    for path, name, stop, extra in zip(episodes, names, stops, metadata, strict=True):
       source = from_trace(path, None)
       w = start_episode(
         stack, args, Path(source.source), out / name, provenance, source
@@ -131,6 +133,7 @@ def run_diagnostic(
         data_source="physical_diagnostic",
         student_start_tick=0,
       )
+      w.meta.update(extra)
       worlds.append(w)
     env = ManagerBasedRlEnv(
       make_mz2603_distillation_env_cfg(

@@ -85,6 +85,8 @@ def train_chunk(
   *,
   quadratic_action=False,
   measure_update=False,
+  auxiliary=None,
+  gradient_probe=False,
 ):
   if "delayed_resets" in batch:
     # Pure left padding carries no history. Preserve the initial encoder's
@@ -99,9 +101,12 @@ def train_chunk(
   seed = None
   optimizer.zero_grad(set_to_none=True)
   predictions = []
+  probes = auxiliary.prepare(batch) if auxiliary is not None else {}
   for t in range(batch["control"].shape[1]):
     if selected is not None and t == selected[0]:
       seed = state.detach()
+    if auxiliary is not None and t in probes:
+      auxiliary.response(accumulator, model, batch, t, state, probes[t])
     out, state = policy_tick(model, batch, t, state)
     predictions.append(out)
   outputs = PolicyOutput(
@@ -111,11 +116,14 @@ def train_chunk(
     }
   )
   accumulator.supervised(outputs, batch, slice(None), model.normalizer)
+  if auxiliary is not None:
+    auxiliary.supervised(accumulator, outputs, batch)
   means = accumulator.means()
   if selected is not None and seed is not None:
     start, lanes = selected
     means["rollout"] = rollout_loss(model, executor, batch, seed, start, steps, lanes)
   loss = sum(weights[name] * value for name, value in means.items())
+  gradient_norms = loss_gradients(means, weights, model) if gradient_probe else {}
   loss.backward()
   grad = torch.nn.utils.clip_grad_norm_(model.parameters(), gradient_clip)
   if not torch.isfinite(grad):
@@ -123,13 +131,40 @@ def train_chunk(
   if measure_update:
     before = torch.nn.utils.parameters_to_vector(model.parameters()).detach()
   optimizer.step()
-  values = {name: float(value.detach()) for name, value in means.items()}
+  values: dict[str, float | dict[str, float]] = {
+    name: float(value.detach()) for name, value in means.items()
+  }
   values.update(total=float(loss.detach()), grad_norm=float(grad))
+  if gradient_norms:
+    values["unweighted_loss_gradient_l2"] = gradient_norms
+  if auxiliary is not None:
+    values.update(auxiliary.coverage)
   if measure_update:
     with torch.no_grad():
       after = torch.nn.utils.parameters_to_vector(model.parameters())
       values["parameter_step_l2"] = float(torch.linalg.vector_norm(after - before))
   return state.detach(), values
+
+
+def loss_gradients(means, weights, model):
+  """Measure each objective on the same graph before clipping or Adam."""
+  parameters = tuple(p for p in model.parameters() if p.requires_grad)
+  base = DEFAULT_WEIGHTS.keys() & means.keys()
+  objectives = {
+    "baseline": sum(weights[k] * means[k] for k in means if k in base),
+    **{k: v for k, v in means.items() if k not in base},
+  }
+  norms = {}
+  for key, objective in objectives.items():
+    gradient = torch.autograd.grad(
+      objective, parameters, allow_unused=True, retain_graph=True
+    )
+    energy = sum(
+      (g.square().sum() for g in gradient if g is not None),
+      start=objective.new_zeros(()),
+    )
+    norms[key] = float(energy.sqrt())
+  return norms
 
 
 def restore_state(saved, device):
@@ -161,6 +196,11 @@ class TrainingExposure:
   def __init__(self, saved=None):
     self.sources = {} if saved is None else saved
 
+  @staticmethod
+  def intervals(saved):
+    # Old checkpoints store one (start, stop) tuple per episode.
+    return [saved] if saved and isinstance(saved[0], (int, np.integer)) else saved
+
   def observe(self, stream, batch):
     stat = self.sources.setdefault(
       stream,
@@ -183,26 +223,33 @@ class TrainingExposure:
     for lane, name in enumerate(batch["episode_names"]):
       local = np.flatnonzero(learning[lane])
       if local.size:
-        # A BC episode or a contiguous Student takeover interval is always
-        # replayed from its start; repeated visits can extend the seen prefix.
         stat["recordings"][batch["recording_sources"][lane]] = True
         offset = (
           batch["episode_offsets"][lane]
           if "episode_offsets" in batch
           else batch["tick_offset"]
         )
-        begin = offset + int(local[0])
-        end = offset + int(local[-1]) + 1
-        old = stat["ranges"].get(name)
-        stat["ranges"][name] = (
-          (begin, end) if old is None else (min(begin, old[0]), max(end, old[1]))
+        pieces = np.split(local, np.flatnonzero(np.diff(local) > 1) + 1)
+        intervals = list(self.intervals(stat["ranges"].get(name, ())))
+        intervals.extend(
+          (offset + int(piece[0]), offset + int(piece[-1]) + 1) for piece in pieces
         )
+        merged = []
+        for begin, end in sorted(intervals):
+          if merged and begin <= merged[-1][1]:
+            first, previous_end = merged[-1]
+            merged[-1] = (first, max(previous_end, end))
+          else:
+            merged.append((begin, end))
+        stat["ranges"][name] = merged[0] if len(merged) == 1 else merged
     return ticks, label_count
 
   def summary(self):
     totals = {}
     for name, stat in self.sources.items():
-      unique = sum(b - a for a, b in stat["ranges"].values())
+      unique = sum(
+        b - a for window in stat["ranges"].values() for a, b in self.intervals(window)
+      )
       shown = stat["supervised_ticks"]
       totals[name] = {
         k: v for k, v in stat.items() if k not in ("ranges", "recordings")
@@ -230,6 +277,7 @@ def fit(
   max_updates=None,
   batches_fn=None,
   start_new_epoch=False,
+  auxiliary=None,
 ):
   output = Path(output)
   output.mkdir(parents=True, exist_ok=True)
@@ -377,6 +425,8 @@ def fit(
           settings["gradient_clip"],
           quadratic_action=settings.get("quadratic_action", False),
           measure_update=settings.get("measure_parameter_step", False),
+          auxiliary=auxiliary,
+          gradient_probe=updates - start_updates < settings.get("gradient_probes", 0),
         )
         states[stream] = state
         scheduler.step()

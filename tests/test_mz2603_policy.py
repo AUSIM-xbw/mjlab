@@ -381,6 +381,46 @@ def test_partial_checkpoint_tracks_both_grus_and_sequence_cursor(trace, tmp_path
       torch.testing.assert_close(value, updated["model"][name], rtol=0, atol=0)
 
 
+def test_recovery_learning_window_replays_its_complete_prefix(trace):
+  trace.meta.update(
+    data_source="dagger",
+    student_start_tick=2,
+    supervision_start_tick=7,
+    teacher_recovery_ticks=[9, 10],
+  )
+  batches = list(group_chunks([trace], 3, "cpu", align_takeovers=True))
+  observed = np.concatenate([b["decision"][b["active"]] for b in batches])
+  supervised = np.concatenate([b["decision"][b["learning"]] for b in batches])
+  np.testing.assert_array_equal(observed, np.arange(trace.ticks) * CONTROL_NS)
+  np.testing.assert_array_equal(supervised, np.arange(7, trace.ticks) * CONTROL_NS)
+  assert trace.meta["student_start_tick"] == 2
+
+
+def test_training_exposure_counts_disjoint_and_repeated_supervision():
+  exposure = TrainingExposure()
+  for offset, mask in (
+    (0, [True, True, False, True]),
+    (6, [True, True]),
+    (1, [True, True]),
+  ):
+    learning = np.array([mask])
+    exposure.observe(
+      "dagger",
+      {
+        "learning": learning,
+        "active": np.ones_like(learning),
+        "action_mask": torch.from_numpy(learning[..., None]).expand(-1, -1, 16),
+        "episode_names": ["window"],
+        "recording_sources": ["recording"],
+        "tick_offset": offset,
+      },
+    )
+  seen = exposure.summary()["dagger"]
+  assert seen["supervised_ticks"] == 7
+  assert seen["unique_supervised_ticks"] == 6
+  assert seen["repeated_fraction"] == pytest.approx(1 / 7)
+
+
 def test_dagger_aligned_takeovers_preserve_live_histories_and_exposure(
   trace, tmp_path_factory
 ):

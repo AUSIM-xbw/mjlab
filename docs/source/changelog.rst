@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added optional MZ2603 distillation objectives for local nominal-state
+  response, hand forward kinematics, and timestamp-matched preview consistency.
+  Stage 3 also adds recovery supervision and matched physical evaluation.
 - Added offline MZ2603 attribution experiments with timestamp-matched reference
   interventions, nominal-state feedback probes, and paired physical tracking
   metrics on the frozen Validation recordings.

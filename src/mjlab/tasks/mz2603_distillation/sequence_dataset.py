@@ -158,10 +158,10 @@ class TraceEpisode:
       arrival,
       data["feedback_stamp_ns"].min(axis=-1),
     )
-    # DAgger's teacher prefix must advance both GRUs and all causal events.
-    # Only Student-controlled rows describe the distribution being distilled.
+    # The complete prefix advances both GRUs and all causal events. Recovery
+    # traces label both actors inside their recorded intervention window.
     ticks = np.arange(start, start + rows)
-    learning = (ticks >= self.meta.get("student_start_tick", 0)) & (
+    learning = (ticks >= supervision_start(self.meta)) & (
       ticks < self.meta.get("student_stop_tick", self.ticks)
     )
     observations = {
@@ -301,6 +301,10 @@ def pack(chunks, device, *, left_pad=None):
   return batch
 
 
+def supervision_start(meta):
+  return meta.get("supervision_start_tick", meta.get("student_start_tick", 0))
+
+
 def episode_groups(episodes, batch_size, rng=None, *, align_takeovers=False):
   """Length-bucket independent episodes; recurrent lanes never change mid-group."""
   indices = np.arange(len(episodes))
@@ -310,7 +314,7 @@ def episode_groups(episodes, batch_size, rng=None, *, align_takeovers=False):
   def length(index):
     episode = episodes[index]
     if align_takeovers:
-      student = episode.ticks - episode.meta["student_start_tick"]
+      student = episode.ticks - supervision_start(episode.meta)
       return student.bit_length(), episode.ticks
     return episode.ticks
 
@@ -332,11 +336,11 @@ def group_chunks(group, steps, device, *, start=0, align_takeovers=False):
     e.meta.get("source", name) for e, name in zip(group, episode_names, strict=True)
   ]
   group_hash = hashlib.sha256("\0".join(episode_names).encode()).hexdigest()
-  # Align the first Student decisions in the batch, while replaying each
-  # complete Teacher prefix on its own recorded clock and measured reset pose.
-  takeovers = [e.meta["student_start_tick"] if align_takeovers else 0 for e in group]
-  longest = max(takeovers)
-  delays = [longest - tick for tick in takeovers]
+  # Align supervision starts while replaying every prefix on its own clock
+  # and measured reset pose.
+  starts = [supervision_start(e.meta) if align_takeovers else 0 for e in group]
+  longest = max(starts)
+  delays = [longest - tick for tick in starts]
   end = max(e.ticks + delay for e, delay in zip(group, delays, strict=True))
   try:
     for offset in range(start, end, steps):

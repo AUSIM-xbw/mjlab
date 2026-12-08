@@ -353,6 +353,7 @@ def validate_shard(
   *,
   student_limits=None,
   student_start_tick=0,
+  teacher_recovery_ticks=None,
 ):
   """Check clocks and the executed command receipt, not shifted training rows."""
   stamps, available = targets["stamp_ns"], targets["available_ns"]
@@ -414,6 +415,10 @@ def validate_shard(
   integrated = tracking | (status == 3)
   if student_limits is not None:
     student = (clock >= student_start_tick * CONTROL_NS)[:, None]
+    if teacher_recovery_ticks is not None:
+      begin, end = teacher_recovery_ticks
+      teacher_recovery = (clock >= begin * CONTROL_NS) & (clock < end * CONTROL_NS)
+      student &= ~teacher_recovery[:, None]
     warm = ~student
     mode = raw["student_mode"]
     add_first_issue(
@@ -704,6 +709,12 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
       partial and not (meta.get("error") and start < meta["ticks"] < stop)
     ):
       hard.append({"code": "invalid_takeover_or_partial_bounds"})
+    recovery = meta.get("teacher_recovery_ticks")
+    learning = meta.get("supervision_start_tick", start)
+    if recovery is not None and not (
+      start <= learning < recovery[0] < recovery[1] < meta["ticks"]
+    ):
+      hard.append({"code": "invalid_recovery_bounds"})
   if partial:
     difficult.append({"code": "retained_causal_prefix", "reason": meta.get("error")})
   if meta.get("result") != "complete" and not partial:
@@ -837,6 +848,7 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
       latest,
       student_limits=(limits[2], limits[3]) if dagger else None,
       student_start_tick=meta.get("student_start_tick", 0),
+      teacher_recovery_ticks=meta.get("teacher_recovery_ticks"),
     )
     offset += len(clock)
     previous = raw
@@ -965,13 +977,28 @@ def evaluate_episode(directory, limits, settings, controller_hash, scene_hash):
   active = (clock - PLAYBACK_NS >= ordered_stamps[0]) & (
     clock - PLAYBACK_NS <= ordered_stamps[-1]
   )
-  supervision = clock >= meta.get("student_start_tick", 0) * CONTROL_NS
+  supervision = (
+    clock
+    >= meta.get("supervision_start_tick", meta.get("student_start_tick", 0))
+    * CONTROL_NS
+  )
   if dagger:
-    result["warmup_ticks"] = int((~supervision).sum())
-    result["student_executed_ticks"] = int(supervision.sum())
-    if meta.get("student_executed_ticks", int(supervision.sum())) != int(
-      supervision.sum()
-    ):
+    warmup = clock < meta.get("student_start_tick", 0) * CONTROL_NS
+    student = ~warmup
+    if recovery is not None:
+      begin, end = recovery
+      teacher_recovery = (clock >= begin * CONTROL_NS) & (clock < end * CONTROL_NS)
+      student &= ~teacher_recovery
+      result["teacher_recovery_executed_ticks"] = int(teacher_recovery.sum())
+      result["recovery_supervised_ticks"] = int(supervision.sum())
+      if (
+        meta.get("teacher_recovery_executed_ticks")
+        != result["teacher_recovery_executed_ticks"]
+      ):
+        hard.append({"code": "invalid_teacher_recovery_budget"})
+    result["warmup_ticks"] = int(warmup.sum())
+    result["student_executed_ticks"] = int(student.sum())
+    if meta.get("student_executed_ticks", int(student.sum())) != int(student.sum()):
       hard.append({"code": "invalid_student_budget"})
   if not active.any() or not data["label_valid"][supervision].any():
     hard.append({"code": "no_tracking_labels"})

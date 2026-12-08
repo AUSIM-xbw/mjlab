@@ -235,7 +235,13 @@ def finish_episode(recorder, meta, ik_rows):
     meta["teacher_warmup_ticks"] = min(
       recorder.ticks, meta.get("student_start_tick", 0)
     )
-    meta["student_executed_ticks"] = recorder.ticks - meta["teacher_warmup_ticks"]
+    begin, end = meta.get("teacher_recovery_ticks", (0, 0))
+    recovery = max(0, min(end, recorder.ticks) - begin)
+    if "teacher_recovery_ticks" in meta:
+      meta["teacher_recovery_executed_ticks"] = recovery
+    meta["student_executed_ticks"] = (
+      recorder.ticks - meta["teacher_warmup_ticks"] - recovery
+    )
     if meta["result"] == "failed" and meta["student_executed_ticks"] > 0:
       meta["result"] = "partial"
   (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
