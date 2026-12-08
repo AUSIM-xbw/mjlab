@@ -1,0 +1,56 @@
+{
+  "group": "S1",
+  "seed": 26120702,
+  "optimizer_updates": 160,
+  "initial_checkpoint_sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "initial_optimizer_step": 9467,
+  "configuration_sha256": "1383864a45305b395181c83d2fd4e9db1e81d53ff596a259b04b5570165ae5b9",
+  "objective_configuration_sha256": "e45d9a658681ea2ff00ad6fcba21e010f9dd162b855643b468a41dd1fc959f08",
+  "data_index_sha256": "134911d3bdb08abe7bf0b76813b67cd2e27372735324fdb565f0e3dde8b7c577",
+  "checkpoint_sha256": "1405b699dbd8e059ace861f09bcdb3f9380bc751a7de0475e334b40d7ac9e465",
+  "actual_sample_order_sha256": "862c3bc6ee6cdd0dd8be3d6262a28d8d6ae9b64ac2eea8e0dff14bd14a4345e7",
+  "weights": {
+    "action": 1.0,
+    "ik": 0.3,
+    "elbow": 0.1,
+    "ref_q": 0.5,
+    "ref_v": 0.3,
+    "validity": 0.05,
+    "rollout": 0.15
+  },
+  "exposure": {
+    "bc": {
+      "updates": 96,
+      "supervised_ticks": 196608,
+      "context_ticks": 0,
+      "valid_action_axis_labels": 3143527,
+      "unique_episodes": 32,
+      "unique_recording_sessions": 32,
+      "unique_supervised_ticks": 196608,
+      "repeated_fraction": 0.0
+    },
+    "dagger": {
+      "updates": 35,
+      "supervised_ticks": 61087,
+      "context_ticks": 879405,
+      "valid_action_axis_labels": 975672,
+      "unique_episodes": 240,
+      "unique_recording_sessions": 171,
+      "unique_supervised_ticks": 61087,
+      "repeated_fraction": 0.0
+    },
+    "dagger_latest": {
+      "updates": 29,
+      "supervised_ticks": 55680,
+      "context_ticks": 0,
+      "valid_action_axis_labels": 888784,
+      "unique_episodes": 30,
+      "unique_recording_sessions": 30,
+      "unique_supervised_ticks": 55680,
+      "repeated_fraction": 0.0
+    }
+  },
+  "mean_gradient_l2": 1.126261705160141,
+  "clip_fraction": 0.65,
+  "auxiliary_counts": {}
+}

@@ -1,0 +1,3049 @@
+{
+  "round": 8,
+  "label": "round8",
+  "initial_updates": 8067,
+  "initial_sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+  "train_manifest_sha256": "452fc983cc8df8ab4ec52fa7d2f5942e0abe9344437a6ebb597584574a21d126",
+  "model_and_loss_config": {
+    "model": {
+      "hidden": 256,
+      "width": 128,
+      "heads": 4,
+      "attention_layers": 2
+    },
+    "training": {
+      "seed": 2603121608,
+      "learning_rate": 3e-05,
+      "weight_decay": 0.0001,
+      "warmup_updates": 12,
+      "schedule_updates": 1400,
+      "batch_size": 128,
+      "bptt_steps": 128,
+      "gradient_clip": 1,
+      "epochs": 10,
+      "log_every": 20,
+      "restart_optimizer": false,
+      "save_every_updates": 350,
+      "restart_schedule": true
+    },
+    "loss": {
+      "bc": {
+        "action": 1.0,
+        "ik": 0.3,
+        "elbow": 0.1,
+        "ref_q": 0.5,
+        "ref_v": 0.3,
+        "validity": 0.05,
+        "rollout": 0.0
+      },
+      "integration": {
+        "action": 1.0,
+        "ik": 0.3,
+        "elbow": 0.1,
+        "ref_q": 0.5,
+        "ref_v": 0.3,
+        "validity": 0.05,
+        "rollout": 0.15
+      }
+    },
+    "integration": {
+      "steps": 40
+    }
+  },
+  "config_sha256": "01c65f992c757d43e03142a4d0d461563703acd95b1b71dfc8fdb13f081981bf",
+  "teacher_supervised_hours": 6.002456944444445,
+  "policy_hz": 200,
+  "cum_student_ticks": 5803399,
+  "round_student_ticks": [
+    180000,
+    288000,
+    542099,
+    798298,
+    1115832,
+    1120704,
+    1061370,
+    697096
+  ],
+  "round_quality_sha256s": [
+    [
+      "4ef89b0dad54cc7d70bfe007c13f7f2fbab278f84d19eebf21acb580981722da",
+      "139301a2f53c70b320120fa7619bdf5c567a341433b4ae9984d278d698823180",
+      "5de5f06330398acf45e5365828abdadcc2f4ffaff88ab5981c129e6fe3f40636"
+    ],
+    [
+      "08c42b4799663946c35f295f4e4b4d2653dfc6e91fda87b6db23bedb2568c23d"
+    ],
+    [
+      "094aefd952d031598a515a8da6b7ad7c87c028e1630ec8cf696a80d756919cfc"
+    ],
+    [
+      "17fa8ae1f99b20518e1be192916b75350092c474645342db79bafe311a99b6a6"
+    ],
+    [
+      "96f448a7a7a62be69a4952400c6410fdbf702cd1169bc6b5888b6064b7522f41"
+    ],
+    [
+      "17115e4637cb7c54f069dd9f1bf6efb02acd2b1a1c6538fee4c39dc631c11b79",
+      "8ad8025c53ca00de7a39ab47b1cbda7ebf243c4046d880ae73e40e467d14e17a",
+      "64be88b3169194c3a21afe2bc84d00a647e3dcacab686f48f62916c24af8f8bd",
+      "bfb194bff8de0ba5a7fafc669ce1e2fba34f70e49ab927540111592fdd3722d3",
+      "321eeea1d12615721281a65b7263d5242d8fd4ba80c1245cb9b814d0d6a58c7c"
+    ],
+    [
+      "98e033dc32f71be353e015e169d439840ed112dc8a1c0d474f2ebe8b76f6c461",
+      "f0ea8d38b043b811f88b2cd8f9dd777908b6edce3ce86c41adea05ff843fbab3",
+      "f017f52bd191a83a2a4b71fe4289e8154256ae01fd76bf399b2a7968023f69fa",
+      "9e1b0bbf8b5459b8fa8ace683dabd881b8947d4363ac64f9228ddc039bde7a38",
+      "1a129680093d6d1ce7e033710ac5de5d9c5a1ca9aa715d1046fe5a785ca3f89a",
+      "3d09c5031af8a6a152b306083c8c284d04d0404d7132adf8778884b66d8d33b3"
+    ],
+    [
+      "3ad2fdf8bb43c869787af6e46a1e4b1feb1656fdeac99e2abaa4d064649c1aad"
+    ]
+  ],
+  "dagger_fraction": 0.4,
+  "latest_fraction_of_dagger": 0.45,
+  "dagger_batch_size": 320,
+  "bc_batch_size": 128,
+  "bptt": 128,
+  "adam_moments_inherited": true,
+  "previous_lr": 3.5e-06,
+  "initial_normalizer_sha256": "2ce29f074a2f53e012a9908e7529d89f8c0ff7664dccc74599746b1d58e5f4d6",
+  "git_head": "dd75ba03647cccb21a5c55f4dc9edc8d23c8217a",
+  "training_code_sha256": {
+    "scripts/mz2603_dagger.py": "78e5520b3de862ee419c9bbba92565ff80f63855c3ffbc7410b47970d52769c7",
+    "src/mjlab/tasks/mz2603_distillation/training.py": "ce8b4d92aa21e65dcd45ec6e53d41680f9183f1a358e8f21d4aaa9ac1bf2334c",
+    "src/mjlab/tasks/mz2603_distillation/dagger.py": "510dc9cab7eb7d550506db958c2f7494cd932bae92e7c624771cb8ac5291de62",
+    "src/mjlab/tasks/mz2603_distillation/sequence_dataset.py": "9d018d6f8562bf02af2636b31481abc6bec084a59d84af14122279b1d9e5597f"
+  },
+  "batch_size_decision": {
+    "selected_dagger_batch_size": 320,
+    "sampling_seed": 2603121608,
+    "reason": "\u5148\u8981\u6c42\u5404\u6765\u6e90\u5747\u6709\u5b9e\u9645\u8bad\u7ec3\u6807\u7b7e\uff0c\u5728\u5019\u9009\u6392\u7a0b\u53ef\u884c\u65f6\u4f18\u5148\u8986\u76d6\u81f3\u5c11\u4e5d\u6210\u672c\u8f6e\u72ec\u7acb\u62cd\u3002\u968f\u540e\u6bd4\u8f83\u672c\u8f6e\u4e0eR6\u672a\u89c1\u6062\u590d\u7ec4\u7684\u6700\u5f31\u6700\u7ec8\u72ec\u7acb\u8986\u76d6\u3001\u5168\u90e8\u6765\u6e90\u6700\u5f31\u6700\u7ec8\u8986\u76d6\u3001\u6700\u65b0\u603b\u8986\u76d6\uff0c\u518d\u6bd4\u8f83\u4e2d\u671f\u4e0e\u524d\u56db\u5206\u4e4b\u4e00\u3002\u5982\u679c\u5ef6\u957f\u589e\u52a0\u5fc5\u8981\u7684\u6765\u6e90\u6216\u8986\u76d6\u3001\u6216\u8ba9\u8fd9\u4e9b\u6700\u7ec8\u6307\u6807\u6709\u8d85\u8fc7\u4e94\u4e2a\u767e\u5206\u70b9\u7684\u6539\u5584\uff0c\u5219\u8003\u8651\u5ef6\u957f\u3002\u672c\u6b211400\u6b65\u3001DAgger\u6bcf\u6279320\u6761\u3001\u79cd\u5b502603121608\u3002 R8\u6700\u7ec8\u72ec\u7acb\u8986\u76d6\u5305\u62ec\u5b8c\u6574R7\u6765\u6e90\uff1b\u82e5\u7ee7\u627fR7 final\uff0c\u8fd8\u5305\u62ecR6\u4e0eR7\u5408\u8ba1\u672a\u89c1\u7684\u786e\u5207\u533a\u95f4\u3002",
+    "forecast_basis": "actual_QC_accepted_traces",
+    "initial_checkpoint_sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+    "quality_manifest_sha256": "4dfa1a1240d77fbae6ba4746f4ca3a0b2496c1845193e095b7f2fc86e3c2f7b5",
+    "midpoint_metadata_forecast": {
+      "all_rounds_unique_coverage": {
+        "bc": 1.0,
+        "1": 0.605,
+        "7": 0.5897,
+        "2": 0.401,
+        "4": 0.5888,
+        "3": 0.4826,
+        "5": 0.6542,
+        "6": 0.7247,
+        "8": 0.9891
+      },
+      "all_rounds_exposures": {
+        "bc": 5521669,
+        "1": 137235,
+        "7": 625970,
+        "2": 115657,
+        "4": 470287,
+        "3": 261717,
+        "5": 730367,
+        "6": 812189,
+        "8": 976217
+      },
+      "latest_first_update_by_stratum": {
+        "D1": 5,
+        "start_q1": 5,
+        "other_accepted_window": 5,
+        "start_q2": 5,
+        "start_q3": 5,
+        "start_q4": 5,
+        "D3": 5,
+        "retained_detachment_prefix": 5,
+        "D4": 5,
+        "D2": 5
+      },
+      "still_unseen_after_r7": {
+        "still_unseen_after_r7_all": {
+          "unique": 48586,
+          "available": 51939,
+          "repeated_inclusive": 48586,
+          "fraction": 0.935444
+        },
+        "still_unseen_after_r7_detachment_prefix": {
+          "unique": 10680,
+          "available": 10680,
+          "repeated_inclusive": 10680,
+          "fraction": 1.0
+        }
+      },
+      "prior_r6_unseen": {
+        "unseen_in_r6_all": {
+          "unique": 437561,
+          "available": 539950,
+          "repeated_inclusive": 437561,
+          "fraction": 0.810373
+        },
+        "unseen_in_r6_detachment_prefix": {
+          "unique": 153508,
+          "available": 173217,
+          "repeated_inclusive": 153508,
+          "fraction": 0.886218
+        },
+        "unseen_in_r6_positive_release_window": {
+          "unique": 33251,
+          "available": 46334,
+          "repeated_inclusive": 33251,
+          "fraction": 0.717637
+        },
+        "unseen_in_r6_teacher_release_first_500ms": {
+          "unique": 2000,
+          "available": 2800,
+          "repeated_inclusive": 2000,
+          "fraction": 0.714286
+        }
+      },
+      "latest_unique_by_group": {
+        "D1": {
+          "unique": 8624,
+          "available": 8624,
+          "repeated_inclusive": 17248,
+          "fraction": 1.0
+        },
+        "D2": {
+          "unique": 24201,
+          "available": 24201,
+          "repeated_inclusive": 48402,
+          "fraction": 1.0
+        },
+        "D3": {
+          "unique": 120531,
+          "available": 120531,
+          "repeated_inclusive": 231491,
+          "fraction": 1.0
+        },
+        "D4": {
+          "unique": 536111,
+          "available": 543740,
+          "repeated_inclusive": 679076,
+          "fraction": 0.985969
+        },
+        "retained_detachment_prefix": {
+          "unique": 104237,
+          "available": 104237,
+          "repeated_inclusive": 151396,
+          "fraction": 1.0
+        }
+      }
+    },
+    "quarter_metadata_forecast": {
+      "all_rounds_unique_coverage": {
+        "bc": 0.7452,
+        "1": 0.4027,
+        "7": 0.3886,
+        "2": 0.182,
+        "4": 0.407,
+        "3": 0.2996,
+        "5": 0.432,
+        "6": 0.4562,
+        "8": 0.7439
+      },
+      "all_rounds_exposures": {
+        "bc": 3220467,
+        "1": 72482,
+        "7": 412446,
+        "2": 52402,
+        "4": 324932,
+        "3": 162434,
+        "5": 482074,
+        "6": 511296,
+        "8": 518545
+      },
+      "latest_first_update_by_stratum": {
+        "D1": 5,
+        "start_q1": 5,
+        "other_accepted_window": 5,
+        "start_q2": 5,
+        "start_q3": 5,
+        "start_q4": 5,
+        "D3": 5,
+        "retained_detachment_prefix": 5,
+        "D4": 5,
+        "D2": 5
+      },
+      "still_unseen_after_r7": {
+        "still_unseen_after_r7_all": {
+          "unique": 35855,
+          "available": 51939,
+          "repeated_inclusive": 35855,
+          "fraction": 0.690329
+        },
+        "still_unseen_after_r7_detachment_prefix": {
+          "unique": 10680,
+          "available": 10680,
+          "repeated_inclusive": 10680,
+          "fraction": 1.0
+        }
+      },
+      "prior_r6_unseen": {
+        "unseen_in_r6_all": {
+          "unique": 291058,
+          "available": 539950,
+          "repeated_inclusive": 291058,
+          "fraction": 0.539046
+        },
+        "unseen_in_r6_detachment_prefix": {
+          "unique": 119735,
+          "available": 173217,
+          "repeated_inclusive": 119735,
+          "fraction": 0.691243
+        },
+        "unseen_in_r6_positive_release_window": {
+          "unique": 0,
+          "available": 46334,
+          "repeated_inclusive": 0,
+          "fraction": 0.0
+        },
+        "unseen_in_r6_teacher_release_first_500ms": {
+          "unique": 0,
+          "available": 2800,
+          "repeated_inclusive": 0,
+          "fraction": 0.0
+        }
+      },
+      "latest_unique_by_group": {
+        "D1": {
+          "unique": 8624,
+          "available": 8624,
+          "repeated_inclusive": 8624,
+          "fraction": 1.0
+        },
+        "D2": {
+          "unique": 24201,
+          "available": 24201,
+          "repeated_inclusive": 24201,
+          "fraction": 1.0
+        },
+        "D3": {
+          "unique": 120531,
+          "available": 120531,
+          "repeated_inclusive": 120531,
+          "fraction": 1.0
+        },
+        "D4": {
+          "unique": 365189,
+          "available": 543740,
+          "repeated_inclusive": 365189,
+          "fraction": 0.671624
+        },
+        "retained_detachment_prefix": {
+          "unique": 92330,
+          "available": 104237,
+          "repeated_inclusive": 92330,
+          "fraction": 0.88577
+        }
+      }
+    },
+    "final_metadata_forecast": {
+      "192": {
+        "all_rounds_unique_coverage": {
+          "bc": 1.0,
+          "6": 0.5764,
+          "5": 0.6064,
+          "2": 0.581,
+          "7": 0.6624,
+          "3": 0.6769,
+          "4": 0.5466,
+          "8": 0.9891,
+          "1": 0.747
+        },
+        "all_rounds_exposures": {
+          "bc": 10735527,
+          "6": 855557,
+          "5": 897835,
+          "2": 232150,
+          "7": 918862,
+          "3": 520869,
+          "4": 568101,
+          "8": 1805562,
+          "1": 197984
+        },
+        "latest_first_update_by_stratum": {
+          "D1": 5,
+          "start_q1": 5,
+          "other_accepted_window": 5,
+          "start_q2": 5,
+          "start_q3": 5,
+          "start_q4": 5,
+          "D3": 5,
+          "retained_detachment_prefix": 5,
+          "D4": 5,
+          "D2": 5
+        },
+        "still_unseen_after_r7": {
+          "still_unseen_after_r7_all": {
+            "unique": 24367,
+            "available": 51939,
+            "repeated_inclusive": 24367,
+            "fraction": 0.469146
+          },
+          "still_unseen_after_r7_detachment_prefix": {
+            "unique": 9296,
+            "available": 10680,
+            "repeated_inclusive": 9296,
+            "fraction": 0.870412
+          }
+        },
+        "prior_r6_unseen": {
+          "unseen_in_r6_all": {
+            "unique": 337989,
+            "available": 539950,
+            "repeated_inclusive": 446875,
+            "fraction": 0.625964
+          },
+          "unseen_in_r6_detachment_prefix": {
+            "unique": 112700,
+            "available": 173217,
+            "repeated_inclusive": 149374,
+            "fraction": 0.650629
+          },
+          "unseen_in_r6_positive_release_window": {
+            "unique": 35923,
+            "available": 46334,
+            "repeated_inclusive": 60377,
+            "fraction": 0.775305
+          },
+          "unseen_in_r6_teacher_release_first_500ms": {
+            "unique": 2200,
+            "available": 2800,
+            "repeated_inclusive": 3700,
+            "fraction": 0.785714
+          }
+        },
+        "latest_unique_by_group": {
+          "D1": {
+            "unique": 8624,
+            "available": 8624,
+            "repeated_inclusive": 25872,
+            "fraction": 1.0
+          },
+          "D2": {
+            "unique": 24201,
+            "available": 24201,
+            "repeated_inclusive": 72603,
+            "fraction": 1.0
+          },
+          "D3": {
+            "unique": 120531,
+            "available": 120531,
+            "repeated_inclusive": 361593,
+            "fraction": 1.0
+          },
+          "D4": {
+            "unique": 536111,
+            "available": 543740,
+            "repeated_inclusive": 1345494,
+            "fraction": 0.985969
+          },
+          "retained_detachment_prefix": {
+            "unique": 104237,
+            "available": 104237,
+            "repeated_inclusive": 287223,
+            "fraction": 1.0
+          }
+        }
+      },
+      "256": {
+        "all_rounds_unique_coverage": {
+          "bc": 1.0,
+          "1": 0.8903,
+          "4": 0.5793,
+          "2": 0.9115,
+          "7": 0.5366,
+          "5": 0.6282,
+          "6": 0.6142,
+          "3": 0.7929,
+          "8": 0.9891
+        },
+        "all_rounds_exposures": {
+          "bc": 10735527,
+          "1": 250215,
+          "4": 731837,
+          "2": 443443,
+          "7": 884894,
+          "5": 1113107,
+          "6": 1074736,
+          "3": 714143,
+          "8": 1805562
+        },
+        "latest_first_update_by_stratum": {
+          "D1": 5,
+          "start_q1": 5,
+          "other_accepted_window": 5,
+          "start_q2": 5,
+          "start_q3": 5,
+          "start_q4": 5,
+          "D3": 5,
+          "retained_detachment_prefix": 5,
+          "D4": 5,
+          "D2": 5
+        },
+        "still_unseen_after_r7": {
+          "still_unseen_after_r7_all": {
+            "unique": 28254,
+            "available": 51939,
+            "repeated_inclusive": 39810,
+            "fraction": 0.543984
+          },
+          "still_unseen_after_r7_detachment_prefix": {
+            "unique": 8179,
+            "available": 10680,
+            "repeated_inclusive": 12719,
+            "fraction": 0.765824
+          }
+        },
+        "prior_r6_unseen": {
+          "unseen_in_r6_all": {
+            "unique": 347774,
+            "available": 539950,
+            "repeated_inclusive": 548899,
+            "fraction": 0.644086
+          },
+          "unseen_in_r6_detachment_prefix": {
+            "unique": 105017,
+            "available": 173217,
+            "repeated_inclusive": 160874,
+            "fraction": 0.606274
+          },
+          "unseen_in_r6_positive_release_window": {
+            "unique": 46334,
+            "available": 46334,
+            "repeated_inclusive": 92668,
+            "fraction": 1.0
+          },
+          "unseen_in_r6_teacher_release_first_500ms": {
+            "unique": 2800,
+            "available": 2800,
+            "repeated_inclusive": 5600,
+            "fraction": 1.0
+          }
+        },
+        "latest_unique_by_group": {
+          "D1": {
+            "unique": 8624,
+            "available": 8624,
+            "repeated_inclusive": 25872,
+            "fraction": 1.0
+          },
+          "D2": {
+            "unique": 24201,
+            "available": 24201,
+            "repeated_inclusive": 72603,
+            "fraction": 1.0
+          },
+          "D3": {
+            "unique": 120531,
+            "available": 120531,
+            "repeated_inclusive": 361593,
+            "fraction": 1.0
+          },
+          "D4": {
+            "unique": 536111,
+            "available": 543740,
+            "repeated_inclusive": 1345494,
+            "fraction": 0.985969
+          },
+          "retained_detachment_prefix": {
+            "unique": 104237,
+            "available": 104237,
+            "repeated_inclusive": 287223,
+            "fraction": 1.0
+          }
+        }
+      },
+      "320": {
+        "all_rounds_unique_coverage": {
+          "bc": 1.0,
+          "1": 0.9957,
+          "7": 0.7727,
+          "2": 0.9178,
+          "4": 0.7912,
+          "3": 0.9302,
+          "5": 0.8784,
+          "6": 0.9366,
+          "8": 0.9891
+        },
+        "all_rounds_exposures": {
+          "bc": 10735527,
+          "1": 266338,
+          "7": 1056105,
+          "2": 373796,
+          "4": 822236,
+          "3": 688727,
+          "5": 1267216,
+          "6": 1329592,
+          "8": 1805562
+        },
+        "latest_first_update_by_stratum": {
+          "D1": 5,
+          "start_q1": 5,
+          "other_accepted_window": 5,
+          "start_q2": 5,
+          "start_q3": 5,
+          "start_q4": 5,
+          "D3": 5,
+          "retained_detachment_prefix": 5,
+          "D4": 5,
+          "D2": 5
+        },
+        "still_unseen_after_r7": {
+          "still_unseen_after_r7_all": {
+            "unique": 51939,
+            "available": 51939,
+            "repeated_inclusive": 67826,
+            "fraction": 1.0
+          },
+          "still_unseen_after_r7_detachment_prefix": {
+            "unique": 10680,
+            "available": 10680,
+            "repeated_inclusive": 18481,
+            "fraction": 1.0
+          }
+        },
+        "prior_r6_unseen": {
+          "unseen_in_r6_all": {
+            "unique": 505262,
+            "available": 539950,
+            "repeated_inclusive": 647058,
+            "fraction": 0.935757
+          },
+          "unseen_in_r6_detachment_prefix": {
+            "unique": 155217,
+            "available": 173217,
+            "repeated_inclusive": 223518,
+            "fraction": 0.896084
+          },
+          "unseen_in_r6_positive_release_window": {
+            "unique": 46334,
+            "available": 46334,
+            "repeated_inclusive": 63062,
+            "fraction": 1.0
+          },
+          "unseen_in_r6_teacher_release_first_500ms": {
+            "unique": 2800,
+            "available": 2800,
+            "repeated_inclusive": 3800,
+            "fraction": 1.0
+          }
+        },
+        "latest_unique_by_group": {
+          "D1": {
+            "unique": 8624,
+            "available": 8624,
+            "repeated_inclusive": 25872,
+            "fraction": 1.0
+          },
+          "D2": {
+            "unique": 24201,
+            "available": 24201,
+            "repeated_inclusive": 72603,
+            "fraction": 1.0
+          },
+          "D3": {
+            "unique": 120531,
+            "available": 120531,
+            "repeated_inclusive": 361593,
+            "fraction": 1.0
+          },
+          "D4": {
+            "unique": 536111,
+            "available": 543740,
+            "repeated_inclusive": 1345494,
+            "fraction": 0.985969
+          },
+          "retained_detachment_prefix": {
+            "unique": 104237,
+            "available": 104237,
+            "repeated_inclusive": 287223,
+            "fraction": 1.0
+          }
+        }
+      }
+    },
+    "metadata_candidates_compared": 18,
+    "initial_update_budget": 1400,
+    "chosen_update_budget": 1400,
+    "nominal_worst_final_coverage": 0.7727,
+    "extended_worst_final_coverage": 0.77833,
+    "metadata_comparison_sha256": "2543b689759fc66f9d5317120cf945ae3637ed4d50b52b551990f22cde9b8d5e"
+  },
+  "all_six_normalizer_tensors_bitwise_equal_to_parent": true,
+  "checkpoint": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage2/training/round8/latest.pt",
+  "sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "updates": 9467,
+  "wall_seconds": 5966.975918518845,
+  "lr_actual_first": 2.4999999999999998e-06,
+  "lr_actual_max": 3e-05,
+  "lr_actual_last": 3.000034579953152e-06,
+  "normalizer_sha256": "2ce29f074a2f53e012a9908e7529d89f8c0ff7664dccc74599746b1d58e5f4d6",
+  "saved_checkpoints": [
+    {
+      "filename": "epoch_0019.pt",
+      "sha256": "2bd49e05f56409ffa1b720136f328ebffa11594069e2e2be9781c815f541c34f"
+    },
+    {
+      "filename": "epoch_0020.pt",
+      "sha256": "02a487daf5b42d7b93d569fe78b93848875bb8b2477f351c0b19a9ca3320853f"
+    },
+    {
+      "filename": "latest.pt",
+      "sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95"
+    },
+    {
+      "filename": "update_08417.pt",
+      "sha256": "251bf5f0eecc4bb077ef0b6238b362710999de838dd29bb12f398be9945e15e2"
+    },
+    {
+      "filename": "update_08767.pt",
+      "sha256": "6cb1e0643fcc3470af25740e15d736a59a042bd076f1f0c2786b6ab8797fcc78"
+    },
+    {
+      "filename": "update_09117.pt",
+      "sha256": "9ffb3b4b7e6a9742808555111e07f05a63af71d5541573c46089516c87922160"
+    }
+  ],
+  "exposures": {
+    "bc": {
+      "updates": 841,
+      "supervised_ticks": 10735527,
+      "context_ticks": 0,
+      "valid_action_axis_labels": 171670794,
+      "unique_episodes": 341,
+      "unique_recording_sessions": 341,
+      "unique_supervised_ticks": 4321769,
+      "repeated_fraction": 0.5974329904810448
+    },
+    "dagger": {
+      "updates": 308,
+      "supervised_ticks": 5804010,
+      "context_ticks": 18570037,
+      "valid_action_axis_labels": 92791569,
+      "unique_episodes": 3424,
+      "unique_recording_sessions": 341,
+      "unique_supervised_ticks": 4429336,
+      "repeated_fraction": 0.2368490061181838
+    },
+    "dagger_latest": {
+      "updates": 251,
+      "supervised_ticks": 1805562,
+      "context_ticks": 2189040,
+      "valid_action_axis_labels": 28876439,
+      "unique_episodes": 174,
+      "unique_recording_sessions": 174,
+      "unique_supervised_ticks": 689467,
+      "repeated_fraction": 0.6181427167829185
+    }
+  },
+  "losses": {
+    "bc": {
+      "first_20_median": {
+        "action": 0.009139091707766056,
+        "ik": 0.0253073675557971,
+        "elbow": 0.0047114575281739235,
+        "ref_q": 0.007891025394201279,
+        "ref_v": 0.08313024416565895,
+        "validity": 0.04942655935883522,
+        "rollout": 0.6269349455833435,
+        "total": 0.14374956488609314,
+        "grad_norm": 0.8695422112941742
+      },
+      "last_20_median": {
+        "action": 0.006810794584453106,
+        "ik": 0.01793848816305399,
+        "elbow": 0.0022541629150509834,
+        "ref_q": 0.0061985759530216455,
+        "ref_v": 0.06886858493089676,
+        "validity": 0.04558391869068146,
+        "rollout": 0.4802122116088867,
+        "total": 0.11013800650835037,
+        "grad_norm": 0.7017249464988708
+      },
+      "updates_with_component": {
+        "action": 841,
+        "ik": 841,
+        "elbow": 841,
+        "ref_q": 841,
+        "ref_v": 841,
+        "validity": 841,
+        "rollout": 839,
+        "total": 841,
+        "grad_norm": 841
+      },
+      "gradient_norm_median": 0.894815981388092,
+      "gradient_norm_p90": 1.599568486213684,
+      "fraction_updates_clipped": 0.3947681331747919
+    },
+    "dagger": {
+      "first_20_median": {
+        "action": 0.3838783800601959,
+        "ik": 0.194375142455101,
+        "elbow": 0.0512540228664875,
+        "ref_q": 0.19929125905036926,
+        "ref_v": 0.19845443218946457,
+        "validity": 0.052426528185606,
+        "total": 0.6188845932483673,
+        "grad_norm": 0.31090734899044037
+      },
+      "last_20_median": {
+        "action": 0.5297011733055115,
+        "ik": 0.3000248968601227,
+        "elbow": 0.08357420563697815,
+        "ref_q": 0.30317653715610504,
+        "ref_v": 0.20402156561613083,
+        "validity": 0.04720204323530197,
+        "total": 0.850582629442215,
+        "grad_norm": 0.3544384092092514
+      },
+      "updates_with_component": {
+        "action": 308,
+        "ik": 308,
+        "elbow": 308,
+        "ref_q": 308,
+        "ref_v": 308,
+        "validity": 308,
+        "total": 308,
+        "grad_norm": 308
+      },
+      "gradient_norm_median": 0.3082969933748245,
+      "gradient_norm_p90": 0.6819842696189883,
+      "fraction_updates_clipped": 0.04220779220779221
+    },
+    "dagger_latest": {
+      "first_20_median": {
+        "action": 0.34920620918273926,
+        "ik": 0.16158674657344818,
+        "elbow": 0.035028284415602684,
+        "ref_q": 0.16253802180290222,
+        "ref_v": 0.17307155579328537,
+        "validity": 0.05266307853162289,
+        "total": 0.5355828702449799,
+        "grad_norm": 0.26187051832675934
+      },
+      "last_20_median": {
+        "action": 0.37708333134651184,
+        "ik": 0.17359862476587296,
+        "elbow": 0.0395206268876791,
+        "ref_q": 0.1723630577325821,
+        "ref_v": 0.16023732721805573,
+        "validity": 0.049456873908638954,
+        "total": 0.568041205406189,
+        "grad_norm": 0.40619631111621857
+      },
+      "updates_with_component": {
+        "action": 251,
+        "ik": 251,
+        "elbow": 251,
+        "ref_q": 251,
+        "ref_v": 251,
+        "validity": 251,
+        "total": 251,
+        "grad_norm": 251
+      },
+      "gradient_norm_median": 0.3837417960166931,
+      "gradient_norm_p90": 0.5228995680809021,
+      "fraction_updates_clipped": 0.0
+    }
+  },
+  "dagger_updates_with_integral_loss": 0,
+  "round_coverage": {
+    "fraction_available_unique_ticks": {
+      "bc": 1.0,
+      "1": 0.9957,
+      "7": 0.7727,
+      "2": 0.9178,
+      "4": 0.7912,
+      "3": 0.9302,
+      "5": 0.8784,
+      "6": 0.9366,
+      "8": 0.9891
+    },
+    "updates": {
+      "bc": 841,
+      "dagger": 308,
+      "dagger_latest": 251
+    },
+    "exposed": {
+      "bc": 10735527,
+      "1": 266338,
+      "7": 1056105,
+      "2": 373796,
+      "4": 822236,
+      "3": 688727,
+      "5": 1267216,
+      "6": 1329592,
+      "8": 1805562
+    },
+    "warmup_context": {
+      "bc": 0,
+      "dagger": 18570037,
+      "dagger_latest": 2189040
+    },
+    "unique_control_ticks": {
+      "bc": 4321769,
+      "1": 179219,
+      "7": 820128,
+      "2": 264333,
+      "4": 631599,
+      "3": 504284,
+      "5": 980100,
+      "6": 1049673,
+      "8": 689467
+    },
+    "distinct_windows": {
+      "bc": 341,
+      "1": 1240,
+      "7": 331,
+      "2": 310,
+      "4": 296,
+      "3": 433,
+      "5": 408,
+      "6": 406,
+      "8": 174
+    },
+    "dagger_by_curriculum_and_start_quarter": {
+      "1": {
+        "D1": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 179219,
+          "exposed_ticks": 266338
+        },
+        "other_accepted_window": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 179219,
+          "exposed_ticks": 266338
+        },
+        "start_q1": {
+          "available_ticks": 135965,
+          "unique_trained_ticks": 135965,
+          "exposed_ticks": 202254
+        },
+        "start_q2": {
+          "available_ticks": 14938,
+          "unique_trained_ticks": 14938,
+          "exposed_ticks": 23058
+        },
+        "start_q3": {
+          "available_ticks": 15671,
+          "unique_trained_ticks": 14890,
+          "exposed_ticks": 21684
+        },
+        "start_q4": {
+          "available_ticks": 13426,
+          "unique_trained_ticks": 13426,
+          "exposed_ticks": 19342
+        }
+      },
+      "2": {
+        "D1": {
+          "available_ticks": 25491,
+          "unique_trained_ticks": 25491,
+          "exposed_ticks": 30924
+        },
+        "D2": {
+          "available_ticks": 73591,
+          "unique_trained_ticks": 73591,
+          "exposed_ticks": 97860
+        },
+        "D3": {
+          "available_ticks": 188918,
+          "unique_trained_ticks": 165251,
+          "exposed_ticks": 245012
+        },
+        "other_accepted_window": {
+          "available_ticks": 215913,
+          "unique_trained_ticks": 194871,
+          "exposed_ticks": 281378
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 72087,
+          "unique_trained_ticks": 69462,
+          "exposed_ticks": 92418
+        },
+        "start_q1": {
+          "available_ticks": 71201,
+          "unique_trained_ticks": 71201,
+          "exposed_ticks": 88993
+        },
+        "start_q2": {
+          "available_ticks": 65248,
+          "unique_trained_ticks": 52200,
+          "exposed_ticks": 76083
+        },
+        "start_q3": {
+          "available_ticks": 98001,
+          "unique_trained_ticks": 90472,
+          "exposed_ticks": 133653
+        },
+        "start_q4": {
+          "available_ticks": 53550,
+          "unique_trained_ticks": 50460,
+          "exposed_ticks": 75067
+        }
+      },
+      "3": {
+        "D1": {
+          "available_ticks": 33656,
+          "unique_trained_ticks": 33656,
+          "exposed_ticks": 41860
+        },
+        "D2": {
+          "available_ticks": 85789,
+          "unique_trained_ticks": 85789,
+          "exposed_ticks": 104835
+        },
+        "D3": {
+          "available_ticks": 237574,
+          "unique_trained_ticks": 221384,
+          "exposed_ticks": 284790
+        },
+        "D4": {
+          "available_ticks": 185080,
+          "unique_trained_ticks": 163455,
+          "exposed_ticks": 257242
+        },
+        "other_accepted_window": {
+          "available_ticks": 335715,
+          "unique_trained_ticks": 297900,
+          "exposed_ticks": 384270
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 206384,
+          "unique_trained_ticks": 206384,
+          "exposed_ticks": 304457
+        },
+        "start_q1": {
+          "available_ticks": 270216,
+          "unique_trained_ticks": 248591,
+          "exposed_ticks": 353950
+        },
+        "start_q2": {
+          "available_ticks": 92455,
+          "unique_trained_ticks": 88518,
+          "exposed_ticks": 116188
+        },
+        "start_q3": {
+          "available_ticks": 109645,
+          "unique_trained_ticks": 102549,
+          "exposed_ticks": 135483
+        },
+        "start_q4": {
+          "available_ticks": 69783,
+          "unique_trained_ticks": 64626,
+          "exposed_ticks": 83106
+        }
+      },
+      "4": {
+        "D1": {
+          "available_ticks": 16987,
+          "unique_trained_ticks": 16822,
+          "exposed_ticks": 22042
+        },
+        "D2": {
+          "available_ticks": 47815,
+          "unique_trained_ticks": 47815,
+          "exposed_ticks": 64329
+        },
+        "D3": {
+          "available_ticks": 213659,
+          "unique_trained_ticks": 192936,
+          "exposed_ticks": 268044
+        },
+        "D4": {
+          "available_ticks": 519837,
+          "unique_trained_ticks": 374026,
+          "exposed_ticks": 467821
+        },
+        "other_accepted_window": {
+          "available_ticks": 520777,
+          "unique_trained_ticks": 409155,
+          "exposed_ticks": 522340
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 277521,
+          "unique_trained_ticks": 222444,
+          "exposed_ticks": 299896
+        },
+        "start_q1": {
+          "available_ticks": 591618,
+          "unique_trained_ticks": 445807,
+          "exposed_ticks": 555318
+        },
+        "start_q2": {
+          "available_ticks": 72921,
+          "unique_trained_ticks": 67739,
+          "exposed_ticks": 100183
+        },
+        "start_q3": {
+          "available_ticks": 89523,
+          "unique_trained_ticks": 73817,
+          "exposed_ticks": 111473
+        },
+        "start_q4": {
+          "available_ticks": 44236,
+          "unique_trained_ticks": 44236,
+          "exposed_ticks": 55262
+        }
+      },
+      "5": {
+        "D1": {
+          "available_ticks": 24068,
+          "unique_trained_ticks": 23935,
+          "exposed_ticks": 29901
+        },
+        "D2": {
+          "available_ticks": 65817,
+          "unique_trained_ticks": 65351,
+          "exposed_ticks": 78908
+        },
+        "D3": {
+          "available_ticks": 298988,
+          "unique_trained_ticks": 269697,
+          "exposed_ticks": 361496
+        },
+        "D4": {
+          "available_ticks": 726959,
+          "unique_trained_ticks": 621117,
+          "exposed_ticks": 796911
+        },
+        "other_accepted_window": {
+          "available_ticks": 786311,
+          "unique_trained_ticks": 673240,
+          "exposed_ticks": 858933
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 329521,
+          "unique_trained_ticks": 306860,
+          "exposed_ticks": 408283
+        },
+        "start_q1": {
+          "available_ticks": 838006,
+          "unique_trained_ticks": 732164,
+          "exposed_ticks": 945721
+        },
+        "start_q2": {
+          "available_ticks": 91941,
+          "unique_trained_ticks": 70844,
+          "exposed_ticks": 86655
+        },
+        "start_q3": {
+          "available_ticks": 131033,
+          "unique_trained_ticks": 122240,
+          "exposed_ticks": 168364
+        },
+        "start_q4": {
+          "available_ticks": 54852,
+          "unique_trained_ticks": 54852,
+          "exposed_ticks": 66476
+        }
+      },
+      "6": {
+        "D1": {
+          "available_ticks": 17543,
+          "unique_trained_ticks": 17543,
+          "exposed_ticks": 23240
+        },
+        "D2": {
+          "available_ticks": 49620,
+          "unique_trained_ticks": 49620,
+          "exposed_ticks": 61485
+        },
+        "D3": {
+          "available_ticks": 351836,
+          "unique_trained_ticks": 342286,
+          "exposed_ticks": 434145
+        },
+        "D4": {
+          "available_ticks": 701705,
+          "unique_trained_ticks": 640224,
+          "exposed_ticks": 810722
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 134941,
+          "unique_trained_ticks": 134941,
+          "exposed_ticks": 185102
+        },
+        "ordinary_window": {
+          "available_ticks": 985763,
+          "unique_trained_ticks": 914732,
+          "exposed_ticks": 1144490
+        },
+        "other_accepted_window": {
+          "available_ticks": 907521,
+          "unique_trained_ticks": 854490,
+          "exposed_ticks": 1060709
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 213183,
+          "unique_trained_ticks": 195183,
+          "exposed_ticks": 268883
+        },
+        "start_q1": {
+          "available_ticks": 814350,
+          "unique_trained_ticks": 749265,
+          "exposed_ticks": 948323
+        },
+        "start_q2": {
+          "available_ticks": 116403,
+          "unique_trained_ticks": 112579,
+          "exposed_ticks": 140271
+        },
+        "start_q3": {
+          "available_ticks": 117019,
+          "unique_trained_ticks": 117019,
+          "exposed_ticks": 154894
+        },
+        "start_q4": {
+          "available_ticks": 72932,
+          "unique_trained_ticks": 70810,
+          "exposed_ticks": 86104
+        },
+        "still_unseen_after_r7_all": {
+          "available_ticks": 51939,
+          "unique_trained_ticks": 51939,
+          "exposed_ticks": 67826
+        },
+        "still_unseen_after_r7_detachment_prefix": {
+          "available_ticks": 10680,
+          "unique_trained_ticks": 10680,
+          "exposed_ticks": 18481
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 8743,
+          "unique_trained_ticks": 8743,
+          "exposed_ticks": 11786
+        },
+        "unseen_in_r6_all": {
+          "available_ticks": 539950,
+          "unique_trained_ticks": 505262,
+          "exposed_ticks": 647058
+        },
+        "unseen_in_r6_detachment_prefix": {
+          "available_ticks": 173217,
+          "unique_trained_ticks": 155217,
+          "exposed_ticks": 223518
+        },
+        "unseen_in_r6_positive_release_window": {
+          "available_ticks": 46334,
+          "unique_trained_ticks": 46334,
+          "exposed_ticks": 63062
+        },
+        "unseen_in_r6_teacher_release_first_500ms": {
+          "available_ticks": 2800,
+          "unique_trained_ticks": 2800,
+          "exposed_ticks": 3800
+        }
+      },
+      "7": {
+        "D1": {
+          "available_ticks": 13240,
+          "unique_trained_ticks": 13240,
+          "exposed_ticks": 17441
+        },
+        "D2": {
+          "available_ticks": 36126,
+          "unique_trained_ticks": 36126,
+          "exposed_ticks": 43427
+        },
+        "D3": {
+          "available_ticks": 284278,
+          "unique_trained_ticks": 269965,
+          "exposed_ticks": 370270
+        },
+        "D4": {
+          "available_ticks": 727726,
+          "unique_trained_ticks": 500797,
+          "exposed_ticks": 624967
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 121396,
+          "unique_trained_ticks": 121396,
+          "exposed_ticks": 158889
+        },
+        "ordinary_window": {
+          "available_ticks": 939974,
+          "unique_trained_ticks": 698732,
+          "exposed_ticks": 897216
+        },
+        "other_accepted_window": {
+          "available_ticks": 754089,
+          "unique_trained_ticks": 558188,
+          "exposed_ticks": 722881
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 307281,
+          "unique_trained_ticks": 261940,
+          "exposed_ticks": 333224
+        },
+        "start_q1": {
+          "available_ticks": 824929,
+          "unique_trained_ticks": 598000,
+          "exposed_ticks": 747294
+        },
+        "start_q2": {
+          "available_ticks": 104659,
+          "unique_trained_ticks": 99406,
+          "exposed_ticks": 134889
+        },
+        "start_q3": {
+          "available_ticks": 92651,
+          "unique_trained_ticks": 83591,
+          "exposed_ticks": 121475
+        },
+        "start_q4": {
+          "available_ticks": 39131,
+          "unique_trained_ticks": 39131,
+          "exposed_ticks": 52447
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 7800,
+          "unique_trained_ticks": 7800,
+          "exposed_ticks": 10200
+        }
+      },
+      "8": {
+        "D1": {
+          "available_ticks": 8624,
+          "unique_trained_ticks": 8624,
+          "exposed_ticks": 25872
+        },
+        "D2": {
+          "available_ticks": 24201,
+          "unique_trained_ticks": 24201,
+          "exposed_ticks": 72603
+        },
+        "D3": {
+          "available_ticks": 120531,
+          "unique_trained_ticks": 120531,
+          "exposed_ticks": 361593
+        },
+        "D4": {
+          "available_ticks": 543740,
+          "unique_trained_ticks": 536111,
+          "exposed_ticks": 1345494
+        },
+        "other_accepted_window": {
+          "available_ticks": 592859,
+          "unique_trained_ticks": 585230,
+          "exposed_ticks": 1518339
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 104237,
+          "unique_trained_ticks": 104237,
+          "exposed_ticks": 287223
+        },
+        "start_q1": {
+          "available_ticks": 581914,
+          "unique_trained_ticks": 574285,
+          "exposed_ticks": 1460016
+        },
+        "start_q2": {
+          "available_ticks": 38270,
+          "unique_trained_ticks": 38270,
+          "exposed_ticks": 114810
+        },
+        "start_q3": {
+          "available_ticks": 54011,
+          "unique_trained_ticks": 54011,
+          "exposed_ticks": 162033
+        },
+        "start_q4": {
+          "available_ticks": 22901,
+          "unique_trained_ticks": 22901,
+          "exposed_ticks": 68703
+        }
+      }
+    },
+    "first_optimization_update_by_dagger_stratum": {
+      "1": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "start_q3": 2,
+        "start_q1": 2,
+        "start_q4": 2
+      },
+      "7": {
+        "D1": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "start_q1": 17,
+        "D3": 25,
+        "start_q4": 25,
+        "D4": 25,
+        "natural_positive_yaw_release_window": 575,
+        "teacher_release_first_500ms": 603,
+        "D2": 750
+      },
+      "2": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q3": 2,
+        "D2": 2,
+        "start_q4": 2,
+        "start_q1": 2
+      },
+      "4": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q4": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "D2": 750
+      },
+      "3": {
+        "D2": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "D1": 2,
+        "start_q3": 2,
+        "start_q4": 2,
+        "other_accepted_window": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "D3": 25
+      },
+      "5": {
+        "D1": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "start_q2": 25,
+        "D2": 575
+      },
+      "6": {
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "D1": 2,
+        "other_accepted_window": 2,
+        "start_q1": 2,
+        "natural_positive_yaw_release_window": 2,
+        "start_q3": 17,
+        "start_q2": 25,
+        "unseen_in_r6_all": 25,
+        "unseen_in_r6_detachment_prefix": 25,
+        "still_unseen_after_r7_all": 25,
+        "D4": 25,
+        "still_unseen_after_r7_detachment_prefix": 25,
+        "unseen_in_r6_positive_release_window": 598,
+        "teacher_release_first_500ms": 603,
+        "unseen_in_r6_teacher_release_first_500ms": 608,
+        "D2": 750
+      },
+      "8": {
+        "D1": 5,
+        "start_q1": 5,
+        "other_accepted_window": 5,
+        "start_q2": 5,
+        "start_q3": 5,
+        "start_q4": 5,
+        "D3": 5,
+        "retained_detachment_prefix": 5,
+        "D4": 5,
+        "D2": 5
+      }
+    },
+    "student_time_bins_s": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5,
+      20,
+      null
+    ],
+    "student_exposures_by_elapsed_time": {
+      "1": [
+        37820,
+        56730,
+        94508,
+        59694,
+        17586,
+        0,
+        0,
+        0
+      ],
+      "7": [
+        8800,
+        13200,
+        21920,
+        42171,
+        75922,
+        182245,
+        386993,
+        324854
+      ],
+      "2": [
+        8320,
+        12480,
+        20595,
+        37705,
+        61147,
+        112099,
+        121450,
+        0
+      ],
+      "4": [
+        7940,
+        11910,
+        19832,
+        37260,
+        64832,
+        141323,
+        318034,
+        221105
+      ],
+      "3": [
+        11160,
+        16740,
+        27819,
+        52965,
+        85507,
+        161346,
+        260927,
+        72263
+      ],
+      "5": [
+        10780,
+        16170,
+        26848,
+        50914,
+        88468,
+        199154,
+        496301,
+        378581
+      ],
+      "6": [
+        10780,
+        16170,
+        26750,
+        51995,
+        92241,
+        222598,
+        466434,
+        442624
+      ],
+      "8": [
+        10440,
+        15660,
+        26100,
+        49668,
+        89541,
+        213234,
+        646266,
+        754653
+      ]
+    }
+  },
+  "previously_unseen_after_both_r6_and_r7": {
+    "r7_interval_manifest_sha256": "9c82aa8700a6d384ab0b1bb60ccf65a4f27987350ee279e92fae4cb9aa6fb3ff",
+    "groups": {
+      "still_unseen_after_r7_all": {
+        "available_ticks": 51939,
+        "unique_trained_ticks": 51939,
+        "exposed_ticks": 67826
+      },
+      "still_unseen_after_r7_detachment_prefix": {
+        "available_ticks": 10680,
+        "unique_trained_ticks": 10680,
+        "exposed_ticks": 18481
+      }
+    }
+  },
+  "recovery_of_unseen_r6_labels": {
+    "r6_interval_manifest_sha256": "51946b9fa6295d196dd81296a956de056e1581566b77eebf3591a9a2ab1e7796",
+    "groups": {
+      "unseen_in_r6_all": {
+        "available_ticks": 539950,
+        "unique_trained_ticks": 505262,
+        "exposed_ticks": 647058
+      },
+      "unseen_in_r6_detachment_prefix": {
+        "available_ticks": 173217,
+        "unique_trained_ticks": 155217,
+        "exposed_ticks": 223518
+      },
+      "unseen_in_r6_positive_release_window": {
+        "available_ticks": 46334,
+        "unique_trained_ticks": 46334,
+        "exposed_ticks": 63062
+      },
+      "unseen_in_r6_teacher_release_first_500ms": {
+        "available_ticks": 2800,
+        "unique_trained_ticks": 2800,
+        "exposed_ticks": 3800
+      }
+    },
+    "scope": "Unique supervised ticks are intersections with the verified R6-unseen source-clock intervals. Exposed ticks also count repeats within the present fit."
+  },
+  "early_training_coverage": {
+    "fraction_available_unique_ticks": {
+      "bc": 0.7452,
+      "1": 0.4027,
+      "7": 0.3886,
+      "2": 0.182,
+      "4": 0.407,
+      "3": 0.2996,
+      "5": 0.432,
+      "6": 0.4562,
+      "8": 0.7439
+    },
+    "updates": {
+      "bc": 210,
+      "dagger": 77,
+      "dagger_latest": 63
+    },
+    "exposed": {
+      "bc": 3220467,
+      "1": 72482,
+      "7": 412446,
+      "2": 52402,
+      "4": 324932,
+      "3": 162434,
+      "5": 482074,
+      "6": 511296,
+      "8": 518545
+    },
+    "warmup_context": {
+      "bc": 0,
+      "dagger": 2339695,
+      "dagger_latest": 729680
+    },
+    "unique_control_ticks": {
+      "bc": 3220467,
+      "1": 72482,
+      "7": 412446,
+      "2": 52402,
+      "4": 324932,
+      "3": 162434,
+      "5": 482074,
+      "6": 511296,
+      "8": 518545
+    },
+    "distinct_windows": {
+      "bc": 341,
+      "1": 588,
+      "7": 66,
+      "2": 30,
+      "4": 62,
+      "3": 47,
+      "5": 87,
+      "6": 80,
+      "8": 174
+    },
+    "dagger_by_curriculum_and_start_quarter": {
+      "1": {
+        "D1": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 72482,
+          "exposed_ticks": 72482
+        },
+        "other_accepted_window": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 72482,
+          "exposed_ticks": 72482
+        },
+        "start_q1": {
+          "available_ticks": 135965,
+          "unique_trained_ticks": 60385,
+          "exposed_ticks": 60385
+        },
+        "start_q2": {
+          "available_ticks": 14938,
+          "unique_trained_ticks": 5197,
+          "exposed_ticks": 5197
+        },
+        "start_q3": {
+          "available_ticks": 15671,
+          "unique_trained_ticks": 3510,
+          "exposed_ticks": 3510
+        },
+        "start_q4": {
+          "available_ticks": 13426,
+          "unique_trained_ticks": 3390,
+          "exposed_ticks": 3390
+        }
+      },
+      "2": {
+        "D1": {
+          "available_ticks": 25491,
+          "unique_trained_ticks": 923,
+          "exposed_ticks": 923
+        },
+        "D2": {
+          "available_ticks": 73591,
+          "unique_trained_ticks": 175,
+          "exposed_ticks": 175
+        },
+        "D3": {
+          "available_ticks": 188918,
+          "unique_trained_ticks": 51304,
+          "exposed_ticks": 51304
+        },
+        "other_accepted_window": {
+          "available_ticks": 215913,
+          "unique_trained_ticks": 42493,
+          "exposed_ticks": 42493
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 72087,
+          "unique_trained_ticks": 9909,
+          "exposed_ticks": 9909
+        },
+        "start_q1": {
+          "available_ticks": 71201,
+          "unique_trained_ticks": 364,
+          "exposed_ticks": 364
+        },
+        "start_q2": {
+          "available_ticks": 65248,
+          "unique_trained_ticks": 2650,
+          "exposed_ticks": 2650
+        },
+        "start_q3": {
+          "available_ticks": 98001,
+          "unique_trained_ticks": 32071,
+          "exposed_ticks": 32071
+        },
+        "start_q4": {
+          "available_ticks": 53550,
+          "unique_trained_ticks": 17317,
+          "exposed_ticks": 17317
+        }
+      },
+      "3": {
+        "D1": {
+          "available_ticks": 33656,
+          "unique_trained_ticks": 674,
+          "exposed_ticks": 674
+        },
+        "D2": {
+          "available_ticks": 85789,
+          "unique_trained_ticks": 111,
+          "exposed_ticks": 111
+        },
+        "D3": {
+          "available_ticks": 237574,
+          "unique_trained_ticks": 69719,
+          "exposed_ticks": 69719
+        },
+        "D4": {
+          "available_ticks": 185080,
+          "unique_trained_ticks": 91930,
+          "exposed_ticks": 91930
+        },
+        "other_accepted_window": {
+          "available_ticks": 335715,
+          "unique_trained_ticks": 72005,
+          "exposed_ticks": 72005
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 206384,
+          "unique_trained_ticks": 90429,
+          "exposed_ticks": 90429
+        },
+        "start_q1": {
+          "available_ticks": 270216,
+          "unique_trained_ticks": 92115,
+          "exposed_ticks": 92115
+        },
+        "start_q2": {
+          "available_ticks": 92455,
+          "unique_trained_ticks": 16248,
+          "exposed_ticks": 16248
+        },
+        "start_q3": {
+          "available_ticks": 109645,
+          "unique_trained_ticks": 43427,
+          "exposed_ticks": 43427
+        },
+        "start_q4": {
+          "available_ticks": 69783,
+          "unique_trained_ticks": 10644,
+          "exposed_ticks": 10644
+        }
+      },
+      "4": {
+        "D1": {
+          "available_ticks": 16987,
+          "unique_trained_ticks": 791,
+          "exposed_ticks": 791
+        },
+        "D2": {
+          "available_ticks": 47815,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 213659,
+          "unique_trained_ticks": 66472,
+          "exposed_ticks": 66472
+        },
+        "D4": {
+          "available_ticks": 519837,
+          "unique_trained_ticks": 257669,
+          "exposed_ticks": 257669
+        },
+        "other_accepted_window": {
+          "available_ticks": 520777,
+          "unique_trained_ticks": 180094,
+          "exposed_ticks": 180094
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 277521,
+          "unique_trained_ticks": 144838,
+          "exposed_ticks": 144838
+        },
+        "start_q1": {
+          "available_ticks": 591618,
+          "unique_trained_ticks": 257897,
+          "exposed_ticks": 257897
+        },
+        "start_q2": {
+          "available_ticks": 72921,
+          "unique_trained_ticks": 20189,
+          "exposed_ticks": 20189
+        },
+        "start_q3": {
+          "available_ticks": 89523,
+          "unique_trained_ticks": 37667,
+          "exposed_ticks": 37667
+        },
+        "start_q4": {
+          "available_ticks": 44236,
+          "unique_trained_ticks": 9179,
+          "exposed_ticks": 9179
+        }
+      },
+      "5": {
+        "D1": {
+          "available_ticks": 24068,
+          "unique_trained_ticks": 1056,
+          "exposed_ticks": 1056
+        },
+        "D2": {
+          "available_ticks": 65817,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 298988,
+          "unique_trained_ticks": 80164,
+          "exposed_ticks": 80164
+        },
+        "D4": {
+          "available_ticks": 726959,
+          "unique_trained_ticks": 400854,
+          "exposed_ticks": 400854
+        },
+        "other_accepted_window": {
+          "available_ticks": 786311,
+          "unique_trained_ticks": 311530,
+          "exposed_ticks": 311530
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 329521,
+          "unique_trained_ticks": 170544,
+          "exposed_ticks": 170544
+        },
+        "start_q1": {
+          "available_ticks": 838006,
+          "unique_trained_ticks": 401455,
+          "exposed_ticks": 401455
+        },
+        "start_q2": {
+          "available_ticks": 91941,
+          "unique_trained_ticks": 7287,
+          "exposed_ticks": 7287
+        },
+        "start_q3": {
+          "available_ticks": 131033,
+          "unique_trained_ticks": 62041,
+          "exposed_ticks": 62041
+        },
+        "start_q4": {
+          "available_ticks": 54852,
+          "unique_trained_ticks": 11291,
+          "exposed_ticks": 11291
+        }
+      },
+      "6": {
+        "D1": {
+          "available_ticks": 17543,
+          "unique_trained_ticks": 315,
+          "exposed_ticks": 315
+        },
+        "D2": {
+          "available_ticks": 49620,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 351836,
+          "unique_trained_ticks": 63472,
+          "exposed_ticks": 63472
+        },
+        "D4": {
+          "available_ticks": 701705,
+          "unique_trained_ticks": 447509,
+          "exposed_ticks": 447509
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 134941,
+          "unique_trained_ticks": 247,
+          "exposed_ticks": 247
+        },
+        "ordinary_window": {
+          "available_ticks": 985763,
+          "unique_trained_ticks": 511049,
+          "exposed_ticks": 511049
+        },
+        "other_accepted_window": {
+          "available_ticks": 907521,
+          "unique_trained_ticks": 381966,
+          "exposed_ticks": 381966
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 213183,
+          "unique_trained_ticks": 129330,
+          "exposed_ticks": 129330
+        },
+        "start_q1": {
+          "available_ticks": 814350,
+          "unique_trained_ticks": 447889,
+          "exposed_ticks": 447889
+        },
+        "start_q2": {
+          "available_ticks": 116403,
+          "unique_trained_ticks": 5724,
+          "exposed_ticks": 5724
+        },
+        "start_q3": {
+          "available_ticks": 117019,
+          "unique_trained_ticks": 38934,
+          "exposed_ticks": 38934
+        },
+        "start_q4": {
+          "available_ticks": 72932,
+          "unique_trained_ticks": 18749,
+          "exposed_ticks": 18749
+        },
+        "still_unseen_after_r7_all": {
+          "available_ticks": 51939,
+          "unique_trained_ticks": 35855,
+          "exposed_ticks": 35855
+        },
+        "still_unseen_after_r7_detachment_prefix": {
+          "available_ticks": 10680,
+          "unique_trained_ticks": 10680,
+          "exposed_ticks": 10680
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 8743,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "unseen_in_r6_all": {
+          "available_ticks": 539950,
+          "unique_trained_ticks": 291058,
+          "exposed_ticks": 291058
+        },
+        "unseen_in_r6_detachment_prefix": {
+          "available_ticks": 173217,
+          "unique_trained_ticks": 119735,
+          "exposed_ticks": 119735
+        },
+        "unseen_in_r6_positive_release_window": {
+          "available_ticks": 46334,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "unseen_in_r6_teacher_release_first_500ms": {
+          "available_ticks": 2800,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        }
+      },
+      "7": {
+        "D1": {
+          "available_ticks": 13240,
+          "unique_trained_ticks": 544,
+          "exposed_ticks": 544
+        },
+        "D2": {
+          "available_ticks": 36126,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 284278,
+          "unique_trained_ticks": 53264,
+          "exposed_ticks": 53264
+        },
+        "D4": {
+          "available_ticks": 727726,
+          "unique_trained_ticks": 358638,
+          "exposed_ticks": 358638
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 121396,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "ordinary_window": {
+          "available_ticks": 939974,
+          "unique_trained_ticks": 412446,
+          "exposed_ticks": 412446
+        },
+        "other_accepted_window": {
+          "available_ticks": 754089,
+          "unique_trained_ticks": 245064,
+          "exposed_ticks": 245064
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 307281,
+          "unique_trained_ticks": 167382,
+          "exposed_ticks": 167382
+        },
+        "start_q1": {
+          "available_ticks": 824929,
+          "unique_trained_ticks": 358868,
+          "exposed_ticks": 358868
+        },
+        "start_q2": {
+          "available_ticks": 104659,
+          "unique_trained_ticks": 12589,
+          "exposed_ticks": 12589
+        },
+        "start_q3": {
+          "available_ticks": 92651,
+          "unique_trained_ticks": 27621,
+          "exposed_ticks": 27621
+        },
+        "start_q4": {
+          "available_ticks": 39131,
+          "unique_trained_ticks": 13368,
+          "exposed_ticks": 13368
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 7800,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        }
+      },
+      "8": {
+        "D1": {
+          "available_ticks": 8624,
+          "unique_trained_ticks": 8624,
+          "exposed_ticks": 8624
+        },
+        "D2": {
+          "available_ticks": 24201,
+          "unique_trained_ticks": 24201,
+          "exposed_ticks": 24201
+        },
+        "D3": {
+          "available_ticks": 120531,
+          "unique_trained_ticks": 120531,
+          "exposed_ticks": 120531
+        },
+        "D4": {
+          "available_ticks": 543740,
+          "unique_trained_ticks": 365189,
+          "exposed_ticks": 365189
+        },
+        "other_accepted_window": {
+          "available_ticks": 592859,
+          "unique_trained_ticks": 426215,
+          "exposed_ticks": 426215
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 104237,
+          "unique_trained_ticks": 92330,
+          "exposed_ticks": 92330
+        },
+        "start_q1": {
+          "available_ticks": 581914,
+          "unique_trained_ticks": 403363,
+          "exposed_ticks": 403363
+        },
+        "start_q2": {
+          "available_ticks": 38270,
+          "unique_trained_ticks": 38270,
+          "exposed_ticks": 38270
+        },
+        "start_q3": {
+          "available_ticks": 54011,
+          "unique_trained_ticks": 54011,
+          "exposed_ticks": 54011
+        },
+        "start_q4": {
+          "available_ticks": 22901,
+          "unique_trained_ticks": 22901,
+          "exposed_ticks": 22901
+        }
+      }
+    },
+    "first_optimization_update_by_dagger_stratum": {
+      "1": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "start_q3": 2,
+        "start_q1": 2,
+        "start_q4": 2
+      },
+      "7": {
+        "D1": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "start_q1": 17,
+        "D3": 25,
+        "start_q4": 25,
+        "D4": 25
+      },
+      "2": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q3": 2,
+        "D2": 2,
+        "start_q4": 2,
+        "start_q1": 2
+      },
+      "4": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q4": 2,
+        "D4": 2,
+        "start_q1": 2
+      },
+      "3": {
+        "D2": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "D1": 2,
+        "start_q3": 2,
+        "start_q4": 2,
+        "other_accepted_window": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "D3": 25
+      },
+      "5": {
+        "D1": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "start_q2": 25
+      },
+      "6": {
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "D1": 2,
+        "other_accepted_window": 2,
+        "start_q1": 2,
+        "natural_positive_yaw_release_window": 2,
+        "start_q3": 17,
+        "start_q2": 25,
+        "unseen_in_r6_all": 25,
+        "unseen_in_r6_detachment_prefix": 25,
+        "still_unseen_after_r7_all": 25,
+        "D4": 25,
+        "still_unseen_after_r7_detachment_prefix": 25
+      },
+      "8": {
+        "D1": 5,
+        "start_q1": 5,
+        "other_accepted_window": 5,
+        "start_q2": 5,
+        "start_q3": 5,
+        "start_q4": 5,
+        "D3": 5,
+        "retained_detachment_prefix": 5,
+        "D4": 5,
+        "D2": 5
+      }
+    },
+    "student_time_bins_s": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5,
+      20,
+      null
+    ],
+    "student_exposures_by_elapsed_time": {
+      "1": [
+        11760,
+        17640,
+        29379,
+        13426,
+        277,
+        0,
+        0,
+        0
+      ],
+      "7": [
+        1320,
+        1980,
+        3284,
+        6160,
+        12200,
+        36600,
+        164264,
+        186638
+      ],
+      "2": [
+        600,
+        900,
+        1400,
+        1923,
+        3600,
+        10800,
+        33179,
+        0
+      ],
+      "4": [
+        1240,
+        1860,
+        3091,
+        5494,
+        10635,
+        31800,
+        137378,
+        133434
+      ],
+      "3": [
+        940,
+        1410,
+        2324,
+        4111,
+        7850,
+        23400,
+        82719,
+        39680
+      ],
+      "5": [
+        1740,
+        2610,
+        4313,
+        7914,
+        15027,
+        45000,
+        197043,
+        208427
+      ],
+      "6": [
+        1600,
+        2400,
+        3900,
+        7539,
+        14847,
+        44400,
+        197101,
+        239509
+      ],
+      "8": [
+        3480,
+        5220,
+        8700,
+        16556,
+        29847,
+        71078,
+        215422,
+        168242
+      ]
+    }
+  },
+  "early_candidate": {
+    "round": 8,
+    "label": "round8_early",
+    "sha256": "251bf5f0eecc4bb077ef0b6238b362710999de838dd29bb12f398be9945e15e2",
+    "updates": 8417,
+    "initial_sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+    "config_sha256": "01c65f992c757d43e03142a4d0d461563703acd95b1b71dfc8fdb13f081981bf",
+    "normalizer_sha256": "2ce29f074a2f53e012a9908e7529d89f8c0ff7664dccc74599746b1d58e5f4d6",
+    "cum_student_ticks": 5803399,
+    "exposures": {
+      "bc": {
+        "updates": 210,
+        "supervised_ticks": 3220467,
+        "context_ticks": 0,
+        "valid_action_axis_labels": 51492221,
+        "unique_episodes": 341,
+        "unique_recording_sessions": 341,
+        "unique_supervised_ticks": 3220467,
+        "repeated_fraction": 0.0
+      },
+      "dagger": {
+        "updates": 77,
+        "supervised_ticks": 2018066,
+        "context_ticks": 2339695,
+        "valid_action_axis_labels": 32263300,
+        "unique_episodes": 960,
+        "unique_recording_sessions": 331,
+        "unique_supervised_ticks": 2018066,
+        "repeated_fraction": 0.0
+      },
+      "dagger_latest": {
+        "updates": 63,
+        "supervised_ticks": 518545,
+        "context_ticks": 729680,
+        "valid_action_axis_labels": 8293093,
+        "unique_episodes": 174,
+        "unique_recording_sessions": 174,
+        "unique_supervised_ticks": 518545,
+        "repeated_fraction": 0.0
+      }
+    },
+    "all_six_normalizer_tensors_bitwise_equal_to_parent": true,
+    "expected_early_updates": 8417
+  },
+  "mid_training_coverage": {
+    "fraction_available_unique_ticks": {
+      "bc": 1.0,
+      "1": 0.605,
+      "7": 0.5897,
+      "2": 0.401,
+      "4": 0.5888,
+      "3": 0.4826,
+      "5": 0.6542,
+      "6": 0.7247,
+      "8": 0.9891
+    },
+    "updates": {
+      "bc": 420,
+      "dagger": 154,
+      "dagger_latest": 126
+    },
+    "exposed": {
+      "bc": 5521669,
+      "1": 137235,
+      "7": 625970,
+      "2": 115657,
+      "4": 470287,
+      "3": 261717,
+      "5": 730367,
+      "6": 812189,
+      "8": 976217
+    },
+    "warmup_context": {
+      "bc": 0,
+      "dagger": 4865962,
+      "dagger_latest": 1459360
+    },
+    "unique_control_ticks": {
+      "bc": 4321769,
+      "1": 108909,
+      "7": 625858,
+      "2": 115479,
+      "4": 470059,
+      "3": 261643,
+      "5": 729995,
+      "6": 812129,
+      "8": 689467
+    },
+    "distinct_windows": {
+      "bc": 341,
+      "1": 860,
+      "7": 143,
+      "2": 83,
+      "4": 119,
+      "3": 116,
+      "5": 168,
+      "6": 179,
+      "8": 174
+    },
+    "dagger_by_curriculum_and_start_quarter": {
+      "1": {
+        "D1": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 108909,
+          "exposed_ticks": 137235
+        },
+        "other_accepted_window": {
+          "available_ticks": 180000,
+          "unique_trained_ticks": 108909,
+          "exposed_ticks": 137235
+        },
+        "start_q1": {
+          "available_ticks": 135965,
+          "unique_trained_ticks": 91654,
+          "exposed_ticks": 119980
+        },
+        "start_q2": {
+          "available_ticks": 14938,
+          "unique_trained_ticks": 9230,
+          "exposed_ticks": 9230
+        },
+        "start_q3": {
+          "available_ticks": 15671,
+          "unique_trained_ticks": 4635,
+          "exposed_ticks": 4635
+        },
+        "start_q4": {
+          "available_ticks": 13426,
+          "unique_trained_ticks": 3390,
+          "exposed_ticks": 3390
+        }
+      },
+      "2": {
+        "D1": {
+          "available_ticks": 25491,
+          "unique_trained_ticks": 3327,
+          "exposed_ticks": 3452
+        },
+        "D2": {
+          "available_ticks": 73591,
+          "unique_trained_ticks": 735,
+          "exposed_ticks": 735
+        },
+        "D3": {
+          "available_ticks": 188918,
+          "unique_trained_ticks": 111417,
+          "exposed_ticks": 111470
+        },
+        "other_accepted_window": {
+          "available_ticks": 215913,
+          "unique_trained_ticks": 80438,
+          "exposed_ticks": 80563
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 72087,
+          "unique_trained_ticks": 35041,
+          "exposed_ticks": 35094
+        },
+        "start_q1": {
+          "available_ticks": 71201,
+          "unique_trained_ticks": 18699,
+          "exposed_ticks": 18824
+        },
+        "start_q2": {
+          "available_ticks": 65248,
+          "unique_trained_ticks": 21173,
+          "exposed_ticks": 21226
+        },
+        "start_q3": {
+          "available_ticks": 98001,
+          "unique_trained_ticks": 54836,
+          "exposed_ticks": 54836
+        },
+        "start_q4": {
+          "available_ticks": 53550,
+          "unique_trained_ticks": 20771,
+          "exposed_ticks": 20771
+        }
+      },
+      "3": {
+        "D1": {
+          "available_ticks": 33656,
+          "unique_trained_ticks": 5852,
+          "exposed_ticks": 5926
+        },
+        "D2": {
+          "available_ticks": 85789,
+          "unique_trained_ticks": 515,
+          "exposed_ticks": 515
+        },
+        "D3": {
+          "available_ticks": 237574,
+          "unique_trained_ticks": 126827,
+          "exposed_ticks": 126827
+        },
+        "D4": {
+          "available_ticks": 185080,
+          "unique_trained_ticks": 128449,
+          "exposed_ticks": 128449
+        },
+        "other_accepted_window": {
+          "available_ticks": 335715,
+          "unique_trained_ticks": 129634,
+          "exposed_ticks": 129634
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 206384,
+          "unique_trained_ticks": 132009,
+          "exposed_ticks": 132083
+        },
+        "start_q1": {
+          "available_ticks": 270216,
+          "unique_trained_ticks": 148216,
+          "exposed_ticks": 148290
+        },
+        "start_q2": {
+          "available_ticks": 92455,
+          "unique_trained_ticks": 38879,
+          "exposed_ticks": 38879
+        },
+        "start_q3": {
+          "available_ticks": 109645,
+          "unique_trained_ticks": 50562,
+          "exposed_ticks": 50562
+        },
+        "start_q4": {
+          "available_ticks": 69783,
+          "unique_trained_ticks": 23986,
+          "exposed_ticks": 23986
+        }
+      },
+      "4": {
+        "D1": {
+          "available_ticks": 16987,
+          "unique_trained_ticks": 3833,
+          "exposed_ticks": 4061
+        },
+        "D2": {
+          "available_ticks": 47815,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 213659,
+          "unique_trained_ticks": 138943,
+          "exposed_ticks": 138943
+        },
+        "D4": {
+          "available_ticks": 519837,
+          "unique_trained_ticks": 327283,
+          "exposed_ticks": 327283
+        },
+        "other_accepted_window": {
+          "available_ticks": 520777,
+          "unique_trained_ticks": 290682,
+          "exposed_ticks": 290910
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 277521,
+          "unique_trained_ticks": 179377,
+          "exposed_ticks": 179377
+        },
+        "start_q1": {
+          "available_ticks": 591618,
+          "unique_trained_ticks": 355508,
+          "exposed_ticks": 355736
+        },
+        "start_q2": {
+          "available_ticks": 72921,
+          "unique_trained_ticks": 44260,
+          "exposed_ticks": 44260
+        },
+        "start_q3": {
+          "available_ticks": 89523,
+          "unique_trained_ticks": 49176,
+          "exposed_ticks": 49176
+        },
+        "start_q4": {
+          "available_ticks": 44236,
+          "unique_trained_ticks": 21115,
+          "exposed_ticks": 21115
+        }
+      },
+      "5": {
+        "D1": {
+          "available_ticks": 24068,
+          "unique_trained_ticks": 4217,
+          "exposed_ticks": 4589
+        },
+        "D2": {
+          "available_ticks": 65817,
+          "unique_trained_ticks": 155,
+          "exposed_ticks": 155
+        },
+        "D3": {
+          "available_ticks": 298988,
+          "unique_trained_ticks": 178676,
+          "exposed_ticks": 178676
+        },
+        "D4": {
+          "available_ticks": 726959,
+          "unique_trained_ticks": 546947,
+          "exposed_ticks": 546947
+        },
+        "other_accepted_window": {
+          "available_ticks": 786311,
+          "unique_trained_ticks": 493401,
+          "exposed_ticks": 493710
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 329521,
+          "unique_trained_ticks": 236594,
+          "exposed_ticks": 236657
+        },
+        "start_q1": {
+          "available_ticks": 838006,
+          "unique_trained_ticks": 592642,
+          "exposed_ticks": 593014
+        },
+        "start_q2": {
+          "available_ticks": 91941,
+          "unique_trained_ticks": 32821,
+          "exposed_ticks": 32821
+        },
+        "start_q3": {
+          "available_ticks": 131033,
+          "unique_trained_ticks": 77969,
+          "exposed_ticks": 77969
+        },
+        "start_q4": {
+          "available_ticks": 54852,
+          "unique_trained_ticks": 26563,
+          "exposed_ticks": 26563
+        }
+      },
+      "6": {
+        "D1": {
+          "available_ticks": 17543,
+          "unique_trained_ticks": 3449,
+          "exposed_ticks": 3449
+        },
+        "D2": {
+          "available_ticks": 49620,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 351836,
+          "unique_trained_ticks": 198105,
+          "exposed_ticks": 198165
+        },
+        "D4": {
+          "available_ticks": 701705,
+          "unique_trained_ticks": 610575,
+          "exposed_ticks": 610575
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 134941,
+          "unique_trained_ticks": 62564,
+          "exposed_ticks": 62564
+        },
+        "ordinary_window": {
+          "available_ticks": 985763,
+          "unique_trained_ticks": 749565,
+          "exposed_ticks": 749625
+        },
+        "other_accepted_window": {
+          "available_ticks": 907521,
+          "unique_trained_ticks": 643283,
+          "exposed_ticks": 643283
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 213183,
+          "unique_trained_ticks": 168846,
+          "exposed_ticks": 168906
+        },
+        "start_q1": {
+          "available_ticks": 814350,
+          "unique_trained_ticks": 636402,
+          "exposed_ticks": 636402
+        },
+        "start_q2": {
+          "available_ticks": 116403,
+          "unique_trained_ticks": 58370,
+          "exposed_ticks": 58370
+        },
+        "start_q3": {
+          "available_ticks": 117019,
+          "unique_trained_ticks": 76257,
+          "exposed_ticks": 76317
+        },
+        "start_q4": {
+          "available_ticks": 72932,
+          "unique_trained_ticks": 41100,
+          "exposed_ticks": 41100
+        },
+        "still_unseen_after_r7_all": {
+          "available_ticks": 51939,
+          "unique_trained_ticks": 48586,
+          "exposed_ticks": 48586
+        },
+        "still_unseen_after_r7_detachment_prefix": {
+          "available_ticks": 10680,
+          "unique_trained_ticks": 10680,
+          "exposed_ticks": 10680
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 8743,
+          "unique_trained_ticks": 3900,
+          "exposed_ticks": 3900
+        },
+        "unseen_in_r6_all": {
+          "available_ticks": 539950,
+          "unique_trained_ticks": 437561,
+          "exposed_ticks": 437561
+        },
+        "unseen_in_r6_detachment_prefix": {
+          "available_ticks": 173217,
+          "unique_trained_ticks": 153508,
+          "exposed_ticks": 153508
+        },
+        "unseen_in_r6_positive_release_window": {
+          "available_ticks": 46334,
+          "unique_trained_ticks": 33251,
+          "exposed_ticks": 33251
+        },
+        "unseen_in_r6_teacher_release_first_500ms": {
+          "available_ticks": 2800,
+          "unique_trained_ticks": 2000,
+          "exposed_ticks": 2000
+        }
+      },
+      "7": {
+        "D1": {
+          "available_ticks": 13240,
+          "unique_trained_ticks": 2253,
+          "exposed_ticks": 2365
+        },
+        "D2": {
+          "available_ticks": 36126,
+          "unique_trained_ticks": 0,
+          "exposed_ticks": 0
+        },
+        "D3": {
+          "available_ticks": 284278,
+          "unique_trained_ticks": 158124,
+          "exposed_ticks": 158124
+        },
+        "D4": {
+          "available_ticks": 727726,
+          "unique_trained_ticks": 465481,
+          "exposed_ticks": 465481
+        },
+        "natural_positive_yaw_release_window": {
+          "available_ticks": 121396,
+          "unique_trained_ticks": 46374,
+          "exposed_ticks": 46374
+        },
+        "ordinary_window": {
+          "available_ticks": 939974,
+          "unique_trained_ticks": 579484,
+          "exposed_ticks": 579596
+        },
+        "other_accepted_window": {
+          "available_ticks": 754089,
+          "unique_trained_ticks": 419190,
+          "exposed_ticks": 419302
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 307281,
+          "unique_trained_ticks": 206668,
+          "exposed_ticks": 206668
+        },
+        "start_q1": {
+          "available_ticks": 824929,
+          "unique_trained_ticks": 492157,
+          "exposed_ticks": 492269
+        },
+        "start_q2": {
+          "available_ticks": 104659,
+          "unique_trained_ticks": 53923,
+          "exposed_ticks": 53923
+        },
+        "start_q3": {
+          "available_ticks": 92651,
+          "unique_trained_ticks": 56508,
+          "exposed_ticks": 56508
+        },
+        "start_q4": {
+          "available_ticks": 39131,
+          "unique_trained_ticks": 23270,
+          "exposed_ticks": 23270
+        },
+        "teacher_release_first_500ms": {
+          "available_ticks": 7800,
+          "unique_trained_ticks": 3000,
+          "exposed_ticks": 3000
+        }
+      },
+      "8": {
+        "D1": {
+          "available_ticks": 8624,
+          "unique_trained_ticks": 8624,
+          "exposed_ticks": 17248
+        },
+        "D2": {
+          "available_ticks": 24201,
+          "unique_trained_ticks": 24201,
+          "exposed_ticks": 48402
+        },
+        "D3": {
+          "available_ticks": 120531,
+          "unique_trained_ticks": 120531,
+          "exposed_ticks": 231491
+        },
+        "D4": {
+          "available_ticks": 543740,
+          "unique_trained_ticks": 536111,
+          "exposed_ticks": 679076
+        },
+        "other_accepted_window": {
+          "available_ticks": 592859,
+          "unique_trained_ticks": 585230,
+          "exposed_ticks": 824821
+        },
+        "retained_detachment_prefix": {
+          "available_ticks": 104237,
+          "unique_trained_ticks": 104237,
+          "exposed_ticks": 151396
+        },
+        "start_q1": {
+          "available_ticks": 581914,
+          "unique_trained_ticks": 574285,
+          "exposed_ticks": 753748
+        },
+        "start_q2": {
+          "available_ticks": 38270,
+          "unique_trained_ticks": 38270,
+          "exposed_ticks": 73372
+        },
+        "start_q3": {
+          "available_ticks": 54011,
+          "unique_trained_ticks": 54011,
+          "exposed_ticks": 103295
+        },
+        "start_q4": {
+          "available_ticks": 22901,
+          "unique_trained_ticks": 22901,
+          "exposed_ticks": 45802
+        }
+      }
+    },
+    "first_optimization_update_by_dagger_stratum": {
+      "1": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "start_q3": 2,
+        "start_q1": 2,
+        "start_q4": 2
+      },
+      "7": {
+        "D1": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "start_q1": 17,
+        "D3": 25,
+        "start_q4": 25,
+        "D4": 25,
+        "natural_positive_yaw_release_window": 575,
+        "teacher_release_first_500ms": 603
+      },
+      "2": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q3": 2,
+        "D2": 2,
+        "start_q4": 2,
+        "start_q1": 2
+      },
+      "4": {
+        "D1": 2,
+        "start_q2": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q3": 2,
+        "retained_detachment_prefix": 2,
+        "start_q4": 2,
+        "D4": 2,
+        "start_q1": 2
+      },
+      "3": {
+        "D2": 2,
+        "start_q2": 2,
+        "retained_detachment_prefix": 2,
+        "D1": 2,
+        "start_q3": 2,
+        "start_q4": 2,
+        "other_accepted_window": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "D3": 25
+      },
+      "5": {
+        "D1": 2,
+        "start_q3": 2,
+        "other_accepted_window": 2,
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "D4": 2,
+        "start_q1": 2,
+        "start_q2": 25,
+        "D2": 575
+      },
+      "6": {
+        "D3": 2,
+        "start_q4": 2,
+        "retained_detachment_prefix": 2,
+        "ordinary_window": 2,
+        "D1": 2,
+        "other_accepted_window": 2,
+        "start_q1": 2,
+        "natural_positive_yaw_release_window": 2,
+        "start_q3": 17,
+        "start_q2": 25,
+        "unseen_in_r6_all": 25,
+        "unseen_in_r6_detachment_prefix": 25,
+        "still_unseen_after_r7_all": 25,
+        "D4": 25,
+        "still_unseen_after_r7_detachment_prefix": 25,
+        "unseen_in_r6_positive_release_window": 598,
+        "teacher_release_first_500ms": 603,
+        "unseen_in_r6_teacher_release_first_500ms": 608
+      },
+      "8": {
+        "D1": 5,
+        "start_q1": 5,
+        "other_accepted_window": 5,
+        "start_q2": 5,
+        "start_q3": 5,
+        "start_q4": 5,
+        "D3": 5,
+        "retained_detachment_prefix": 5,
+        "D4": 5,
+        "D2": 5
+      }
+    },
+    "student_time_bins_s": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5,
+      20,
+      null
+    ],
+    "student_exposures_by_elapsed_time": {
+      "1": [
+        22040,
+        33060,
+        55058,
+        26495,
+        582,
+        0,
+        0,
+        0
+      ],
+      "7": [
+        2880,
+        4320,
+        7184,
+        13529,
+        25136,
+        75000,
+        215191,
+        282730
+      ],
+      "2": [
+        1700,
+        2550,
+        4098,
+        6636,
+        10371,
+        30600,
+        59702,
+        0
+      ],
+      "4": [
+        2420,
+        3630,
+        6041,
+        10854,
+        19045,
+        56400,
+        181617,
+        190280
+      ],
+      "3": [
+        2340,
+        3510,
+        5798,
+        10449,
+        16007,
+        46800,
+        125004,
+        51809
+      ],
+      "5": [
+        3420,
+        5130,
+        8476,
+        15745,
+        27808,
+        82200,
+        265277,
+        322311
+      ],
+      "6": [
+        3600,
+        5400,
+        8860,
+        17017,
+        31212,
+        93000,
+        261553,
+        391547
+      ],
+      "8": [
+        6960,
+        10440,
+        17400,
+        33112,
+        59694,
+        142156,
+        367291,
+        339164
+      ]
+    }
+  },
+  "peak_training_gpu_mib": 20559.76123046875,
+  "chosen_batch_forecast_confirmed_against_all_actual_training_updates": true
+}

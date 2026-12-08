@@ -1,0 +1,3737 @@
+{
+  "level": "E2",
+  "joint_names": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "episodes": [
+    {
+      "episode": "000000_202612012052_33611A16_0_0",
+      "ticks": 12313,
+      "expected_ticks": 12313,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 12307,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61555.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.07209240133982356,
+        "v_cmd_rmse": 0.2966503378084775
+      },
+      "teacher_axis_modes": {
+        "tracking": 196905,
+        "hold": 76,
+        "braking": 27
+      },
+      "first_command_deviation_s": 9.47,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0020331395372563564,
+          "v_rmse": 0.05394349294114982,
+          "q_endpoint_rmse": 0.003777126560921117
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.0059914300637298945,
+          "v_rmse": 0.11796742873005622,
+          "q_endpoint_rmse": 0.013677664085965081
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.023209944793331473,
+          "v_rmse": 0.20244959597597453,
+          "q_endpoint_rmse": 0.04305483144462804
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.030752614597033365,
+          "v_rmse": 0.2049495032084951,
+          "q_endpoint_rmse": 0.05064570864805887
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.057979280335160886,
+          "v_rmse": 0.2939039529423909,
+          "q_endpoint_rmse": 0.04716097041777362
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.06796295268602584,
+          "v_rmse": 0.33609634273189143,
+          "q_endpoint_rmse": 0.08234322628524178
+        },
+        {
+          "seconds": 61.565,
+          "q_rmse": 0.07209240133982356,
+          "v_rmse": 0.2966503378084775,
+          "q_endpoint_rmse": 0.07563298492712252
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 197008,
+          "acceleration_axis_ticks": 87,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.0004416064322261025,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 197008,
+          "acceleration_axis_ticks": 25,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00012689840006497197,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12281,
+        "warmup_ticks": 32,
+        "mean": 7.077918918084847,
+        "p50": 7.222531,
+        "p95": 7.770214,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000001_202612012204_33A3984C_0_0",
+      "ticks": 12533,
+      "expected_ticks": 12533,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 12527,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 62655.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.07603235626710668,
+        "v_cmd_rmse": 0.3200964661924598
+      },
+      "teacher_axis_modes": {
+        "tracking": 200432,
+        "hold": 68,
+        "braking": 28
+      },
+      "first_command_deviation_s": 4.31,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.002435918759825003,
+          "v_rmse": 0.08194511132715812,
+          "q_endpoint_rmse": 0.005251910104160967
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009072136640869158,
+          "v_rmse": 0.12920311353398706,
+          "q_endpoint_rmse": 0.017587521430794013
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.03797295794937566,
+          "v_rmse": 0.26245461943709897,
+          "q_endpoint_rmse": 0.059458783051229085
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.04426987123163631,
+          "v_rmse": 0.22382757415882104,
+          "q_endpoint_rmse": 0.03977370763979494
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.07075094969197361,
+          "v_rmse": 0.37755962675353927,
+          "q_endpoint_rmse": 0.10571467848545864
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.09080691931106014,
+          "v_rmse": 0.38008299997697925,
+          "q_endpoint_rmse": 0.1429114162286319
+        },
+        {
+          "seconds": 62.665,
+          "q_rmse": 0.07603235626710668,
+          "v_rmse": 0.3200964661924598,
+          "q_endpoint_rmse": 0.05425700308911307
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 200528,
+          "acceleration_axis_ticks": 90,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.0004488151280619165,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 200528,
+          "acceleration_axis_ticks": 92,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00045878879757440356,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12501,
+        "warmup_ticks": 32,
+        "mean": 7.041508818974482,
+        "p50": 7.213775,
+        "p95": 7.76762,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000002_202612012231_33BC369B_0_0",
+      "ticks": 12777,
+      "expected_ticks": 12777,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 12771,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 63875.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.062427950799489436,
+        "v_cmd_rmse": 0.28237321982749114
+      },
+      "teacher_axis_modes": {
+        "tracking": 204336,
+        "hold": 72,
+        "braking": 24
+      },
+      "first_command_deviation_s": 1.055,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0026781550875540267,
+          "v_rmse": 0.08410646989934238,
+          "q_endpoint_rmse": 0.005890441463148672
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009625662087437968,
+          "v_rmse": 0.15400403522868458,
+          "q_endpoint_rmse": 0.021557383203974972
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.028612849108063144,
+          "v_rmse": 0.20900839251694084,
+          "q_endpoint_rmse": 0.028368697083288066
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.05002971054658318,
+          "v_rmse": 0.27983606495066027,
+          "q_endpoint_rmse": 0.0883338223444464
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.0877260896875758,
+          "v_rmse": 0.31788715286951097,
+          "q_endpoint_rmse": 0.050731035404812136
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.07589564538286268,
+          "v_rmse": 0.30062408833569637,
+          "q_endpoint_rmse": 0.07428252342726004
+        },
+        {
+          "seconds": 63.885,
+          "q_rmse": 0.062427950799489436,
+          "v_rmse": 0.28237321982749114,
+          "q_endpoint_rmse": 0.05420496652993639
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 204432,
+          "acceleration_axis_ticks": 19,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 9.294043985286061e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 204432,
+          "acceleration_axis_ticks": 33,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.0001614228692181263,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12745,
+        "warmup_ticks": 32,
+        "mean": 6.982889206041585,
+        "p50": 7.201312,
+        "p95": 7.76365,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000003_202612020645_35806334_0_0",
+      "ticks": 9213,
+      "expected_ticks": 9213,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 9207,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 46055.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08068299206069092,
+        "v_cmd_rmse": 0.2248967855338404
+      },
+      "teacher_axis_modes": {
+        "tracking": 147312,
+        "hold": 74,
+        "braking": 22
+      },
+      "first_command_deviation_s": 25.035,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.003932117681906263,
+          "v_rmse": 0.13426680470037838,
+          "q_endpoint_rmse": 0.009282810295739779
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.014469902871160515,
+          "v_rmse": 0.21871781112546276,
+          "q_endpoint_rmse": 0.02459913873622508
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.01991845393959446,
+          "v_rmse": 0.23647874411672587,
+          "q_endpoint_rmse": 0.020536461890229354
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03178128957511698,
+          "v_rmse": 0.33552364674396573,
+          "q_endpoint_rmse": 0.040614665789022404
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.0441710033604063,
+          "v_rmse": 0.24362273799161357,
+          "q_endpoint_rmse": 0.036623393391724504
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.046261814773564586,
+          "v_rmse": 0.22677602366751795,
+          "q_endpoint_rmse": 0.035201046265099206
+        },
+        {
+          "seconds": 46.065,
+          "q_rmse": 0.08068299206069092,
+          "v_rmse": 0.2248967855338404,
+          "q_endpoint_rmse": 0.08210416654764531
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 147408,
+          "acceleration_axis_ticks": 15,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00010175838489091501,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 147408,
+          "acceleration_axis_ticks": 9,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 6.105503093454901e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 9181,
+        "warmup_ticks": 32,
+        "mean": 7.125587933885198,
+        "p50": 7.251345,
+        "p95": 7.802935,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000004_202612021655_37AE8421_0_0",
+      "ticks": 12286,
+      "expected_ticks": 12286,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12279,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61420.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.1551948129386926,
+        "v_cmd_rmse": 0.2893134582457981
+      },
+      "teacher_axis_modes": {
+        "tracking": 196464,
+        "hold": 85,
+        "braking": 27
+      },
+      "first_command_deviation_s": 3.8,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0020599453958229643,
+          "v_rmse": 0.07023298926318833,
+          "q_endpoint_rmse": 0.004574456910718744
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.006996748403557674,
+          "v_rmse": 0.10795254826029217,
+          "q_endpoint_rmse": 0.013088343505810226
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.019352191771735756,
+          "v_rmse": 0.1426315451237222,
+          "q_endpoint_rmse": 0.035520324489597264
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03852897890634282,
+          "v_rmse": 0.19282299082537635,
+          "q_endpoint_rmse": 0.0664711082024643
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.21963495444015402,
+          "v_rmse": 0.5064546677474543,
+          "q_endpoint_rmse": 0.48906008863785655
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.2623981331094776,
+          "v_rmse": 0.4182131018859085,
+          "q_endpoint_rmse": 0.07672312130083787
+        },
+        {
+          "seconds": 61.43,
+          "q_rmse": 0.1551948129386926,
+          "v_rmse": 0.2893134582457981,
+          "q_endpoint_rmse": 0.09134257459493704
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 196576,
+          "acceleration_axis_ticks": 19,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 9.665472895979163e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 196576,
+          "acceleration_axis_ticks": 41,
+          "velocity_axis_ticks": 2,
+          "acceleration_axis_fraction": 0.00020857073091323458,
+          "velocity_axis_fraction": 1.017418199576754e-05
+        }
+      },
+      "inference_ms": {
+        "count": 12254,
+        "warmup_ticks": 32,
+        "mean": 7.079353395789131,
+        "p50": 7.223413000000001,
+        "p95": 7.7706375,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000007_202612030659_3AB3B3A3_0_0",
+      "ticks": 12389,
+      "expected_ticks": 12389,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12382,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61935.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.07529228459973024,
+        "v_cmd_rmse": 0.22402738842249312
+      },
+      "teacher_axis_modes": {
+        "tracking": 198111,
+        "hold": 87,
+        "braking": 26
+      },
+      "first_command_deviation_s": 8.275,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0030568887550496446,
+          "v_rmse": 0.09159687568113502,
+          "q_endpoint_rmse": 0.006636378322632895
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009486026935058161,
+          "v_rmse": 0.1298419649027429,
+          "q_endpoint_rmse": 0.01967042247622967
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.027430610218317823,
+          "v_rmse": 0.21885859888485795,
+          "q_endpoint_rmse": 0.027406434638510446
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03578582335225217,
+          "v_rmse": 0.21804139393089075,
+          "q_endpoint_rmse": 0.026722138228796766
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.04834247256527342,
+          "v_rmse": 0.2815900378008421,
+          "q_endpoint_rmse": 0.07828913838345526
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.0647929998720995,
+          "v_rmse": 0.2488151708297387,
+          "q_endpoint_rmse": 0.05779531064419524
+        },
+        {
+          "seconds": 61.945,
+          "q_rmse": 0.07529228459973024,
+          "v_rmse": 0.22402738842249312,
+          "q_endpoint_rmse": 0.099918664624863
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 198224,
+          "acceleration_axis_ticks": 21,
+          "velocity_axis_ticks": 11,
+          "acceleration_axis_fraction": 0.0001059407538945839,
+          "velocity_axis_fraction": 5.549277584954395e-05
+        },
+        "teacher": {
+          "axis_ticks": 198224,
+          "acceleration_axis_ticks": 54,
+          "velocity_axis_ticks": 8,
+          "acceleration_axis_fraction": 0.00027241908144321576,
+          "velocity_axis_fraction": 4.035838243603196e-05
+        }
+      },
+      "inference_ms": {
+        "count": 12357,
+        "warmup_ticks": 32,
+        "mean": 7.067415821639557,
+        "p50": 7.219646,
+        "p95": 7.768964,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000008_202612030829_3B0572B0_0_0",
+      "ticks": 12717,
+      "expected_ticks": 12717,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 12711,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 63575.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.05953651658268507,
+        "v_cmd_rmse": 0.1708106405954106
+      },
+      "teacher_axis_modes": {
+        "tracking": 203376,
+        "hold": 76,
+        "braking": 20
+      },
+      "first_command_deviation_s": 46.395,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0035502958925739186,
+          "v_rmse": 0.09915274579656763,
+          "q_endpoint_rmse": 0.006703605947955098
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009003967429571077,
+          "v_rmse": 0.1576742294768788,
+          "q_endpoint_rmse": 0.018929776163101947
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.02334705216946181,
+          "v_rmse": 0.17257034250749997,
+          "q_endpoint_rmse": 0.026852096496498383
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.02837235595243146,
+          "v_rmse": 0.1441070184977479,
+          "q_endpoint_rmse": 0.03490292638941605
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.042243491174632705,
+          "v_rmse": 0.15879773434939998,
+          "q_endpoint_rmse": 0.05000254689210233
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.04759193188764062,
+          "v_rmse": 0.17471383891635814,
+          "q_endpoint_rmse": 0.061599781733696665
+        },
+        {
+          "seconds": 63.585,
+          "q_rmse": 0.05953651658268507,
+          "v_rmse": 0.1708106405954106,
+          "q_endpoint_rmse": 0.04462391693733499
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 203472,
+          "acceleration_axis_ticks": 6,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 2.9488086812927577e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 203472,
+          "acceleration_axis_ticks": 3,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 1.4744043406463789e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12685,
+        "warmup_ticks": 32,
+        "mean": 6.999696028064643,
+        "p50": 7.204428,
+        "p95": 7.7645758,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000009_202612031422_3C48E9CA_0_0",
+      "ticks": 12309,
+      "expected_ticks": 12309,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12302,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61535.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08235494827239383,
+        "v_cmd_rmse": 0.2806449533709483
+      },
+      "teacher_axis_modes": {
+        "tracking": 196608,
+        "hold": 277,
+        "braking": 59
+      },
+      "first_command_deviation_s": 10.66,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0024041338196708166,
+          "v_rmse": 0.0782919506288287,
+          "q_endpoint_rmse": 0.005528108305017497
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009874343910295657,
+          "v_rmse": 0.16095057273735888,
+          "q_endpoint_rmse": 0.02123428308465352
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.02910639885016277,
+          "v_rmse": 0.20786317074644597,
+          "q_endpoint_rmse": 0.04448940956068807
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.04934882859441716,
+          "v_rmse": 0.2257125187502129,
+          "q_endpoint_rmse": 0.05109336398042169
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.05093986442175157,
+          "v_rmse": 0.22407187041711588,
+          "q_endpoint_rmse": 0.05682021388981926
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.061239571133793844,
+          "v_rmse": 0.2669426861791396,
+          "q_endpoint_rmse": 0.0681421562380156
+        },
+        {
+          "seconds": 61.545,
+          "q_rmse": 0.08235494827239383,
+          "v_rmse": 0.2806449533709483,
+          "q_endpoint_rmse": 0.03568796012860296
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 196944,
+          "acceleration_axis_ticks": 13,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 6.600861158501909e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 196944,
+          "acceleration_axis_ticks": 52,
+          "velocity_axis_ticks": 3,
+          "acceleration_axis_fraction": 0.00026403444634007635,
+          "velocity_axis_fraction": 1.523275651961979e-05
+        }
+      },
+      "inference_ms": {
+        "count": 12277,
+        "warmup_ticks": 32,
+        "mean": 7.0781393039016045,
+        "p50": 7.222581,
+        "p95": 7.7702881999999995,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000010_202612031809_3D18EFB5_0_0",
+      "ticks": 12561,
+      "expected_ticks": 12561,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 12555,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 62795.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.07690862225234515,
+        "v_cmd_rmse": 0.3313728483804904
+      },
+      "teacher_axis_modes": {
+        "tracking": 200880,
+        "hold": 70,
+        "braking": 26
+      },
+      "first_command_deviation_s": 2.96,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0031055917241898977,
+          "v_rmse": 0.08658352941167377,
+          "q_endpoint_rmse": 0.00627894142619879
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.00717909320052331,
+          "v_rmse": 0.1133662926570901,
+          "q_endpoint_rmse": 0.013744288788382162
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.01591564109305098,
+          "v_rmse": 0.15039868169379608,
+          "q_endpoint_rmse": 0.022138811239118324
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.030187850934630882,
+          "v_rmse": 0.25967118820454077,
+          "q_endpoint_rmse": 0.040586716570579495
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.08320952355652383,
+          "v_rmse": 0.29774696036873927,
+          "q_endpoint_rmse": 0.08712619497809838
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.08451032925486379,
+          "v_rmse": 0.32157629642774166,
+          "q_endpoint_rmse": 0.0998875117967876
+        },
+        {
+          "seconds": 62.805,
+          "q_rmse": 0.07690862225234515,
+          "v_rmse": 0.3313728483804904,
+          "q_endpoint_rmse": 0.042939139688271344
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 200976,
+          "acceleration_axis_ticks": 76,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00037815460552503784,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 200976,
+          "acceleration_axis_ticks": 94,
+          "velocity_axis_ticks": 2,
+          "acceleration_axis_fraction": 0.0004677175384125468,
+          "velocity_axis_fraction": 9.951436987500994e-06
+        }
+      },
+      "inference_ms": {
+        "count": 12529,
+        "warmup_ticks": 32,
+        "mean": 7.402108470109345,
+        "p50": 7.473025,
+        "p95": 7.9373976,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000011_202612031852_3D3FF78C_0_0",
+      "ticks": 12617,
+      "expected_ticks": 12617,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12610,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 63075.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.0922345211598692,
+        "v_cmd_rmse": 0.29602971169017267
+      },
+      "teacher_axis_modes": {
+        "tracking": 201760,
+        "hold": 87,
+        "braking": 25
+      },
+      "first_command_deviation_s": 6.49,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0026124904810106483,
+          "v_rmse": 0.07851600095638477,
+          "q_endpoint_rmse": 0.005220282667657684
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.008553882325015114,
+          "v_rmse": 0.15948841361656235,
+          "q_endpoint_rmse": 0.01852578330323207
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.023786840498664655,
+          "v_rmse": 0.17433713395419803,
+          "q_endpoint_rmse": 0.040997388618818846
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03150841046432377,
+          "v_rmse": 0.19335536730523667,
+          "q_endpoint_rmse": 0.04086540632595833
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.0654129110175005,
+          "v_rmse": 0.235081832584069,
+          "q_endpoint_rmse": 0.0913481569491685
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.08983271009767825,
+          "v_rmse": 0.2724074300974133,
+          "q_endpoint_rmse": 0.1277914350620092
+        },
+        {
+          "seconds": 63.085,
+          "q_rmse": 0.0922345211598692,
+          "v_rmse": 0.29602971169017267,
+          "q_endpoint_rmse": 0.06730128664536511
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 201872,
+          "acceleration_axis_ticks": 37,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00018328445747800586,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 201872,
+          "acceleration_axis_ticks": 27,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00013374811761908536,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12585,
+        "warmup_ticks": 32,
+        "mean": 7.394574268891537,
+        "p50": 7.471561,
+        "p95": 7.936952,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000012_202612031953_3D786B30_0_0",
+      "ticks": 12337,
+      "expected_ticks": 12337,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12330,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61675.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.055022246585075985,
+        "v_cmd_rmse": 0.28777053150633325
+      },
+      "teacher_axis_modes": {
+        "tracking": 197280,
+        "hold": 91,
+        "braking": 21
+      },
+      "first_command_deviation_s": 13.265,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0025110088904630235,
+          "v_rmse": 0.09717714829087926,
+          "q_endpoint_rmse": 0.006121007213525145
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.0123884047030394,
+          "v_rmse": 0.15311224332603995,
+          "q_endpoint_rmse": 0.021739389902968587
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.018150774248153843,
+          "v_rmse": 0.17055874707760255,
+          "q_endpoint_rmse": 0.024588834051749255
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.029220160394276957,
+          "v_rmse": 0.23736353008885525,
+          "q_endpoint_rmse": 0.04259520193065614
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.051852502398882255,
+          "v_rmse": 0.25665129735625813,
+          "q_endpoint_rmse": 0.06078070465059008
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.05917869145326652,
+          "v_rmse": 0.2693949163434935,
+          "q_endpoint_rmse": 0.03635274517372185
+        },
+        {
+          "seconds": 61.685,
+          "q_rmse": 0.055022246585075985,
+          "v_rmse": 0.28777053150633325,
+          "q_endpoint_rmse": 0.031695737296875616
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 197392,
+          "acceleration_axis_ticks": 38,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00019251033476534003,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 197392,
+          "acceleration_axis_ticks": 11,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 5.572667585312475e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12305,
+        "warmup_ticks": 32,
+        "mean": 7.415660319788704,
+        "p50": 7.477803,
+        "p95": 7.941645,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000013_202612031955_3D7977E4_0_0",
+      "ticks": 12317,
+      "expected_ticks": 12317,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12310,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 61575.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08328735588992918,
+        "v_cmd_rmse": 0.29597695888982034
+      },
+      "teacher_axis_modes": {
+        "tracking": 196960,
+        "hold": 90,
+        "braking": 22
+      },
+      "first_command_deviation_s": 7.005,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.002017251876687503,
+          "v_rmse": 0.05934140097065551,
+          "q_endpoint_rmse": 0.0037635432437093416
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.00612850171666788,
+          "v_rmse": 0.11792845388903192,
+          "q_endpoint_rmse": 0.013686630961542724
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.018688798030303145,
+          "v_rmse": 0.16229462074425072,
+          "q_endpoint_rmse": 0.03143070561198621
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.022838811087258947,
+          "v_rmse": 0.23894532763987716,
+          "q_endpoint_rmse": 0.028608850877394443
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.06291799146078121,
+          "v_rmse": 0.3028305077898392,
+          "q_endpoint_rmse": 0.06867033079495961
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.07811076624868099,
+          "v_rmse": 0.31744873690782077,
+          "q_endpoint_rmse": 0.08032555190247988
+        },
+        {
+          "seconds": 61.585,
+          "q_rmse": 0.08328735588992918,
+          "v_rmse": 0.29597695888982034,
+          "q_endpoint_rmse": 0.03514273586391084
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 197072,
+          "acceleration_axis_ticks": 42,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00021312007794105708,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 197072,
+          "acceleration_axis_ticks": 30,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00015222862710075505,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12285,
+        "warmup_ticks": 32,
+        "mean": 7.415963702157103,
+        "p50": 7.478124,
+        "p95": 7.941645,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000015_202612032046_3DA8989B_0_0",
+      "ticks": 12576,
+      "expected_ticks": 12576,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 1,
+        "tracking": 12573,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 5.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 62870.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.15504676253596125,
+        "v_cmd_rmse": 0.4375287006304918
+      },
+      "teacher_axis_modes": {
+        "tracking": 201160,
+        "hold": 20,
+        "braking": 36
+      },
+      "first_command_deviation_s": 0.12,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.03760277889407612,
+          "v_rmse": 0.9939875883719275,
+          "q_endpoint_rmse": 0.0771712533792112
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.11322726659716242,
+          "v_rmse": 1.3133863306066924,
+          "q_endpoint_rmse": 0.21553185749970707
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.2869751415147207,
+          "v_rmse": 1.1700465666117288,
+          "q_endpoint_rmse": 0.4243853141497857
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.4353738812486581,
+          "v_rmse": 1.150916544911484,
+          "q_endpoint_rmse": 0.6596077391155003
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.45614459289979986,
+          "v_rmse": 0.8037289134041814,
+          "q_endpoint_rmse": 0.2837648329213392
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.32953979555563395,
+          "v_rmse": 0.6442182571924827,
+          "q_endpoint_rmse": 0.11203319266582697
+        },
+        {
+          "seconds": 62.88,
+          "q_rmse": 0.15504676253596125,
+          "v_rmse": 0.4375287006304918,
+          "q_endpoint_rmse": 0.0887863103464439
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 201216,
+          "acceleration_axis_ticks": 124,
+          "velocity_axis_ticks": 9,
+          "acceleration_axis_fraction": 0.0006162531806615776,
+          "velocity_axis_fraction": 4.4728053435114504e-05
+        },
+        "teacher": {
+          "axis_ticks": 201216,
+          "acceleration_axis_ticks": 155,
+          "velocity_axis_ticks": 47,
+          "acceleration_axis_fraction": 0.0007703164758269721,
+          "velocity_axis_fraction": 0.00023357983460559796
+        }
+      },
+      "inference_ms": {
+        "count": 12544,
+        "warmup_ticks": 32,
+        "mean": 7.400680689492985,
+        "p50": 7.472729,
+        "p95": 7.937183999999999,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000000_202612011842_32EA76BB_0_0",
+      "ticks": 13027,
+      "expected_ticks": 13027,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 2,
+        "tracking": 13024,
+        "braking": 1
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 5.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 65125.0,
+          "mode": "braking"
+        },
+        {
+          "at_ms": 65130.0,
+          "mode": "hold"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.23886011603185375,
+        "v_cmd_rmse": 0.46924028444951404
+      },
+      "teacher_axis_modes": {
+        "tracking": 208379,
+        "hold": 28,
+        "braking": 25
+      },
+      "first_command_deviation_s": 0.08,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.08243779873843061,
+          "v_rmse": 2.1334706363717006,
+          "q_endpoint_rmse": 0.17215704658289802
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.2401751995022129,
+          "v_rmse": 2.4939633978909526,
+          "q_endpoint_rmse": 0.44100723608153924
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.5904399693521019,
+          "v_rmse": 2.1442071116642647,
+          "q_endpoint_rmse": 0.915574058511088
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.8412056936581618,
+          "v_rmse": 1.6504347389592289,
+          "q_endpoint_rmse": 1.1083360542816536
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.6875606076000086,
+          "v_rmse": 1.0865274915879888,
+          "q_endpoint_rmse": 0.3306379793255956
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.5195318541624455,
+          "v_rmse": 0.8703623759108589,
+          "q_endpoint_rmse": 0.25055832523247007
+        },
+        {
+          "seconds": 65.135,
+          "q_rmse": 0.23886011603185375,
+          "v_rmse": 0.46924028444951404,
+          "q_endpoint_rmse": 0.10749364840095915
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 208432,
+          "acceleration_axis_ticks": 71,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.0003406386735242189,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 208432,
+          "acceleration_axis_ticks": 95,
+          "velocity_axis_ticks": 21,
+          "acceleration_axis_fraction": 0.0004557841406309972,
+          "velocity_axis_fraction": 0.00010075228371843095
+        }
+      },
+      "inference_ms": {
+        "count": 12995,
+        "warmup_ticks": 32,
+        "mean": 7.32123936891112,
+        "p50": 7.462785,
+        "p95": 7.9324973,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000002_202612012321_33E9897E_0_0",
+      "ticks": 13469,
+      "expected_ticks": 13469,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13463,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 67335.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.1116986143271864,
+        "v_cmd_rmse": 0.2686071149395327
+      },
+      "teacher_axis_modes": {
+        "tracking": 215408,
+        "hold": 70,
+        "braking": 26
+      },
+      "first_command_deviation_s": 8.15,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.002955916566592173,
+          "v_rmse": 0.09132323523748474,
+          "q_endpoint_rmse": 0.006620171859363399
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.012410733283615728,
+          "v_rmse": 0.1671535883577556,
+          "q_endpoint_rmse": 0.02513104270332511
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.024221857205120156,
+          "v_rmse": 0.16507927126251837,
+          "q_endpoint_rmse": 0.029828637854599577
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.02483236117440801,
+          "v_rmse": 0.16748552898224173,
+          "q_endpoint_rmse": 0.02266761801838863
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.05986210678643967,
+          "v_rmse": 0.2059457672611958,
+          "q_endpoint_rmse": 0.06971950879116573
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.07266794529827345,
+          "v_rmse": 0.2559178173588751,
+          "q_endpoint_rmse": 0.073296489103985
+        },
+        {
+          "seconds": 67.345,
+          "q_rmse": 0.1116986143271864,
+          "v_rmse": 0.2686071149395327,
+          "q_endpoint_rmse": 0.09954123251046472
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 19,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 8.81654168832133e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 33,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00015312940827084417,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13437,
+        "warmup_ticks": 32,
+        "mean": 7.2194070414527065,
+        "p50": 7.451785,
+        "p95": 7.928039999999999,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000003_202612012327_33EEEED4_0_0",
+      "ticks": 13259,
+      "expected_ticks": 13259,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 1,
+        "tracking": 13256,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 5.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 66285.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.25071110776569333,
+        "v_cmd_rmse": 0.4300667150605184
+      },
+      "teacher_axis_modes": {
+        "tracking": 212078,
+        "hold": 41,
+        "braking": 25
+      },
+      "first_command_deviation_s": 0.08,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.07531990325316239,
+          "v_rmse": 2.0487260936002296,
+          "q_endpoint_rmse": 0.16215911543885111
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.23497471322866478,
+          "v_rmse": 2.4856443264522765,
+          "q_endpoint_rmse": 0.4366336557569602
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.5900780815174316,
+          "v_rmse": 2.1535946514771225,
+          "q_endpoint_rmse": 0.9210761676182755
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.8362303707444987,
+          "v_rmse": 1.6879278535695912,
+          "q_endpoint_rmse": 1.0586150237453267
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.7969998540403598,
+          "v_rmse": 1.0179527417902903,
+          "q_endpoint_rmse": 0.43910862248216265
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.5934502796481849,
+          "v_rmse": 0.8196688727958704,
+          "q_endpoint_rmse": 0.15176690051395958
+        },
+        {
+          "seconds": 66.295,
+          "q_rmse": 0.25071110776569333,
+          "v_rmse": 0.4300667150605184,
+          "q_endpoint_rmse": 0.19940546542453352
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 212144,
+          "acceleration_axis_ticks": 122,
+          "velocity_axis_ticks": 4,
+          "acceleration_axis_fraction": 0.000575081077004299,
+          "velocity_axis_fraction": 1.8855117278829475e-05
+        },
+        "teacher": {
+          "axis_ticks": 212144,
+          "acceleration_axis_ticks": 130,
+          "velocity_axis_ticks": 21,
+          "acceleration_axis_fraction": 0.0006127913115619579,
+          "velocity_axis_fraction": 9.898936571385475e-05
+        }
+      },
+      "inference_ms": {
+        "count": 13227,
+        "warmup_ticks": 32,
+        "mean": 7.274980022378468,
+        "p50": 7.456795,
+        "p95": 7.930224399999999,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000005_202612020300_34B2118F_0_0",
+      "ticks": 13469,
+      "expected_ticks": 13469,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13463,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 67335.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.0665534008908942,
+        "v_cmd_rmse": 0.19874888935220505
+      },
+      "teacher_axis_modes": {
+        "tracking": 215408,
+        "hold": 65,
+        "braking": 31
+      },
+      "first_command_deviation_s": 2.83,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.004499867245226188,
+          "v_rmse": 0.18312047350917454,
+          "q_endpoint_rmse": 0.011451419986558603
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.020871888526229735,
+          "v_rmse": 0.2608544836721055,
+          "q_endpoint_rmse": 0.03698278805384125
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.030845145816918225,
+          "v_rmse": 0.23650322662221657,
+          "q_endpoint_rmse": 0.044170953363952964
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03919453686738128,
+          "v_rmse": 0.2690734849722113,
+          "q_endpoint_rmse": 0.045764577883731124
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.06946095762118587,
+          "v_rmse": 0.22144904006850227,
+          "q_endpoint_rmse": 0.07467358249453056
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.06239726407944441,
+          "v_rmse": 0.20862178053323188,
+          "q_endpoint_rmse": 0.04108363876454499
+        },
+        {
+          "seconds": 67.345,
+          "q_rmse": 0.0665534008908942,
+          "v_rmse": 0.19874888935220505,
+          "q_endpoint_rmse": 0.07676959910602095
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 9,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 4.176256589204841e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 26,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00012064741257702873,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13437,
+        "warmup_ticks": 32,
+        "mean": 7.063124055518345,
+        "p50": 7.22161,
+        "p95": 7.886798,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000006_202612020644_357F32FB_0_0",
+      "ticks": 13501,
+      "expected_ticks": 13501,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13495,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 67495.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.10555947516355053,
+        "v_cmd_rmse": 0.20990509971325333
+      },
+      "teacher_axis_modes": {
+        "tracking": 215920,
+        "hold": 73,
+        "braking": 23
+      },
+      "first_command_deviation_s": 5.065,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.006884537263314874,
+          "v_rmse": 0.22024198924129768,
+          "q_endpoint_rmse": 0.01588533611493612
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.026749768650363857,
+          "v_rmse": 0.31822870571816364,
+          "q_endpoint_rmse": 0.04792542491821613
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.038064733617241664,
+          "v_rmse": 0.2651389607406096,
+          "q_endpoint_rmse": 0.04483200679521386
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.038473642147102506,
+          "v_rmse": 0.21431927622318314,
+          "q_endpoint_rmse": 0.04750958940793414
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.06696499799791271,
+          "v_rmse": 0.2039693922749044,
+          "q_endpoint_rmse": 0.09322523237453172
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.08214641464732987,
+          "v_rmse": 0.19761664720155336,
+          "q_endpoint_rmse": 0.09303152970999447
+        },
+        {
+          "seconds": 67.505,
+          "q_rmse": 0.10555947516355053,
+          "v_rmse": 0.20990509971325333,
+          "q_endpoint_rmse": 0.03296867761237143
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 216016,
+          "acceleration_axis_ticks": 9,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 4.166358047552033e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 216016,
+          "acceleration_axis_ticks": 24,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00011110288126805421,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13469,
+        "warmup_ticks": 32,
+        "mean": 7.0543399640656315,
+        "p50": 7.220537,
+        "p95": 7.8866256,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000007_202612030121_397E092B_0_0",
+      "ticks": 13097,
+      "expected_ticks": 13097,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13091,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 65475.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.0844208484769018,
+        "v_cmd_rmse": 0.21819205021746263
+      },
+      "teacher_axis_modes": {
+        "tracking": 209456,
+        "hold": 80,
+        "braking": 16
+      },
+      "first_command_deviation_s": 30.555,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.003392508421660821,
+          "v_rmse": 0.10190904481670575,
+          "q_endpoint_rmse": 0.007311743560111895
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.0067479658262008585,
+          "v_rmse": 0.11092510889404528,
+          "q_endpoint_rmse": 0.011084189393595038
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.016543325570680827,
+          "v_rmse": 0.11360071066903252,
+          "q_endpoint_rmse": 0.027192887461166042
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.021580588226826857,
+          "v_rmse": 0.11380890966100789,
+          "q_endpoint_rmse": 0.019977968795695022
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.056858905300693874,
+          "v_rmse": 0.2042740023406678,
+          "q_endpoint_rmse": 0.06538388134092332
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.060509663580197715,
+          "v_rmse": 0.2459310740073664,
+          "q_endpoint_rmse": 0.08246921559510192
+        },
+        {
+          "seconds": 65.485,
+          "q_rmse": 0.0844208484769018,
+          "v_rmse": 0.21819205021746263,
+          "q_endpoint_rmse": 0.04577719160269483
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 209552,
+          "acceleration_axis_ticks": 10,
+          "velocity_axis_ticks": 7,
+          "acceleration_axis_fraction": 4.772085210353516e-05,
+          "velocity_axis_fraction": 3.340459647247461e-05
+        },
+        "teacher": {
+          "axis_ticks": 209552,
+          "acceleration_axis_ticks": 17,
+          "velocity_axis_ticks": 10,
+          "acceleration_axis_fraction": 8.112544857600977e-05,
+          "velocity_axis_fraction": 4.772085210353516e-05
+        }
+      },
+      "inference_ms": {
+        "count": 13065,
+        "warmup_ticks": 32,
+        "mean": 7.130091970072713,
+        "p50": 7.231017,
+        "p95": 7.8912700000000005,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000008_202612030307_39DF53E4_0_0",
+      "ticks": 13045,
+      "expected_ticks": 13045,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13039,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 65215.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.05965876892360691,
+        "v_cmd_rmse": 0.17208483297903404
+      },
+      "teacher_axis_modes": {
+        "tracking": 208624,
+        "hold": 75,
+        "braking": 21
+      },
+      "first_command_deviation_s": 6.91,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0038041760887202515,
+          "v_rmse": 0.11927077282622187,
+          "q_endpoint_rmse": 0.00868986731057308
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009521605926746132,
+          "v_rmse": 0.13324035182140748,
+          "q_endpoint_rmse": 0.015478570326557379
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.02098768700208686,
+          "v_rmse": 0.12421814198224149,
+          "q_endpoint_rmse": 0.028805661380179978
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.03451957092210758,
+          "v_rmse": 0.13607259725145535,
+          "q_endpoint_rmse": 0.05052176685502297
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.048786604202141676,
+          "v_rmse": 0.13131134161856728,
+          "q_endpoint_rmse": 0.054951785122699194
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.06457363169546587,
+          "v_rmse": 0.15655213527668094,
+          "q_endpoint_rmse": 0.07016497557303959
+        },
+        {
+          "seconds": 65.225,
+          "q_rmse": 0.05965876892360691,
+          "v_rmse": 0.17208483297903404,
+          "q_endpoint_rmse": 0.040647140890873054
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 208720,
+          "acceleration_axis_ticks": 2,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 9.582215408202376e-06,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 208720,
+          "acceleration_axis_ticks": 5,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 2.3955538520505943e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13013,
+        "warmup_ticks": 32,
+        "mean": 7.134173666410513,
+        "p50": 7.232379,
+        "p95": 7.8920174,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000009_202612030637_3A9F5573_0_0",
+      "ticks": 13029,
+      "expected_ticks": 13029,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 13022,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 65135.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.06593587185747113,
+        "v_cmd_rmse": 0.1879363492542421
+      },
+      "teacher_axis_modes": {
+        "tracking": 208352,
+        "hold": 93,
+        "braking": 19
+      },
+      "first_command_deviation_s": 20.88,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.003451315217413428,
+          "v_rmse": 0.10682975793925753,
+          "q_endpoint_rmse": 0.00699257382481262
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.010819467657555143,
+          "v_rmse": 0.17257631635559306,
+          "q_endpoint_rmse": 0.02231350291412085
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.021842737867395656,
+          "v_rmse": 0.15967004175276406,
+          "q_endpoint_rmse": 0.021046769800454734
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.030392685460453053,
+          "v_rmse": 0.1737893382125577,
+          "q_endpoint_rmse": 0.04741849942466132
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.0485790509136532,
+          "v_rmse": 0.16491149588842963,
+          "q_endpoint_rmse": 0.06935031037786539
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.047926895779218534,
+          "v_rmse": 0.16998670077207784,
+          "q_endpoint_rmse": 0.044007759706286696
+        },
+        {
+          "seconds": 65.145,
+          "q_rmse": 0.06593587185747113,
+          "v_rmse": 0.1879363492542421,
+          "q_endpoint_rmse": 0.050012278569566436
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 208464,
+          "acceleration_axis_ticks": 8,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 3.8375930616317444e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 208464,
+          "acceleration_axis_ticks": 11,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 5.276690459743649e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12997,
+        "warmup_ticks": 32,
+        "mean": 7.134330786104485,
+        "p50": 7.232379,
+        "p95": 7.8919532,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000010_202612030655_3AAFBD27_0_0",
+      "ticks": 13241,
+      "expected_ticks": 13241,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13235,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 66195.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.0753949395546824,
+        "v_cmd_rmse": 0.23169758475375402
+      },
+      "teacher_axis_modes": {
+        "tracking": 211760,
+        "hold": 75,
+        "braking": 21
+      },
+      "first_command_deviation_s": 10.73,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0025643954889072256,
+          "v_rmse": 0.07419817623041744,
+          "q_endpoint_rmse": 0.005046428945881586
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.007040241243477477,
+          "v_rmse": 0.12030848112232778,
+          "q_endpoint_rmse": 0.011964232714941422
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.02090926440092927,
+          "v_rmse": 0.14189692048102628,
+          "q_endpoint_rmse": 0.0309444261791658
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.024326665103894172,
+          "v_rmse": 0.13136677071159644,
+          "q_endpoint_rmse": 0.03418685520146718
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.03773068221230031,
+          "v_rmse": 0.1573269912641824,
+          "q_endpoint_rmse": 0.059036697247095024
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.045243935892461715,
+          "v_rmse": 0.19689308855415408,
+          "q_endpoint_rmse": 0.04069217226645247
+        },
+        {
+          "seconds": 66.205,
+          "q_rmse": 0.0753949395546824,
+          "v_rmse": 0.23169758475375402,
+          "q_endpoint_rmse": 0.053927019914117934
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 211856,
+          "acceleration_axis_ticks": 31,
+          "velocity_axis_ticks": 15,
+          "acceleration_axis_fraction": 0.00014632580620799033,
+          "velocity_axis_fraction": 7.08028094554792e-05
+        },
+        "teacher": {
+          "axis_ticks": 211856,
+          "acceleration_axis_ticks": 27,
+          "velocity_axis_ticks": 6,
+          "acceleration_axis_fraction": 0.00012744505701986256,
+          "velocity_axis_fraction": 2.8321123782191676e-05
+        }
+      },
+      "inference_ms": {
+        "count": 13209,
+        "warmup_ticks": 32,
+        "mean": 7.1108013624044215,
+        "p50": 7.227531,
+        "p95": 7.8897996,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000011_202612030726_3ACCA173_0_0",
+      "ticks": 13261,
+      "expected_ticks": 13261,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13255,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 66295.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.05949312897680844,
+        "v_cmd_rmse": 0.20035590199582676
+      },
+      "teacher_axis_modes": {
+        "tracking": 212080,
+        "hold": 71,
+        "braking": 25
+      },
+      "first_command_deviation_s": 57.195,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0033814070125830886,
+          "v_rmse": 0.09994600696624528,
+          "q_endpoint_rmse": 0.0072621997334377615
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.009734740759416268,
+          "v_rmse": 0.1553045245433428,
+          "q_endpoint_rmse": 0.019986963193893592
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.03731933794603733,
+          "v_rmse": 0.19447043245584567,
+          "q_endpoint_rmse": 0.06006082833501956
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.04602785170413107,
+          "v_rmse": 0.16684254723019565,
+          "q_endpoint_rmse": 0.04698875567496449
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.05667722318778478,
+          "v_rmse": 0.1700650109508634,
+          "q_endpoint_rmse": 0.04627016288162354
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.04996131851187935,
+          "v_rmse": 0.15399577588402716,
+          "q_endpoint_rmse": 0.035215838013427536
+        },
+        {
+          "seconds": 66.305,
+          "q_rmse": 0.05949312897680844,
+          "v_rmse": 0.20035590199582676,
+          "q_endpoint_rmse": 0.03831155493841775
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 212176,
+          "acceleration_axis_ticks": 10,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 4.713068396048564e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 212176,
+          "acceleration_axis_ticks": 25,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00011782670990121409,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13229,
+        "warmup_ticks": 32,
+        "mean": 7.107444891752967,
+        "p50": 7.227099,
+        "p95": 7.889709,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000012_202612031433_3C533C31_0_0",
+      "ticks": 13041,
+      "expected_ticks": 13041,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 13034,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 65195.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08391580000083743,
+        "v_cmd_rmse": 0.23505134597802738
+      },
+      "teacher_axis_modes": {
+        "tracking": 208544,
+        "hold": 91,
+        "braking": 21
+      },
+      "first_command_deviation_s": 14.305,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0020097356371717398,
+          "v_rmse": 0.06674541900039052,
+          "q_endpoint_rmse": 0.004468621650762838
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.008453703703534137,
+          "v_rmse": 0.13246136999283376,
+          "q_endpoint_rmse": 0.017922283494331833
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.019964685549398946,
+          "v_rmse": 0.15282665059285114,
+          "q_endpoint_rmse": 0.029854971675708244
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.025888011511450298,
+          "v_rmse": 0.17260886064784633,
+          "q_endpoint_rmse": 0.033754649763156334
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.047289006397383405,
+          "v_rmse": 0.1791814741768426,
+          "q_endpoint_rmse": 0.07102620495714847
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.062911107753068,
+          "v_rmse": 0.18741529085302266,
+          "q_endpoint_rmse": 0.06905155247464033
+        },
+        {
+          "seconds": 65.205,
+          "q_rmse": 0.08391580000083743,
+          "v_rmse": 0.23505134597802738,
+          "q_endpoint_rmse": 0.06754032259371284
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 208656,
+          "acceleration_axis_ticks": 9,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 4.313319530710835e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 208656,
+          "acceleration_axis_ticks": 12,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 5.7510927076144466e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13009,
+        "warmup_ticks": 32,
+        "mean": 7.13435310938581,
+        "p50": 7.232389,
+        "p95": 7.8920816,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000013_202612031653_3CD38193_0_0",
+      "ticks": 12769,
+      "expected_ticks": 12769,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 12762,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 63835.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.10607262995858024,
+        "v_cmd_rmse": 0.2628995567907915
+      },
+      "teacher_axis_modes": {
+        "tracking": 204192,
+        "hold": 87,
+        "braking": 25
+      },
+      "first_command_deviation_s": 3.31,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0029664761721854022,
+          "v_rmse": 0.11107751617566321,
+          "q_endpoint_rmse": 0.0072305896629398635
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.01146499564527539,
+          "v_rmse": 0.18354057663339785,
+          "q_endpoint_rmse": 0.021021243143278873
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.030384141274205217,
+          "v_rmse": 0.20365160284613262,
+          "q_endpoint_rmse": 0.05393539164346297
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.051812887605319734,
+          "v_rmse": 0.19344622561841643,
+          "q_endpoint_rmse": 0.07417927823410554
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.12472518872191588,
+          "v_rmse": 0.3675126926343586,
+          "q_endpoint_rmse": 0.18253130378362473
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.13812791122440615,
+          "v_rmse": 0.31222492991324907,
+          "q_endpoint_rmse": 0.10472608180276234
+        },
+        {
+          "seconds": 63.845,
+          "q_rmse": 0.10607262995858024,
+          "v_rmse": 0.2628995567907915,
+          "q_endpoint_rmse": 0.12144250626320917
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 204304,
+          "acceleration_axis_ticks": 11,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 5.384133448194847e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 204304,
+          "acceleration_axis_ticks": 16,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 7.831466833737959e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 12737,
+        "warmup_ticks": 32,
+        "mean": 7.315329855067912,
+        "p50": 7.464298,
+        "p95": 8.0482008,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000015_202612032144_3DDDA746_0_0",
+      "ticks": 13414,
+      "expected_ticks": 13414,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 1,
+        "tracking": 13411,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 5.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 67060.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.1405477203620753,
+        "v_cmd_rmse": 0.3946569696496514
+      },
+      "teacher_axis_modes": {
+        "tracking": 214571,
+        "hold": 24,
+        "braking": 29
+      },
+      "first_command_deviation_s": 0.105,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.04184218479469291,
+          "v_rmse": 1.3758757309830925,
+          "q_endpoint_rmse": 0.0911662808383185
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.14833898170051907,
+          "v_rmse": 1.722559656763625,
+          "q_endpoint_rmse": 0.2650344586107053
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.2989052177793922,
+          "v_rmse": 1.3390203042181301,
+          "q_endpoint_rmse": 0.42326746109779295
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.35994797311997756,
+          "v_rmse": 1.1041836788835524,
+          "q_endpoint_rmse": 0.4055979547149313
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.31242167827684925,
+          "v_rmse": 0.6420928001998164,
+          "q_endpoint_rmse": 0.2163284613869771
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.2510816342596959,
+          "v_rmse": 0.5388211311882957,
+          "q_endpoint_rmse": 0.0807337419529351
+        },
+        {
+          "seconds": 67.07,
+          "q_rmse": 0.1405477203620753,
+          "v_rmse": 0.3946569696496514,
+          "q_endpoint_rmse": 0.1434306855279301
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 214624,
+          "acceleration_axis_ticks": 71,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00033081109288802743,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 214624,
+          "acceleration_axis_ticks": 88,
+          "velocity_axis_ticks": 9,
+          "acceleration_axis_fraction": 0.00041001938273445656,
+          "velocity_axis_fraction": 4.193380050693305e-05
+        }
+      },
+      "inference_ms": {
+        "count": 13382,
+        "warmup_ticks": 32,
+        "mean": 7.277466749738455,
+        "p50": 7.4442915,
+        "p95": 8.04059105,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000002_202612012033_33501499_0_0",
+      "ticks": 15822,
+      "expected_ticks": 15822,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 7,
+        "tracking": 15813,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 35.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 79100.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08288971471714332,
+        "v_cmd_rmse": 0.27605376640937035
+      },
+      "teacher_axis_modes": {
+        "tracking": 253008,
+        "hold": 121,
+        "braking": 23
+      },
+      "first_command_deviation_s": 6.88,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.00213895794918556,
+          "v_rmse": 0.07405327840891368,
+          "q_endpoint_rmse": 0.0049834864576332304
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.007656418361952587,
+          "v_rmse": 0.11956684389134566,
+          "q_endpoint_rmse": 0.015403512263503272
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.027673701140837715,
+          "v_rmse": 0.19760072389640182,
+          "q_endpoint_rmse": 0.03404969454390513
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.0334730074246156,
+          "v_rmse": 0.18591809092417166,
+          "q_endpoint_rmse": 0.041482111205782594
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.05676325757775373,
+          "v_rmse": 0.27142616462701086,
+          "q_endpoint_rmse": 0.06717844321673369
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.08654399932174864,
+          "v_rmse": 0.28483941429079507,
+          "q_endpoint_rmse": 0.095937790404135
+        },
+        {
+          "seconds": 79.11,
+          "q_rmse": 0.08288971471714332,
+          "v_rmse": 0.27605376640937035,
+          "q_endpoint_rmse": 0.049678567502239056
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 253152,
+          "acceleration_axis_ticks": 53,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00020936038427506003,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 253152,
+          "acceleration_axis_ticks": 51,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00020145999241562382,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 15790,
+        "warmup_ticks": 32,
+        "mean": 6.831507404179861,
+        "p50": 7.277498,
+        "p95": 8.0112065,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000003_202612020119_345623C8_0_0",
+      "ticks": 14553,
+      "expected_ticks": 14553,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 14547,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 72755.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.09666757299416773,
+        "v_cmd_rmse": 0.21555365670621854
+      },
+      "teacher_axis_modes": {
+        "tracking": 232752,
+        "hold": 72,
+        "braking": 24
+      },
+      "first_command_deviation_s": 5.27,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.0029428538980776383,
+          "v_rmse": 0.12460575577189192,
+          "q_endpoint_rmse": 0.007317427432821427
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.015058567802494082,
+          "v_rmse": 0.20786507089430653,
+          "q_endpoint_rmse": 0.02844727416541037
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.018431861926774203,
+          "v_rmse": 0.18694624704718674,
+          "q_endpoint_rmse": 0.021960880876230104
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.02657360631548334,
+          "v_rmse": 0.16128514499507904,
+          "q_endpoint_rmse": 0.04573139910660494
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.065665705086822,
+          "v_rmse": 0.16964316726527937,
+          "q_endpoint_rmse": 0.09318161511015065
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.09453573749172961,
+          "v_rmse": 0.19711289138633364,
+          "q_endpoint_rmse": 0.12124410310004996
+        },
+        {
+          "seconds": 72.765,
+          "q_rmse": 0.09666757299416773,
+          "v_rmse": 0.21555365670621854,
+          "q_endpoint_rmse": 0.1662569423605224
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 232848,
+          "acceleration_axis_ticks": 10,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 4.294647151790009e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 232848,
+          "acceleration_axis_ticks": 28,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00012025012025012025,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 14521,
+        "warmup_ticks": 32,
+        "mean": 7.1181233155430075,
+        "p50": 7.394148,
+        "p95": 8.028271,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000004_202612022139_38B2B56B_0_0",
+      "ticks": 13541,
+      "expected_ticks": 13541,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 4,
+        "tracking": 13535,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 20.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 67695.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.09639514452872178,
+        "v_cmd_rmse": 0.2895540792306197
+      },
+      "teacher_axis_modes": {
+        "tracking": 216560,
+        "hold": 66,
+        "braking": 30
+      },
+      "first_command_deviation_s": 0.925,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.003841780157810448,
+          "v_rmse": 0.121671912235931,
+          "q_endpoint_rmse": 0.0085509339769887
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.013610871018554583,
+          "v_rmse": 0.18523971860600702,
+          "q_endpoint_rmse": 0.024649111641905256
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.02296650304578417,
+          "v_rmse": 0.21297402402850027,
+          "q_endpoint_rmse": 0.03471271283866391
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.05142492983904156,
+          "v_rmse": 0.3301385031922853,
+          "q_endpoint_rmse": 0.1276368148191078
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.09299026851197645,
+          "v_rmse": 0.3285063433772199,
+          "q_endpoint_rmse": 0.07085705651805158
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.0752211070463504,
+          "v_rmse": 0.3088877518938109,
+          "q_endpoint_rmse": 0.04477399621246877
+        },
+        {
+          "seconds": 67.705,
+          "q_rmse": 0.09639514452872178,
+          "v_rmse": 0.2895540792306197,
+          "q_endpoint_rmse": 0.13310226898895883
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 216656,
+          "acceleration_axis_ticks": 44,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00020308692120227456,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 216656,
+          "acceleration_axis_ticks": 49,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00022616498042980578,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 13509,
+        "warmup_ticks": 32,
+        "mean": 7.267071040787623,
+        "p50": 7.439453,
+        "p95": 8.038959,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000005_202612022310_390683DD_0_0",
+      "ticks": 13854,
+      "expected_ticks": 13854,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 1,
+        "tracking": 13851,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 5.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 69260.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.28633618182804427,
+        "v_cmd_rmse": 0.505685463552926
+      },
+      "teacher_axis_modes": {
+        "tracking": 221586,
+        "hold": 41,
+        "braking": 37
+      },
+      "first_command_deviation_s": 0.075,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.09107783589783028,
+          "v_rmse": 2.3808549588546115,
+          "q_endpoint_rmse": 0.19282849196465102
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.2853612528993361,
+          "v_rmse": 3.061620718195374,
+          "q_endpoint_rmse": 0.5429349110173897
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.7877508645666819,
+          "v_rmse": 2.8803272514979876,
+          "q_endpoint_rmse": 1.2736843664452198
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 1.216238506050516,
+          "v_rmse": 2.2548493608870572,
+          "q_endpoint_rmse": 1.679117291694401
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.941395672421706,
+          "v_rmse": 1.297342547189628,
+          "q_endpoint_rmse": 0.4000456094884321
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.6974826536411701,
+          "v_rmse": 0.9881755930388426,
+          "q_endpoint_rmse": 0.20613224742103536
+        },
+        {
+          "seconds": 69.27,
+          "q_rmse": 0.28633618182804427,
+          "v_rmse": 0.505685463552926,
+          "q_endpoint_rmse": 0.05143321176456927
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 221664,
+          "acceleration_axis_ticks": 138,
+          "velocity_axis_ticks": 14,
+          "acceleration_axis_fraction": 0.000622563880467735,
+          "velocity_axis_fraction": 6.315865454020499e-05
+        },
+        "teacher": {
+          "axis_ticks": 221664,
+          "acceleration_axis_ticks": 137,
+          "velocity_axis_ticks": 44,
+          "acceleration_axis_fraction": 0.0006180525480005774,
+          "velocity_axis_fraction": 0.00019849862855493
+        }
+      },
+      "inference_ms": {
+        "count": 13822,
+        "warmup_ticks": 32,
+        "mean": 7.225059892634929,
+        "p50": 7.427451,
+        "p95": 8.0359345,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    },
+    {
+      "episode": "000006_202612030329_39F3650A_0_0",
+      "ticks": 14353,
+      "expected_ticks": 14353,
+      "complete": true,
+      "initial_projection_difference": 0.0,
+      "modes": {
+        "hold": 5,
+        "tracking": 14346,
+        "braking": 2
+      },
+      "mode_transitions": [
+        {
+          "at_ms": 0.0,
+          "mode": "hold"
+        },
+        {
+          "at_ms": 25.0,
+          "mode": "tracking"
+        },
+        {
+          "at_ms": 71755.0,
+          "mode": "braking"
+        }
+      ],
+      "joint_error": {
+        "q_cmd_rmse": 0.08116583728063172,
+        "v_cmd_rmse": 0.19990048536695332
+      },
+      "teacher_axis_modes": {
+        "tracking": 229536,
+        "hold": 87,
+        "braking": 25
+      },
+      "first_command_deviation_s": 9.935,
+      "deviation_criterion": {
+        "q_rmse_rad": 0.1,
+        "consecutive_ticks": 20,
+        "clock": "post-step"
+      },
+      "prefix": [
+        {
+          "seconds": 0.1,
+          "q_rmse": 0.004318993364240815,
+          "v_rmse": 0.1352868921374515,
+          "q_endpoint_rmse": 0.009750476904916558
+        },
+        {
+          "seconds": 0.2,
+          "q_rmse": 0.011393554037218185,
+          "v_rmse": 0.13992460816888155,
+          "q_endpoint_rmse": 0.019153661470313454
+        },
+        {
+          "seconds": 0.5,
+          "q_rmse": 0.022999092681066546,
+          "v_rmse": 0.14143116713991688,
+          "q_endpoint_rmse": 0.03183970993238205
+        },
+        {
+          "seconds": 1.0,
+          "q_rmse": 0.030986786662412617,
+          "v_rmse": 0.1333585277411525,
+          "q_endpoint_rmse": 0.04311708805543329
+        },
+        {
+          "seconds": 5.0,
+          "q_rmse": 0.060506600768432936,
+          "v_rmse": 0.19953519449476517,
+          "q_endpoint_rmse": 0.09523621336294169
+        },
+        {
+          "seconds": 10.0,
+          "q_rmse": 0.05805485624144103,
+          "v_rmse": 0.19164966206677259,
+          "q_endpoint_rmse": 0.1046393115664224
+        },
+        {
+          "seconds": 71.765,
+          "q_rmse": 0.08116583728063172,
+          "v_rmse": 0.19990048536695332,
+          "q_endpoint_rmse": 0.09746438087446258
+        }
+      ],
+      "saturation": {
+        "student": {
+          "axis_ticks": 229648,
+          "acceleration_axis_ticks": 5,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 2.1772451752246916e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 229648,
+          "acceleration_axis_ticks": 7,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 3.0481432453145683e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "inference_ms": {
+        "count": 14321,
+        "warmup_ticks": 32,
+        "mean": 7.154605229383423,
+        "p50": 7.404608,
+        "p95": 8.030515,
+        "includes": "joint batch inference through synchronized CPU actions; excludes native executor and physics"
+      }
+    }
+  ],
+  "completion_rate": 1.0,
+  "endpoint_aggregate": {},
+  "q_cmd": {
+    "count": [
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690
+    ],
+    "rmse": [
+      0.08971062395965576,
+      0.11222135109422451,
+      0.09732750365156571,
+      0.071925814034175,
+      0.1827877670300766,
+      0.10967833568462973,
+      0.07362856512305459,
+      0.06393289729106845,
+      0.10709765158105801,
+      0.07998960193254717,
+      0.11652849062461902,
+      0.25435868266602596,
+      0.07392522368050776,
+      0.08351187837589442,
+      0.05966238872651823,
+      0.1580825155026913
+    ],
+    "p95_sampled": [
+      0.17939619719982147,
+      0.21269673109054565,
+      0.1612844467163086,
+      0.11539623141288757,
+      0.21036267280578613,
+      0.20569857954978943,
+      0.12450320273637772,
+      0.12130746990442276,
+      0.1726878434419632,
+      0.146575927734375,
+      0.19503693282604218,
+      0.3288528621196747,
+      0.13318423926830292,
+      0.13722170889377594,
+      0.1196843758225441,
+      0.23675937950611115
+    ],
+    "max_abs": [
+      0.48709515234462364,
+      0.9049527674283515,
+      2.3027916655157066,
+      1.6431875002345955,
+      5.899916801075865,
+      1.111516581310201,
+      1.514988298348415,
+      0.9233055802285209,
+      2.1014796132854157,
+      0.7343749114812346,
+      1.330660019759207,
+      3.721296420920745,
+      0.80117346931211,
+      0.9503501021286522,
+      0.41152950766686314,
+      2.017584694396871
+    ]
+  },
+  "v_cmd": {
+    "count": [
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690
+    ],
+    "rmse": [
+      0.1903530283915309,
+      0.08343876421404887,
+      0.26440797950491557,
+      0.18029758379556377,
+      0.24498255750065762,
+      0.3191690050591256,
+      0.29274242329610345,
+      0.43483049960806713,
+      0.38912590289206095,
+      0.2393964947805758,
+      0.19120623600899198,
+      0.2560730562927306,
+      0.29322699096574917,
+      0.3466434024104722,
+      0.34762644245087765,
+      0.40293682047728147
+    ],
+    "p95_sampled": [
+      0.3762075901031494,
+      0.15842080116271973,
+      0.49928414821624756,
+      0.3273571729660034,
+      0.3080066442489624,
+      0.6536219120025635,
+      0.591410219669342,
+      0.9294301271438599,
+      0.7816659212112427,
+      0.4536582827568054,
+      0.34870022535324097,
+      0.316410094499588,
+      0.5924883484840393,
+      0.723635733127594,
+      0.7402355074882507,
+      0.8184778690338135
+    ],
+    "max_abs": [
+      1.4621610427758034,
+      1.7290805223974108,
+      5.287020850996838,
+      6.099550043860026,
+      10.71233207123989,
+      3.5435999685554656,
+      3.4853233705219973,
+      4.5725170787729805,
+      8.959398273733301,
+      5.428611481522945,
+      4.204802295865905,
+      7.854756853565106,
+      4.7012592806779,
+      5.0145341185626755,
+      2.997232236803651,
+      9.943007363770356
+    ]
+  },
+  "effort": {
+    "count": [
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690,
+      402690
+    ],
+    "rmse": [
+      4.583147655383987,
+      6.589185407473276,
+      3.6318799648617905,
+      3.0157938056194418,
+      1.56372055132753,
+      1.6254330258297272,
+      0.3212761394950523,
+      0.4360492243902922,
+      0.5017681089581701,
+      3.7911918935433353,
+      3.326868359237688,
+      1.8477743885988198,
+      1.8139697301787847,
+      0.4063498219753229,
+      0.5066886300056873,
+      0.5625323882366954
+    ],
+    "p95_sampled": [
+      8.900262832641602,
+      12.011287689208984,
+      6.374817371368408,
+      5.17212438583374,
+      3.031777858734131,
+      2.868601083755493,
+      0.5975884199142456,
+      0.7693148255348206,
+      0.9665931463241577,
+      7.0416483879089355,
+      6.005733013153076,
+      3.5311403274536133,
+      3.5899643898010254,
+      0.7960507869720459,
+      0.9417093992233276,
+      1.1232784986495972
+    ],
+    "max_abs": [
+      203.23978851039413,
+      113.50626124924298,
+      177.39341747749347,
+      208.3324528956581,
+      42.79585266943658,
+      85.41949059261424,
+      9.741845521949497,
+      22.682690407574356,
+      23.4534073368243,
+      164.63389084736548,
+      136.66735529727552,
+      57.520556017417675,
+      74.3090845543692,
+      8.675947731772915,
+      18.035038300035957,
+      19.181730613646987
+    ]
+  },
+  "split": "validation",
+  "checkpoint": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage2/training/round8/latest.pt",
+  "checkpoint_sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "updates": 9467,
+  "recording_ids": [
+    106,
+    140,
+    162,
+    365,
+    467,
+    799,
+    836,
+    862,
+    940,
+    976,
+    1028,
+    1029,
+    1069,
+    6,
+    200,
+    204,
+    304,
+    364,
+    673,
+    716,
+    788,
+    796,
+    809,
+    871,
+    934,
+    1114,
+    90,
+    250,
+    595,
+    625,
+    726
+  ],
+  "batch_size": 8,
+  "physics_device": "cpu",
+  "inference_device": "cpu",
+  "prefix_seconds": null,
+  "recording_directories": [
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000000_202612012052_33611A16_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000001_202612012204_33A3984C_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000002_202612012231_33BC369B_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000003_202612020645_35806334_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000004_202612021655_37AE8421_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000007_202612030659_3AB3B3A3_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000008_202612030829_3B0572B0_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000009_202612031422_3C48E9CA_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000010_202612031809_3D18EFB5_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000011_202612031852_3D3FF78C_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000012_202612031953_3D786B30_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000013_202612031955_3D7977E4_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_000/000015_202612032046_3DA8989B_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000000_202612011842_32EA76BB_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000002_202612012321_33E9897E_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000003_202612012327_33EEEED4_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000005_202612020300_34B2118F_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000006_202612020644_357F32FB_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000007_202612030121_397E092B_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000008_202612030307_39DF53E4_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000009_202612030637_3A9F5573_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000010_202612030655_3AAFBD27_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000011_202612030726_3ACCA173_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000012_202612031433_3C533C31_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000013_202612031653_3CD38193_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_001/000015_202612032144_3DDDA746_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_002/000002_202612012033_33501499_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_002/000003_202612020119_345623C8_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_002/000004_202612022139_38B2B56B_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_002/000005_202612022310_390683DD_0_0",
+    "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_002/000006_202612030329_39F3650A_0_0"
+  ],
+  "requested_control_ticks": [
+    12313,
+    12533,
+    12777,
+    9213,
+    12286,
+    12389,
+    12717,
+    12309,
+    12561,
+    12617,
+    12337,
+    12317,
+    12576,
+    13027,
+    13469,
+    13259,
+    13469,
+    13501,
+    13097,
+    13045,
+    13029,
+    13241,
+    13261,
+    13041,
+    12769,
+    13414,
+    15822,
+    14553,
+    13541,
+    13854,
+    14353
+  ]
+}

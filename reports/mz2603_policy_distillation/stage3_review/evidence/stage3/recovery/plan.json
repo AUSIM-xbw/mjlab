@@ -1,0 +1,454 @@
+{
+  "actor": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage2/training/round7/latest.pt",
+  "actor_sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+  "train_manifest_sha256": "452fc983cc8df8ab4ec52fa7d2f5942e0abe9344437a6ebb597584574a21d126",
+  "settings": {
+    "events_per_phase": 8,
+    "study_batch_size": 8,
+    "supervised_approach_ticks": 60,
+    "minimum_teacher_ticks": 40,
+    "maximum_teacher_ticks": 300,
+    "minimum_student_release_ticks": 200,
+    "release_stability_ticks": 10,
+    "search_margin_ticks": 80,
+    "near_limit_rad": 0.04,
+    "early_gap_rad": 0.065,
+    "exit_gap_rad": 0.045,
+    "dagger_update_fraction": 0.25,
+    "training_batch_size": 16
+  },
+  "cases": [
+    {
+      "recording_id": 647,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 10732
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_027/000008_202612022341_392210D4_0_0",
+      "teacher_prefix_ticks": 8479,
+      "search_ticks": [
+        10652,
+        10812
+      ],
+      "stop_tick": 11312,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.2241910794842603,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 1048,
+      "catalog_event": {
+        "axis": "Larm4_Joint",
+        "side": -1,
+        "anchor": 1023
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_012/000013_202612032021_3D91E500_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        943,
+        1103
+      ],
+      "stop_tick": 1603,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.2076557134682364,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 608,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 4681
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_027/000006_202612022154_38C0C937_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        4601,
+        4761
+      ],
+      "stop_tick": 5261,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.19443903378200855,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 3,
+      "catalog_event": {
+        "axis": "Rarm4_Joint",
+        "side": 1,
+        "anchor": 12218
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_024/000000_202612011838_32E721BC_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        12138,
+        12298
+      ],
+      "stop_tick": 12798,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.16241579209062662,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 570,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 310
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_015/000008_202612022106_38948BD8_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        230,
+        390
+      ],
+      "stop_tick": 890,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.21304728794341865,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 792,
+      "catalog_event": {
+        "axis": "Larm4_Joint",
+        "side": -1,
+        "anchor": 5924
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_011/000008_202612030647_3AA87A2D_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        5844,
+        6004
+      ],
+      "stop_tick": 6504,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.20217626496113406,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 395,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 6459
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_028/000005_202612021138_368C83DE_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        6379,
+        6539
+      ],
+      "stop_tick": 7039,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.17605217937806805,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 808,
+      "catalog_event": {
+        "axis": "Larm4_Joint",
+        "side": -1,
+        "anchor": 4915
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_033/000014_202612030724_3ACA8532_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        4835,
+        4995
+      ],
+      "stop_tick": 5495,
+      "requested_phase": "severe",
+      "archive_directed_gap_rad": 0.19557713452930958,
+      "archive_confirmed_severe_ticks": 1
+    },
+    {
+      "recording_id": 528,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 8597
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_020/000009_202612021909_382984D5_0_0",
+      "teacher_prefix_ticks": 7636,
+      "search_ticks": [
+        8517,
+        8677
+      ],
+      "stop_tick": 9177,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.1511187880314101,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 665,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 8008
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_026/000012_202612030104_396E325E_0_0",
+      "teacher_prefix_ticks": 7337,
+      "search_ticks": [
+        7928,
+        8088
+      ],
+      "stop_tick": 8588,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.13315971868693144,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 1054,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 2686
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_009/000011_202612032029_3D98A7F3_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        2606,
+        2766
+      ],
+      "stop_tick": 3266,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.1504130689802573,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 990,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 3167
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_011/000012_202612031908_3D4EBFA3_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        3087,
+        3247
+      ],
+      "stop_tick": 3747,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.12082876666348052,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 399,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 9551
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_013/000006_202612021143_369182CC_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        9471,
+        9631
+      ],
+      "stop_tick": 10131,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.1431054617505071,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 299,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 10622
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_024/000006_202612020231_3497564A_0_0",
+      "teacher_prefix_ticks": 10492,
+      "search_ticks": [
+        10542,
+        10702
+      ],
+      "stop_tick": 11202,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.0937761519211594,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 1155,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 806
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_009/000014_202612032235_3E0C109C_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        726,
+        886
+      ],
+      "stop_tick": 1386,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.1356290823464833,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 1099,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 7838
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_009/000013_202612032125_3DCC16A1_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        7758,
+        7918
+      ],
+      "stop_tick": 8418,
+      "requested_phase": "deviation",
+      "archive_directed_gap_rad": 0.13022994660418608,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 493,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 3292
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_017/000004_202612021827_3802A070_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        3212,
+        3372
+      ],
+      "stop_tick": 3872,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.08950338329566498,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 602,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": 1,
+        "anchor": 7906
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_009/000005_202612022147_38BA72E8_0_0",
+      "teacher_prefix_ticks": 6057,
+      "search_ticks": [
+        7826,
+        7986
+      ],
+      "stop_tick": 8486,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.08391793935924918,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 256,
+      "catalog_event": {
+        "axis": "Larm4_Joint",
+        "side": -1,
+        "anchor": 2135
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_007/000001_202612020128_345DB61E_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        2055,
+        2215
+      ],
+      "stop_tick": 2715,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.06989938430318299,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 864,
+      "catalog_event": {
+        "axis": "Rarm4_Joint",
+        "side": 1,
+        "anchor": 6422
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_015/000012_202612031424_3C4B54F5_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        6342,
+        6502
+      ],
+      "stop_tick": 7002,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.04180966604240943,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 555,
+      "catalog_event": {
+        "axis": "Waist1_Joint",
+        "side": 1,
+        "anchor": 6045
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_026/000010_202612022048_388408DB_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        5965,
+        6125
+      ],
+      "stop_tick": 6625,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.08895389441487633,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 761,
+      "catalog_event": {
+        "axis": "Waist2_Joint",
+        "side": -1,
+        "anchor": 1609
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_020/000013_202612030538_3A6988E4_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        1529,
+        1689
+      ],
+      "stop_tick": 2189,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.0727768291877443,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 910,
+      "catalog_event": {
+        "axis": "Rarm4_Joint",
+        "side": 1,
+        "anchor": 10928
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_010/000008_202612031548_3C98271A_0_0",
+      "teacher_prefix_ticks": 8894,
+      "search_ticks": [
+        10848,
+        11008
+      ],
+      "stop_tick": 11508,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.0380894047142708,
+      "archive_confirmed_severe_ticks": 0
+    },
+    {
+      "recording_id": 938,
+      "catalog_event": {
+        "axis": "Larm4_Joint",
+        "side": -1,
+        "anchor": 2175
+      },
+      "parent": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage1_stage2/corpus/batch_013/000013_202612031808_3D17B897_0_0",
+      "teacher_prefix_ticks": 0,
+      "search_ticks": [
+        2095,
+        2255
+      ],
+      "stop_tick": 2755,
+      "requested_phase": "near_limit",
+      "archive_directed_gap_rad": 0.03339682403621147,
+      "archive_confirmed_severe_ticks": 0
+    }
+  ]
+}

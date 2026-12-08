@@ -1,0 +1,4242 @@
+{
+  "checkpoint_sha256": "a5c6cf2fc18739d80dcced85843b03d5aafdc1be0071733784598a4dd6e22a39",
+  "history_checkpoint_sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "recording_ids": [
+    809,
+    106,
+    940,
+    716,
+    796,
+    595,
+    200,
+    204
+  ],
+  "same_state_action": {
+    "axis_labels": 1674296,
+    "signed_mean_rad_s2": -0.34069683370653914,
+    "action_rmse_rad_s2": 8.635248223548942,
+    "proposal_rms_rad_s2": 5.937641811260519,
+    "teacher_rms_rad_s2": 10.607120266840633,
+    "correction_gain": 0.3252974310095915,
+    "nonzero_direction_labels": 1655825,
+    "direction_agreement": 0.6965820663415518
+  },
+  "same_state_layers": {
+    "ik_q_rad": {
+      "n": 418352,
+      "mae": 0.11369687319409331,
+      "rmse": 0.1769987295055153
+    },
+    "ik_fk_left_mm": {
+      "n": 26147,
+      "mae": 20.902016674931538,
+      "rmse": 24.850172480308395
+    },
+    "ik_fk_left_deg": {
+      "n": 26147,
+      "mae": 5.296124921460876,
+      "rmse": 6.140416564858896
+    },
+    "ik_fk_right_mm": {
+      "n": 26147,
+      "mae": 17.66312784821179,
+      "rmse": 23.28515585440777
+    },
+    "ik_fk_right_deg": {
+      "n": 26147,
+      "mae": 4.474832254954872,
+      "rmse": 5.462030434458412
+    },
+    "preview_q_rad": {
+      "n": 21458542,
+      "mae": 0.11141377289291227,
+      "rmse": 0.1757021413367263
+    },
+    "preview_v_rad_s": {
+      "n": 21458542,
+      "mae": 0.2762912087256302,
+      "rmse": 0.49161874170534564
+    },
+    "preview_residual_error_rad_s": {
+      "n": 19784242,
+      "mae": 0.3137394646444751,
+      "rmse": 0.45884741714055866
+    },
+    "preview_residual_student_rad_s": {
+      "n": 19784242,
+      "mae": 0.31365670101275034,
+      "rmse": 0.45866686286781305
+    },
+    "preview_residual_teacher_rad_s": {
+      "n": 19784242,
+      "mae": 0.00379318823434702,
+      "rmse": 0.009543492581397112
+    }
+  },
+  "same_state_feedback": {
+    "states": 192,
+    "coordinates": {
+      "q_0.005": {
+        "all": {
+          "smooth": {
+            "axis_probes": 3039,
+            "student_diagonal": -22.344579696655273,
+            "teacher_diagonal": -47.162193755599326,
+            "projection_gain": 0.4726636965241531,
+            "matrix_cosine": 0.7401855596921036,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.026315689086914,
+            "cross_axis_rms": 4.451788425445557,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 190,
+                "mean_student": -8.950987815856934,
+                "mean_teacher": -47.160558178935474
+              },
+              "Waist2_Joint": {
+                "samples": 192,
+                "mean_student": -3.8814494609832764,
+                "mean_teacher": -47.1695070105051
+              },
+              "Larm1_Joint": {
+                "samples": 191,
+                "mean_student": -18.188785552978516,
+                "mean_teacher": -47.165053560390014
+              },
+              "Larm2_Joint": {
+                "samples": 192,
+                "mean_student": -24.126436233520508,
+                "mean_teacher": -47.169501438060706
+              },
+              "Larm3_Joint": {
+                "samples": 189,
+                "mean_student": -8.677578926086426,
+                "mean_teacher": -47.15601327346875
+              },
+              "Larm4_Joint": {
+                "samples": 192,
+                "mean_student": -31.186891555786133,
+                "mean_teacher": -47.169497523459064
+              },
+              "Larm5_Joint": {
+                "samples": 191,
+                "mean_student": -43.841915130615234,
+                "mean_teacher": -47.1650532467457
+              },
+              "Larm6_Joint": {
+                "samples": 192,
+                "mean_student": -20.002775192260742,
+                "mean_teacher": -47.16949470073183
+              },
+              "Larm7_Joint": {
+                "samples": 179,
+                "mean_student": -25.418235778808594,
+                "mean_teacher": -47.14035406594513
+              },
+              "Rarm1_Joint": {
+                "samples": 191,
+                "mean_student": -27.140857696533203,
+                "mean_teacher": -47.16505829166656
+              },
+              "Rarm2_Joint": {
+                "samples": 192,
+                "mean_student": -29.597640991210938,
+                "mean_teacher": -47.16949596029488
+              },
+              "Rarm3_Joint": {
+                "samples": 188,
+                "mean_student": -9.403438568115234,
+                "mean_teacher": -47.15143524446046
+              },
+              "Rarm4_Joint": {
+                "samples": 189,
+                "mean_student": -31.495729446411133,
+                "mean_teacher": -47.15601871144561
+              },
+              "Rarm5_Joint": {
+                "samples": 191,
+                "mean_student": -31.1484317779541,
+                "mean_teacher": -47.165057948161426
+              },
+              "Rarm6_Joint": {
+                "samples": 192,
+                "mean_student": -20.716167449951172,
+                "mean_teacher": -47.169495913021954
+              },
+              "Rarm7_Joint": {
+                "samples": 188,
+                "mean_student": -23.652830123901367,
+                "mean_teacher": -47.15142739117487
+              }
+            }
+          },
+          "one_sided": {
+            "points": 33,
+            "teacher_accel_cap_points": 33,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -5.956394910870699,
+              null,
+              -23.204762745837115,
+              null,
+              -30.728504849248377,
+              null,
+              -23.20534515883992,
+              null,
+              -26.48964961271891,
+              -22.29513207253575,
+              null,
+              -5.573648727505898,
+              -25.261751161051887,
+              -35.54990586208646,
+              null,
+              -31.933912919273055
+            ],
+            "teacher_minus_direction_means": [
+              -4.0688145830358735e-05,
+              null,
+              -23.204810135926834,
+              null,
+              -30.72851239804777,
+              null,
+              -23.205347463650128,
+              null,
+              -25.276038235438794,
+              -22.29514743942076,
+              null,
+              -5.573538418425272,
+              -23.179196390190764,
+              -35.5499423510679,
+              null,
+              -31.933354100816658
+            ],
+            "student_plus_direction_means": [
+              -7.930397987365723,
+              null,
+              -15.802764892578125,
+              null,
+              -7.021268367767334,
+              null,
+              -45.929527282714844,
+              null,
+              -23.445688247680664,
+              -22.378253936767578,
+              null,
+              -7.099126815795898,
+              -29.162216186523438,
+              -30.218124389648438,
+              null,
+              -22.360212326049805
+            ],
+            "student_minus_direction_means": [
+              -7.9688310623168945,
+              null,
+              -15.783309936523438,
+              null,
+              -7.025054931640625,
+              null,
+              -46.0357666015625,
+              null,
+              -23.42718505859375,
+              -22.38626480102539,
+              null,
+              -7.114495277404785,
+              -29.16390037536621,
+              -30.263042449951172,
+              null,
+              -22.336740493774414
+            ]
+          }
+        },
+        "normal": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -23.029342651367188,
+            "teacher_diagonal": -47.16931436001672,
+            "projection_gain": 0.48713136218239994,
+            "matrix_cosine": 0.7420245015641286,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.976909637451172,
+            "cross_axis_rms": 4.555383682250977,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -9.125758171081543,
+                "mean_teacher": -47.15139783766649
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -3.9077682495117188,
+                "mean_teacher": -47.16946887191326
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -18.536428451538086,
+                "mean_teacher": -47.16945994012142
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -25.1324405670166,
+                "mean_teacher": -47.16946985554788
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -8.990025520324707,
+                "mean_teacher": -47.15139705217778
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.950035095214844,
+                "mean_teacher": -47.16946125260498
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -45.79722213745117,
+                "mean_teacher": -47.16948092325197
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.777441024780273,
+                "mean_teacher": -47.169476960542006
+              },
+              "Larm7_Joint": {
+                "samples": 45,
+                "mean_student": -26.545257568359375,
+                "mean_teacher": -47.24226469934032
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -27.89707374572754,
+                "mean_teacher": -47.169477631849134
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -30.101633071899414,
+                "mean_teacher": -47.16947966717233
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -9.893586158752441,
+                "mean_teacher": -47.151415067707745
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -32.3422737121582,
+                "mean_teacher": -47.16948313469282
+              },
+              "Rarm5_Joint": {
+                "samples": 48,
+                "mean_student": -32.197662353515625,
+                "mean_teacher": -47.169484330965645
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.66544532775879,
+                "mean_teacher": -47.16948151023862
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -23.993444442749023,
+                "mean_teacher": -47.15139771723962
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -11.91270578398047,
+              null,
+              null,
+              null,
+              -35.54999248219559,
+              null,
+              null,
+              null,
+              -20.599598279948832,
+              null,
+              null,
+              0.00016257493484772567,
+              null,
+              null,
+              null,
+              -35.54999173366156
+            ],
+            "teacher_minus_direction_means": [
+              -2.248784625180633e-06,
+              null,
+              null,
+              null,
+              -35.54998933552724,
+              null,
+              null,
+              null,
+              -20.599578519331867,
+              null,
+              null,
+              0.0005960653595593612,
+              null,
+              null,
+              null,
+              -35.549992392444096
+            ],
+            "student_plus_direction_means": [
+              -7.780027389526367,
+              null,
+              null,
+              null,
+              -7.719582557678223,
+              null,
+              null,
+              null,
+              -23.291244506835938,
+              null,
+              null,
+              -8.410072326660156,
+              null,
+              null,
+              null,
+              -22.012996673583984
+            ],
+            "student_minus_direction_means": [
+              -7.824182510375977,
+              null,
+              null,
+              null,
+              -7.717478275299072,
+              null,
+              null,
+              null,
+              -23.271392822265625,
+              null,
+              null,
+              -8.426475524902344,
+              null,
+              null,
+              null,
+              -22.00298309326172
+            ]
+          }
+        },
+        "small_deviation": {
+          "smooth": {
+            "axis_probes": 762,
+            "student_diagonal": -22.461923599243164,
+            "teacher_diagonal": -47.040498370711454,
+            "projection_gain": 0.4766557435882113,
+            "matrix_cosine": 0.7422817110743172,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.976345062255859,
+            "cross_axis_rms": 4.449380874633789,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 48,
+                "mean_student": -8.789816856384277,
+                "mean_teacher": -47.04813867619927
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -3.8844757080078125,
+                "mean_teacher": -47.04814779552837
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -18.209274291992188,
+                "mean_teacher": -47.04814716002087
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -24.667098999023438,
+                "mean_teacher": -47.04815307942889
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -8.367079734802246,
+                "mean_teacher": -47.02749978196917
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.42386817932129,
+                "mean_teacher": -47.04815120088335
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -44.0108528137207,
+                "mean_teacher": -47.04813332009288
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.03949737548828,
+                "mean_teacher": -47.04812139258147
+              },
+              "Larm7_Joint": {
+                "samples": 46,
+                "mean_student": -25.529935836791992,
+                "mean_teacher": -47.00594593657287
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -27.398637771606445,
+                "mean_teacher": -47.048140830331306
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -29.66398048400879,
+                "mean_teacher": -47.04812548388862
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -9.411020278930664,
+                "mean_teacher": -47.0274890128265
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.490591049194336,
+                "mean_teacher": -47.04814329693725
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -31.675212860107422,
+                "mean_teacher": -47.02749055359017
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.76957893371582,
+                "mean_teacher": -47.04813816148721
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -23.842866897583008,
+                "mean_teacher": -47.02748461598773
+              }
+            }
+          },
+          "one_sided": {
+            "points": 6,
+            "teacher_accel_cap_points": 6,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -35.54944161431166,
+              null,
+              null,
+              null,
+              -21.084075339765462,
+              null,
+              null,
+              -22.294898913456507,
+              null,
+              -35.54990586208646,
+              null,
+              -35.54996773890764
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -35.54944430046021,
+              null,
+              null,
+              null,
+              -21.088675617741615,
+              null,
+              null,
+              -22.29490085164514,
+              null,
+              -35.5499423510679,
+              null,
+              -35.54997362045498
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -6.957775592803955,
+              null,
+              null,
+              null,
+              -21.737384796142578,
+              null,
+              null,
+              -5.379295349121094,
+              null,
+              -30.218124389648438,
+              null,
+              -22.207761764526367
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -6.965780258178711,
+              null,
+              null,
+              null,
+              -21.726131439208984,
+              null,
+              null,
+              -5.393409729003906,
+              null,
+              -30.263042449951172,
+              null,
+              -22.173667907714844
+            ]
+          }
+        },
+        "large_deviation": {
+          "smooth": {
+            "axis_probes": 47,
+            "student_diagonal": -18.811443328857422,
+            "teacher_diagonal": -48.01881539283067,
+            "projection_gain": 0.3917515334453207,
+            "matrix_cosine": 0.7447250585436956,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.430770874023438,
+            "cross_axis_rms": 3.7007551193237305,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 3,
+                "mean_student": -7.946649074554443,
+                "mean_teacher": -48.018846382987
+              },
+              "Waist2_Joint": {
+                "samples": 3,
+                "mean_student": -3.776317596435547,
+                "mean_teacher": -48.018808002705704
+              },
+              "Larm1_Joint": {
+                "samples": 3,
+                "mean_student": -16.1171817779541,
+                "mean_teacher": -48.018817598248944
+              },
+              "Larm2_Joint": {
+                "samples": 3,
+                "mean_student": -17.93718910217285,
+                "mean_teacher": -48.01881554255434
+              },
+              "Larm3_Joint": {
+                "samples": 3,
+                "mean_student": -7.771923065185547,
+                "mean_teacher": -48.018823515432835
+              },
+              "Larm4_Joint": {
+                "samples": 3,
+                "mean_student": -24.30719566345215,
+                "mean_teacher": -48.018820340573576
+              },
+              "Larm5_Joint": {
+                "samples": 3,
+                "mean_student": -34.324466705322266,
+                "mean_teacher": -48.018812078708216
+              },
+              "Larm6_Joint": {
+                "samples": 3,
+                "mean_student": -17.23020362854004,
+                "mean_teacher": -48.01881392288853
+              },
+              "Larm7_Joint": {
+                "samples": 3,
+                "mean_student": -19.703046798706055,
+                "mean_teacher": -48.01883570214602
+              },
+              "Rarm1_Joint": {
+                "samples": 3,
+                "mean_student": -23.365713119506836,
+                "mean_teacher": -48.01880441754184
+              },
+              "Rarm2_Joint": {
+                "samples": 3,
+                "mean_student": -24.953779220581055,
+                "mean_teacher": -48.01880499967251
+              },
+              "Rarm3_Joint": {
+                "samples": 3,
+                "mean_student": -6.727365493774414,
+                "mean_teacher": -48.01881194476815
+              },
+              "Rarm4_Joint": {
+                "samples": 2,
+                "mean_student": -35.27841567993164,
+                "mean_teacher": -48.018804417540295
+              },
+              "Rarm5_Joint": {
+                "samples": 3,
+                "mean_student": -22.239112854003906,
+                "mean_teacher": -48.01880441754734
+              },
+              "Rarm6_Joint": {
+                "samples": 3,
+                "mean_student": -20.41098976135254,
+                "mean_teacher": -48.0188040882387
+              },
+              "Rarm7_Joint": {
+                "samples": 3,
+                "mean_student": -24.3825626373291,
+                "mean_teacher": -48.01881525530647
+              }
+            }
+          },
+          "one_sided": {
+            "points": 1,
+            "teacher_accel_cap_points": 1,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -24.60190719207702,
+              null,
+              null,
+              null
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -24.60190777622131,
+              null,
+              null,
+              null
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -25.913619995117188,
+              null,
+              null,
+              null
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -25.92935562133789,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "recovering": {
+          "smooth": {
+            "axis_probes": 726,
+            "student_diagonal": -21.339534759521484,
+            "teacher_diagonal": -47.3770470848304,
+            "projection_gain": 0.44951561984053684,
+            "matrix_cosine": 0.7338528808424458,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.179247856140137,
+            "cross_axis_rms": 4.3627448081970215,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 45,
+                "mean_student": -8.3422212600708,
+                "mean_teacher": -47.37169703951569
+              },
+              "Waist2_Joint": {
+                "samples": 46,
+                "mean_student": -3.879732608795166,
+                "mean_teacher": -47.385783056184316
+              },
+              "Larm1_Joint": {
+                "samples": 45,
+                "mean_student": -17.60848617553711,
+                "mean_teacher": -47.37169740100406
+              },
+              "Larm2_Joint": {
+                "samples": 46,
+                "mean_student": -22.92399024963379,
+                "mean_teacher": -47.385756687372556
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -8.373392105102539,
+                "mean_teacher": -47.385755779851664
+              },
+              "Larm4_Joint": {
+                "samples": 46,
+                "mean_student": -29.93202781677246,
+                "mean_teacher": -47.385750923620556
+              },
+              "Larm5_Joint": {
+                "samples": 45,
+                "mean_student": -41.23816680908203,
+                "mean_teacher": -47.37170357112501
+              },
+              "Larm6_Joint": {
+                "samples": 46,
+                "mean_student": -18.6898193359375,
+                "mean_teacher": -47.38576026677338
+              },
+              "Larm7_Joint": {
+                "samples": 43,
+                "mean_student": -23.932519912719727,
+                "mean_teacher": -47.34160216164976
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -25.621309280395508,
+                "mean_teacher": -47.385774628220254
+              },
+              "Rarm2_Joint": {
+                "samples": 46,
+                "mean_student": -28.700878143310547,
+                "mean_teacher": -47.38577900131706
+              },
+              "Rarm3_Joint": {
+                "samples": 45,
+                "mean_student": -8.611992835998535,
+                "mean_teacher": -47.371712310582126
+              },
+              "Rarm4_Joint": {
+                "samples": 44,
+                "mean_student": -30.83519744873047,
+                "mean_teacher": -47.356985470635344
+              },
+              "Rarm5_Joint": {
+                "samples": 46,
+                "mean_student": -29.416736602783203,
+                "mean_teacher": -47.38577485517612
+              },
+              "Rarm6_Joint": {
+                "samples": 46,
+                "mean_student": -20.601993560791016,
+                "mean_teacher": -47.38575059548611
+              },
+              "Rarm7_Joint": {
+                "samples": 45,
+                "mean_student": -23.13738250732422,
+                "mean_teacher": -47.371704864526095
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -8.403776092791304e-05,
+              null,
+              -23.204762745837115,
+              null,
+              null,
+              null,
+              -23.20534515883992,
+              null,
+              -31.000459834223903,
+              null,
+              null,
+              0.0001488986910658241,
+              -25.591673145539318,
+              null,
+              null,
+              -35.54992976302742
+            ],
+            "teacher_minus_direction_means": [
+              -7.912750703553684e-05,
+              null,
+              -23.204810135926834,
+              null,
+              null,
+              null,
+              -23.205347463650128,
+              null,
+              -28.78269393515372,
+              null,
+              null,
+              0.0001483505215560399,
+              -22.46784069717549,
+              null,
+              null,
+              -35.54992925351712
+            ],
+            "student_plus_direction_means": [
+              -8.080768585205078,
+              null,
+              -15.802764892578125,
+              null,
+              null,
+              null,
+              -45.929527282714844,
+              null,
+              -24.302419662475586,
+              null,
+              null,
+              -8.52651596069336,
+              -30.786514282226562,
+              null,
+              null,
+              -24.861526489257812
+            ],
+            "student_minus_direction_means": [
+              -8.113479614257812,
+              null,
+              -15.783309936523438,
+              null,
+              null,
+              null,
+              -46.0357666015625,
+              null,
+              -24.288240432739258,
+              null,
+              null,
+              -8.5479736328125,
+              -30.781173706054688,
+              null,
+              null,
+              -24.828529357910156
+            ]
+          }
+        },
+        "boundary": {
+          "smooth": {
+            "axis_probes": 743,
+            "student_diagonal": -22.728439331054688,
+            "teacher_diagonal": -47.015583216368235,
+            "projection_gain": 0.48192713644685387,
+            "matrix_cosine": 0.7435589276572145,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.950405120849609,
+            "cross_axis_rms": 4.4764862060546875,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -9.587788581848145,
+                "mean_teacher": -47.02759134558905
+              },
+              "Waist2_Joint": {
+                "samples": 47,
+                "mean_student": -3.8598697185516357,
+                "mean_teacher": -47.027602157174144
+              },
+              "Larm1_Joint": {
+                "samples": 47,
+                "mean_student": -18.50066375732422,
+                "mean_teacher": -47.027601135909215
+              },
+              "Larm2_Joint": {
+                "samples": 47,
+                "mean_student": -24.11878204345703,
+                "mean_teacher": -47.027598318765314
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -9.038846969604492,
+                "mean_teacher": -47.00602437089586
+              },
+              "Larm4_Joint": {
+                "samples": 47,
+                "mean_student": -31.832794189453125,
+                "mean_teacher": -47.027598366562465
+              },
+              "Larm5_Joint": {
+                "samples": 47,
+                "mean_student": -44.77290344238281,
+                "mean_teacher": -47.027587010875
+              },
+              "Larm6_Joint": {
+                "samples": 47,
+                "mean_student": -20.636117935180664,
+                "mean_teacher": -47.02759250107117
+              },
+              "Larm7_Joint": {
+                "samples": 42,
+                "mean_student": -26.0176944732666,
+                "mean_teacher": -46.90958459986037
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -27.848526000976562,
+                "mean_teacher": -47.00605220375862
+              },
+              "Rarm2_Joint": {
+                "samples": 47,
+                "mean_student": -30.189281463623047,
+                "mean_teacher": -47.02757293757638
+              },
+              "Rarm3_Joint": {
+                "samples": 46,
+                "mean_student": -9.84365463256836,
+                "mean_teacher": -47.006040094846846
+              },
+              "Rarm4_Joint": {
+                "samples": 47,
+                "mean_student": -31.09381675720215,
+                "mean_teacher": -47.02758506812648
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -31.81363296508789,
+                "mean_teacher": -47.02758952346809
+              },
+              "Rarm6_Joint": {
+                "samples": 47,
+                "mean_student": -20.844642639160156,
+                "mean_teacher": -47.02758577447443
+              },
+              "Rarm7_Joint": {
+                "samples": 46,
+                "mean_student": -23.567293167114258,
+                "mean_teacher": -47.00603728716511
+              }
+            }
+          },
+          "one_sided": {
+            "points": 9,
+            "teacher_accel_cap_points": 9,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -21.086080451237876,
+              null,
+              null,
+              null,
+              -29.479423988659335,
+              -22.29513207253575,
+              null,
+              -7.470192997516278e-06,
+              null,
+              null,
+              null,
+              -21.085762441495604
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -21.086103558155855,
+              null,
+              null,
+              null,
+              -27.65286569235286,
+              -22.29514743942076,
+              null,
+              2.7620629339253355e-06,
+              null,
+              null,
+              null,
+              -21.083521136850436
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -6.386446952819824,
+              null,
+              null,
+              null,
+              -23.7076358795166,
+              -22.378253936767578,
+              null,
+              -6.080623149871826,
+              null,
+              null,
+              null,
+              -20.358562469482422
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              -6.39190673828125,
+              null,
+              null,
+              null,
+              -23.684438705444336,
+              -22.38626480102539,
+              null,
+              -6.090122699737549,
+              null,
+              null,
+              null,
+              -20.341777801513672
+            ]
+          }
+        }
+      },
+      "q_0.01": {
+        "all": {
+          "smooth": {
+            "axis_probes": 3037,
+            "student_diagonal": -22.354736328125,
+            "teacher_diagonal": -47.16163039255619,
+            "projection_gain": 0.4728876118335664,
+            "matrix_cosine": 0.7403629318621306,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.023994445800781,
+            "cross_axis_rms": 4.452171802520752,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 188,
+                "mean_student": -8.9779691696167,
+                "mean_teacher": -47.15142828211296
+              },
+              "Waist2_Joint": {
+                "samples": 192,
+                "mean_student": -3.8813846111297607,
+                "mean_teacher": -47.16950862494235
+              },
+              "Larm1_Joint": {
+                "samples": 191,
+                "mean_student": -18.188634872436523,
+                "mean_teacher": -47.16505510822748
+              },
+              "Larm2_Joint": {
+                "samples": 192,
+                "mean_student": -24.125656127929688,
+                "mean_teacher": -47.16949799227557
+              },
+              "Larm3_Joint": {
+                "samples": 189,
+                "mean_student": -8.67752742767334,
+                "mean_teacher": -47.156016909642425
+              },
+              "Larm4_Joint": {
+                "samples": 192,
+                "mean_student": -31.186447143554688,
+                "mean_teacher": -47.169498600711506
+              },
+              "Larm5_Joint": {
+                "samples": 191,
+                "mean_student": -43.84036636352539,
+                "mean_teacher": -47.16505333040491
+              },
+              "Larm6_Joint": {
+                "samples": 192,
+                "mean_student": -20.002721786499023,
+                "mean_teacher": -47.169497174986155
+              },
+              "Larm7_Joint": {
+                "samples": 179,
+                "mean_student": -25.41813850402832,
+                "mean_teacher": -47.14035741588132
+              },
+              "Rarm1_Joint": {
+                "samples": 191,
+                "mean_student": -27.140472412109375,
+                "mean_teacher": -47.165056042950425
+              },
+              "Rarm2_Joint": {
+                "samples": 192,
+                "mean_student": -29.5970401763916,
+                "mean_teacher": -47.16949653122009
+              },
+              "Rarm3_Joint": {
+                "samples": 188,
+                "mean_student": -9.403380393981934,
+                "mean_teacher": -47.151436322669994
+              },
+              "Rarm4_Joint": {
+                "samples": 189,
+                "mean_student": -31.4953556060791,
+                "mean_teacher": -47.15601784460327
+              },
+              "Rarm5_Joint": {
+                "samples": 191,
+                "mean_student": -31.14794921875,
+                "mean_teacher": -47.16505676671013
+              },
+              "Rarm6_Joint": {
+                "samples": 192,
+                "mean_student": -20.71599006652832,
+                "mean_teacher": -47.169501125990415
+              },
+              "Rarm7_Joint": {
+                "samples": 188,
+                "mean_student": -23.65276527404785,
+                "mean_teacher": -47.15142628963089
+              }
+            }
+          },
+          "one_sided": {
+            "points": 35,
+            "teacher_accel_cap_points": 35,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -28.399193351080676,
+              null,
+              -23.20456292050963,
+              null,
+              -30.728643646315135,
+              null,
+              -23.20534405718533,
+              null,
+              -27.69723875826078,
+              -22.293722411166073,
+              null,
+              -5.573659551817123,
+              -26.630818660907114,
+              -35.55016625128218,
+              null,
+              -31.935015329941407
+            ],
+            "teacher_minus_direction_means": [
+              -23.3799064478295,
+              null,
+              -23.20636366935318,
+              null,
+              -30.72852759118921,
+              null,
+              -23.20534846499811,
+              null,
+              -25.27608178303905,
+              -22.295155764244612,
+              null,
+              -5.573043851771509,
+              -23.178501127846356,
+              -35.54994207695046,
+              null,
+              -32.05115211420004
+            ],
+            "student_plus_direction_means": [
+              -7.1521100997924805,
+              null,
+              -15.813064575195312,
+              null,
+              -7.019412994384766,
+              null,
+              -45.87240219116211,
+              null,
+              -23.45358657836914,
+              -22.37372398376465,
+              null,
+              -7.091493129730225,
+              -29.162216186523438,
+              -30.19413948059082,
+              null,
+              -22.371837615966797
+            ],
+            "student_minus_direction_means": [
+              -7.211539268493652,
+              null,
+              -15.772628784179688,
+              null,
+              -7.02709436416626,
+              null,
+              -46.09251022338867,
+              null,
+              -23.41860008239746,
+              -22.3907470703125,
+              null,
+              -7.1223063468933105,
+              -29.1629638671875,
+              -30.2858829498291,
+              null,
+              -22.325153350830078
+            ]
+          }
+        },
+        "normal": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -23.028976440429688,
+            "teacher_diagonal": -47.16931387244385,
+            "projection_gain": 0.4871236701545479,
+            "matrix_cosine": 0.7420328216292033,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.976840019226074,
+            "cross_axis_rms": 4.555179595947266,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -9.125732421875,
+                "mean_teacher": -47.15139891892892
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -3.9077157974243164,
+                "mean_teacher": -47.16947989030363
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -18.536239624023438,
+                "mean_teacher": -47.16946574250792
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -25.1315860748291,
+                "mean_teacher": -47.16946680449675
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -8.989995002746582,
+                "mean_teacher": -47.15139720488568
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.949644088745117,
+                "mean_teacher": -47.16946715584273
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -45.7956428527832,
+                "mean_teacher": -47.16948019678455
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.77729606628418,
+                "mean_teacher": -47.16946522461697
+              },
+              "Larm7_Joint": {
+                "samples": 45,
+                "mean_student": -26.54513931274414,
+                "mean_teacher": -47.242274570416235
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -27.8966007232666,
+                "mean_teacher": -47.169467295929884
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -30.100988388061523,
+                "mean_teacher": -47.16948380812128
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -9.893516540527344,
+                "mean_teacher": -47.151410215672534
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -32.34186935424805,
+                "mean_teacher": -47.16947513177996
+              },
+              "Rarm5_Joint": {
+                "samples": 48,
+                "mean_student": -32.19717025756836,
+                "mean_teacher": -47.169484367175265
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.665191650390625,
+                "mean_teacher": -47.16948169982339
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -23.993398666381836,
+                "mean_teacher": -47.151390895123235
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -17.559078068273948,
+              null,
+              null,
+              null,
+              -35.55026091020039,
+              null,
+              null,
+              null,
+              -20.59960560335436,
+              null,
+              null,
+              0.00012229830375076745,
+              null,
+              null,
+              null,
+              -35.55190548454661
+            ],
+            "teacher_minus_direction_means": [
+              -2.019498168692735e-06,
+              null,
+              null,
+              null,
+              -35.5499894270082,
+              null,
+              null,
+              null,
+              -20.60018885834154,
+              null,
+              null,
+              0.002569500023241744,
+              null,
+              null,
+              null,
+              -35.549992145816844
+            ],
+            "student_plus_direction_means": [
+              -7.757854461669922,
+              null,
+              null,
+              null,
+              -7.720560073852539,
+              null,
+              null,
+              null,
+              -23.300430297851562,
+              null,
+              null,
+              -8.401870727539062,
+              null,
+              null,
+              null,
+              -22.018861770629883
+            ],
+            "student_minus_direction_means": [
+              -7.846379280090332,
+              null,
+              null,
+              null,
+              -7.716679573059082,
+              null,
+              null,
+              null,
+              -23.26155662536621,
+              null,
+              null,
+              -8.435726165771484,
+              null,
+              null,
+              null,
+              -21.99692726135254
+            ]
+          }
+        },
+        "small_deviation": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -22.482933044433594,
+            "teacher_diagonal": -47.0392167548168,
+            "projection_gain": 0.4771229197986839,
+            "matrix_cosine": 0.7426358473408246,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.971621990203857,
+            "cross_axis_rms": 4.4503703117370605,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -8.844103813171387,
+                "mean_teacher": -47.0274873016784
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -3.8844101428985596,
+                "mean_teacher": -47.04815336295754
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -18.209136962890625,
+                "mean_teacher": -47.048147118119026
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -24.66628074645996,
+                "mean_teacher": -47.04814919794265
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -8.36705207824707,
+                "mean_teacher": -47.0274997708284
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.4234676361084,
+                "mean_teacher": -47.04814822711602
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -44.009429931640625,
+                "mean_teacher": -47.0481442937974
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.03951072692871,
+                "mean_teacher": -47.048138158599414
+              },
+              "Larm7_Joint": {
+                "samples": 46,
+                "mean_student": -25.529844284057617,
+                "mean_teacher": -47.00594522043634
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -27.398298263549805,
+                "mean_teacher": -47.04814746106109
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -29.66338539123535,
+                "mean_teacher": -47.04813476311674
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -9.410948753356934,
+                "mean_teacher": -47.02749446224962
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -31.490280151367188,
+                "mean_teacher": -47.048143217712784
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -31.67475700378418,
+                "mean_teacher": -47.02748873206023
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -20.76942253112793,
+                "mean_teacher": -47.04814646447944
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -23.842802047729492,
+                "mean_teacher": -47.027492745102705
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -48.01880441751649,
+              null,
+              null,
+              null,
+              -35.54959973919196,
+              null,
+              null,
+              null,
+              -21.086478730887492,
+              null,
+              null,
+              -22.29489790778274,
+              null,
+              -35.55016625128218,
+              null,
+              -35.54996656547189
+            ],
+            "teacher_minus_direction_means": [
+              -47.14375222653828,
+              null,
+              null,
+              null,
+              -35.549476033819616,
+              null,
+              null,
+              null,
+              -21.086991571614888,
+              null,
+              null,
+              -22.294901778245446,
+              null,
+              -35.54994207695046,
+              null,
+              -35.54988271546193
+            ],
+            "student_plus_direction_means": [
+              -6.219208240509033,
+              null,
+              null,
+              null,
+              -6.954306602478027,
+              null,
+              null,
+              null,
+              -21.742446899414062,
+              null,
+              null,
+              -5.373477935791016,
+              null,
+              -30.19413948059082,
+              null,
+              -22.226131439208984
+            ],
+            "student_minus_direction_means": [
+              -6.257152557373047,
+              null,
+              null,
+              null,
+              -6.969753265380859,
+              null,
+              null,
+              null,
+              -21.721399307250977,
+              null,
+              null,
+              -5.399322509765625,
+              null,
+              -30.2858829498291,
+              null,
+              -22.155559539794922
+            ]
+          }
+        },
+        "large_deviation": {
+          "smooth": {
+            "axis_probes": 47,
+            "student_diagonal": -18.811410903930664,
+            "teacher_diagonal": -48.0188118831777,
+            "projection_gain": 0.3917508491097658,
+            "matrix_cosine": 0.7447293539282843,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.430747032165527,
+            "cross_axis_rms": 3.700695514678955,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 3,
+                "mean_student": -7.946735382080078,
+                "mean_teacher": -48.01884636034048
+              },
+              "Waist2_Joint": {
+                "samples": 3,
+                "mean_student": -3.7762959003448486,
+                "mean_teacher": -48.018808404215946
+              },
+              "Larm1_Joint": {
+                "samples": 3,
+                "mean_student": -16.117002487182617,
+                "mean_teacher": -48.01881766181364
+              },
+              "Larm2_Joint": {
+                "samples": 3,
+                "mean_student": -17.93718147277832,
+                "mean_teacher": -48.018815554109956
+              },
+              "Larm3_Joint": {
+                "samples": 3,
+                "mean_student": -7.771963596343994,
+                "mean_teacher": -48.018767753536515
+              },
+              "Larm4_Joint": {
+                "samples": 3,
+                "mean_student": -24.306848526000977,
+                "mean_teacher": -48.01882031518352
+              },
+              "Larm5_Joint": {
+                "samples": 3,
+                "mean_student": -34.32450866699219,
+                "mean_teacher": -48.01881206606607
+              },
+              "Larm6_Joint": {
+                "samples": 3,
+                "mean_student": -17.23039436340332,
+                "mean_teacher": -48.01881390060512
+              },
+              "Larm7_Joint": {
+                "samples": 3,
+                "mean_student": -19.703012466430664,
+                "mean_teacher": -48.01883572716216
+              },
+              "Rarm1_Joint": {
+                "samples": 3,
+                "mean_student": -23.365629196166992,
+                "mean_teacher": -48.018804417542725
+              },
+              "Rarm2_Joint": {
+                "samples": 3,
+                "mean_student": -24.953567504882812,
+                "mean_teacher": -48.0188049668435
+              },
+              "Rarm3_Joint": {
+                "samples": 3,
+                "mean_student": -6.727610111236572,
+                "mean_teacher": -48.01881192871756
+              },
+              "Rarm4_Joint": {
+                "samples": 2,
+                "mean_student": -35.277984619140625,
+                "mean_teacher": -48.01880441754225
+              },
+              "Rarm5_Joint": {
+                "samples": 3,
+                "mean_student": -22.239065170288086,
+                "mean_teacher": -48.018804417548516
+              },
+              "Rarm6_Joint": {
+                "samples": 3,
+                "mean_student": -20.41115951538086,
+                "mean_teacher": -48.01880450222268
+              },
+              "Rarm7_Joint": {
+                "samples": 3,
+                "mean_student": -24.382463455200195,
+                "mean_teacher": -48.018815248847496
+              }
+            }
+          },
+          "one_sided": {
+            "points": 1,
+            "teacher_accel_cap_points": 1,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -24.60190698277316,
+              null,
+              null,
+              null
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -24.60190815144898,
+              null,
+              null,
+              null
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -25.906753540039062,
+              null,
+              null,
+              null
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -25.9366512298584,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "recovering": {
+          "smooth": {
+            "axis_probes": 726,
+            "student_diagonal": -21.339242935180664,
+            "teacher_diagonal": -47.377047602896674,
+            "projection_gain": 0.44950948648353756,
+            "matrix_cosine": 0.7338612652183144,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 8.179192543029785,
+            "cross_axis_rms": 4.362565517425537,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 45,
+                "mean_student": -8.342245101928711,
+                "mean_teacher": -47.3716965174793
+              },
+              "Waist2_Joint": {
+                "samples": 46,
+                "mean_student": -3.879636764526367,
+                "mean_teacher": -47.38577856082763
+              },
+              "Larm1_Joint": {
+                "samples": 45,
+                "mean_student": -17.608386993408203,
+                "mean_teacher": -47.3717019010522
+              },
+              "Larm2_Joint": {
+                "samples": 46,
+                "mean_student": -22.92338752746582,
+                "mean_teacher": -47.38576034652245
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -8.373313903808594,
+                "mean_teacher": -47.385766848137976
+              },
+              "Larm4_Joint": {
+                "samples": 46,
+                "mean_student": -29.931533813476562,
+                "mean_teacher": -47.38576199099934
+              },
+              "Larm5_Joint": {
+                "samples": 45,
+                "mean_student": -41.23674011230469,
+                "mean_teacher": -47.37170825743416
+              },
+              "Larm6_Joint": {
+                "samples": 46,
+                "mean_student": -18.689838409423828,
+                "mean_teacher": -47.385765167941855
+              },
+              "Larm7_Joint": {
+                "samples": 43,
+                "mean_student": -23.932458877563477,
+                "mean_teacher": -47.34160656298865
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -25.62096405029297,
+                "mean_teacher": -47.38576920877641
+              },
+              "Rarm2_Joint": {
+                "samples": 46,
+                "mean_student": -28.70027732849121,
+                "mean_teacher": -47.38575867732761
+              },
+              "Rarm3_Joint": {
+                "samples": 45,
+                "mean_student": -8.611988067626953,
+                "mean_teacher": -47.37171230854773
+              },
+              "Rarm4_Joint": {
+                "samples": 44,
+                "mean_student": -30.834875106811523,
+                "mean_teacher": -47.35698867462693
+              },
+              "Rarm5_Joint": {
+                "samples": 46,
+                "mean_student": -29.416292190551758,
+                "mean_teacher": -47.38576646650735
+              },
+              "Rarm6_Joint": {
+                "samples": 46,
+                "mean_student": -20.601903915405273,
+                "mean_teacher": -47.385761986004205
+              },
+              "Rarm7_Joint": {
+                "samples": 45,
+                "mean_student": -23.137353897094727,
+                "mean_teacher": -47.3716936859494
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -8.650097065299178e-05,
+              null,
+              -23.20456292050963,
+              null,
+              null,
+              null,
+              -23.20534405718533,
+              null,
+              -32.44536683006096,
+              null,
+              null,
+              0.00014961532670554334,
+              -27.645274499974093,
+              null,
+              null,
+              -35.54992963461103
+            ],
+            "teacher_minus_direction_means": [
+              -7.668513291037016e-05,
+              null,
+              -23.20636366935318,
+              null,
+              null,
+              null,
+              -23.20534846499811,
+              null,
+              -28.782617631412204,
+              null,
+              null,
+              0.00014852150584943047,
+              -22.466797616045042,
+              null,
+              null,
+              -35.54992908708172
+            ],
+            "student_plus_direction_means": [
+              -8.064627647399902,
+              null,
+              -15.813064575195312,
+              null,
+              null,
+              null,
+              -45.87240219116211,
+              null,
+              -24.30658531188965,
+              null,
+              null,
+              -8.515310287475586,
+              -30.789947509765625,
+              null,
+              null,
+              -24.87468719482422
+            ],
+            "student_minus_direction_means": [
+              -8.12990665435791,
+              null,
+              -15.772628784179688,
+              null,
+              null,
+              null,
+              -46.09251022338867,
+              null,
+              -24.282392501831055,
+              null,
+              null,
+              -8.55870246887207,
+              -30.776119232177734,
+              null,
+              null,
+              -24.81546401977539
+            ]
+          }
+        },
+        "boundary": {
+          "smooth": {
+            "axis_probes": 742,
+            "student_diagonal": -22.749792098999023,
+            "teacher_diagonal": -47.014230426732425,
+            "projection_gain": 0.4824019983258979,
+            "matrix_cosine": 0.7439139533032075,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 7.9456305503845215,
+            "cross_axis_rms": 4.477453708648682,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 46,
+                "mean_student": -9.65292739868164,
+                "mean_teacher": -47.00604309350218
+              },
+              "Waist2_Joint": {
+                "samples": 47,
+                "mean_student": -3.859822988510132,
+                "mean_teacher": -47.027596187695266
+              },
+              "Larm1_Joint": {
+                "samples": 47,
+                "mean_student": -18.500490188598633,
+                "mean_teacher": -47.027597230395024
+              },
+              "Larm2_Joint": {
+                "samples": 47,
+                "mean_student": -24.117891311645508,
+                "mean_teacher": -47.027587740371374
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -9.038763046264648,
+                "mean_teacher": -47.00603173454131
+              },
+              "Larm4_Joint": {
+                "samples": 47,
+                "mean_student": -31.832277297973633,
+                "mean_teacher": -47.02758894517164
+              },
+              "Larm5_Joint": {
+                "samples": 47,
+                "mean_student": -44.77105712890625,
+                "mean_teacher": -47.0275723995036
+              },
+              "Larm6_Joint": {
+                "samples": 47,
+                "mean_student": -20.635995864868164,
+                "mean_teacher": -47.02759267608114
+              },
+              "Larm7_Joint": {
+                "samples": 42,
+                "mean_student": -26.017560958862305,
+                "mean_teacher": -46.909584577237034
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -27.84812355041504,
+                "mean_teacher": -47.006052152426534
+              },
+              "Rarm2_Joint": {
+                "samples": 47,
+                "mean_student": -30.188692092895508,
+                "mean_teacher": -47.02758145781343
+              },
+              "Rarm3_Joint": {
+                "samples": 46,
+                "mean_student": -9.84355354309082,
+                "mean_teacher": -47.006043894104735
+              },
+              "Rarm4_Joint": {
+                "samples": 47,
+                "mean_student": -31.0933837890625,
+                "mean_teacher": -47.02758683692968
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -31.81307601928711,
+                "mean_teacher": -47.02759471698741
+              },
+              "Rarm6_Joint": {
+                "samples": 47,
+                "mean_student": -20.844419479370117,
+                "mean_teacher": -47.02758722214387
+              },
+              "Rarm7_Joint": {
+                "samples": 46,
+                "mean_student": -23.56717872619629,
+                "mean_teacher": -47.00604238577658
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -48.01880441756161,
+              null,
+              null,
+              null,
+              -21.08607028955305,
+              null,
+              null,
+              null,
+              -31.75124581907383,
+              -22.293722411166073,
+              null,
+              -1.2213116207249186e-05,
+              null,
+              null,
+              null,
+              -21.088259635136097
+            ],
+            "teacher_minus_direction_means": [
+              -46.375794860148645,
+              null,
+              null,
+              null,
+              -21.086117312739816,
+              null,
+              null,
+              null,
+              -27.653332113403337,
+              -22.295155764244612,
+              null,
+              8.349630320481083e-06,
+              null,
+              null,
+              null,
+              -21.554804508439673
+            ],
+            "student_plus_direction_means": [
+              -6.566751003265381,
+              null,
+              null,
+              null,
+              -6.383371353149414,
+              null,
+              null,
+              null,
+              -23.7181396484375,
+              -22.37372398376465,
+              null,
+              -6.075313091278076,
+              null,
+              null,
+              null,
+              -20.3676700592041
+            ],
+            "student_minus_direction_means": [
+              -6.612718105316162,
+              null,
+              null,
+              null,
+              -6.394851207733154,
+              null,
+              null,
+              null,
+              -23.67343521118164,
+              -22.3907470703125,
+              null,
+              -6.095473766326904,
+              null,
+              null,
+              null,
+              -20.332670211791992
+            ]
+          }
+        }
+      },
+      "v_0.05": {
+        "all": {
+          "smooth": {
+            "axis_probes": 3037,
+            "student_diagonal": -5.964006423950195,
+            "teacher_diagonal": -11.826287378606915,
+            "projection_gain": 0.5042234969228009,
+            "matrix_cosine": 0.704285224185818,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.099346876144409,
+            "cross_axis_rms": 1.510830283164978,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 188,
+                "mean_student": -4.642880916595459,
+                "mean_teacher": -11.825637164136646
+              },
+              "Waist2_Joint": {
+                "samples": 192,
+                "mean_student": -7.743068695068359,
+                "mean_teacher": -11.826791629907108
+              },
+              "Larm1_Joint": {
+                "samples": 191,
+                "mean_student": -5.327000141143799,
+                "mean_teacher": -11.826507625041987
+              },
+              "Larm2_Joint": {
+                "samples": 192,
+                "mean_student": -5.05649995803833,
+                "mean_teacher": -11.826789905263638
+              },
+              "Larm3_Joint": {
+                "samples": 189,
+                "mean_student": -5.663107872009277,
+                "mean_teacher": -11.825929463732175
+              },
+              "Larm4_Joint": {
+                "samples": 192,
+                "mean_student": -4.911228656768799,
+                "mean_teacher": -11.826788738942058
+              },
+              "Larm5_Joint": {
+                "samples": 191,
+                "mean_student": -5.8244781494140625,
+                "mean_teacher": -11.82650691409377
+              },
+              "Larm6_Joint": {
+                "samples": 192,
+                "mean_student": -3.7860476970672607,
+                "mean_teacher": -11.826789984495695
+              },
+              "Larm7_Joint": {
+                "samples": 179,
+                "mean_student": -6.3611650466918945,
+                "mean_teacher": -11.824914991943386
+              },
+              "Rarm1_Joint": {
+                "samples": 191,
+                "mean_student": -6.604738712310791,
+                "mean_teacher": -11.82650805316163
+              },
+              "Rarm2_Joint": {
+                "samples": 192,
+                "mean_student": -8.287991523742676,
+                "mean_teacher": -11.826790059859304
+              },
+              "Rarm3_Joint": {
+                "samples": 188,
+                "mean_student": -5.881855487823486,
+                "mean_teacher": -11.825639572929491
+              },
+              "Rarm4_Joint": {
+                "samples": 189,
+                "mean_student": -7.236612319946289,
+                "mean_teacher": -11.82593066658353
+              },
+              "Rarm5_Joint": {
+                "samples": 191,
+                "mean_student": -6.5118184089660645,
+                "mean_teacher": -11.826507833087655
+              },
+              "Rarm6_Joint": {
+                "samples": 192,
+                "mean_student": -5.54937744140625,
+                "mean_teacher": -11.826789750829585
+              },
+              "Rarm7_Joint": {
+                "samples": 188,
+                "mean_student": -6.053077220916748,
+                "mean_teacher": -11.825635582551039
+              }
+            }
+          },
+          "one_sided": {
+            "points": 35,
+            "teacher_accel_cap_points": 35,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 1,
+            "teacher_plus_direction_means": [
+              -7.06121492543474,
+              null,
+              -5.612438128106305,
+              null,
+              -7.093584015676224,
+              null,
+              -5.612334781177708,
+              null,
+              -6.576424324853589,
+              -5.22797823216365,
+              null,
+              -1.3069538617289211,
+              -6.60402831331993,
+              -8.246217346962226,
+              null,
+              -7.381878771216357
+            ],
+            "teacher_minus_direction_means": [
+              -5.217828715858204,
+              null,
+              -5.612415807937765,
+              null,
+              -7.0936614549746935,
+              null,
+              -5.612333497748807,
+              null,
+              -5.906510453680668,
+              -5.228006273585635,
+              null,
+              -1.306918063598772,
+              -5.360057538675278,
+              -8.246238888606428,
+              null,
+              -7.454658082425745
+            ],
+            "student_plus_direction_means": [
+              -4.0541863441467285,
+              null,
+              -4.358482360839844,
+              null,
+              -4.917691707611084,
+              null,
+              -5.412788391113281,
+              null,
+              -5.944418907165527,
+              -5.2269744873046875,
+              null,
+              -4.9085283279418945,
+              -6.448030471801758,
+              -6.514987945556641,
+              null,
+              -5.901985168457031
+            ],
+            "student_minus_direction_means": [
+              -4.123828411102295,
+              null,
+              -4.351997375488281,
+              null,
+              -4.925655841827393,
+              null,
+              -5.43853759765625,
+              null,
+              -5.9433512687683105,
+              -5.215282440185547,
+              null,
+              -4.935479164123535,
+              -6.454986095428467,
+              -6.512937545776367,
+              null,
+              -5.890434265136719
+            ]
+          }
+        },
+        "normal": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -6.08957576751709,
+            "teacher_diagonal": -11.827175350499472,
+            "projection_gain": 0.5147813292924329,
+            "matrix_cosine": 0.7085375474223026,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.0873353481292725,
+            "cross_axis_rms": 1.519920825958252,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -4.646162509918213,
+                "mean_teacher": -11.826038531177424
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -8.438925743103027,
+                "mean_teacher": -11.827187757501557
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -5.415031433105469,
+                "mean_teacher": -11.827183778387806
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -5.185505390167236,
+                "mean_teacher": -11.82718336628981
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.844731330871582,
+                "mean_teacher": -11.826037146713864
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -4.98997163772583,
+                "mean_teacher": -11.827186052837215
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -5.809383392333984,
+                "mean_teacher": -11.827186003810395
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -3.812762498855591,
+                "mean_teacher": -11.827185245573338
+              },
+              "Larm7_Joint": {
+                "samples": 45,
+                "mean_student": -6.424533367156982,
+                "mean_teacher": -11.83179566774582
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -6.754067897796631,
+                "mean_teacher": -11.827186171286884
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -8.43472957611084,
+                "mean_teacher": -11.827188948412191
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.987696170806885,
+                "mean_teacher": -11.826042011661826
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -7.407064914703369,
+                "mean_teacher": -11.827187268983032
+              },
+              "Rarm5_Joint": {
+                "samples": 48,
+                "mean_student": -6.722493648529053,
+                "mean_teacher": -11.827188342907128
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -5.511311054229736,
+                "mean_teacher": -11.827185447052662
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -6.0312628746032715,
+                "mean_teacher": -11.826037933755797
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -4.483076286523513,
+              null,
+              null,
+              null,
+              -8.24628508861693,
+              null,
+              null,
+              null,
+              -4.862200547611195,
+              null,
+              null,
+              3.430707224083562e-05,
+              null,
+              null,
+              null,
+              -8.246407049398528
+            ],
+            "teacher_minus_direction_means": [
+              0.00011281701162602076,
+              null,
+              null,
+              null,
+              -8.246255509545648,
+              null,
+              null,
+              null,
+              -4.862430404030628,
+              null,
+              null,
+              0.00015445332721242266,
+              null,
+              null,
+              null,
+              -8.24625534747966
+            ],
+            "student_plus_direction_means": [
+              -4.763660430908203,
+              null,
+              null,
+              null,
+              -4.657781600952148,
+              null,
+              null,
+              null,
+              -5.747318744659424,
+              null,
+              null,
+              -5.208797454833984,
+              null,
+              null,
+              null,
+              -5.948991775512695
+            ],
+            "student_minus_direction_means": [
+              -4.883255958557129,
+              null,
+              null,
+              null,
+              -4.6475958824157715,
+              null,
+              null,
+              null,
+              -5.743264675140381,
+              null,
+              null,
+              -5.235424041748047,
+              null,
+              null,
+              null,
+              -5.938262939453125
+            ]
+          }
+        },
+        "small_deviation": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -5.986695289611816,
+            "teacher_diagonal": -11.818937170174806,
+            "projection_gain": 0.5064913805294123,
+            "matrix_cosine": 0.7039211155749433,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.099332809448242,
+            "cross_axis_rms": 1.5228461027145386,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -4.55479097366333,
+                "mean_teacher": -11.818193839598516
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -7.778685092926025,
+                "mean_teacher": -11.819502726527128
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -5.444737911224365,
+                "mean_teacher": -11.819504693930893
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -5.116228103637695,
+                "mean_teacher": -11.819503591999203
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.618627548217773,
+                "mean_teacher": -11.818196457169519
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -4.932401180267334,
+                "mean_teacher": -11.81949761250136
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -5.817286968231201,
+                "mean_teacher": -11.819503291907152
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -3.8205349445343018,
+                "mean_teacher": -11.819502151515598
+              },
+              "Larm7_Joint": {
+                "samples": 46,
+                "mean_student": -6.44297981262207,
+                "mean_teacher": -11.816827159660573
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -6.624948978424072,
+                "mean_teacher": -11.819503483102238
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -8.265578269958496,
+                "mean_teacher": -11.819502569023667
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.96441650390625,
+                "mean_teacher": -11.818196531538302
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -7.237329959869385,
+                "mean_teacher": -11.819502816091989
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -6.425834655761719,
+                "mean_teacher": -11.81819645585982
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -5.499864101409912,
+                "mean_teacher": -11.819502749020016
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -6.238307952880859,
+                "mean_teacher": -11.818193401980976
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -11.880967792765134,
+              null,
+              null,
+              null,
+              -8.24622629356341,
+              null,
+              null,
+              null,
+              -4.788574222976436,
+              null,
+              null,
+              -5.2279150811604325,
+              null,
+              -8.246217346962226,
+              null,
+              -8.246247415981145
+            ],
+            "teacher_minus_direction_means": [
+              -10.46005025071814,
+              null,
+              null,
+              null,
+              -8.246123772272824,
+              null,
+              null,
+              null,
+              -4.788390432546521,
+              null,
+              null,
+              -5.2279173791743005,
+              null,
+              -8.246238888606428,
+              null,
+              -8.246248738397668
+            ],
+            "student_plus_direction_means": [
+              -3.672909736633301,
+              null,
+              null,
+              null,
+              -5.059510231018066,
+              null,
+              null,
+              null,
+              -5.828320503234863,
+              null,
+              null,
+              -5.184955596923828,
+              null,
+              -6.514987945556641,
+              null,
+              -5.7740020751953125
+            ],
+            "student_minus_direction_means": [
+              -3.6980080604553223,
+              null,
+              null,
+              null,
+              -5.084781646728516,
+              null,
+              null,
+              null,
+              -5.828509330749512,
+              null,
+              null,
+              -5.199146270751953,
+              null,
+              -6.512937545776367,
+              null,
+              -5.75756311416626
+            ]
+          }
+        },
+        "large_deviation": {
+          "smooth": {
+            "axis_probes": 47,
+            "student_diagonal": -5.320630073547363,
+            "teacher_diagonal": -11.880970772290151,
+            "projection_gain": 0.4478278633726824,
+            "matrix_cosine": 0.6714747136221613,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.2010726928710938,
+            "cross_axis_rms": 1.4837100505828857,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 3,
+                "mean_student": -4.343271732330322,
+                "mean_teacher": -11.880981002729058
+              },
+              "Waist2_Joint": {
+                "samples": 3,
+                "mean_student": -5.909277439117432,
+                "mean_teacher": -11.880969238346745
+              },
+              "Larm1_Joint": {
+                "samples": 3,
+                "mean_student": -5.0153489112854,
+                "mean_teacher": -11.880972330042988
+              },
+              "Larm2_Joint": {
+                "samples": 3,
+                "mean_student": -4.720468521118164,
+                "mean_teacher": -11.880971574546082
+              },
+              "Larm3_Joint": {
+                "samples": 3,
+                "mean_student": -5.025889873504639,
+                "mean_teacher": -11.880961995205908
+              },
+              "Larm4_Joint": {
+                "samples": 3,
+                "mean_student": -4.7207722663879395,
+                "mean_teacher": -11.880973133747313
+              },
+              "Larm5_Joint": {
+                "samples": 3,
+                "mean_student": -5.778484344482422,
+                "mean_teacher": -11.880970586170731
+              },
+              "Larm6_Joint": {
+                "samples": 3,
+                "mean_student": -3.9521992206573486,
+                "mean_teacher": -11.880971030005378
+              },
+              "Larm7_Joint": {
+                "samples": 3,
+                "mean_student": -5.990716457366943,
+                "mean_teacher": -11.88097864564176
+              },
+              "Rarm1_Joint": {
+                "samples": 3,
+                "mean_student": -5.4804863929748535,
+                "mean_teacher": -11.880967792776135
+              },
+              "Rarm2_Joint": {
+                "samples": 3,
+                "mean_student": -7.513936519622803,
+                "mean_teacher": -11.880968015215556
+              },
+              "Rarm3_Joint": {
+                "samples": 3,
+                "mean_student": -4.960468769073486,
+                "mean_teacher": -11.88097028287451
+              },
+              "Rarm4_Joint": {
+                "samples": 2,
+                "mean_student": -6.948251724243164,
+                "mean_teacher": -11.880967792776458
+              },
+              "Rarm5_Joint": {
+                "samples": 3,
+                "mean_student": -5.424509048461914,
+                "mean_teacher": -11.880967792776763
+              },
+              "Rarm6_Joint": {
+                "samples": 3,
+                "mean_student": -4.626436710357666,
+                "mean_teacher": -11.880968589684693
+              },
+              "Rarm7_Joint": {
+                "samples": 3,
+                "mean_student": -5.2621002197265625,
+                "mean_teacher": -11.880971560931066
+              }
+            }
+          },
+          "one_sided": {
+            "points": 1,
+            "teacher_accel_cap_points": 1,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 1,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.455619417818355,
+              null,
+              null,
+              null
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.447439193725586,
+              null,
+              null,
+              null
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.47334098815918,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "recovering": {
+          "smooth": {
+            "axis_probes": 726,
+            "student_diagonal": -5.710783958435059,
+            "teacher_diagonal": -11.840330987251654,
+            "projection_gain": 0.48219949791367356,
+            "matrix_cosine": 0.6905314522094863,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.1412601470947266,
+            "cross_axis_rms": 1.5065646171569824,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 45,
+                "mean_student": -4.401594161987305,
+                "mean_teacher": -11.83999091453455
+              },
+              "Waist2_Joint": {
+                "samples": 46,
+                "mean_student": -6.7269978523254395,
+                "mean_teacher": -11.840885985822384
+              },
+              "Larm1_Joint": {
+                "samples": 45,
+                "mean_student": -5.0090718269348145,
+                "mean_teacher": -11.839991514630732
+              },
+              "Larm2_Joint": {
+                "samples": 46,
+                "mean_student": -4.817488193511963,
+                "mean_teacher": -11.840882244152674
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -5.437730312347412,
+                "mean_teacher": -11.84088341322185
+              },
+              "Larm4_Joint": {
+                "samples": 46,
+                "mean_student": -4.750269889831543,
+                "mean_teacher": -11.840880903120098
+              },
+              "Larm5_Joint": {
+                "samples": 45,
+                "mean_student": -5.691534519195557,
+                "mean_teacher": -11.839994924640319
+              },
+              "Larm6_Joint": {
+                "samples": 46,
+                "mean_student": -3.6254587173461914,
+                "mean_teacher": -11.840884166757325
+              },
+              "Larm7_Joint": {
+                "samples": 43,
+                "mean_student": -6.084884166717529,
+                "mean_teacher": -11.83808600613028
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -6.267870903015137,
+                "mean_teacher": -11.840883620300177
+              },
+              "Rarm2_Joint": {
+                "samples": 46,
+                "mean_student": -8.18317985534668,
+                "mean_teacher": -11.840880760229012
+              },
+              "Rarm3_Joint": {
+                "samples": 45,
+                "mean_student": -5.692689895629883,
+                "mean_teacher": -11.839996497189647
+              },
+              "Rarm4_Joint": {
+                "samples": 44,
+                "mean_student": -6.9625773429870605,
+                "mean_teacher": -11.839060435984113
+              },
+              "Rarm5_Joint": {
+                "samples": 46,
+                "mean_student": -6.3437652587890625,
+                "mean_teacher": -11.840883081093354
+              },
+              "Rarm6_Joint": {
+                "samples": 46,
+                "mean_student": -5.524134635925293,
+                "mean_teacher": -11.840882002805904
+              },
+              "Rarm7_Joint": {
+                "samples": 45,
+                "mean_student": -5.891529083251953,
+                "mean_teacher": -11.839990929730766
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              0.0001521703283202669,
+              null,
+              -5.612438128106305,
+              null,
+              null,
+              null,
+              -5.612334781177708,
+              null,
+              -7.757768427235471,
+              null,
+              null,
+              7.349581892412971e-05,
+              -6.678232761070717,
+              null,
+              null,
+              -8.246237942576471
+            ],
+            "teacher_minus_direction_means": [
+              9.561314342931837e-05,
+              null,
+              -5.612415807937765,
+              null,
+              null,
+              null,
+              -5.612333497748807,
+              null,
+              -6.765430094432077,
+              null,
+              null,
+              7.547037355948305e-05,
+              -5.360057538675278,
+              null,
+              null,
+              -8.246235824627348
+            ],
+            "student_plus_direction_means": [
+              -4.253268241882324,
+              null,
+              -4.358482360839844,
+              null,
+              null,
+              null,
+              -5.412788391113281,
+              null,
+              -5.76199197769165,
+              null,
+              null,
+              -5.095586776733398,
+              -6.448326110839844,
+              null,
+              null,
+              -6.013507843017578
+            ],
+            "student_minus_direction_means": [
+              -4.326748847961426,
+              null,
+              -4.351997375488281,
+              null,
+              null,
+              null,
+              -5.43853759765625,
+              null,
+              -5.764585971832275,
+              null,
+              null,
+              -5.137815475463867,
+              -6.445808410644531,
+              null,
+              null,
+              -6.001930236816406
+            ]
+          }
+        },
+        "boundary": {
+          "smooth": {
+            "axis_probes": 742,
+            "student_diagonal": -6.100468635559082,
+            "teacher_diagonal": -11.815710535786716,
+            "projection_gain": 0.5162958899609597,
+            "matrix_cosine": 0.7157004044357453,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.06331729888916,
+            "cross_axis_rms": 1.4948924779891968,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 46,
+                "mean_student": -4.985113620758057,
+                "mean_teacher": -11.815181114543009
+              },
+              "Waist2_Joint": {
+                "samples": 47,
+                "mean_student": -8.10753345489502,
+                "mean_teacher": -11.81657843927484
+              },
+              "Larm1_Joint": {
+                "samples": 47,
+                "mean_student": -5.441143989562988,
+                "mean_teacher": -11.816582437515107
+              },
+              "Larm2_Joint": {
+                "samples": 47,
+                "mean_student": -5.119125843048096,
+                "mean_teacher": -11.816578507618814
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -5.789918899536133,
+                "mean_teacher": -11.815177527587819
+              },
+              "Larm4_Joint": {
+                "samples": 47,
+                "mean_student": -4.978878498077393,
+                "mean_teacher": -11.816578319060794
+              },
+              "Larm5_Joint": {
+                "samples": 47,
+                "mean_student": -5.977462291717529,
+                "mean_teacher": -11.81657555383279
+              },
+              "Larm6_Joint": {
+                "samples": 47,
+                "mean_student": -3.8701088428497314,
+                "mean_teacher": -11.816576536213857
+              },
+              "Larm7_Joint": {
+                "samples": 42,
+                "mean_student": -6.512984275817871,
+                "mean_teacher": -11.808911784866437
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -6.838016033172607,
+                "mean_teacher": -11.815182278936025
+              },
+              "Rarm2_Joint": {
+                "samples": 47,
+                "mean_student": -8.313011169433594,
+                "mean_teacher": -11.816576162550714
+              },
+              "Rarm3_Joint": {
+                "samples": 46,
+                "mean_student": -5.934503078460693,
+                "mean_teacher": -11.815179890395234
+              },
+              "Rarm4_Joint": {
+                "samples": 47,
+                "mean_student": -7.3306145668029785,
+                "mean_teacher": -11.816578236847503
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -6.61652135848999,
+                "mean_teacher": -11.816578662258808
+              },
+              "Rarm6_Joint": {
+                "samples": 47,
+                "mean_student": -5.722435474395752,
+                "mean_teacher": -11.816577039354605
+              },
+              "Rarm7_Joint": {
+                "samples": 46,
+                "mean_student": -6.095729827880859,
+                "mean_teacher": -11.815176309114975
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -11.880967792778634,
+              null,
+              null,
+              null,
+              -4.788240664848331,
+              null,
+              null,
+              null,
+              -7.6112921705207555,
+              -5.22797823216365,
+              null,
+              -8.168646417061609e-06,
+              null,
+              null,
+              null,
+              -4.788622676909284
+            ],
+            "teacher_minus_direction_means": [
+              -10.41147304286973,
+              null,
+              null,
+              null,
+              -4.788605083105608,
+              null,
+              null,
+              null,
+              -6.464854707473506,
+              -5.228006273585635,
+              null,
+              1.5201078440441051e-05,
+              null,
+              null,
+              null,
+              -5.079892419198302
+            ],
+            "student_plus_direction_means": [
+              -3.526906967163086,
+              null,
+              null,
+              null,
+              -5.035782814025879,
+              null,
+              null,
+              null,
+              -6.21857213973999,
+              -5.2269744873046875,
+              null,
+              -4.144774436950684,
+              null,
+              null,
+              null,
+              -5.871438980102539
+            ],
+            "student_minus_direction_means": [
+              -3.5873007774353027,
+              null,
+              null,
+              null,
+              -5.044589042663574,
+              null,
+              null,
+              null,
+              -6.2165985107421875,
+              -5.215282440185547,
+              null,
+              -4.16953182220459,
+              null,
+              null,
+              null,
+              -5.863981246948242
+            ]
+          }
+        }
+      },
+      "v_0.1": {
+        "all": {
+          "smooth": {
+            "axis_probes": 3035,
+            "student_diagonal": -5.954166889190674,
+            "teacher_diagonal": -11.826372919576736,
+            "projection_gain": 0.5033894020195485,
+            "matrix_cosine": 0.7076295809677723,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.08925199508667,
+            "cross_axis_rms": 1.494354486465454,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 188,
+                "mean_student": -4.643158435821533,
+                "mean_teacher": -11.825638593424207
+              },
+              "Waist2_Joint": {
+                "samples": 192,
+                "mean_student": -7.5687947273254395,
+                "mean_teacher": -11.826792245118009
+              },
+              "Larm1_Joint": {
+                "samples": 191,
+                "mean_student": -5.326970100402832,
+                "mean_teacher": -11.826506729538714
+              },
+              "Larm2_Joint": {
+                "samples": 192,
+                "mean_student": -5.0564446449279785,
+                "mean_teacher": -11.826789882936444
+              },
+              "Larm3_Joint": {
+                "samples": 188,
+                "mean_student": -5.6768598556518555,
+                "mean_teacher": -11.825637519355075
+              },
+              "Larm4_Joint": {
+                "samples": 191,
+                "mean_student": -4.909931182861328,
+                "mean_teacher": -11.828436638285332
+              },
+              "Larm5_Joint": {
+                "samples": 191,
+                "mean_student": -5.824570178985596,
+                "mean_teacher": -11.826506689297654
+              },
+              "Larm6_Joint": {
+                "samples": 192,
+                "mean_student": -3.786465644836426,
+                "mean_teacher": -11.826789215098595
+              },
+              "Larm7_Joint": {
+                "samples": 179,
+                "mean_student": -6.361166954040527,
+                "mean_teacher": -11.82491562720633
+              },
+              "Rarm1_Joint": {
+                "samples": 191,
+                "mean_student": -6.604584693908691,
+                "mean_teacher": -11.826507774131109
+              },
+              "Rarm2_Joint": {
+                "samples": 192,
+                "mean_student": -8.287093162536621,
+                "mean_teacher": -11.826790163617309
+              },
+              "Rarm3_Joint": {
+                "samples": 188,
+                "mean_student": -5.881733417510986,
+                "mean_teacher": -11.825638029096613
+              },
+              "Rarm4_Joint": {
+                "samples": 189,
+                "mean_student": -7.236402988433838,
+                "mean_teacher": -11.825930785050089
+              },
+              "Rarm5_Joint": {
+                "samples": 191,
+                "mean_student": -6.511728763580322,
+                "mean_teacher": -11.826507314334224
+              },
+              "Rarm6_Joint": {
+                "samples": 192,
+                "mean_student": -5.549598693847656,
+                "mean_teacher": -11.826790163998645
+              },
+              "Rarm7_Joint": {
+                "samples": 188,
+                "mean_student": -6.053131580352783,
+                "mean_teacher": -11.825636026614633
+              }
+            }
+          },
+          "one_sided": {
+            "points": 37,
+            "teacher_accel_cap_points": 37,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 1,
+            "teacher_plus_direction_means": [
+              -7.888239531394676,
+              null,
+              -5.61224457177147,
+              null,
+              -8.269248311104214,
+              -11.512168132198042,
+              -5.61233379607323,
+              null,
+              -6.749043498929534,
+              -5.227875756759062,
+              null,
+              -1.306964623023692,
+              -6.7409373358511715,
+              -8.246266662035566,
+              null,
+              -7.742512522610223
+            ],
+            "teacher_minus_direction_means": [
+              -4.238276565349128,
+              null,
+              -5.612399469802796,
+              null,
+              -8.293371923478734,
+              -10.360309625082635,
+              -5.612337903105313,
+              null,
+              -5.964928997832654,
+              -5.22789587615037,
+              null,
+              -1.306787994344063,
+              -5.457513515681605,
+              -8.246240219931167,
+              null,
+              -7.47315709683992
+            ],
+            "student_plus_direction_means": [
+              -4.021106243133545,
+              null,
+              -4.361743927001953,
+              null,
+              -4.44828987121582,
+              -5.1481733322143555,
+              -5.399665832519531,
+              null,
+              -5.944918155670166,
+              -5.233006477355957,
+              null,
+              -4.8953986167907715,
+              -6.444521427154541,
+              -6.515970230102539,
+              null,
+              -5.907739639282227
+            ],
+            "student_minus_direction_means": [
+              -4.160279750823975,
+              null,
+              -4.349098205566406,
+              null,
+              -4.470307350158691,
+              -5.160000324249268,
+              -5.451860427856445,
+              null,
+              -5.942980766296387,
+              -5.2095842361450195,
+              null,
+              -4.9491143226623535,
+              -6.458372592926025,
+              -6.511993408203125,
+              null,
+              -5.884644508361816
+            ]
+          }
+        },
+        "normal": {
+          "smooth": {
+            "axis_probes": 761,
+            "student_diagonal": -6.077725887298584,
+            "teacher_diagonal": -11.827175678378541,
+            "projection_gain": 0.5137798776680882,
+            "matrix_cosine": 0.7120333527028404,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.0764172077178955,
+            "cross_axis_rms": 1.5022761821746826,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -4.646429061889648,
+                "mean_teacher": -11.82604160934114
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -8.251757621765137,
+                "mean_teacher": -11.827187114038523
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -5.414972305297852,
+                "mean_teacher": -11.82718614117796
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -5.185434818267822,
+                "mean_teacher": -11.827183719909835
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.844690322875977,
+                "mean_teacher": -11.826040074758385
+              },
+              "Larm4_Joint": {
+                "samples": 48,
+                "mean_student": -4.989940166473389,
+                "mean_teacher": -11.827184864577603
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -5.809501647949219,
+                "mean_teacher": -11.827186548529511
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -3.813217878341675,
+                "mean_teacher": -11.827185428038328
+              },
+              "Larm7_Joint": {
+                "samples": 45,
+                "mean_student": -6.424530506134033,
+                "mean_teacher": -11.831797474902654
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -6.7539143562316895,
+                "mean_teacher": -11.82718710074055
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -8.433788299560547,
+                "mean_teacher": -11.827185863895489
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.987544059753418,
+                "mean_teacher": -11.826040046128709
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -7.406829833984375,
+                "mean_teacher": -11.82718591785022
+              },
+              "Rarm5_Joint": {
+                "samples": 48,
+                "mean_student": -6.7223591804504395,
+                "mean_teacher": -11.827187456551394
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -5.51153039932251,
+                "mean_teacher": -11.827185196169673
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -6.0313215255737305,
+                "mean_teacher": -11.826040567738913
+              }
+            }
+          },
+          "one_sided": {
+            "points": 7,
+            "teacher_accel_cap_points": 7,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -5.0477057686546445,
+              null,
+              null,
+              null,
+              -8.246208126065966,
+              null,
+              null,
+              null,
+              -4.862439646371636,
+              null,
+              null,
+              -7.017282612764575e-06,
+              null,
+              null,
+              null,
+              -9.68905389197161
+            ],
+            "teacher_minus_direction_means": [
+              -2.6027322732602443e-05,
+              null,
+              null,
+              null,
+              -8.754130817330292,
+              null,
+              null,
+              null,
+              -4.866341957808444,
+              null,
+              null,
+              0.00041884422024907053,
+              null,
+              null,
+              null,
+              -8.246253773687542
+            ],
+            "student_plus_direction_means": [
+              -4.705479145050049,
+              null,
+              null,
+              null,
+              -4.662508964538574,
+              null,
+              null,
+              null,
+              -5.749399662017822,
+              null,
+              null,
+              -5.1953887939453125,
+              null,
+              null,
+              null,
+              -5.954499244689941
+            ],
+            "student_minus_direction_means": [
+              -4.944336414337158,
+              null,
+              null,
+              null,
+              -4.642186164855957,
+              null,
+              null,
+              null,
+              -5.741372585296631,
+              null,
+              null,
+              -5.248470306396484,
+              null,
+              null,
+              null,
+              -5.932974815368652
+            ]
+          }
+        },
+        "small_deviation": {
+          "smooth": {
+            "axis_probes": 760,
+            "student_diagonal": -5.976162910461426,
+            "teacher_diagonal": -11.819340999708869,
+            "projection_gain": 0.5055834111176373,
+            "matrix_cosine": 0.7077309710109135,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.0877716541290283,
+            "cross_axis_rms": 1.5039681196212769,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 47,
+                "mean_student": -4.555147647857666,
+                "mean_teacher": -11.81819545073745
+              },
+              "Waist2_Joint": {
+                "samples": 48,
+                "mean_student": -7.594936370849609,
+                "mean_teacher": -11.819504414166877
+              },
+              "Larm1_Joint": {
+                "samples": 48,
+                "mean_student": -5.444700717926025,
+                "mean_teacher": -11.819503365858425
+              },
+              "Larm2_Joint": {
+                "samples": 48,
+                "mean_student": -5.116150379180908,
+                "mean_teacher": -11.819501904384751
+              },
+              "Larm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.618600368499756,
+                "mean_teacher": -11.81819534778808
+              },
+              "Larm4_Joint": {
+                "samples": 47,
+                "mean_student": -4.927670001983643,
+                "mean_teacher": -11.826039182989607
+              },
+              "Larm5_Joint": {
+                "samples": 48,
+                "mean_student": -5.817401885986328,
+                "mean_teacher": -11.819501667150163
+              },
+              "Larm6_Joint": {
+                "samples": 48,
+                "mean_student": -3.8209388256073,
+                "mean_teacher": -11.819502396910499
+              },
+              "Larm7_Joint": {
+                "samples": 46,
+                "mean_student": -6.442996025085449,
+                "mean_teacher": -11.81682868229018
+              },
+              "Rarm1_Joint": {
+                "samples": 48,
+                "mean_student": -6.624781131744385,
+                "mean_teacher": -11.819503126430027
+              },
+              "Rarm2_Joint": {
+                "samples": 48,
+                "mean_student": -8.2647066116333,
+                "mean_teacher": -11.819503231178821
+              },
+              "Rarm3_Joint": {
+                "samples": 47,
+                "mean_student": -5.964298248291016,
+                "mean_teacher": -11.81819555625927
+              },
+              "Rarm4_Joint": {
+                "samples": 48,
+                "mean_student": -7.237151622772217,
+                "mean_teacher": -11.81950322922006
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -6.425774097442627,
+                "mean_teacher": -11.818196733429327
+              },
+              "Rarm6_Joint": {
+                "samples": 48,
+                "mean_student": -5.500141620635986,
+                "mean_teacher": -11.81950283750952
+              },
+              "Rarm7_Joint": {
+                "samples": 47,
+                "mean_student": -6.238337516784668,
+                "mean_teacher": -11.818194411744196
+              }
+            }
+          },
+          "one_sided": {
+            "points": 8,
+            "teacher_accel_cap_points": 8,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -11.880967792765311,
+              null,
+              null,
+              null,
+              -8.161358989078309,
+              -11.512168132198042,
+              null,
+              null,
+              -4.788483055616304,
+              null,
+              null,
+              -5.2279138846051865,
+              null,
+              -8.246266662035566,
+              null,
+              -8.246248340209092
+            ],
+            "teacher_minus_direction_means": [
+              -7.624257494499709,
+              null,
+              null,
+              null,
+              -8.246189911266129,
+              -10.360309625082635,
+              null,
+              null,
+              -4.788435033952965,
+              null,
+              null,
+              -5.227918234501274,
+              null,
+              -8.246240219931167,
+              null,
+              -8.246233443626068
+            ],
+            "student_plus_direction_means": [
+              -3.661559820175171,
+              null,
+              null,
+              null,
+              -5.047087669372559,
+              -5.1481733322143555,
+              null,
+              null,
+              -5.828280448913574,
+              null,
+              null,
+              -5.1786041259765625,
+              null,
+              -6.515970230102539,
+              null,
+              -5.782437324523926
+            ],
+            "student_minus_direction_means": [
+              -3.711848735809326,
+              null,
+              null,
+              null,
+              -5.097628593444824,
+              -5.160000324249268,
+              null,
+              null,
+              -5.828676700592041,
+              null,
+              null,
+              -5.206727981567383,
+              null,
+              -6.511993408203125,
+              null,
+              -5.7492170333862305
+            ]
+          }
+        },
+        "large_deviation": {
+          "smooth": {
+            "axis_probes": 47,
+            "student_diagonal": -5.324920177459717,
+            "teacher_diagonal": -11.880969847855894,
+            "projection_gain": 0.44818901821680934,
+            "matrix_cosine": 0.6736642932396127,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.195261240005493,
+            "cross_axis_rms": 1.4754000902175903,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 3,
+                "mean_student": -4.3434929847717285,
+                "mean_teacher": -11.880965654941685
+              },
+              "Waist2_Joint": {
+                "samples": 3,
+                "mean_student": -5.974063873291016,
+                "mean_teacher": -11.880969689818372
+              },
+              "Larm1_Joint": {
+                "samples": 3,
+                "mean_student": -5.015561580657959,
+                "mean_teacher": -11.88097246588365
+              },
+              "Larm2_Joint": {
+                "samples": 3,
+                "mean_student": -4.7204108238220215,
+                "mean_teacher": -11.880972097154205
+              },
+              "Larm3_Joint": {
+                "samples": 3,
+                "mean_student": -5.026340484619141,
+                "mean_teacher": -11.88096704851045
+              },
+              "Larm4_Joint": {
+                "samples": 3,
+                "mean_student": -4.72086763381958,
+                "mean_teacher": -11.880973076445096
+              },
+              "Larm5_Joint": {
+                "samples": 3,
+                "mean_student": -5.7785210609436035,
+                "mean_teacher": -11.880970656105838
+              },
+              "Larm6_Joint": {
+                "samples": 3,
+                "mean_student": -3.952784776687622,
+                "mean_teacher": -11.880970968356946
+              },
+              "Larm7_Joint": {
+                "samples": 3,
+                "mean_student": -5.990870952606201,
+                "mean_teacher": -11.880973014673136
+              },
+              "Rarm1_Joint": {
+                "samples": 3,
+                "mean_student": -5.480513095855713,
+                "mean_teacher": -11.880967792776095
+              },
+              "Rarm2_Joint": {
+                "samples": 3,
+                "mean_student": -7.51331901550293,
+                "mean_teacher": -11.880968120178096
+              },
+              "Rarm3_Joint": {
+                "samples": 3,
+                "mean_student": -4.961103916168213,
+                "mean_teacher": -11.880970235710597
+              },
+              "Rarm4_Joint": {
+                "samples": 2,
+                "mean_student": -6.9481706619262695,
+                "mean_teacher": -11.880967792776431
+              },
+              "Rarm5_Joint": {
+                "samples": 3,
+                "mean_student": -5.424602508544922,
+                "mean_teacher": -11.880967792776971
+              },
+              "Rarm6_Joint": {
+                "samples": 3,
+                "mean_student": -4.6269989013671875,
+                "mean_teacher": -11.880968938587687
+              },
+              "Rarm7_Joint": {
+                "samples": 3,
+                "mean_student": -5.2621846199035645,
+                "mean_teacher": -11.880971535972568
+              }
+            }
+          },
+          "one_sided": {
+            "points": 1,
+            "teacher_accel_cap_points": 1,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 1,
+            "teacher_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.4556186383413205,
+              null,
+              null,
+              null
+            ],
+            "teacher_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "student_plus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.434509754180908,
+              null,
+              null,
+              null
+            ],
+            "student_minus_direction_means": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              -6.486401557922363,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "recovering": {
+          "smooth": {
+            "axis_probes": 726,
+            "student_diagonal": -5.699865818023682,
+            "teacher_diagonal": -11.840330495174944,
+            "projection_gain": 0.48128059868166545,
+            "matrix_cosine": 0.6936430473371166,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.1323049068450928,
+            "cross_axis_rms": 1.4909231662750244,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 45,
+                "mean_student": -4.401744365692139,
+                "mean_teacher": -11.839992552007528
+              },
+              "Waist2_Joint": {
+                "samples": 46,
+                "mean_student": -6.555057048797607,
+                "mean_teacher": -11.84088635635092
+              },
+              "Larm1_Joint": {
+                "samples": 45,
+                "mean_student": -5.009095191955566,
+                "mean_teacher": -11.839989947365547
+              },
+              "Larm2_Joint": {
+                "samples": 46,
+                "mean_student": -4.817494869232178,
+                "mean_teacher": -11.840882841108817
+              },
+              "Larm3_Joint": {
+                "samples": 46,
+                "mean_student": -5.4377312660217285,
+                "mean_teacher": -11.840883038704844
+              },
+              "Larm4_Joint": {
+                "samples": 46,
+                "mean_student": -4.750243186950684,
+                "mean_teacher": -11.840881949226798
+              },
+              "Larm5_Joint": {
+                "samples": 45,
+                "mean_student": -5.691628456115723,
+                "mean_teacher": -11.839993115983162
+              },
+              "Larm6_Joint": {
+                "samples": 46,
+                "mean_student": -3.6258623600006104,
+                "mean_teacher": -11.840882879616622
+              },
+              "Larm7_Joint": {
+                "samples": 43,
+                "mean_student": -6.084911346435547,
+                "mean_teacher": -11.838084369229454
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -6.26782751083374,
+                "mean_teacher": -11.840882575245383
+              },
+              "Rarm2_Joint": {
+                "samples": 46,
+                "mean_student": -8.18225383758545,
+                "mean_teacher": -11.84088133910786
+              },
+              "Rarm3_Joint": {
+                "samples": 45,
+                "mean_student": -5.69257926940918,
+                "mean_teacher": -11.839992483995639
+              },
+              "Rarm4_Joint": {
+                "samples": 44,
+                "mean_student": -6.962381362915039,
+                "mean_teacher": -11.839061149014373
+              },
+              "Rarm5_Joint": {
+                "samples": 46,
+                "mean_student": -6.3437113761901855,
+                "mean_teacher": -11.84088319162785
+              },
+              "Rarm6_Joint": {
+                "samples": 46,
+                "mean_student": -5.524352073669434,
+                "mean_teacher": -11.840883121148932
+              },
+              "Rarm7_Joint": {
+                "samples": 45,
+                "mean_student": -5.891582489013672,
+                "mean_teacher": -11.839988470096158
+              }
+            }
+          },
+          "one_sided": {
+            "points": 10,
+            "teacher_accel_cap_points": 10,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -2.74331677138548,
+              null,
+              -5.61224457177147,
+              null,
+              null,
+              null,
+              -5.61233379607323,
+              null,
+              -7.95109664243738,
+              null,
+              null,
+              7.765398187586925e-05,
+              -6.883596684606097,
+              null,
+              null,
+              -8.246305763390538
+            ],
+            "teacher_minus_direction_means": [
+              2.6924364178171345e-05,
+              null,
+              -5.612399469802796,
+              null,
+              null,
+              null,
+              -5.612337903105313,
+              null,
+              -6.89908929679234,
+              null,
+              null,
+              8.257732417860097e-05,
+              -5.457513515681605,
+              null,
+              null,
+              -8.246240701296657
+            ],
+            "student_plus_direction_means": [
+              -4.219324588775635,
+              null,
+              -4.361743927001953,
+              null,
+              null,
+              null,
+              -5.399665832519531,
+              null,
+              -5.7606377601623535,
+              null,
+              null,
+              -5.074729919433594,
+              -6.449527740478516,
+              null,
+              null,
+              -6.019077301025391
+            ],
+            "student_minus_direction_means": [
+              -4.366097450256348,
+              null,
+              -4.349098205566406,
+              null,
+              null,
+              null,
+              -5.451860427856445,
+              null,
+              -5.766388416290283,
+              null,
+              null,
+              -5.158882141113281,
+              -6.444358825683594,
+              null,
+              null,
+              -5.996255874633789
+            ]
+          }
+        },
+        "boundary": {
+          "smooth": {
+            "axis_probes": 741,
+            "student_diagonal": -6.09377908706665,
+            "teacher_diagonal": -11.815622722731906,
+            "projection_gain": 0.5157359634051273,
+            "matrix_cosine": 0.7187040663576018,
+            "direction_nonzero_teacher": 1.0,
+            "matrix_rmse": 2.0541040897369385,
+            "cross_axis_rms": 1.4807963371276855,
+            "axis": {
+              "Waist1_Joint": {
+                "samples": 46,
+                "mean_student": -4.98544979095459,
+                "mean_teacher": -11.815181563802037
+              },
+              "Waist2_Joint": {
+                "samples": 47,
+                "mean_student": -7.938564777374268,
+                "mean_teacher": -11.816579494621307
+              },
+              "Larm1_Joint": {
+                "samples": 47,
+                "mean_student": -5.441085338592529,
+                "mean_teacher": -11.816579233511641
+              },
+              "Larm2_Joint": {
+                "samples": 47,
+                "mean_student": -5.11904764175415,
+                "mean_teacher": -11.816579161174232
+              },
+              "Larm3_Joint": {
+                "samples": 45,
+                "mean_student": -5.850231170654297,
+                "mean_teacher": -11.813717063402583
+              },
+              "Larm4_Joint": {
+                "samples": 47,
+                "mean_student": -4.9788408279418945,
+                "mean_teacher": -11.8165785940105
+              },
+              "Larm5_Joint": {
+                "samples": 47,
+                "mean_student": -5.977503299713135,
+                "mean_teacher": -11.816577470546124
+              },
+              "Larm6_Joint": {
+                "samples": 47,
+                "mean_student": -3.8705084323883057,
+                "mean_teacher": -11.816574219871306
+              },
+              "Larm7_Joint": {
+                "samples": 42,
+                "mean_student": -6.512938499450684,
+                "mean_teacher": -11.808912966501898
+              },
+              "Rarm1_Joint": {
+                "samples": 46,
+                "mean_student": -6.837756633758545,
+                "mean_teacher": -11.815181567722572
+              },
+              "Rarm2_Joint": {
+                "samples": 47,
+                "mean_student": -8.312137603759766,
+                "mean_teacher": -11.81657848705235
+              },
+              "Rarm3_Joint": {
+                "samples": 46,
+                "mean_student": -5.9343485832214355,
+                "mean_teacher": -11.8151805145868
+              },
+              "Rarm4_Joint": {
+                "samples": 47,
+                "mean_student": -7.330383777618408,
+                "mean_teacher": -11.816579003678891
+              },
+              "Rarm5_Joint": {
+                "samples": 47,
+                "mean_student": -6.6164045333862305,
+                "mean_teacher": -11.816577073595306
+              },
+              "Rarm6_Joint": {
+                "samples": 47,
+                "mean_student": -5.722587585449219,
+                "mean_teacher": -11.816577776223921
+              },
+              "Rarm7_Joint": {
+                "samples": 46,
+                "mean_student": -6.095803260803223,
+                "mean_teacher": -11.815176808817393
+              }
+            }
+          },
+          "one_sided": {
+            "points": 11,
+            "teacher_accel_cap_points": 11,
+            "teacher_velocity_cap_points": 0,
+            "teacher_boundary_infeasible_points": 0,
+            "solver_non_success_points": 0,
+            "teacher_plus_direction_means": [
+              -11.88096779277327,
+              null,
+              null,
+              null,
+              -8.33471306463629,
+              null,
+              null,
+              null,
+              -7.943998101684855,
+              -5.227875756759062,
+              null,
+              -1.5244188844576456e-05,
+              null,
+              null,
+              null,
+              -4.7884420948696516
+            ],
+            "teacher_minus_direction_means": [
+              -9.32884966393825,
+              null,
+              null,
+              null,
+              -8.086583482659258,
+              null,
+              null,
+              null,
+              -6.534182628023245,
+              -5.22789587615037,
+              null,
+              0.0002648355805945357,
+              null,
+              null,
+              null,
+              -5.153900468749413
+            ],
+            "student_plus_direction_means": [
+              -3.498060703277588,
+              null,
+              null,
+              null,
+              -4.041781425476074,
+              null,
+              null,
+              null,
+              -6.219452381134033,
+              -5.233006477355957,
+              null,
+              -4.132872104644775,
+              null,
+              null,
+              null,
+              -5.874943733215332
+            ],
+            "student_minus_direction_means": [
+              -3.618835210800171,
+              null,
+              null,
+              null,
+              -4.070707321166992,
+              null,
+              null,
+              null,
+              -6.215622901916504,
+              -5.2095842361450195,
+              null,
+              -4.182377338409424,
+              null,
+              null,
+              null,
+              -5.860128402709961
+            ]
+          }
+        }
+      }
+    },
+    "max_absolute_action_difference_from_archived_r8_rad_s2": 5.028339385986328
+  }
+}

@@ -1,0 +1,1087 @@
+{
+  "stage3_training_groups": [
+    "seed_26120701/FK",
+    "seed_26120701/S1",
+    "seed_26120701/S1_low",
+    "seed_26120701/S2",
+    "seed_26120701/S3",
+    "seed_26120701/S4",
+    "seed_26120701/S4_low",
+    "seed_26120701/S4_low_cross",
+    "seed_26120701/S5_matched",
+    "seed_26120701/consistency",
+    "seed_26120702/S1",
+    "seed_26120702/S2",
+    "seed_26120702/S3",
+    "seed_26120702/S4",
+    "seed_26120702/S4_low",
+    "seed_26120702/S4_low_cross"
+  ],
+  "training_log_rows": {
+    "R8": {
+      "count": 1400,
+      "updates_first": 8068,
+      "updates_last": 9467
+    },
+    "seed_26120701/FK": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S1": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S1_low": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S2": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S3": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S4": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S4_low": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S4_low_cross": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/S5_matched": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120701/consistency": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S1": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S2": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S3": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S4": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S4_low": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    },
+    "seed_26120702/S4_low_cross": {
+      "count": 160,
+      "updates_first": 9468,
+      "updates_last": 9627
+    }
+  },
+  "stage3_waveforms": {
+    "fixed": 128,
+    "validation": 93,
+    "test": 31
+  },
+  "r8_waveforms": {
+    "validation": 31,
+    "test": 31
+  },
+  "teacher_source_traces": {
+    "validation": 31,
+    "test": 31
+  },
+  "response_cache_npz": 348,
+  "selection_local_mtime_order": [
+    {
+      "path": "stage3/seed_26120701/S4_low_cross/validation/physical.json",
+      "sha256": "23bd45c089d4a31371387f2f12e165c555db8b54d6580912d7c8309cc5dfeb19",
+      "original_file_mtime_utc": "2026-12-07T17:45:18.387409+00:00"
+    },
+    {
+      "path": "stage3/selection.json",
+      "sha256": "72fcfb5adb1f730ee21a0762b435f8e66b4fc0e15966846a379c99924117b109",
+      "original_file_mtime_utc": "2026-12-07T17:46:54.747982+00:00"
+    },
+    {
+      "path": "stage3/seed_26120701/S4_low_cross/test/E3_00.json",
+      "sha256": "aa007e0046aa88e0f076d2936960a7f4b5c307d575875c13006e01465f0ee4b5",
+      "original_file_mtime_utc": "2026-12-07T17:56:57.021980+00:00"
+    },
+    {
+      "path": "stage3/seed_26120701/S4_low_cross/test/physical.json",
+      "sha256": "db8b265249849104c2e5434d0136416c92cb20d3589742bc0fb68c6c176d6d11",
+      "original_file_mtime_utc": "2026-12-07T18:01:27.564471+00:00"
+    }
+  ],
+  "selection_timestamp_basis": "Unmodified local filesystem mtimes, not independent signed timestamps.",
+  "checkpoint_contents": {
+    "stage2/training/round8/epoch_0019.pt": {
+      "updates": 8640,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": [
+        "checkpoint.cursor.exposure"
+      ]
+    },
+    "stage2/training/round8/epoch_0020.pt": {
+      "updates": 9213,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": [
+        "checkpoint.cursor.exposure"
+      ]
+    },
+    "stage2/training/round8/latest.pt": {
+      "updates": 9467,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage2/training/round8/update_08417.pt": {
+      "updates": 8417,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage2/training/round8/update_08767.pt": {
+      "updates": 8767,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage2/training/round8/update_09117.pt": {
+      "updates": 9117,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/FK/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/FK/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/FK/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/FK/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1_low/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1_low/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1_low/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S1_low/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S2/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S2/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S2/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S2/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S3/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S3/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S3/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S3/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low_cross/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low_cross/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low_cross/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S4_low_cross/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S5_matched/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S5_matched/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S5_matched/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/S5_matched/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/consistency/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/consistency/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/consistency/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120701/consistency/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S1/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S1/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S1/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S1/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S2/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S2/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S2/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S2/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S3/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S3/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S3/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S3/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low_cross/latest.pt": {
+      "updates": 9627,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low_cross/update_09507.pt": {
+      "updates": 9507,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low_cross/update_09547.pt": {
+      "updates": 9547,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    },
+    "stage3/seed_26120702/S4_low_cross/update_09587.pt": {
+      "updates": 9587,
+      "optimizer_state_entries": 106,
+      "normalization_state_keys": [
+        "normalizer.a_scale",
+        "normalizer.pose_mean",
+        "normalizer.pose_scale",
+        "normalizer.q_mean",
+        "normalizer.q_scale",
+        "normalizer.v_scale"
+      ],
+      "unavailable": []
+    }
+  },
+  "known_gaps": [
+    {
+      "scope": "Stage 3 正式候选与 R8 的 E3 物理回放",
+      "not_saved": "完整逐拍、执行器接收前的 Policy a，以及 IK、ref q/v 等网络中间输出。",
+      "available": "E3 NPZ 保存实际执行 a、q/v 指令、实测反馈、原始及实际消费的目标。另有相同状态诊断的汇总；Teacher 原始录制保留求解 a、选中 a、执行 a、带 effort 的指令及参考轨迹。"
+    },
+    {
+      "scope": "正式候选与 R8 的实际采样记录",
+      "not_saved": "每次 optimizer update 的完整 episode/lane 及原始拍索引展开表。",
+      "available": "原始 JSONL 的 group_sha256、tick_offset、source、监督拍与有效标签计数，正式候选的采样顺序哈希，以及 Checkpoint 当时持久化的实际采样区间并集。恢复组另有阶段曝光及已保存的 R8 覆盖索引。"
+    },
+    {
+      "scope": "冻结 R8 的第 8 轮训练",
+      "not_saved": "逐更新 parameter_step_l2 和独立的 objectives.yaml、recipe.json、result.json。",
+      "available": "当时的完整 training_metrics.jsonl、config.yaml、mixture.json、run_parameters.json、initial_checkpoint.json、summary.json、训练曝光及覆盖记录。16 个正式 Stage 3 组都实际记录了 parameter_step_l2。"
+    },
+    {
+      "scope": "Control Response 扰动标签",
+      "not_saved": "每个扰动的原始 a+、a- 求解向量。",
+      "available": "两个种子的完整原训练标签缓存，含时间、lane、列、扰动量、对角导数及交叉轴 mask。"
+    },
+    {
+      "scope": "Stage 3 模型选型",
+      "not_saved": "带独立签名时间戳的选型记录。",
+      "available": "原 selection.json、对应完整 Validation 结果、Test 启动日志、保存时的本地文件修改时间及已提交的 Test 开跑前选型哈希检查。"
+    }
+  ]
+}

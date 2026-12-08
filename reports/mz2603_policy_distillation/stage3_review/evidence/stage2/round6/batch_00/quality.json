@@ -1,0 +1,4634 @@
+{
+  "schema_version": 2,
+  "input": "/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/stage2/round6/batch_00",
+  "counts": {
+    "valid_difficult": 32
+  },
+  "usable_episodes": [
+    "00000_000007_202612021538_3767E663_0_0",
+    "00001_000011_202612032059_3DB49585_0_0",
+    "00002_000015_202612032026_3D9659E7_0_0",
+    "00003_000000_202612012210_33A8E7EC_0_0",
+    "00004_000000_202612011838_32E721BC_0_0",
+    "00005_000001_202612020128_345DB61E_0_0",
+    "00006_000008_202612031931_3D638D8B_0_0",
+    "00007_000006_202612021834_3809387A_0_0",
+    "00008_000008_202612021837_380C9565_0_0",
+    "00009_000011_202612022209_38CEAC90_0_0",
+    "00010_000001_202612012305_33DB389A_0_0",
+    "00011_000015_202612032224_3E0239D9_0_0",
+    "00012_000004_202612021652_37AC4AC5_0_0",
+    "00013_000000_202612011919_330C6EF0_0_0",
+    "00014_000004_202612022008_385F1EEF_0_0",
+    "00015_000006_202612022355_392F6FFE_0_0",
+    "00016_000003_202612012253_33CFF98B_0_0",
+    "00017_000015_202612032226_3E047A59_0_0",
+    "00018_000000_202612012027_334AAC90_0_0",
+    "00019_000006_202612022149_38BB7C88_0_0",
+    "00020_000014_202612032204_3DEFDC4B_0_0",
+    "00021_000003_202612020143_346B7E78_0_0",
+    "00022_000000_202612012347_3401AB2F_0_0",
+    "00023_000011_202612032040_3DA35B8B_0_0",
+    "00024_000004_202612021651_37AB384F_0_0",
+    "00025_000008_202612030135_398AD002_0_0",
+    "00026_000003_202612012315_33E44829_0_0",
+    "00027_000009_202612021904_3824CD12_0_0",
+    "00028_000001_202612012055_33644C37_0_0",
+    "00029_000007_202612022132_38ABE9AE_0_0",
+    "00030_000005_202612020135_34640BD4_0_0",
+    "00031_000012_202612031906_3D4CA0E1_0_0"
+  ],
+  "thresholds": {
+    "defaults": {
+      "position_p95_mm": 35.0,
+      "position_max_mm": 110.0,
+      "orientation_p95_deg": 6.0,
+      "orientation_max_deg": 17.0,
+      "tracking_over_limit_ms": 130.0,
+      "ik_residual_mm": 30.0,
+      "ik_residual_deg": 10.0,
+      "ik_jump_rad": 0.3,
+      "ik_elbow_jump_deg": 35.0,
+      "ik_step_tolerance_rad": 0.03,
+      "smooth_target_step_mm": 40.0,
+      "smooth_target_step_deg": 12.0,
+      "position_tolerance_rad": 0.03,
+      "velocity_tolerance_rad_s": 0.25,
+      "acceleration_tolerance_rad_s2": 0.1,
+      "fallback_max_ms": 125.0,
+      "fallback_max_fraction": 0.06,
+      "saturation_fraction": 0.99,
+      "saturation_max_ms": 600.0,
+      "stall_window_ms": 300.0,
+      "stall_max_ms": 150.0,
+      "stall_target_min_mm": 30.0,
+      "stall_feedback_max_mm": 2.0,
+      "stall_target_min_deg": 10.0,
+      "stall_feedback_max_deg": 1.0,
+      "lag_search_ms": 300.0,
+      "contact_penetration_mm": 2.0,
+      "contact_max_ms": 25.0
+    },
+    "speed_window_ms": 60,
+    "groups": {
+      "low": {
+        "min_tcp_speed_m_s": 0.0,
+        "min_tcp_angular_speed_deg_s": 0.0,
+        "thresholds": {
+          "position_p95_mm": 35.0,
+          "position_max_mm": 110.0,
+          "orientation_p95_deg": 6.0,
+          "orientation_max_deg": 17.0,
+          "tracking_over_limit_ms": 130.0,
+          "ik_residual_mm": 30.0,
+          "ik_residual_deg": 10.0,
+          "ik_jump_rad": 0.3,
+          "ik_elbow_jump_deg": 35.0,
+          "ik_step_tolerance_rad": 0.03,
+          "smooth_target_step_mm": 40.0,
+          "smooth_target_step_deg": 12.0,
+          "position_tolerance_rad": 0.03,
+          "velocity_tolerance_rad_s": 0.25,
+          "acceleration_tolerance_rad_s2": 0.1,
+          "fallback_max_ms": 125.0,
+          "fallback_max_fraction": 0.06,
+          "saturation_fraction": 0.99,
+          "saturation_max_ms": 600.0,
+          "stall_window_ms": 300.0,
+          "stall_max_ms": 150.0,
+          "stall_target_min_mm": 30.0,
+          "stall_feedback_max_mm": 2.0,
+          "stall_target_min_deg": 10.0,
+          "stall_feedback_max_deg": 1.0,
+          "lag_search_ms": 300.0,
+          "contact_penetration_mm": 2.0,
+          "contact_max_ms": 25.0
+        }
+      },
+      "medium": {
+        "min_tcp_speed_m_s": 0.2,
+        "min_tcp_angular_speed_deg_s": 40.0,
+        "thresholds": {
+          "position_p95_mm": 50.0,
+          "position_max_mm": 140.0,
+          "orientation_p95_deg": 9.0,
+          "orientation_max_deg": 24.0,
+          "tracking_over_limit_ms": 170.0,
+          "ik_residual_mm": 30.0,
+          "ik_residual_deg": 10.0,
+          "ik_jump_rad": 0.3,
+          "ik_elbow_jump_deg": 35.0,
+          "ik_step_tolerance_rad": 0.03,
+          "smooth_target_step_mm": 40.0,
+          "smooth_target_step_deg": 12.0,
+          "position_tolerance_rad": 0.03,
+          "velocity_tolerance_rad_s": 0.25,
+          "acceleration_tolerance_rad_s2": 0.1,
+          "fallback_max_ms": 160.0,
+          "fallback_max_fraction": 0.08,
+          "saturation_fraction": 0.99,
+          "saturation_max_ms": 800.0,
+          "stall_window_ms": 300.0,
+          "stall_max_ms": 150.0,
+          "stall_target_min_mm": 30.0,
+          "stall_feedback_max_mm": 2.0,
+          "stall_target_min_deg": 10.0,
+          "stall_feedback_max_deg": 1.0,
+          "lag_search_ms": 300.0,
+          "contact_penetration_mm": 2.0,
+          "contact_max_ms": 25.0
+        }
+      },
+      "high": {
+        "min_tcp_speed_m_s": 0.5,
+        "min_tcp_angular_speed_deg_s": 90.0,
+        "thresholds": {
+          "position_p95_mm": 75.0,
+          "position_max_mm": 175.0,
+          "orientation_p95_deg": 13.0,
+          "orientation_max_deg": 32.0,
+          "tracking_over_limit_ms": 225.0,
+          "ik_residual_mm": 30.0,
+          "ik_residual_deg": 10.0,
+          "ik_jump_rad": 0.3,
+          "ik_elbow_jump_deg": 35.0,
+          "ik_step_tolerance_rad": 0.03,
+          "smooth_target_step_mm": 40.0,
+          "smooth_target_step_deg": 12.0,
+          "position_tolerance_rad": 0.03,
+          "velocity_tolerance_rad_s": 0.25,
+          "acceleration_tolerance_rad_s2": 0.1,
+          "fallback_max_ms": 200.0,
+          "fallback_max_fraction": 0.1,
+          "saturation_fraction": 0.99,
+          "saturation_max_ms": 1000.0,
+          "stall_window_ms": 300.0,
+          "stall_max_ms": 150.0,
+          "stall_target_min_mm": 30.0,
+          "stall_feedback_max_mm": 2.0,
+          "stall_target_min_deg": 10.0,
+          "stall_feedback_max_deg": 1.0,
+          "lag_search_ms": 300.0,
+          "contact_penetration_mm": 2.0,
+          "contact_max_ms": 25.0
+        }
+      }
+    }
+  },
+  "episodes": [
+    {
+      "episode": "00000_000007_202612021538_3767E663_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612021538_3767E663/TEST-044/202612021538_3767E663_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1925000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 34.0576134622097,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 1055000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 79.96188381450882,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 16.79891208880473,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 560000000,
+          "duration_ms": 620.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 13.260025247044116,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5020000000,
+          "duration_ms": 375.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.2219859071025214,
+          1.2275674854666083
+        ],
+        "peak_angular_deg_s_left_right": [
+          161.1403192757179,
+          143.70603488046328
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          422,
+          421
+        ],
+        "fk_hold": [
+          0,
+          1
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1688,
+      "tracking_label_fraction": 0.9970379146919431,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 79.96188381450882,
+            "max": 94.97685217579829
+          },
+          "orientation_deg": {
+            "p95": 16.79891208880473,
+            "max": 20.2768730520718
+          },
+          "fitted_lag_ms": 155.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 71.0502336273963,
+            "max": 93.9479466330915
+          },
+          "orientation_deg": {
+            "p95": 13.260025247044116,
+            "max": 20.274951695218476
+          },
+          "fitted_lag_ms": 160.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00001_000011_202612032059_3DB49585_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032059_3DB49585/TEST-044/202612032059_3DB49585_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 72.82809913158417,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 59.38984038052736,
+          "limit": 10.0
+        },
+        {
+          "code": "ik_branch_jump",
+          "stamp_ns": 1055000000,
+          "clock": "decision",
+          "channel": "Rarm3_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 639.3022859983868,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 246.64431216080237,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 800.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 110.11490209424139,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 41.50863326295429,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 1215.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 656.0903733266471,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 333.0671393777329,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 790.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 118.33661503189559,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 48.03532823111337,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 1060.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.6940591962936973,
+          1.6150068480152395
+        ],
+        "peak_angular_deg_s_left_right": [
+          348.33726918337106,
+          323.432590814163
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          497,
+          497
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1973,
+      "tracking_label_fraction": 0.9994931576279777,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 246.64431216080237,
+            "max": 658.4635331550735
+          },
+          "orientation_deg": {
+            "p95": 41.50863326295429,
+            "max": 111.2231548421166
+          },
+          "fitted_lag_ms": 195.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 333.0671393777329,
+            "max": 672.5232729637066
+          },
+          "orientation_deg": {
+            "p95": 48.03532823111337,
+            "max": 120.37617923329516
+          },
+          "fitted_lag_ms": 185.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00002_000015_202612032026_3D9659E7_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032026_3D9659E7/TEST-044/202612032026_3D9659E7_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 75.07482171058655,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 58.52234488423321,
+          "limit": 10.0
+        },
+        {
+          "code": "ik_branch_jump",
+          "stamp_ns": 1055000000,
+          "clock": "decision",
+          "channel": "Rarm3_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 55000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 641.642533594598,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 264.39992704018994,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 55000000,
+          "duration_ms": 705.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 55000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 114.57849361118998,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 45.879967471155595,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 55000000,
+          "duration_ms": 1815.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 55000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 660.8632924479831,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 397.9373377065893,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 55000000,
+          "duration_ms": 715.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 55000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 120.18534797702482,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 53.90236124012158,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1955000000,
+          "duration_ms": 1000.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.7118470703095785,
+          1.4017713703715635
+        ],
+        "peak_angular_deg_s_left_right": [
+          421.4420029622854,
+          275.5337159543111
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          256,
+          256
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1020,
+      "tracking_label_fraction": 0.9970588235294118,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 264.39992704018994,
+            "max": 646.9210235400914
+          },
+          "orientation_deg": {
+            "p95": 45.879967471155595,
+            "max": 114.96868024966787
+          },
+          "fitted_lag_ms": 200.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 397.9373377065893,
+            "max": 666.4637657116933
+          },
+          "orientation_deg": {
+            "p95": 53.90236124012158,
+            "max": 120.6473478748169
+          },
+          "fitted_lag_ms": 195.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00003_000000_202612012210_33A8E7EC_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012210_33A8E7EC/TEST-044/202612012210_33A8E7EC_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 2
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 14.801309975149909,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 620000000,
+          "duration_ms": 295.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 2,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3785751566172402,
+          1.503477655834545
+        ],
+        "peak_angular_deg_s_left_right": [
+          266.58993398229865,
+          200.77084169052262
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          488,
+          486
+        ],
+        "fk_hold": [
+          0,
+          2
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1952,
+      "tracking_label_fraction": 0.9974385245901639,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 58.563631337902834,
+            "max": 102.4764185336918
+          },
+          "orientation_deg": {
+            "p95": 14.801309975149909,
+            "max": 23.389396967356966
+          },
+          "fitted_lag_ms": 145.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 59.533828478098634,
+            "max": 97.92809759785588
+          },
+          "orientation_deg": {
+            "p95": 11.507720176666473,
+            "max": 13.904562961763519
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00004_000000_202612011838_32E721BC_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011838_32E721BC/TEST-044/202612011838_32E721BC_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 69.44321095943451,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 63.270528470685996,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 555000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 642.408757148341,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 246.61826702524488,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 875.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 113.57944513482288,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 40.97734770273777,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 1540.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 646.1803974491145,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 390.97293519032155,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 790.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 119.36522756946023,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 57.871524716989796,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3440000000,
+          "duration_ms": 1060.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.2478812615488597,
+          1.4851994322906028
+        ],
+        "peak_angular_deg_s_left_right": [
+          296.4261867809871,
+          195.21714863995848
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          406,
+          406
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1613,
+      "tracking_label_fraction": 0.9993800371977681,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 246.61826702524488,
+            "max": 653.0048753851552
+          },
+          "orientation_deg": {
+            "p95": 40.97734770273777,
+            "max": 114.08384642016587
+          },
+          "fitted_lag_ms": 200.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 390.97293519032155,
+            "max": 657.3619830432189
+          },
+          "orientation_deg": {
+            "p95": 57.871524716989796,
+            "max": 120.39884521795688
+          },
+          "fitted_lag_ms": 190.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00005_000001_202612020128_345DB61E_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020128_345DB61E/TEST-044/202612020128_345DB61E_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 985000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1010000000,
+          "duration_ms": 270.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 20.08387476474783,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 975000000,
+          "duration_ms": 885.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.397107328672252,
+          0.82877656480607
+        ],
+        "peak_angular_deg_s_left_right": [
+          223.21404238420166,
+          217.85096004864857
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          364,
+          364
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1455,
+      "tracking_label_fraction": 0.9979381443298969,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 74.73142280332188,
+            "max": 115.67707928252277
+          },
+          "orientation_deg": {
+            "p95": 20.08387476474783,
+            "max": 22.839299325120255
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 44.37445173962583,
+            "max": 57.511115688470895
+          },
+          "orientation_deg": {
+            "p95": 12.913779895385522,
+            "max": 17.260879689577283
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00006_000008_202612031931_3D638D8B_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612031931_3D638D8B/TEST-044/202612031931_3D638D8B_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 2
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1505000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 31.025052070617676,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 2930000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "self_collision",
+          "stamp_ns": 2330000000,
+          "duration_ms": 35.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 13.156824783690361,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 90.2038808631726,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 17.15106315334134,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 2580000000,
+          "duration_ms": 270.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 2,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.262859107830965,
+          1.5703291158593922
+        ],
+        "peak_angular_deg_s_left_right": [
+          159.38475503583675,
+          224.4208889756888
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          263,
+          261
+        ],
+        "fk_hold": [
+          0,
+          2
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1050,
+      "tracking_label_fraction": 0.9961904761904762,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 69.39963830885512,
+            "max": 124.54377396617039
+          },
+          "orientation_deg": {
+            "p95": 13.156824783690361,
+            "max": 15.34290017537467
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 90.2038808631726,
+            "max": 157.68117075909637
+          },
+          "orientation_deg": {
+            "p95": 17.15106315334134,
+            "max": 23.20222388012561
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00007_000006_202612021834_3809387A_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612021834_3809387A/TEST-044/202612021834_3809387A_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "retained_causal_prefix",
+          "reason": "severe_nominal_detachment"
+        },
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 58.27143415808678,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 69.10430915400978,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 400000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 661.627558309589,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 667.3449859586966,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1050.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 118.52294957840772,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 118.81615759046495,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1050.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 660.7147156479516,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 665.259313977497,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1050.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 118.9908902438665,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 119.35348664316574,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1050.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3379996924482787,
+          0.7740133624113102
+        ],
+        "peak_angular_deg_s_left_right": [
+          139.57347597346535,
+          146.05791828605336
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          57,
+          57
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 214,
+      "tracking_label_fraction": 0.9953271028037384,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 667.3449859586966,
+            "max": 676.6677720816103
+          },
+          "orientation_deg": {
+            "p95": 118.81615759046495,
+            "max": 119.83191949659673
+          },
+          "fitted_lag_ms": 295.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 665.259313977497,
+            "max": 677.5953994685937
+          },
+          "orientation_deg": {
+            "p95": 119.35348664316574,
+            "max": 120.66809961726443
+          },
+          "fitted_lag_ms": 300.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00008_000008_202612021837_380C9565_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612021837_380C9565/TEST-044/202612021837_380C9565_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 70.58550417423248,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 69.8722068318268,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 430000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 644.3794557988704,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 267.0641761661699,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 1535.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 114.52665618491773,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 67.30814096894233,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 1550.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 681.0026660524306,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 433.52125640927795,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 910.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 10000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 120.84554344145558,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 73.37013443795098,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 10000000,
+          "duration_ms": 1110.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3364658785065737,
+          1.5265154247587327
+        ],
+        "peak_angular_deg_s_left_right": [
+          288.89218797897735,
+          286.99304557327434
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          283,
+          283
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1118,
+      "tracking_label_fraction": 0.9991055456171736,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 267.0641761661699,
+            "max": 660.5451164527873
+          },
+          "orientation_deg": {
+            "p95": 67.30814096894233,
+            "max": 116.00868149549811
+          },
+          "fitted_lag_ms": 210.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 433.52125640927795,
+            "max": 698.5098681853873
+          },
+          "orientation_deg": {
+            "p95": 73.37013443795098,
+            "max": 122.63510020940294
+          },
+          "fitted_lag_ms": 235.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00009_000011_202612022209_38CEAC90_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022209_38CEAC90/TEST-044/202612022209_38CEAC90_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 2
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 8020000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 31.57321736216545,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 1115000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1660000000,
+          "duration_ms": 420.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 18.3537419611959,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1800000000,
+          "duration_ms": 730.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 14.1277411188727,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 7560000000,
+          "duration_ms": 370.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 2,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3780862838065873,
+          1.6081898789452942
+        ],
+        "peak_angular_deg_s_left_right": [
+          215.1000756257766,
+          262.1963674368917
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          487,
+          485
+        ],
+        "fk_hold": [
+          0,
+          2
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1948,
+      "tracking_label_fraction": 0.997946611909651,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 73.36170979314288,
+            "max": 104.81964305295998
+          },
+          "orientation_deg": {
+            "p95": 18.3537419611959,
+            "max": 23.413025299531846
+          },
+          "fitted_lag_ms": 140.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 69.70182664320869,
+            "max": 102.88512390692229
+          },
+          "orientation_deg": {
+            "p95": 14.1277411188727,
+            "max": 19.43521157407254
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00010_000001_202612012305_33DB389A_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012305_33DB389A/TEST-044/202612012305_33DB389A_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 60.721658170223236,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 66.74318789001724,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 415000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 607.0577160877705,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 270.33651085298095,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5000000,
+          "duration_ms": 805.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 116.34922303431073,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 56.26595363170202,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5000000,
+          "duration_ms": 1620.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 635.2940401763839,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 423.3766127587577,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5000000,
+          "duration_ms": 865.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 118.32507193553175,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 68.14187333600606,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5000000,
+          "duration_ms": 1340.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.2209083058704033,
+          2.6365536558912943
+        ],
+        "peak_angular_deg_s_left_right": [
+          243.77204880107436,
+          373.7597755442296
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          339,
+          339
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1338,
+      "tracking_label_fraction": 0.9992526158445441,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 270.33651085298095,
+            "max": 622.2407058157972
+          },
+          "orientation_deg": {
+            "p95": 56.26595363170202,
+            "max": 117.39567968710863
+          },
+          "fitted_lag_ms": 205.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 423.3766127587577,
+            "max": 650.910810694972
+          },
+          "orientation_deg": {
+            "p95": 68.14187333600606,
+            "max": 120.12496137171443
+          },
+          "fitted_lag_ms": 195.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00011_000015_202612032224_3E0239D9_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032224_3E0239D9/TEST-044/202612032224_3E0239D9_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 625000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 32.11770951747894,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 3415000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 14.999634853736293,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 480000000,
+          "duration_ms": 235.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 111.81400150477258,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 740000000,
+          "duration_ms": 500.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 16.391179710555573,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 4460000000,
+          "duration_ms": 525.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.406297646538507,
+          1.2789100966477345
+        ],
+        "peak_angular_deg_s_left_right": [
+          263.0089453200393,
+          191.91229966305627
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          347,
+          346
+        ],
+        "fk_hold": [
+          0,
+          1
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1389,
+      "tracking_label_fraction": 0.9964002879769619,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 64.76961636470006,
+            "max": 91.26939228849861
+          },
+          "orientation_deg": {
+            "p95": 14.999634853736293,
+            "max": 20.549496606539236
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 111.81400150477258,
+            "max": 127.64584391430638
+          },
+          "orientation_deg": {
+            "p95": 16.391179710555573,
+            "max": 26.17000856315368
+          },
+          "fitted_lag_ms": 170.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00012_000004_202612021652_37AC4AC5_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612021652_37AC4AC5/TEST-044/202612021652_37AC4AC5_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "retained_causal_prefix",
+          "reason": "severe_nominal_detachment"
+        },
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 725000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 30.66086582839489,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 995000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 112.86157588221967,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 24.065403276792974,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 705000000,
+          "duration_ms": 530.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 84.12137650429642,
+          "limit": 50.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1025000000,
+          "duration_ms": 210.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 15.499213982172854,
+          "limit": 9.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 960000000,
+          "duration_ms": 275.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.0132535228357857,
+          0.4875174170905309
+        ],
+        "peak_angular_deg_s_left_right": [
+          131.8711290579078,
+          76.27919138372391
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          62,
+          61
+        ],
+        "fk_hold": [
+          0,
+          1
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 247,
+      "tracking_label_fraction": 0.979757085020243,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 112.86157588221967,
+            "max": 116.38162619256315
+          },
+          "orientation_deg": {
+            "p95": 24.065403276792974,
+            "max": 25.046742543239752
+          },
+          "fitted_lag_ms": 165.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 84.12137650429642,
+            "max": 87.36797290383792
+          },
+          "orientation_deg": {
+            "p95": 15.499213982172854,
+            "max": 16.405201738431444
+          },
+          "fitted_lag_ms": 180.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00013_000000_202612011919_330C6EF0_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011919_330C6EF0/TEST-044/202612011919_330C6EF0_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "retained_causal_prefix",
+          "reason": "severe_nominal_detachment"
+        },
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 68.81679594516754,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 67.85063476204311,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 300000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 708.6907281201733,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 710.9853796477676,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 660.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 117.21811579336352,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 117.3175581160255,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1260.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 717.4500430679694,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 719.0025689105032,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1260.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 20000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 120.65991622259405,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 120.71418891927424,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 20000000,
+          "duration_ms": 1260.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          0.7890799110107156,
+          0.6534612493783178
+        ],
+        "peak_angular_deg_s_left_right": [
+          115.93796584848242,
+          108.89211698261535
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          68,
+          68
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 256,
+      "tracking_label_fraction": 0.9921875,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 710.9853796477676,
+            "max": 722.3765879871595
+          },
+          "orientation_deg": {
+            "p95": 117.3175581160255,
+            "max": 118.4557368063963
+          },
+          "fitted_lag_ms": 300.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 719.0025689105032,
+            "max": 731.6484459480095
+          },
+          "orientation_deg": {
+            "p95": 120.71418891927424,
+            "max": 122.17160755133683
+          },
+          "fitted_lag_ms": 300.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00014_000004_202612022008_385F1EEF_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022008_385F1EEF/TEST-044/202612022008_385F1EEF_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5025000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 34.76213291287422,
+          "limit": 30.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 95.57108720946067,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 7400000000,
+          "duration_ms": 365.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 26.748774379110944,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5440000000,
+          "duration_ms": 640.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.1657692300090663,
+          1.4764845623358027
+        ],
+        "peak_angular_deg_s_left_right": [
+          306.5285390635585,
+          240.9082310021908
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          401,
+          401
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1603,
+      "tracking_label_fraction": 0.9943855271366189,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 95.57108720946067,
+            "max": 125.80535069822265
+          },
+          "orientation_deg": {
+            "p95": 26.748774379110944,
+            "max": 31.713326703393296
+          },
+          "fitted_lag_ms": 160.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 55.694280447605884,
+            "max": 87.76179693100977
+          },
+          "orientation_deg": {
+            "p95": 10.39114480114549,
+            "max": 23.676889120511042
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00015_000006_202612022355_392F6FFE_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022355_392F6FFE/TEST-044/202612022355_392F6FFE_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 4180000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 36.36233136057854,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 2760000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 15.492474004896096,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3020000000,
+          "duration_ms": 265.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.7398305101650526,
+          1.7362532681307716
+        ],
+        "peak_angular_deg_s_left_right": [
+          443.34210998889887,
+          203.24344055678193
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          451,
+          450
+        ],
+        "fk_hold": [
+          0,
+          1
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1803,
+      "tracking_label_fraction": 0.9977814753189129,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 71.30753831804329,
+            "max": 117.61540686896412
+          },
+          "orientation_deg": {
+            "p95": 15.492474004896096,
+            "max": 23.81878681202638
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 65.89904682613538,
+            "max": 112.71443847199029
+          },
+          "orientation_deg": {
+            "p95": 8.938135524104231,
+            "max": 13.368288507322292
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00016_000003_202612012253_33CFF98B_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012253_33CFF98B/TEST-044/202612012253_33CFF98B_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 345000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 35.87654605507851,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5980000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 10.538946884610178,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 995000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Rarm2_Joint"
+        },
+        {
+          "code": "self_collision",
+          "stamp_ns": 6195000000,
+          "duration_ms": 35.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 95.62754460423334,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 6240000000,
+          "duration_ms": 330.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 14.952832551419782,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1360000000,
+          "duration_ms": 285.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 126.9224981635268,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 480000000,
+          "duration_ms": 785.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 17.948498620293016,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 2520000000,
+          "duration_ms": 675.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.8603675206868537,
+          1.8310400671107379
+        ],
+        "peak_angular_deg_s_left_right": [
+          248.72097689979108,
+          194.70797827525365
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          456,
+          456
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1823,
+      "tracking_label_fraction": 0.9972572682391662,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 95.62754460423334,
+            "max": 137.06849553439872
+          },
+          "orientation_deg": {
+            "p95": 14.952832551419782,
+            "max": 18.34703264209939
+          },
+          "fitted_lag_ms": 145.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 126.9224981635268,
+            "max": 155.47784557209366
+          },
+          "orientation_deg": {
+            "p95": 17.948498620293016,
+            "max": 29.662238410124818
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00017_000015_202612032226_3E047A59_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032226_3E047A59/TEST-044/202612032226_3E047A59_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 445000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 30.081817880272865,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 4040000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 18.09295341857953,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1280000000,
+          "duration_ms": 345.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 94.57866435427096,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1640000000,
+          "duration_ms": 350.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 13.35666800569078,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 4340000000,
+          "duration_ms": 225.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.2727819478866977,
+          1.7765606163645464
+        ],
+        "peak_angular_deg_s_left_right": [
+          205.15161746417598,
+          186.13695813175184
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          310,
+          310
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1240,
+      "tracking_label_fraction": 0.9967741935483871,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 64.68917679997651,
+            "max": 77.82499859917202
+          },
+          "orientation_deg": {
+            "p95": 18.09295341857953,
+            "max": 23.537673987917977
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 94.57866435427096,
+            "max": 122.52348349891534
+          },
+          "orientation_deg": {
+            "p95": 13.35666800569078,
+            "max": 17.8299202474283
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00018_000000_202612012027_334AAC90_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012027_334AAC90/TEST-044/202612012027_334AAC90_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "retained_causal_prefix",
+          "reason": "severe_nominal_detachment"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1030000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 33.995963633060455,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 1095000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 116.73414893559935,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 15.007591696568038,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 86.6492385393988,
+          "limit": 75.0
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.1276163191592508,
+          0.6408158410587802
+        ],
+        "peak_angular_deg_s_left_right": [
+          172.90776518604338,
+          68.91665580268148
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          68,
+          68
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 271,
+      "tracking_label_fraction": 0.981549815498155,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 116.73414893559935,
+            "max": 121.9322878529141
+          },
+          "orientation_deg": {
+            "p95": 15.007591696568038,
+            "max": 17.062482324599404
+          },
+          "fitted_lag_ms": 135.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 86.6492385393988,
+            "max": 94.66611886209844
+          },
+          "orientation_deg": {
+            "p95": 10.298290721659832,
+            "max": 10.719884349456576
+          },
+          "fitted_lag_ms": 205.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00019_000006_202612022149_38BB7C88_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022149_38BB7C88/TEST-044/202612022149_38BB7C88_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 365000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 34.59141403436661,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 1310000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 96.2802987872109,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 5280000000,
+          "duration_ms": 315.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 20.273797091329794,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 4360000000,
+          "duration_ms": 620.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.1897295449090193,
+          1.5592225446856682
+        ],
+        "peak_angular_deg_s_left_right": [
+          258.2653119210462,
+          194.14467246587694
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          367,
+          367
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1469,
+      "tracking_label_fraction": 0.9965963240299524,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 96.2802987872109,
+            "max": 127.81288798371534
+          },
+          "orientation_deg": {
+            "p95": 20.273797091329794,
+            "max": 27.926177837874807
+          },
+          "fitted_lag_ms": 155.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 73.34675112684235,
+            "max": 130.14224157966697
+          },
+          "orientation_deg": {
+            "p95": 11.560816597861313,
+            "max": 15.057894986589263
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00020_000014_202612032204_3DEFDC4B_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032204_3DEFDC4B/TEST-044/202612032204_3DEFDC4B_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1660000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 35.838015377521515,
+          "limit": 30.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 88.27974695364448,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1835000000,
+          "duration_ms": 255.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 13.494238518717516,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 14.971478590166683,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1100000000,
+          "duration_ms": 235.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3159768000649534,
+          1.6779878188388095
+        ],
+        "peak_angular_deg_s_left_right": [
+          208.9554844312192,
+          239.56944816760233
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          307,
+          307
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1226,
+      "tracking_label_fraction": 0.9967373572593801,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 88.27974695364448,
+            "max": 112.70951746782463
+          },
+          "orientation_deg": {
+            "p95": 13.494238518717516,
+            "max": 16.60194360971213
+          },
+          "fitted_lag_ms": 155.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 63.92830230283791,
+            "max": 94.41541503136887
+          },
+          "orientation_deg": {
+            "p95": 14.971478590166683,
+            "max": 21.36783624240776
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00021_000003_202612020143_346B7E78_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020143_346B7E78/TEST-044/202612020143_346B7E78_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 16.18325055326213,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3440000000,
+          "duration_ms": 255.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.1035881641008751,
+          1.1814112689663432
+        ],
+        "peak_angular_deg_s_left_right": [
+          193.1600659210915,
+          239.3098304303306
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          335,
+          336
+        ],
+        "fk_hold": [
+          1,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1343,
+      "tracking_label_fraction": 0.9970215934475056,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 58.79496532330049,
+            "max": 76.08599687965759
+          },
+          "orientation_deg": {
+            "p95": 12.958430104106577,
+            "max": 17.36383989234384
+          },
+          "fitted_lag_ms": 145.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 42.10117764432937,
+            "max": 54.614594851615244
+          },
+          "orientation_deg": {
+            "p95": 16.18325055326213,
+            "max": 20.727173964899674
+          },
+          "fitted_lag_ms": 140.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00022_000000_202612012347_3401AB2F_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012347_3401AB2F/TEST-044/202612012347_3401AB2F_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 72.11149483919144,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 67.38573793618619,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 460000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 45000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 636.4969354523636,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 255.62017366868508,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 45000000,
+          "duration_ms": 805.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 45000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 114.98413186622612,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 49.20797054755255,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 45000000,
+          "duration_ms": 1270.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 45000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 676.8948189894958,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 413.9187313635987,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 45000000,
+          "duration_ms": 835.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 45000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 124.56945071674133,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 66.26565427795646,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 45000000,
+          "duration_ms": 1235.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.255998141535797,
+          2.614338557259005
+        ],
+        "peak_angular_deg_s_left_right": [
+          238.7879467039547,
+          308.91470128150655
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          321,
+          321
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1275,
+      "tracking_label_fraction": 0.9992156862745099,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 255.62017366868508,
+            "max": 645.8805895841413
+          },
+          "orientation_deg": {
+            "p95": 49.20797054755255,
+            "max": 115.688794502252
+          },
+          "fitted_lag_ms": 230.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 413.9187313635987,
+            "max": 686.0426381060416
+          },
+          "orientation_deg": {
+            "p95": 66.26565427795646,
+            "max": 125.40202020919708
+          },
+          "fitted_lag_ms": 205.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00023_000011_202612032040_3DA35B8B_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612032040_3DA35B8B/TEST-044/202612032040_3DA35B8B_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 70.60015201568604,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 64.01675395826658,
+          "limit": 10.0
+        },
+        {
+          "code": "self_collision",
+          "stamp_ns": 5105000000,
+          "duration_ms": 25.0
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 30000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 625.1148952758731,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 299.04650019786175,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 30000000,
+          "duration_ms": 780.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 30000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 116.57987272595817,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 52.42784920087166,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 30000000,
+          "duration_ms": 1675.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 30000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 643.0829318066009,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 417.37316098956035,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 30000000,
+          "duration_ms": 770.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 30000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 121.36375521979971,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 58.504086282768775,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 1010000000,
+          "duration_ms": 1075.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.2770081310852395,
+          1.6880108942792904
+        ],
+        "peak_angular_deg_s_left_right": [
+          324.55649324831546,
+          299.31413315366456
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          278,
+          278
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1102,
+      "tracking_label_fraction": 0.9990925589836661,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 299.04650019786175,
+            "max": 638.9338758701199
+          },
+          "orientation_deg": {
+            "p95": 52.42784920087166,
+            "max": 117.63830413424124
+          },
+          "fitted_lag_ms": 210.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 417.37316098956035,
+            "max": 656.1182014555491
+          },
+          "orientation_deg": {
+            "p95": 58.504086282768775,
+            "max": 122.78030229491675
+          },
+          "fitted_lag_ms": 175.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00024_000004_202612021651_37AB384F_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612021651_37AB384F/TEST-044/202612021651_37AB384F_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5600000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 34.877557307481766,
+          "limit": 30.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 3630000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist2_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 5960000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 177.84410497898668,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 128.06287147734878,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 840000000,
+          "duration_ms": 700.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 23.262887532704312,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 740000000,
+          "duration_ms": 985.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 95.93650182158775,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 14.081025128699862,
+          "limit": 13.0
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.4161360588424339,
+          2.0094280850602035
+        ],
+        "peak_angular_deg_s_left_right": [
+          237.18264881508276,
+          243.04395563225341
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          309,
+          309
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1233,
+      "tracking_label_fraction": 0.9965531224655312,
+      "fallback_fraction": 0.003286770747740345,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 128.06287147734878,
+            "max": 183.25845256930208
+          },
+          "orientation_deg": {
+            "p95": 23.262887532704312,
+            "max": 25.471707950550176
+          },
+          "fitted_lag_ms": 165.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 95.93650182158775,
+            "max": 122.70121643323714
+          },
+          "orientation_deg": {
+            "p95": 14.081025128699862,
+            "max": 19.34513037175192
+          },
+          "fitted_lag_ms": 160.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00025_000008_202612030135_398AD002_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030135_398AD002/TEST-044/202612030135_398AD002_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 3
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 2885000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 34.163471311330795,
+          "limit": 30.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 93.43343345126743,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 720000000,
+          "duration_ms": 390.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 16.49501260057781,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 680000000,
+          "duration_ms": 460.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3605000000,
+          "duration_ms": 295.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 3,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.662891377840615,
+          1.149276826828567
+        ],
+        "peak_angular_deg_s_left_right": [
+          158.52526859150427,
+          169.8848466501757
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          342,
+          339
+        ],
+        "fk_hold": [
+          0,
+          3
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1366,
+      "tracking_label_fraction": 0.9962939238653001,
+      "fallback_fraction": 0.0007407407407407407,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 93.43343345126743,
+            "max": 124.96550282156251
+          },
+          "orientation_deg": {
+            "p95": 16.49501260057781,
+            "max": 19.767922979657502
+          },
+          "fitted_lag_ms": 160.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 59.29950782792117,
+            "max": 81.51883549293903
+          },
+          "orientation_deg": {
+            "p95": 11.94635402566127,
+            "max": 17.792690706504533
+          },
+          "fitted_lag_ms": 150.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00026_000003_202612012315_33E44829_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012315_33E44829/TEST-044/202612012315_33E44829_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 64.21689689159393,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 61.706421980942245,
+          "limit": 10.0
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 650.9473568762317,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 251.67410600061282,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 1060.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 115.1538882748044,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 38.696373670439286,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 820.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 678.2550866312012,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 396.0100673583886,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 775.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 40000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 121.34551081065119,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 61.06902474421036,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 40000000,
+          "duration_ms": 1040.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.6123062991359078,
+          1.4168429128992965
+        ],
+        "peak_angular_deg_s_left_right": [
+          360.5327548599011,
+          226.54205462295405
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          366,
+          366
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1454,
+      "tracking_label_fraction": 0.9993122420907841,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 251.67410600061282,
+            "max": 662.0570577114391
+          },
+          "orientation_deg": {
+            "p95": 38.696373670439286,
+            "max": 115.97890472639799
+          },
+          "fitted_lag_ms": 205.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 396.0100673583886,
+            "max": 688.6328691541344
+          },
+          "orientation_deg": {
+            "p95": 61.06902474421036,
+            "max": 122.27309080055134
+          },
+          "fitted_lag_ms": 195.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00027_000009_202612021904_3824CD12_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612021904_3824CD12/TEST-044/202612021904_3824CD12_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_failed",
+          "stamp_ns": 0,
+          "clock": "decision"
+        },
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 96.79368883371353,
+          "limit": 30.0
+        },
+        {
+          "code": "ik_orientation_residual_deg",
+          "stamp_ns": 5000000,
+          "clock": "decision",
+          "channel": "left_hand",
+          "value": 55.05714403147562,
+          "limit": 10.0
+        },
+        {
+          "code": "joint_position_limit",
+          "stamp_ns": 830000000,
+          "clock": "decision",
+          "field": "body_cmd",
+          "channel": "Waist1_Joint"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 25000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 701.0619527034553,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 444.5634498836288,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 300000000,
+          "duration_ms": 1015.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 25000000,
+          "clock": "decision",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 117.68747011981345,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 71.155102867151,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 25000000,
+          "duration_ms": 1400.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 25000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 656.5298581456998,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 358.1239328902386,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 25000000,
+          "duration_ms": 700.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 25000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 117.44735741117194,
+          "limit": 32.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 54.71360494227802,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 25000000,
+          "duration_ms": 1065.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.3317423767987986,
+          2.0882113716646247
+        ],
+        "peak_angular_deg_s_left_right": [
+          300.05035694203303,
+          149.86498186225458
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          259,
+          259
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1025,
+      "tracking_label_fraction": 0.9990243902439024,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 444.5634498836288,
+            "max": 736.3196796800688
+          },
+          "orientation_deg": {
+            "p95": 71.155102867151,
+            "max": 119.2454841039695
+          },
+          "fitted_lag_ms": 210.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 358.1239328902386,
+            "max": 675.360146558007
+          },
+          "orientation_deg": {
+            "p95": 54.71360494227802,
+            "max": 118.7519722022623
+          },
+          "fitted_lag_ms": 175.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00028_000001_202612012055_33644C37_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012055_33644C37/TEST-044/202612012055_33644C37_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "missing_hand_pose",
+          "events": 1
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 14.413322205220487,
+          "limit": 13.0
+        }
+      ],
+      "missing_hand_pose_events": 1,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.1847868220532238,
+          1.5756071524818258
+        ],
+        "peak_angular_deg_s_left_right": [
+          243.42780789344118,
+          191.64078262562518
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          262,
+          263
+        ],
+        "fk_hold": [
+          1,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1051,
+      "tracking_label_fraction": 0.9952426260704091,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 63.04250768392105,
+            "max": 85.81687621683125
+          },
+          "orientation_deg": {
+            "p95": 14.413322205220487,
+            "max": 17.959330331403475
+          },
+          "fitted_lag_ms": 145.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 61.180801120151195,
+            "max": 97.40823714175
+          },
+          "orientation_deg": {
+            "p95": 11.74109393105261,
+            "max": 14.827161999361945
+          },
+          "fitted_lag_ms": 145.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00029_000007_202612022132_38ABE9AE_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022132_38ABE9AE/TEST-044/202612022132_38ABE9AE_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1745000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 31.94672241806984,
+          "limit": 30.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 14.51803875398912,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3800000000,
+          "duration_ms": 235.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_hard_limit",
+          "stamp_ns": 2580000000,
+          "clock": "decision",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 175.82951758770744,
+          "limit": 175.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 122.64942669238593,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 2440000000,
+          "duration_ms": 375.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 13.042731826521415,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 2480000000,
+          "duration_ms": 270.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          1.150478547529266,
+          1.2418494591364726
+        ],
+        "peak_angular_deg_s_left_right": [
+          227.1390046358931,
+          124.98937133681305
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          269,
+          269
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1077,
+      "tracking_label_fraction": 0.9953574744661096,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 69.48966271837097,
+            "max": 81.75333764776512
+          },
+          "orientation_deg": {
+            "p95": 14.51803875398912,
+            "max": 19.162489605828863
+          },
+          "fitted_lag_ms": 155.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 122.64942669238593,
+            "max": 196.60708227383472
+          },
+          "orientation_deg": {
+            "p95": 13.042731826521415,
+            "max": 20.456921727902458
+          },
+          "fitted_lag_ms": 200.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00030_000005_202612020135_34640BD4_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020135_34640BD4/TEST-044/202612020135_34640BD4_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 78.7348956794683,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 840000000,
+          "duration_ms": 275.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 13.046083310934621,
+          "limit": 13.0
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          0.9802598947335376,
+          1.1576538382498538
+        ],
+        "peak_angular_deg_s_left_right": [
+          199.96571655956288,
+          201.18176075271091
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          276,
+          276
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1102,
+      "tracking_label_fraction": 0.9963702359346642,
+      "fallback_fraction": 0.0,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 78.7348956794683,
+            "max": 112.64422951193896
+          },
+          "orientation_deg": {
+            "p95": 13.046083310934621,
+            "max": 18.885674268081786
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 36.700540921588114,
+            "max": 44.80450979669624
+          },
+          "orientation_deg": {
+            "p95": 9.982709020235633,
+            "max": 14.705868042429982
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    },
+    {
+      "episode": "00031_000012_202612031906_3D4CA0E1_0_0",
+      "data_source": "dagger",
+      "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612031906_3D4CA0E1/TEST-044/202612031906_3D4CA0E1_0_0.mcap",
+      "hard_issues": [],
+      "difficult_issues": [
+        {
+          "code": "ik_position_residual_mm",
+          "stamp_ns": 1045000000,
+          "clock": "decision",
+          "channel": "right_hand",
+          "value": 32.166171818971634,
+          "limit": 30.0
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "position_mm",
+          "value": 90.01982769152102,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 3580000000,
+          "duration_ms": 630.0,
+          "hand": "left_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "left_hand",
+          "field": "orientation_deg",
+          "value": 16.711046343015663,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 4225000000,
+          "duration_ms": 355.0,
+          "hand": "left_hand",
+          "field": "orientation_deg"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "position_mm",
+          "value": 91.7123682183799,
+          "limit": 75.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 6640000000,
+          "duration_ms": 240.0,
+          "hand": "right_hand",
+          "field": "position_mm"
+        },
+        {
+          "code": "tracking_p95",
+          "hand": "right_hand",
+          "field": "orientation_deg",
+          "value": 14.040912575859371,
+          "limit": 13.0
+        },
+        {
+          "code": "tracking_error_duration",
+          "stamp_ns": 6720000000,
+          "duration_ms": 300.0,
+          "hand": "right_hand",
+          "field": "orientation_deg"
+        }
+      ],
+      "missing_hand_pose_events": 0,
+      "speed_group": "high",
+      "target_speed": {
+        "window_ms": 60,
+        "peak_linear_m_s_left_right": [
+          2.1699495815047225,
+          1.8552407559486583
+        ],
+        "peak_angular_deg_s_left_right": [
+          486.0117925512441,
+          242.2929528866171
+        ]
+      },
+      "completion_source_counts": {
+        "absent": [
+          0,
+          0
+        ],
+        "raw": [
+          366,
+          366
+        ],
+        "fk_hold": [
+          0,
+          0
+        ],
+        "previous_target": [
+          0,
+          0
+        ]
+      },
+      "warmup_ticks": 0,
+      "student_executed_ticks": 1463,
+      "tracking_label_fraction": 0.9964114832535885,
+      "fallback_fraction": 0.0027643400138217,
+      "tracking": {
+        "left_hand": {
+          "position_mm": {
+            "p95": 90.01982769152102,
+            "max": 104.23776688918798
+          },
+          "orientation_deg": {
+            "p95": 16.711046343015663,
+            "max": 22.49277444301542
+          },
+          "fitted_lag_ms": 150.0
+        },
+        "right_hand": {
+          "position_mm": {
+            "p95": 91.7123682183799,
+            "max": 128.86815454028877
+          },
+          "orientation_deg": {
+            "p95": 14.040912575859371,
+            "max": 19.734238245266592
+          },
+          "fitted_lag_ms": 155.0
+        }
+      },
+      "result": "valid_difficult"
+    }
+  ]
+}

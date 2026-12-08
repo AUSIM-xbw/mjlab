@@ -196,6 +196,8 @@ S2 在完整 402,690 拍中较 R8 减少 218 拍严重脱离，增加 4,127 拍�
 
 [统一指标与选型记录](stage3_metrics.json) · [配对差值图](stage3_paired_effects.png) · [训练配置](../../configs/mz2603_stage3.yaml) · [训练入口](../../scripts/mz2603_stage3_train.py)
 
+[独立技术 Review 实验归档](stage3_review/README.md)提供 Checkpoint、原始波形、逐更新日志、已保存的实际采样记录和文件校验清单。
+
 本地实验产物位于 `artifacts/mz2603_distillation/stage3/`。以此目录为起点，最终 checkpoint 位于 `seed_26120701/S4_low_cross/latest.pt`，选型锁位于 `selection.json`，运行日志位于 `logs/`。
 
 ## 复现

@@ -1,0 +1,154 @@
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+WARNING: Attach conflict when attaching 'MZ2603_V1.1', policy is 'warning'
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/admins/.cache/warp/1.19.0
+Module mujoco_warp._src.smooth 4ec3724 load on device 'cuda:0' took 1.32 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 2.01 ms  (cached)
+Module _spatial_site_tendon__locals__kernel_7d9b5308 7d9b530 load on device 'cuda:0' took 1.35 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 17dac62 load on device 'cuda:0' took 0.98 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 9e70910 load on device 'cuda:0' took 2.32 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_5d335d82 5d335d8 load on device 'cuda:0' took 1.59 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _equality_joint__locals__kernel_9605c1df 9605c1d load on device 'cuda:0' took 0.69 ms  (cached)
+Module _equality_tendon__locals__kernel_d40d04fc d40d04f load on device 'cuda:0' took 1.19 ms  (cached)
+Module _friction_dof__locals__kernel_8d743cee 8d743ce load on device 'cuda:0' took 1.12 ms  (cached)
+Module _friction_tendon__locals__kernel_36dd2ac0 36dd2ac load on device 'cuda:0' took 4.09 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_a8b181d7 a8b181d load on device 'cuda:0' took 1.33 ms  (cached)
+Module _limit_tendon__locals__kernel_04ec93c6 04ec93c load on device 'cuda:0' took 4.80 ms  (cached)
+Module _efc_contact_init__locals__kernel_b2210558 b221055 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_74474105 68bcf4f load on device 'cuda:0' took 0.65 ms  (cached)
+Module _efc_contact_update__locals__kernel_ed8d75cc ed8d75c load on device 'cuda:0' took 1.06 ms  (cached)
+Module _crb_subtree__locals__kernel_623f0140 623f014 load on device 'cuda:0' took 1.29 ms  (cached)
+Module _M__locals__kernel_6b146674 6b14667 load on device 'cuda:0' took 3.15 ms  (cached)
+Module _tendon_armature__locals__kernel_a10fcab2 a10fcab load on device 'cuda:0' took 0.84 ms  (cached)
+Module _transmission__locals__kernel_ae8ab845 ae8ab84 load on device 'cuda:0' took 1.47 ms  (cached)
+Module _contact_match_builder__locals___contact_match_08492ce3 08492ce load on device 'cuda:0' took 2.23 ms  (cached)
+Module _contact_sort__locals__contact_sort_1dbb9fb1 e520e9c load on device 'cuda:0' took 1.21 ms  (cached)
+Module mujoco_warp._src.sensor 6ca6fb0 load on device 'cuda:0' took 1.71 ms  (cached)
+Module mujoco_warp._src.history 28fda3d load on device 'cuda:0' took 4.64 ms  (cached)
+Module mujoco_warp._src.forward e579b71 load on device 'cuda:0' took 1.96 ms  (cached)
+Module _comvel_branch__locals__kernel_3986872d 3986872 load on device 'cuda:0' took 0.55 ms  (cached)
+Module mujoco_warp._src.passive df0bc90 load on device 'cuda:0' took 2.85 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_e3fbb01d e3fbb01 load on device 'cuda:0' took 1.92 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_b4e42e33 b4e42e3 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _tendon_bias__locals__kernel_37fd293b 37fd293 load on device 'cuda:0' took 0.55 ms  (cached)
+Module mujoco_warp._src.derivative 3b7097a load on device 'cuda:0' took 1.59 ms  (cached)
+Module _eff_tendon_shift__locals__kernel_dd749655 dd74965 load on device 'cuda:0' took 0.80 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 3.15 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 1.21 ms  (cached)
+Module _eff_actuator_actuation__locals__kernel_97029f96 97029f9 load on device 'cuda:0' took 0.78 ms  (cached)
+Module _eff_add_tendon_qH_diag__locals__kernel_117adab5 117adab load on device 'cuda:0' took 0.90 ms  (cached)
+Module _eff_add_actuator_qH_diag__locals__kernel_3b07787f 3b07787 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_c186b651 7ee0393 load on device 'cuda:0' took 34.59 ms  (cached)
+Module _regularize_constraint__locals__kernel_f85ca188 f85ca18 load on device 'cuda:0' took 3.27 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4258d405 4258d40 load on device 'cuda:0' took 6.10 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 2.35 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_524ab72c c6a17b2 load on device 'cuda:0' took 34.72 ms  (cached)
+Module _pcg_init_tiled_58130169 7b2679f load on device 'cuda:0' took 3.80 ms  (cached)
+Module mul_m_kernel__locals___mul_m_6031c7ac 6031c7a load on device 'cuda:0' took 1.34 ms  (cached)
+Module _eff_mul_diag__locals__kernel_3c43977a 3c43977 load on device 'cuda:0' took 0.65 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_c9561a65 c9561a6 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_52e3798d 52e3798 load on device 'cuda:0' took 0.78 ms  (cached)
+Module _pcg_pAp_step_and_check_tiled_bdea393f 396ff49 load on device 'cuda:0' took 0.64 ms  (cached)
+Module _pcg_beta_and_p_update_tiled_0df94509 e59119c load on device 'cuda:0' took 1.28 ms  (cached)
+Module _pcg_check_convergence_warning__locals__kernel_1a7632be 1a7632b load on device 'cuda:0' took 2.80 ms  (cached)
+Module mujoco_warp._src.solver 40f445e load on device 'cuda:0' took 2.33 ms  (cached)
+Module _solve_init_dof__locals__kernel_4325d1f1 4325d1f load on device 'cuda:0' took 0.91 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_1c11c672 1c11c67 load on device 'cuda:0' took 2.71 ms  (cached)
+Module mul_m_kernel__locals___mul_m_d2a0548f d2a0548 load on device 'cuda:0' took 0.76 ms  (cached)
+Module _eff_mul_diag__locals__kernel_23a82363 23a8236 load on device 'cuda:0' took 1.00 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_b39ec10a b39ec10 load on device 'cuda:0' took 0.98 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_404f4b6b 404f4b6 load on device 'cuda:0' took 1.48 ms  (cached)
+Module _warmstart_cost_3e32d890 3e32d89 load on device 'cuda:0' took 3.21 ms  (cached)
+Module _inertia_scale__locals__kernel_f88d65bd f88d65b load on device 'cuda:0' took 1.06 ms  (cached)
+Module _update_constraint_efc__locals__kernel_1ad8379a 1ad8379 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_dc2a1093 dc2a109 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ac53feb7 ac53feb load on device 'cuda:0' took 0.62 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.61 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_6d7d305e ff52451 load on device 'cuda:0' took 1.17 ms  (cached)
+Module _add_tendon_metric_dense__locals__kernel_0e06fc84 0e06fc8 load on device 'cuda:0' took 1.17 ms  (cached)
+Module _add_actuator_metric_dense__locals__kernel_b44203d6 b44203d load on device 'cuda:0' took 2.52 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4bfc1723 cdf3b7d load on device 'cuda:0' took 47.14 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_da81abb4 5a92999 load on device 'cuda:0' took 2.40 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b5d2a9ff b5d2a9f load on device 'cuda:0' took 1.39 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_c9a429ec c9a429e load on device 'cuda:0' took 1.24 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_d748dfc6 d748dfc load on device 'cuda:0' took 0.59 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.55 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_57b0585f 5131a47 load on device 'cuda:0' took 51.07 ms  (cached)
+Module _solve_done__locals__kernel_3c8d4e70 3c8d4e7 load on device 'cuda:0' took 0.64 ms  (cached)
+Module _next_velocity__locals__kernel_c719b060 c719b06 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _next_position__locals__kernel_31258ec2 31258ec load on device 'cuda:0' took 1.04 ms  (cached)
+Module _next_time_builder__locals___next_time_362dd14b 362dd14 load on device 'cuda:0' took 2.00 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fa66aaf1 fa66aaf load on device 'cuda:0' took 2.09 ms  (cached)
+Module reset_data__locals__reset_M_a63080fa a63080f load on device 'cuda:0' took 1.13 ms  (cached)
+Module reset_data__locals__reset_mocap_3106e936 3106e93 load on device 'cuda:0' took 0.58 ms  (cached)
+Module reset_data__locals__reset_contact_960ffeb8 960ffeb load on device 'cuda:0' took 1.39 ms  (cached)
+Module reset_data__locals__reset_sleep_f1d78fb1 f1d78fb load on device 'cuda:0' took 0.80 ms  (cached)
+Module reset_data__locals__reset_nworld_95181980 9518198 load on device 'cuda:0' took 0.91 ms  (cached)
+
++---------------------------------+
+|         Base Environment        |
++------------------------+--------+
+| Property               | Value  |
++------------------------+--------+
+| Number of environments | 8      |
+| Environment device     | cuda:0 |
+| Environment seed       | None   |
+| Physics step-size      | 0.001  |
+| Environment step-size  | 0.005  |
++------------------------+--------+
+
+[INFO] <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++-------+-----------------------------+
+| Index | Name                        |
++-------+-----------------------------+
+|   0   | reset_scene_to_default      |
+|   1   | episode_initial_state       |
++-------+-----------------------------+
+
+[INFO] <NullCommandManager> (inactive)
+[INFO] <ActionManager> contains 1 active terms.
++----------------------------------------+
+|    Active Action Terms (shape: 16)     |
++-------+--------------------+-----------+
+| Index | Name               | Dimension |
++-------+--------------------+-----------+
+|   0   | joint_acceleration |        16 |
++-------+--------------------+-----------+
+
+[INFO] <ObservationManager> contains 1 groups.
++--------------------------------------------------------------+
+| Active Observation Terms in Group: 'feedback' (shape: (59,)) |
++---------------+-----------------------------+----------------+
+|     Index     | Name                        |     Shape      |
++---------------+-----------------------------+----------------+
+|       0       | body_state                  |     (59,)      |
++---------------+-----------------------------+----------------+
+
+[INFO] <TerminationManager> contains 0 active terms.
++--------------------------+
+| Active Termination Terms |
++-------+------+-----------+
+| Index | Name |  Time Out |
++-------+------+-----------+
++-------+------+-----------+
+
+[INFO] <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] <NullCurriculumManager> (inactive)
+[INFO] <NullMetricsManager> (inactive)
+[INFO] <NullRecorderManager> (inactive)

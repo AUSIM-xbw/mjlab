@@ -1,0 +1,71 @@
+{
+  "group": "S4",
+  "seed": 26120701,
+  "optimizer_updates": 160,
+  "initial_checkpoint_sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "initial_optimizer_step": 9467,
+  "configuration_sha256": "c622f9e00239965e6f2c18ead495f313e7e56ff8ce970bd8a7f4dcec76ab382c",
+  "objective_configuration_sha256": "e45d9a658681ea2ff00ad6fcba21e010f9dd162b855643b468a41dd1fc959f08",
+  "data_index_sha256": "134911d3bdb08abe7bf0b76813b67cd2e27372735324fdb565f0e3dde8b7c577",
+  "checkpoint_sha256": "5cb370e1a517d811ebeabe48ca8172c753fbbd7eaa51cc34f1f77f61e44735f7",
+  "actual_sample_order_sha256": "6bb787a29d330d7225b94d997fb062cc0e3d4f2fe9ea81e96e90f5fd7186ec82",
+  "weights": {
+    "action": 1.0,
+    "ik": 0.3,
+    "elbow": 0.1,
+    "ref_q": 0.5,
+    "ref_v": 0.3,
+    "validity": 0.05,
+    "rollout": 0.15,
+    "control_q": 0.48199939050405316,
+    "control_v": 0.2772585458911002,
+    "fk_position": 0.011264143935414073,
+    "fk_rotation": 0.017379024354045536,
+    "ref_consistency": 0.1591768926547914
+  },
+  "exposure": {
+    "bc": {
+      "updates": 96,
+      "supervised_ticks": 196608,
+      "context_ticks": 0,
+      "valid_action_axis_labels": 3143606,
+      "unique_episodes": 32,
+      "unique_recording_sessions": 32,
+      "unique_supervised_ticks": 196608,
+      "repeated_fraction": 0.0
+    },
+    "dagger": {
+      "updates": 35,
+      "supervised_ticks": 84063,
+      "context_ticks": 646930,
+      "valid_action_axis_labels": 1343594,
+      "unique_episodes": 144,
+      "unique_recording_sessions": 119,
+      "unique_supervised_ticks": 84063,
+      "repeated_fraction": 0.0
+    },
+    "dagger_latest": {
+      "updates": 29,
+      "supervised_ticks": 52962,
+      "context_ticks": 268488,
+      "valid_action_axis_labels": 847168,
+      "unique_episodes": 48,
+      "unique_recording_sessions": 48,
+      "unique_supervised_ticks": 52962,
+      "repeated_fraction": 0.0
+    }
+  },
+  "mean_gradient_l2": 1.4545593224465847,
+  "clip_fraction": 0.66875,
+  "auxiliary_counts": {
+    "stage3_response_no_tracking": 4,
+    "stage3_response_cold_warm_rejected": 35,
+    "stage3_response_side_failed": 6,
+    "stage3_response_nonsmooth": 100,
+    "stage3_response_smooth": 9611,
+    "stage3_response_q": 4823,
+    "stage3_response_v": 4788,
+    "stage3_ik_fk_events": 83433,
+    "stage3_ref_pairs": 63059952
+  }
+}

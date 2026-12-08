@@ -1,0 +1,220 @@
+{
+  "selected_label": "round7",
+  "sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+  "available_through_round": 7,
+  "selected_checkpoint_ancestry": [
+    {
+      "label": "group_B",
+      "sha256": "ba0e0e090c6adb8a6edaa6a94468d59143766719b7b7580a8d0a017554cf34a1",
+      "optimizer_step": 2095
+    },
+    {
+      "label": "round2",
+      "sha256": "3bdad46366dae2a73173b2bb08d5f61bf57c604065402077e2637cd85e4143fd",
+      "optimizer_step": 2815
+    },
+    {
+      "label": "round3",
+      "sha256": "85b23c79ba164505acb50a363e74849b9c66a779c340a3730a13f2d8c2be8b86",
+      "optimizer_step": 3715
+    },
+    {
+      "label": "round5",
+      "sha256": "e4797f8e8dac09a8ea762114730cbcc1cf938e29e6b2f9ddf1a4e17ab46bce2e",
+      "optimizer_step": 5067
+    },
+    {
+      "label": "round6",
+      "sha256": "4c679cd6332123792a4501f5ac3ac82a19cfac827ddc606e37e3d155760fa6ae",
+      "optimizer_step": 6267
+    },
+    {
+      "label": "round7",
+      "sha256": "7a7833ead8ed6c0a77459e5d13ea7eb21eb626b05f322a02a7f2a4313a777ef0",
+      "optimizer_step": 8067
+    }
+  ],
+  "definition": "A unique tick is one QC-accepted Student-controlled 5 ms row in one physical DAgger window, or a BC Train row. Across optimizer runs/checkpoints, count it once per recording directory and source tick. Context before takeover is excluded. Distinct real rollouts from the same parent remain separate.",
+  "stage2_continuation_from_group_b": {
+    "by_origin": {
+      "bc": {
+        "eligible_windows": 341,
+        "unique_supervised_windows": 341,
+        "eligible_ticks": 4321769,
+        "unique_supervised_ticks": 4321769,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 47223502,
+        "repeat_exposures": 42901733
+      },
+      "1": {
+        "eligible_windows": 1245,
+        "unique_supervised_windows": 1245,
+        "eligible_ticks": 180000,
+        "unique_supervised_ticks": 180000,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 1063573,
+        "repeat_exposures": 883573
+      },
+      "2": {
+        "eligible_windows": 318,
+        "unique_supervised_windows": 318,
+        "eligible_ticks": 288000,
+        "unique_supervised_ticks": 288000,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 1621612,
+        "repeat_exposures": 1333612
+      },
+      "3": {
+        "eligible_windows": 439,
+        "unique_supervised_windows": 439,
+        "eligible_ticks": 542099,
+        "unique_supervised_ticks": 542099,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 2176161,
+        "repeat_exposures": 1634062
+      },
+      "4": {
+        "eligible_windows": 314,
+        "unique_supervised_windows": 310,
+        "eligible_ticks": 798298,
+        "unique_supervised_ticks": 786471,
+        "unseen_ticks": 11827,
+        "all_supervised_tick_exposures": 2175090,
+        "repeat_exposures": 1388619
+      },
+      "5": {
+        "eligible_windows": 427,
+        "unique_supervised_windows": 427,
+        "eligible_ticks": 1115832,
+        "unique_supervised_ticks": 1110925,
+        "unseen_ticks": 4907,
+        "all_supervised_tick_exposures": 3587790,
+        "repeat_exposures": 2476865
+      },
+      "6": {
+        "eligible_windows": 412,
+        "unique_supervised_windows": 409,
+        "eligible_ticks": 1120704,
+        "unique_supervised_ticks": 1068765,
+        "unseen_ticks": 51939,
+        "all_supervised_tick_exposures": 2418652,
+        "repeat_exposures": 1349887
+      },
+      "7": {
+        "eligible_windows": 355,
+        "unique_supervised_windows": 355,
+        "eligible_ticks": 1061370,
+        "unique_supervised_ticks": 1052394,
+        "unseen_ticks": 8976,
+        "all_supervised_tick_exposures": 2786108,
+        "repeat_exposures": 1733714
+      }
+    },
+    "dagger_total": {
+      "eligible_windows": 3510,
+      "unique_supervised_windows": 3503,
+      "eligible_ticks": 5106303,
+      "unique_supervised_ticks": 5028654,
+      "unseen_ticks": 77649,
+      "all_supervised_tick_exposures": 15828986,
+      "repeat_exposures": 10800332
+    },
+    "valid_axis_label_exposures": {
+      "bc": 755129075,
+      "dagger": 253053953
+    }
+  },
+  "including_group_b_dagger_fit": {
+    "by_origin": {
+      "bc": {
+        "eligible_windows": 341,
+        "unique_supervised_windows": 341,
+        "eligible_ticks": 4321769,
+        "unique_supervised_ticks": 4321769,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 50917756,
+        "repeat_exposures": 46595987
+      },
+      "1": {
+        "eligible_windows": 1245,
+        "unique_supervised_windows": 1245,
+        "eligible_ticks": 180000,
+        "unique_supervised_ticks": 180000,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 1277761,
+        "repeat_exposures": 1097761
+      },
+      "2": {
+        "eligible_windows": 318,
+        "unique_supervised_windows": 318,
+        "eligible_ticks": 288000,
+        "unique_supervised_ticks": 288000,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 1621612,
+        "repeat_exposures": 1333612
+      },
+      "3": {
+        "eligible_windows": 439,
+        "unique_supervised_windows": 439,
+        "eligible_ticks": 542099,
+        "unique_supervised_ticks": 542099,
+        "unseen_ticks": 0,
+        "all_supervised_tick_exposures": 2176161,
+        "repeat_exposures": 1634062
+      },
+      "4": {
+        "eligible_windows": 314,
+        "unique_supervised_windows": 310,
+        "eligible_ticks": 798298,
+        "unique_supervised_ticks": 786471,
+        "unseen_ticks": 11827,
+        "all_supervised_tick_exposures": 2175090,
+        "repeat_exposures": 1388619
+      },
+      "5": {
+        "eligible_windows": 427,
+        "unique_supervised_windows": 427,
+        "eligible_ticks": 1115832,
+        "unique_supervised_ticks": 1110925,
+        "unseen_ticks": 4907,
+        "all_supervised_tick_exposures": 3587790,
+        "repeat_exposures": 2476865
+      },
+      "6": {
+        "eligible_windows": 412,
+        "unique_supervised_windows": 409,
+        "eligible_ticks": 1120704,
+        "unique_supervised_ticks": 1068765,
+        "unseen_ticks": 51939,
+        "all_supervised_tick_exposures": 2418652,
+        "repeat_exposures": 1349887
+      },
+      "7": {
+        "eligible_windows": 355,
+        "unique_supervised_windows": 355,
+        "eligible_ticks": 1061370,
+        "unique_supervised_ticks": 1052394,
+        "unseen_ticks": 8976,
+        "all_supervised_tick_exposures": 2786108,
+        "repeat_exposures": 1733714
+      }
+    },
+    "dagger_total": {
+      "eligible_windows": 3510,
+      "unique_supervised_windows": 3503,
+      "eligible_ticks": 5106303,
+      "unique_supervised_ticks": 5028654,
+      "unseen_ticks": 77649,
+      "all_supervised_tick_exposures": 16043174,
+      "repeat_exposures": 11014520
+    },
+    "valid_axis_label_exposures": {
+      "bc": 814202150,
+      "dagger": 256463831
+    }
+  },
+  "upstream_scope": "The second summary also counts real optimization during the original Group B mixed fit. The earlier BC-only Stage 1 is outside the exposure account. All DAgger is covered from Round 1.",
+  "total_actual_dagger_collected_hours": 7.0920875,
+  "distinct_dagger_hours_trained_including_group_b": 6.984241666666667,
+  "distinct_percentage_including_group_b": 98.47934993281832
+}

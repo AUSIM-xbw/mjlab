@@ -1,0 +1,39 @@
+training:
+  seed: 26120701
+  learning_rate: 4.0e-05
+  warmup_updates: 8
+  batch_size: 32
+  dagger_batch_size: 48
+  bptt_steps: 64
+  save_every_updates: 40
+  log_every: 10
+updates: 160
+calibration_updates: 8
+response:
+  position_delta_rad: 0.005
+  velocity_delta_rad_s: 0.05
+  position_scale: 50.0
+  velocity_scale: 12.0
+  cross_joint_weight: 0.35
+  times_per_batch: 4
+  lanes_per_time: 16
+  cold_warm_tolerance_rad_s2: 0.01
+fk:
+  position_scale_m: 0.025
+  rotation_scale_rad: 0.1
+gradient_budget:
+  control_q:
+    fraction: 0.22
+    max_weight: 2.0
+  control_v:
+    fraction: 0.18
+    max_weight: 2.0
+  fk_position:
+    fraction: 0.09
+    max_weight: 0.8
+  fk_rotation:
+    fraction: 0.09
+    max_weight: 0.8
+  ref_consistency:
+    fraction: 0.1
+    max_weight: 0.2

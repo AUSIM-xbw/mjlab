@@ -1,0 +1,4281 @@
+{
+  "manifest_sha256": "452fc983cc8df8ab4ec52fa7d2f5942e0abe9344437a6ebb597584574a21d126",
+  "checkpoint_sha256": "1405b699dbd8e059ace861f09bcdb3f9380bc751a7de0475e334b40d7ac9e465",
+  "cohort": "fixed",
+  "recording_ids": [
+    809,
+    106,
+    940,
+    716,
+    796,
+    595,
+    200,
+    204
+  ],
+  "completed_recordings": 8,
+  "executed_ticks": 104690,
+  "expected_ticks": 104690,
+  "failures": [],
+  "tracking": {
+    "teacher": {
+      "left_hand": {
+        "lag_mean_ms": 141.25,
+        "lag_median_ms": 140.0,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 57.85732483485873,
+          "position_rmse_mm": 68.65586696580782,
+          "orientation_mean_deg": 8.053460836163795,
+          "orientation_rmse_deg": 10.106932433959246
+        },
+        "playback_80_ms": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 26.53886438931155,
+          "position_rmse_mm": 32.828498961964726,
+          "orientation_mean_deg": 3.7168841956742575,
+          "orientation_rmse_deg": 5.0587334094883705
+        },
+        "own_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 4.373170828521755,
+          "position_rmse_mm": 11.726466041212994,
+          "orientation_mean_deg": 0.53847785243387,
+          "orientation_rmse_deg": 1.9654285974203034
+        },
+        "teacher_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 4.373170828521755,
+          "position_rmse_mm": 11.726466041212994,
+          "orientation_mean_deg": 0.53847785243387,
+          "orientation_rmse_deg": 1.9654285974203034
+        }
+      },
+      "right_hand": {
+        "lag_mean_ms": 141.25,
+        "lag_median_ms": 140.0,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 55.2887268194587,
+          "position_rmse_mm": 70.25108588892738,
+          "orientation_mean_deg": 7.039687687817334,
+          "orientation_rmse_deg": 9.572097688713212
+        },
+        "playback_80_ms": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 25.81877382729404,
+          "position_rmse_mm": 34.46148595393175,
+          "orientation_mean_deg": 3.3341903707269087,
+          "orientation_rmse_deg": 4.90495831784609
+        },
+        "own_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 4.050114167829474,
+          "position_rmse_mm": 13.207137031003287,
+          "orientation_mean_deg": 0.5510866315213104,
+          "orientation_rmse_deg": 2.146596014002954
+        },
+        "teacher_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 4.050114167829474,
+          "position_rmse_mm": 13.207137031003287,
+          "orientation_mean_deg": 0.5510866315213104,
+          "orientation_rmse_deg": 2.146596014002954
+        }
+      }
+    },
+    "student": {
+      "left_hand": {
+        "lag_mean_ms": 158.125,
+        "lag_median_ms": 155.0,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 69.50213208549341,
+          "position_rmse_mm": 81.80065003297483,
+          "orientation_mean_deg": 12.158886518440712,
+          "orientation_rmse_deg": 14.897597297081973
+        },
+        "playback_80_ms": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 43.18552964736787,
+          "position_rmse_mm": 53.46800764571249,
+          "orientation_mean_deg": 9.277361633467928,
+          "orientation_rmse_deg": 11.916171905205783
+        },
+        "own_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 27.168155236782287,
+          "position_rmse_mm": 37.8168257992907,
+          "orientation_mean_deg": 7.7347218276889205,
+          "orientation_rmse_deg": 10.309951063859424
+        },
+        "teacher_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 27.73152098997247,
+          "position_rmse_mm": 39.0244015759322,
+          "orientation_mean_deg": 7.841358722383789,
+          "orientation_rmse_deg": 10.496886567215165
+        }
+      },
+      "right_hand": {
+        "lag_mean_ms": 160.0,
+        "lag_median_ms": 152.5,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 67.35198302650147,
+          "position_rmse_mm": 82.57798631264535,
+          "orientation_mean_deg": 11.58108125796635,
+          "orientation_rmse_deg": 14.693350172842646
+        },
+        "playback_80_ms": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 41.689328089685,
+          "position_rmse_mm": 52.86070803994494,
+          "orientation_mean_deg": 9.12548729190361,
+          "orientation_rmse_deg": 12.148194324262189
+        },
+        "own_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 24.08193104216922,
+          "position_rmse_mm": 34.21689018922827,
+          "orientation_mean_deg": 7.799799021004167,
+          "orientation_rmse_deg": 10.827516916462654
+        },
+        "teacher_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 24.87736630620103,
+          "position_rmse_mm": 36.11942811695434,
+          "orientation_mean_deg": 7.867917084226733,
+          "orientation_rmse_deg": 10.956050498386263
+        }
+      }
+    },
+    "r8": {
+      "left_hand": {
+        "lag_mean_ms": 151.25,
+        "lag_median_ms": 150.0,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 62.90963716272678,
+          "position_rmse_mm": 73.90190354342758,
+          "orientation_mean_deg": 9.754742587846787,
+          "orientation_rmse_deg": 11.710897357514922
+        },
+        "playback_80_ms": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 33.99127566868516,
+          "position_rmse_mm": 40.77141616231726,
+          "orientation_mean_deg": 6.47522396835504,
+          "orientation_rmse_deg": 7.825203810222991
+        },
+        "own_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 16.514199101126586,
+          "position_rmse_mm": 21.30834738036203,
+          "orientation_mean_deg": 4.793787705764653,
+          "orientation_rmse_deg": 5.84111497614317
+        },
+        "teacher_fit": {
+          "samples": 26051,
+          "recordings": 8,
+          "position_mean_mm": 16.68335824557775,
+          "position_rmse_mm": 21.938295846198773,
+          "orientation_mean_deg": 4.84226356252469,
+          "orientation_rmse_deg": 5.918369598632841
+        }
+      },
+      "right_hand": {
+        "lag_mean_ms": 147.5,
+        "lag_median_ms": 145.0,
+        "lag_identified_records": 8,
+        "lag_total_records": 8,
+        "fit_status_counts": {
+          "identified": 8,
+          "low_excitation": 0,
+          "flat": 0,
+          "edge": 0
+        },
+        "source_clock": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 59.325576551406954,
+          "position_rmse_mm": 73.8206527063774,
+          "orientation_mean_deg": 8.675655451862557,
+          "orientation_rmse_deg": 10.852432129569575
+        },
+        "playback_80_ms": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 31.47796375822638,
+          "position_rmse_mm": 39.58810954594451,
+          "orientation_mean_deg": 5.783757988480522,
+          "orientation_rmse_deg": 7.180892120195625
+        },
+        "own_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 13.185208882938156,
+          "position_rmse_mm": 19.129686938964184,
+          "orientation_mean_deg": 4.312518050617974,
+          "orientation_rmse_deg": 5.3233540718346
+        },
+        "teacher_fit": {
+          "samples": 26045,
+          "recordings": 8,
+          "position_mean_mm": 13.380415551359427,
+          "position_rmse_mm": 19.45924323242989,
+          "orientation_mean_deg": 4.342211952584666,
+          "orientation_rmse_deg": 5.369725105822974
+        }
+      }
+    }
+  },
+  "paired_student_minus_r8": {
+    "left_hand": {
+      "lag_ms": {
+        "delta": 6.875,
+        "ci95": [
+          1.25,
+          14.375
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 4
+      },
+      "position_mm": {
+        "delta": 10.653956135655699,
+        "ci95": [
+          2.1385341089334187,
+          21.622922613407113
+        ],
+        "recordings": 8,
+        "lower": 1,
+        "higher": 7
+      },
+      "rotation_deg": {
+        "delta": 2.9409341219242666,
+        "ci95": [
+          0.6766368384261388,
+          5.816156692796357
+        ],
+        "recordings": 8,
+        "lower": 2,
+        "higher": 6
+      }
+    },
+    "right_hand": {
+      "lag_ms": {
+        "delta": 12.5,
+        "ci95": [
+          3.125,
+          23.765625000000057
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 6
+      },
+      "position_mm": {
+        "delta": 10.896722159231066,
+        "ci95": [
+          1.1705009391466774,
+          23.025202789954147
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      },
+      "rotation_deg": {
+        "delta": 3.487280970386194,
+        "ci95": [
+          0.3944155851281535,
+          7.6816014191520425
+        ],
+        "recordings": 8,
+        "lower": 2,
+        "higher": 6
+      }
+    }
+  },
+  "paired_student_minus_teacher": {
+    "left_hand": {
+      "lag_ms": {
+        "delta": 16.875,
+        "ci95": [
+          10.625,
+          23.75
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      },
+      "position_mm": {
+        "delta": 22.794984408260532,
+        "ci95": [
+          13.364733383134215,
+          34.24973000400663
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      },
+      "rotation_deg": {
+        "delta": 7.196243975255051,
+        "ci95": [
+          4.601799224522897,
+          10.43266901643738
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      }
+    },
+    "right_hand": {
+      "lag_ms": {
+        "delta": 18.75,
+        "ci95": [
+          9.375,
+          30.0
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      },
+      "position_mm": {
+        "delta": 20.031816874339743,
+        "ci95": [
+          10.972872567826272,
+          30.615073834524843
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      },
+      "rotation_deg": {
+        "delta": 7.248712389482857,
+        "ci95": [
+          4.230199793954448,
+          11.292452790004221
+        ],
+        "recordings": 8,
+        "lower": 0,
+        "higher": 8
+      }
+    }
+  },
+  "physics": {
+    "teacher": {
+      "severe_ticks": 0,
+      "severe_recordings": 0,
+      "severe_fraction": 0.0,
+      "contact_ticks": 114,
+      "hard_violation_ticks": 0,
+      "saturation": {
+        "velocity_axis_ticks": 29,
+        "acceleration_axis_ticks": 388
+      },
+      "recoveries_from_teacher_state_divergence": 0,
+      "recovery_median_s": null
+    },
+    "student": {
+      "severe_ticks": 11368,
+      "severe_recordings": 3,
+      "severe_fraction": 0.10858725761772853,
+      "contact_ticks": 9972,
+      "hard_violation_ticks": 0,
+      "saturation": {
+        "velocity_axis_ticks": 4,
+        "acceleration_axis_ticks": 164
+      },
+      "recoveries_from_teacher_state_divergence": 104,
+      "recovery_median_s": 0.4675
+    }
+  },
+  "records": [
+    {
+      "complete": true,
+      "ticks": 13261,
+      "expected_ticks": 13261,
+      "joint_error": {
+        "q_cmd_rmse": 0.08250053639416867,
+        "v_cmd_rmse": 0.27347668652927143,
+        "q_state_rmse": 0.08254431436494862,
+        "v_state_rmse": 0.27768915789057397
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 288,
+          "max_mm": 2.0367801189422607,
+          "positive_fraction": 0.02171781916899178
+        },
+        "teacher": {
+          "positive_ticks": 0,
+          "max_mm": -0.0,
+          "positive_fraction": 0.0
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 212176,
+          "acceleration_axis_ticks": 2,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 9.426136792097127e-06,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 212176,
+          "acceleration_axis_ticks": 25,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00011782670990121409,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 389.3378629517162,
+              "target_excursion_deg": 71.82658653968932,
+              "target_q90_excursion_mm": 240.11947825497225,
+              "target_q90_excursion_deg": 39.81953302284464,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 15.526694448832938,
+              "alignment_gain_from_zero": 44.17805659262116
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 49.202736513304124,
+              "orientation_mean_deg": 5.236258887768102,
+              "position_rmse_mm": 59.70475104145413,
+              "orientation_rmse_deg": 6.739645167063837
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 23.939847535640702,
+              "orientation_mean_deg": 2.3658200232780096,
+              "position_rmse_mm": 30.003943736178705,
+              "orientation_rmse_deg": 3.077492378900762
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 6.781942152336886,
+              "orientation_mean_deg": 0.3062881391196169,
+              "position_rmse_mm": 15.52669444883295,
+              "orientation_rmse_deg": 0.5153456799361203
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 6.781942152336886,
+              "orientation_mean_deg": 0.3062881391196169,
+              "position_rmse_mm": 15.52669444883295,
+              "orientation_rmse_deg": 0.5153456799361203
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 387.3592166406219,
+              "target_excursion_deg": 55.6935646054405,
+              "target_q90_excursion_mm": 236.57406725248498,
+              "target_q90_excursion_deg": 40.47806746801366,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 3.0930030880224773,
+              "alignment_gain_from_zero": 65.99360871158497
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 53.835030428045165,
+              "orientation_mean_deg": 5.886684926071217,
+              "position_rmse_mm": 69.08661179960751,
+              "orientation_rmse_deg": 8.291371267469879
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 24.04984793464434,
+              "orientation_mean_deg": 2.64205211787013,
+              "position_rmse_mm": 30.974973846162744,
+              "orientation_rmse_deg": 3.746807358775086
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.1479617199012195,
+              "orientation_mean_deg": 0.274880301761305,
+              "position_rmse_mm": 3.0930030880224786,
+              "orientation_rmse_deg": 0.38213147141309406
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.1479617199012195,
+              "orientation_mean_deg": 0.274880301761305,
+              "position_rmse_mm": 3.0930030880224786,
+              "orientation_rmse_deg": 0.38213147141309406
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 389.3378629517162,
+              "target_excursion_deg": 71.82658653968932,
+              "target_q90_excursion_mm": 240.11947825497225,
+              "target_q90_excursion_deg": 39.81953302284464,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                155
+              ],
+              "objective_minimum": 20.76386274651189,
+              "alignment_gain_from_zero": 43.56858415738927
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 53.85244529674749,
+              "orientation_mean_deg": 8.266490969429393,
+              "position_rmse_mm": 64.33244690390116,
+              "orientation_rmse_deg": 9.595371191570331
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 30.550388501230838,
+              "orientation_mean_deg": 6.644456447975015,
+              "position_rmse_mm": 36.369603072304784,
+              "orientation_rmse_deg": 7.551657458008456
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 16.171324189693884,
+              "orientation_mean_deg": 6.0521470840863065,
+              "position_rmse_mm": 20.763862746511908,
+              "orientation_rmse_deg": 7.023820202350334
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 16.795726821812547,
+              "orientation_mean_deg": 6.067152674046813,
+              "position_rmse_mm": 21.37162177049224,
+              "orientation_rmse_deg": 6.995265948344731
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 387.3592166406219,
+              "target_excursion_deg": 55.6935646054405,
+              "target_q90_excursion_mm": 236.57406725248498,
+              "target_q90_excursion_deg": 40.47806746801366,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                150
+              ],
+              "objective_minimum": 14.281445151303174,
+              "alignment_gain_from_zero": 57.843198851552074
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 57.61710170830166,
+              "orientation_mean_deg": 7.562769707910843,
+              "position_rmse_mm": 72.12464400285522,
+              "orientation_rmse_deg": 9.488250223955651
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 30.045726040226008,
+              "orientation_mean_deg": 5.201012347333967,
+              "position_rmse_mm": 36.47649442809383,
+              "orientation_rmse_deg": 6.304961860843986
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 145.0,
+              "position_mean_mm": 12.297784397471622,
+              "orientation_mean_deg": 4.256450806853667,
+              "position_rmse_mm": 14.28144515130317,
+              "orientation_rmse_deg": 4.971307078149142
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 12.624561856589397,
+              "orientation_mean_deg": 4.264730722462868,
+              "position_rmse_mm": 14.716564156916448,
+              "orientation_rmse_deg": 4.992572087695425
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 389.3378629517162,
+              "target_excursion_deg": 71.82658653968932,
+              "target_q90_excursion_mm": 240.11947825497225,
+              "target_q90_excursion_deg": 39.81953302284464,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 18.007742878937023,
+              "alignment_gain_from_zero": 45.63578039175972
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 53.24484553349575,
+              "orientation_mean_deg": 7.309413903619188,
+              "position_rmse_mm": 63.643523270696775,
+              "orientation_rmse_deg": 8.73909404703065
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 29.335274812600417,
+              "orientation_mean_deg": 5.445362705595324,
+              "position_rmse_mm": 34.76681157986201,
+              "orientation_rmse_deg": 6.399644481994083
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 14.136114033029855,
+              "orientation_mean_deg": 4.789466239909135,
+              "position_rmse_mm": 18.007742878937005,
+              "orientation_rmse_deg": 5.707276104677296
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 14.776810030166876,
+              "orientation_mean_deg": 4.791432005708236,
+              "position_rmse_mm": 18.62577440700712,
+              "orientation_rmse_deg": 5.6824482833200145
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 387.3592166406219,
+              "target_excursion_deg": 55.6935646054405,
+              "target_q90_excursion_mm": 236.57406725248498,
+              "target_q90_excursion_deg": 40.47806746801366,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 13.183203696250601,
+              "alignment_gain_from_zero": 58.81087705723091
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 57.289211884051205,
+              "orientation_mean_deg": 7.856193643337378,
+              "position_rmse_mm": 71.99408075348158,
+              "orientation_rmse_deg": 9.65797376973315
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 29.338049111373838,
+              "orientation_mean_deg": 5.406855543271107,
+              "position_rmse_mm": 35.79960569213876,
+              "orientation_rmse_deg": 6.407178941868743
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 145.0,
+              "position_mean_mm": 11.361912492768726,
+              "orientation_mean_deg": 4.33733067659114,
+              "position_rmse_mm": 13.183203696250605,
+              "orientation_rmse_deg": 5.02546704371701
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 140.0,
+              "position_mean_mm": 11.612675383592823,
+              "orientation_mean_deg": 4.354494221314775,
+              "position_rmse_mm": 13.549912450576596,
+              "orientation_rmse_deg": 5.04907313176248
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 14,
+            "position_mm": {
+              "rmse": 6.382573008123368,
+              "p95": 7.356463844220017,
+              "max": 7.384429026660387
+            },
+            "orientation_deg": {
+              "rmse": 1.4838594494268456,
+              "p95": 1.580800125100612,
+              "max": 1.5835581803586036
+            }
+          },
+          "right_hand": {
+            "samples": 4,
+            "position_mm": {
+              "rmse": 18.846893755283865,
+              "p95": 19.03659927181736,
+              "max": 19.047104156518976
+            },
+            "orientation_deg": {
+              "rmse": 2.598076757427499,
+              "p95": 2.6189231944895788,
+              "max": 2.6205735856188035
+            }
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 14,
+            "position_mm": {
+              "rmse": 5.132306645862918,
+              "p95": 6.388152070448647,
+              "max": 6.4461525836184315
+            },
+            "orientation_deg": {
+              "rmse": 3.499179043882432,
+              "p95": 4.081282686857379,
+              "max": 4.0870631366946855
+            }
+          },
+          "right_hand": {
+            "samples": 4,
+            "position_mm": {
+              "rmse": 19.012313264233356,
+              "p95": 19.26630900254825,
+              "max": 19.27213194702532
+            },
+            "orientation_deg": {
+              "rmse": 2.6189351203074827,
+              "p95": 2.6417769733017207,
+              "max": 2.6440819263686706
+            }
+          }
+        }
+      },
+      "recording_id": 809,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 1145,
+          "max_nominal_overshoot_rad": 0.12084788730733642,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.23616205293002457,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 548,
+          "max_nominal_overshoot_rad": 0.0024334130254979325,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.2976771839342105,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 0.635,
+        "first_recovery_s": 2.7,
+        "first_deviation_to_recovery_s": 2.065,
+        "sustained_deviations": 25,
+        "recovered_deviations": 25,
+        "deviated_ticks": 2427,
+        "completed_recovery_times_s": [
+          2.065,
+          0.18,
+          0.33,
+          0.2,
+          0.23,
+          0.255,
+          0.405,
+          0.2,
+          0.11,
+          0.805,
+          0.13,
+          0.27,
+          0.305,
+          0.755,
+          0.895,
+          0.78,
+          0.26,
+          0.135,
+          0.53,
+          0.165,
+          0.185,
+          0.75,
+          1.19,
+          0.86,
+          0.145
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.00019918396743158752,
+          "0.5": 0.04301717245459796,
+          "1.0": 0.07858047468265279
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 12313,
+      "expected_ticks": 12313,
+      "joint_error": {
+        "q_cmd_rmse": 0.4886103148124263,
+        "v_cmd_rmse": 0.48055074176146695,
+        "q_state_rmse": 0.4708996962074692,
+        "v_state_rmse": 0.5096161965671181
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 4075,
+          "max_mm": 4.006594657897949,
+          "positive_fraction": 0.3309510273694469
+        },
+        "teacher": {
+          "positive_ticks": 0,
+          "max_mm": -0.0,
+          "positive_fraction": 0.0
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 197008,
+          "acceleration_axis_ticks": 12,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 6.091123203118655e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 197008,
+          "acceleration_axis_ticks": 25,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00012689840006497197,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 473.32710075066706,
+              "target_excursion_deg": 88.50364408078688,
+              "target_q90_excursion_mm": 331.8458181282789,
+              "target_q90_excursion_deg": 68.31598641935618,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 7.325427155182915,
+              "alignment_gain_from_zero": 62.84176826069973
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 63.67688819052379,
+              "orientation_mean_deg": 10.536728015340547,
+              "position_rmse_mm": 70.16719541588272,
+              "orientation_rmse_deg": 11.883326300129022
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 28.8390748673709,
+              "orientation_mean_deg": 4.831940463314506,
+              "position_rmse_mm": 31.986776999486512,
+              "orientation_rmse_deg": 5.530876219965101
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.664742791650754,
+              "orientation_mean_deg": 0.5637420797426622,
+              "position_rmse_mm": 7.325427155182915,
+              "orientation_rmse_deg": 0.6886917135068162
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.664742791650754,
+              "orientation_mean_deg": 0.5637420797426622,
+              "position_rmse_mm": 7.325427155182915,
+              "orientation_rmse_deg": 0.6886917135068162
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.38574529361426,
+              "target_excursion_deg": 80.8848666197643,
+              "target_q90_excursion_mm": 246.99656312943105,
+              "target_q90_excursion_deg": 38.16577708548596,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 3.5240164026132375,
+              "alignment_gain_from_zero": 58.82682788494587
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 50.69710688648816,
+              "orientation_mean_deg": 7.143432830009205,
+              "position_rmse_mm": 62.35084428755908,
+              "orientation_rmse_deg": 9.1751379566757
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 22.982521347619873,
+              "orientation_mean_deg": 3.2911304179740477,
+              "position_rmse_mm": 28.485063870136344,
+              "orientation_rmse_deg": 4.273166489765135
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.3202821493350405,
+              "orientation_mean_deg": 0.36203951593144185,
+              "position_rmse_mm": 3.5240164026132383,
+              "orientation_rmse_deg": 0.48317315909900266
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.3202821493350405,
+              "orientation_mean_deg": 0.36203951593144185,
+              "position_rmse_mm": 3.5240164026132383,
+              "orientation_rmse_deg": 0.48317315909900266
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 473.32710075066706,
+              "target_excursion_deg": 88.50364408078688,
+              "target_q90_excursion_mm": 331.8458181282789,
+              "target_q90_excursion_deg": 68.31598641935618,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 170,
+              "near_optimal_ms": [
+                165,
+                175
+              ],
+              "objective_minimum": 69.82333171107966,
+              "alignment_gain_from_zero": 33.51140438098223
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 93.16253322295901,
+              "orientation_mean_deg": 21.50959416809204,
+              "position_rmse_mm": 103.33473609206186,
+              "orientation_rmse_deg": 24.25169867249721
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 69.88227858866851,
+              "orientation_mean_deg": 18.62879489494395,
+              "position_rmse_mm": 81.39522046406022,
+              "orientation_rmse_deg": 21.59631624160667
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 170.0,
+              "position_mean_mm": 57.62069293745327,
+              "orientation_mean_deg": 16.955303682531714,
+              "position_rmse_mm": 69.82333171107959,
+              "orientation_rmse_deg": 20.020717283626137
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 57.78958065051988,
+              "orientation_mean_deg": 17.140351368917127,
+              "position_rmse_mm": 71.24034310203142,
+              "orientation_rmse_deg": 20.297125793760387
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.38574529361426,
+              "target_excursion_deg": 80.8848666197643,
+              "target_q90_excursion_mm": 246.99656312943105,
+              "target_q90_excursion_deg": 38.16577708548596,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 190,
+              "near_optimal_ms": [
+                185,
+                190
+              ],
+              "objective_minimum": 57.383249066426785,
+              "alignment_gain_from_zero": 37.86889454545221
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 81.39161157976041,
+              "orientation_mean_deg": 19.679744736283936,
+              "position_rmse_mm": 95.25214361187895,
+              "orientation_rmse_deg": 22.696068020957913
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 61.53285686202999,
+              "orientation_mean_deg": 18.04873364544854,
+              "position_rmse_mm": 73.79726799694689,
+              "orientation_rmse_deg": 21.205662143775243
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 190.0,
+              "position_mean_mm": 47.65500948746195,
+              "orientation_mean_deg": 17.006351681908367,
+              "position_rmse_mm": 57.383249066426735,
+              "orientation_rmse_deg": 20.245068822726466
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 48.72090386927263,
+              "orientation_mean_deg": 17.120510879965238,
+              "position_rmse_mm": 61.18193559811262,
+              "orientation_rmse_deg": 20.453914409635605
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 473.32710075066706,
+              "target_excursion_deg": 88.50364408078688,
+              "target_q90_excursion_mm": 331.8458181282789,
+              "target_q90_excursion_deg": 68.31598641935618,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                145
+              ],
+              "objective_minimum": 16.512399362632642,
+              "alignment_gain_from_zero": 55.649531126922575
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 66.17769872761126,
+              "orientation_mean_deg": 12.123936955161435,
+              "position_rmse_mm": 72.16193048955519,
+              "orientation_rmse_deg": 13.343920355466748
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 32.946927013511846,
+              "orientation_mean_deg": 7.847337343960524,
+              "position_rmse_mm": 35.821920567660435,
+              "orientation_rmse_deg": 8.531035752963758
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 13.90766697157966,
+              "orientation_mean_deg": 5.812419192583443,
+              "position_rmse_mm": 16.512399362632646,
+              "orientation_rmse_deg": 6.345483168333746
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 13.90766697157966,
+              "orientation_mean_deg": 5.812419192583443,
+              "position_rmse_mm": 16.512399362632646,
+              "orientation_rmse_deg": 6.345483168333746
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.38574529361426,
+              "target_excursion_deg": 80.8848666197643,
+              "target_q90_excursion_mm": 246.99656312943105,
+              "target_q90_excursion_deg": 38.16577708548596,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 12.136986801423395,
+              "alignment_gain_from_zero": 52.49079546206185
+            },
+            "target_samples": 3063,
+            "source_clock": {
+              "samples": 3063,
+              "offset_ms": 0.0,
+              "position_mean_mm": 53.76039224279074,
+              "orientation_mean_deg": 8.551678857978109,
+              "position_rmse_mm": 64.62778226348529,
+              "orientation_rmse_deg": 10.402547256163444
+            },
+            "playback_80_ms": {
+              "samples": 3063,
+              "offset_ms": 80.0,
+              "position_mean_mm": 27.652429883393825,
+              "orientation_mean_deg": 5.644273283765921,
+              "position_rmse_mm": 32.378265497570496,
+              "orientation_rmse_deg": 6.671930725545349
+            },
+            "own_fit": {
+              "samples": 3063,
+              "offset_ms": 145.0,
+              "position_mean_mm": 10.260294002728232,
+              "orientation_mean_deg": 3.947461732297287,
+              "position_rmse_mm": 12.136986801423406,
+              "orientation_rmse_deg": 4.486401852701004
+            },
+            "teacher_fit": {
+              "samples": 3063,
+              "offset_ms": 140.0,
+              "position_mean_mm": 10.5385270055298,
+              "orientation_mean_deg": 4.002898532750623,
+              "position_rmse_mm": 12.41159681733923,
+              "orientation_rmse_deg": 4.568349108941394
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        }
+      },
+      "recording_id": 106,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 9033,
+          "max_nominal_overshoot_rad": 0.513916046086395,
+          "large_nominal_overshoot_ticks": 6611,
+          "max_nominal_feedback_gap_rad": 0.5404084424043163,
+          "severe_ticks": 3784,
+          "first_severe_s": 21.21,
+          "first_severe_joints": [
+            "Rarm4_Joint"
+          ],
+          "severe_axis_ticks": [
+            324,
+            3516,
+            0,
+            0,
+            0,
+            192,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            26,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 1599,
+          "max_pitch_soft_overshoot_rad": 0.002039980888366655
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 679,
+          "max_nominal_overshoot_rad": 0.004041760048940302,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.29559978569270007,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 9.865,
+        "first_recovery_s": null,
+        "first_deviation_to_recovery_s": null,
+        "sustained_deviations": 1,
+        "recovered_deviations": 0,
+        "deviated_ticks": 10341,
+        "completed_recovery_times_s": [],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.00018039448984730698,
+          "0.5": 0.027112601869627443,
+          "1.0": 0.04094788080807968
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 12561,
+      "expected_ticks": 12561,
+      "joint_error": {
+        "q_cmd_rmse": 0.09956284561934224,
+        "v_cmd_rmse": 0.33586904193004674,
+        "q_state_rmse": 0.09960850171362517,
+        "v_state_rmse": 0.34689414155509
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 382,
+          "max_mm": 3.8088858127593994,
+          "positive_fraction": 0.03041159143380304
+        },
+        "teacher": {
+          "positive_ticks": 15,
+          "max_mm": 0.2915114164352417,
+          "positive_fraction": 0.0011941724385001193
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 200976,
+          "acceleration_axis_ticks": 38,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00018907730276251892,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 200976,
+          "acceleration_axis_ticks": 94,
+          "velocity_axis_ticks": 2,
+          "acceleration_axis_fraction": 0.0004677175384125468,
+          "velocity_axis_fraction": 9.951436987500994e-06
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 520.6964911571143,
+              "target_excursion_deg": 89.98927636933307,
+              "target_q90_excursion_mm": 397.7209435745441,
+              "target_q90_excursion_deg": 75.86069386793608,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 8.17828468634876,
+              "alignment_gain_from_zero": 61.99858188346555
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 62.5112673367131,
+              "orientation_mean_deg": 10.47093294093234,
+              "position_rmse_mm": 70.17686656981432,
+              "orientation_rmse_deg": 11.84298410734193
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 28.46983687937554,
+              "orientation_mean_deg": 4.888540282124871,
+              "position_rmse_mm": 32.25838434086626,
+              "orientation_rmse_deg": 5.621273348933001
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.0846138375879475,
+              "orientation_mean_deg": 0.6824159533139172,
+              "position_rmse_mm": 8.178284686348762,
+              "orientation_rmse_deg": 0.8639045246520644
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.0846138375879475,
+              "orientation_mean_deg": 0.6824159533139172,
+              "position_rmse_mm": 8.178284686348762,
+              "orientation_rmse_deg": 0.8639045246520644
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 451.8040508778118,
+              "target_excursion_deg": 101.1800637376395,
+              "target_q90_excursion_mm": 296.7221885557358,
+              "target_q90_excursion_deg": 53.58828004313787,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 7.390680618045502,
+              "alignment_gain_from_zero": 66.13706095621134
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 60.83660487971785,
+              "orientation_mean_deg": 8.175497315508844,
+              "position_rmse_mm": 73.52774157425681,
+              "orientation_rmse_deg": 10.100755388643337
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 27.906616586813993,
+              "orientation_mean_deg": 3.7737699754752896,
+              "position_rmse_mm": 33.99392449724566,
+              "orientation_rmse_deg": 4.703457225560108
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.722437407860538,
+              "orientation_mean_deg": 0.46488950354444736,
+              "position_rmse_mm": 7.390680618045504,
+              "orientation_rmse_deg": 0.6027666220534534
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.722437407860538,
+              "orientation_mean_deg": 0.46488950354444736,
+              "position_rmse_mm": 7.390680618045504,
+              "orientation_rmse_deg": 0.6027666220534534
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 520.6964911571143,
+              "target_excursion_deg": 89.98927636933307,
+              "target_q90_excursion_mm": 397.7209435745441,
+              "target_q90_excursion_deg": 75.86069386793608,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 20.22117379070541,
+              "alignment_gain_from_zero": 52.78564646257388
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 65.42196533011719,
+              "orientation_mean_deg": 11.483300352296942,
+              "position_rmse_mm": 73.00682025327934,
+              "orientation_rmse_deg": 12.718089517226954
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 34.38438805186721,
+              "orientation_mean_deg": 7.055547323202916,
+              "position_rmse_mm": 38.56441286297545,
+              "orientation_rmse_deg": 7.812233741725024
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 145.0,
+              "position_mean_mm": 17.323983436329407,
+              "orientation_mean_deg": 4.89654216311885,
+              "position_rmse_mm": 20.221173790705397,
+              "orientation_rmse_deg": 5.526209642199582
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 17.427103838610027,
+              "orientation_mean_deg": 4.910796643345314,
+              "position_rmse_mm": 20.431143215801896,
+              "orientation_rmse_deg": 5.54514514798399
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 451.8040508778118,
+              "target_excursion_deg": 101.1800637376395,
+              "target_q90_excursion_mm": 296.7221885557358,
+              "target_q90_excursion_deg": 53.58828004313787,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                145,
+                150
+              ],
+              "objective_minimum": 17.43013926970798,
+              "alignment_gain_from_zero": 60.55159540324675
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 65.78425412679084,
+              "orientation_mean_deg": 9.640288165885094,
+              "position_rmse_mm": 77.98173467295466,
+              "orientation_rmse_deg": 11.650370667790176
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 34.6629103818554,
+              "orientation_mean_deg": 6.325850874556545,
+              "position_rmse_mm": 40.56921953747501,
+              "orientation_rmse_deg": 7.4471613656841615
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 150.0,
+              "position_mean_mm": 14.221433465139143,
+              "orientation_mean_deg": 4.7457847567336895,
+              "position_rmse_mm": 17.43013926970797,
+              "orientation_rmse_deg": 5.387943893713848
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 14.609786831875041,
+              "orientation_mean_deg": 4.789411944731744,
+              "position_rmse_mm": 17.902297362940335,
+              "orientation_rmse_deg": 5.451277436474302
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 520.6964911571143,
+              "target_excursion_deg": 89.98927636933307,
+              "target_q90_excursion_mm": 397.7209435745441,
+              "target_q90_excursion_deg": 75.86069386793608,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 18.787036342149573,
+              "alignment_gain_from_zero": 53.28141667474533
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 64.45148565737406,
+              "orientation_mean_deg": 11.481036274987977,
+              "position_rmse_mm": 72.06845301689492,
+              "orientation_rmse_deg": 12.726171893644223
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 32.99572611415712,
+              "orientation_mean_deg": 7.0720840681404225,
+              "position_rmse_mm": 37.13904353702949,
+              "orientation_rmse_deg": 7.854875160673424
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 145.0,
+              "position_mean_mm": 15.880250372818843,
+              "orientation_mean_deg": 4.9687151449067315,
+              "position_rmse_mm": 18.78703634214956,
+              "orientation_rmse_deg": 5.628074817251248
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 15.883768170503656,
+              "orientation_mean_deg": 4.977331192283468,
+              "position_rmse_mm": 18.886368976753715,
+              "orientation_rmse_deg": 5.643239457743873
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 451.8040508778118,
+              "target_excursion_deg": 101.1800637376395,
+              "target_q90_excursion_mm": 296.7221885557358,
+              "target_q90_excursion_deg": 53.58828004313787,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 15.15869902015939,
+              "alignment_gain_from_zero": 61.83528313198235
+            },
+            "target_samples": 3125,
+            "source_clock": {
+              "samples": 3125,
+              "offset_ms": 0.0,
+              "position_mean_mm": 64.78341944320019,
+              "orientation_mean_deg": 9.259834512996049,
+              "position_rmse_mm": 76.99398215214177,
+              "orientation_rmse_deg": 11.107395060916739
+            },
+            "playback_80_ms": {
+              "samples": 3125,
+              "offset_ms": 80.0,
+              "position_mean_mm": 33.394877893675186,
+              "orientation_mean_deg": 5.743097010891955,
+              "position_rmse_mm": 38.921371453633235,
+              "orientation_rmse_deg": 6.743387668077374
+            },
+            "own_fit": {
+              "samples": 3125,
+              "offset_ms": 145.0,
+              "position_mean_mm": 12.926352330136938,
+              "orientation_mean_deg": 4.12667829863348,
+              "position_rmse_mm": 15.158699020159402,
+              "orientation_rmse_deg": 4.723873547478837
+            },
+            "teacher_fit": {
+              "samples": 3125,
+              "offset_ms": 140.0,
+              "position_mean_mm": 13.213488703827325,
+              "orientation_mean_deg": 4.146681790529043,
+              "position_rmse_mm": 15.504442273224255,
+              "orientation_rmse_deg": 4.746781679878294
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 4,
+            "position_mm": {
+              "rmse": 18.1614734685696,
+              "p95": 18.285182754513855,
+              "max": 18.292985836661238
+            },
+            "orientation_deg": {
+              "rmse": 2.647587416281062,
+              "p95": 2.6659597607533145,
+              "max": 2.6668902475349325
+            }
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 4,
+            "position_mm": {
+              "rmse": 18.24376024973916,
+              "p95": 18.38613713026228,
+              "max": 18.39894045043537
+            },
+            "orientation_deg": {
+              "rmse": 2.6545575062112325,
+              "p95": 2.6749482184338707,
+              "max": 2.6764441571608226
+            }
+          }
+        }
+      },
+      "recording_id": 940,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 2205,
+          "max_nominal_overshoot_rad": 0.16312444988232722,
+          "large_nominal_overshoot_ticks": 10,
+          "max_nominal_feedback_gap_rad": 0.3581321335374873,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 1068,
+          "max_nominal_overshoot_rad": 0.0045985021119271385,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.37051645001695976,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 3.875,
+        "first_recovery_s": 3.98,
+        "first_deviation_to_recovery_s": 0.105,
+        "sustained_deviations": 27,
+        "recovered_deviations": 26,
+        "deviated_ticks": 3787,
+        "completed_recovery_times_s": [
+          0.105,
+          0.445,
+          0.16,
+          0.185,
+          0.22,
+          0.975,
+          0.97,
+          0.635,
+          0.195,
+          0.195,
+          1.94,
+          2.4,
+          0.895,
+          0.53,
+          1.105,
+          0.52,
+          0.48,
+          0.715,
+          1.495,
+          0.87,
+          0.9450000000000001,
+          0.505,
+          1.09,
+          0.405,
+          0.215,
+          0.635
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.0001402535827668952,
+          "0.5": 0.020637103401785446,
+          "1.0": 0.046186246199713905
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 13045,
+      "expected_ticks": 13045,
+      "joint_error": {
+        "q_cmd_rmse": 0.07861107796571669,
+        "v_cmd_rmse": 0.24024198274130154,
+        "q_state_rmse": 0.07863495401300721,
+        "v_state_rmse": 0.2434559368848881
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 210,
+          "max_mm": 2.2072792053222656,
+          "positive_fraction": 0.01609812188577999
+        },
+        "teacher": {
+          "positive_ticks": 12,
+          "max_mm": 0.08270144462585449,
+          "positive_fraction": 0.0009198926791874281
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 208720,
+          "acceleration_axis_ticks": 7,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 3.353775392870832e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 208720,
+          "acceleration_axis_ticks": 5,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 2.3955538520505943e-05,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 393.2424559249161,
+              "target_excursion_deg": 65.51947232282463,
+              "target_q90_excursion_mm": 293.5277224481425,
+              "target_q90_excursion_deg": 41.48017404491576,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 5.853973983308911,
+              "alignment_gain_from_zero": 54.983462494339484
+            },
+            "target_samples": 3246,
+            "source_clock": {
+              "samples": 3246,
+              "offset_ms": 0.0,
+              "position_mean_mm": 51.35939330018837,
+              "orientation_mean_deg": 5.619809297013846,
+              "position_rmse_mm": 60.83743647764845,
+              "orientation_rmse_deg": 7.009183156885658
+            },
+            "playback_80_ms": {
+              "samples": 3246,
+              "offset_ms": 80.0,
+              "position_mean_mm": 23.200964534529472,
+              "orientation_mean_deg": 2.504952037150183,
+              "position_rmse_mm": 27.630400772589876,
+              "orientation_rmse_deg": 3.159975292149675
+            },
+            "own_fit": {
+              "samples": 3246,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.866680071400964,
+              "orientation_mean_deg": 0.2620770190816179,
+              "position_rmse_mm": 5.853973983308908,
+              "orientation_rmse_deg": 0.36536910033914416
+            },
+            "teacher_fit": {
+              "samples": 3246,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.866680071400964,
+              "orientation_mean_deg": 0.2620770190816179,
+              "position_rmse_mm": 5.853973983308908,
+              "orientation_rmse_deg": 0.36536910033914416
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 306.9526570140133,
+              "target_excursion_deg": 68.20159023847425,
+              "target_q90_excursion_mm": 191.69596846291188,
+              "target_q90_excursion_deg": 46.00589875114634,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 3.7026810834542347,
+              "alignment_gain_from_zero": 53.62648447400643
+            },
+            "target_samples": 3245,
+            "source_clock": {
+              "samples": 3245,
+              "offset_ms": 0.0,
+              "position_mean_mm": 44.871674844725796,
+              "orientation_mean_deg": 5.655499126114233,
+              "position_rmse_mm": 57.32916555746059,
+              "orientation_rmse_deg": 8.169157067758926
+            },
+            "playback_80_ms": {
+              "samples": 3245,
+              "offset_ms": 80.0,
+              "position_mean_mm": 20.06934347803825,
+              "orientation_mean_deg": 2.5254218932696775,
+              "position_rmse_mm": 25.739217526234444,
+              "orientation_rmse_deg": 3.6647644195303757
+            },
+            "own_fit": {
+              "samples": 3245,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.0591962814241227,
+              "orientation_mean_deg": 0.2560836296011206,
+              "position_rmse_mm": 3.7026810834542316,
+              "orientation_rmse_deg": 0.35821178735053044
+            },
+            "teacher_fit": {
+              "samples": 3245,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.0591962814241227,
+              "orientation_mean_deg": 0.2560836296011206,
+              "position_rmse_mm": 3.7026810834542316,
+              "orientation_rmse_deg": 0.35821178735053044
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 393.2424559249161,
+              "target_excursion_deg": 65.51947232282463,
+              "target_q90_excursion_mm": 293.5277224481425,
+              "target_q90_excursion_deg": 41.48017404491576,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 16.5661755027934,
+              "alignment_gain_from_zero": 48.0348982774682
+            },
+            "target_samples": 3246,
+            "source_clock": {
+              "samples": 3246,
+              "offset_ms": 0.0,
+              "position_mean_mm": 55.48862161836223,
+              "orientation_mean_deg": 7.150569969367156,
+              "position_rmse_mm": 64.60107378026153,
+              "orientation_rmse_deg": 8.552301000753587
+            },
+            "playback_80_ms": {
+              "samples": 3246,
+              "offset_ms": 80.0,
+              "position_mean_mm": 29.53945637521168,
+              "orientation_mean_deg": 4.752344944647078,
+              "position_rmse_mm": 33.97688488617582,
+              "orientation_rmse_deg": 5.661924867641721
+            },
+            "own_fit": {
+              "samples": 3246,
+              "offset_ms": 150.0,
+              "position_mean_mm": 14.335867340211767,
+              "orientation_mean_deg": 3.641254966308517,
+              "position_rmse_mm": 16.56617550279339,
+              "orientation_rmse_deg": 4.293926117261978
+            },
+            "teacher_fit": {
+              "samples": 3246,
+              "offset_ms": 140.0,
+              "position_mean_mm": 14.551491974531238,
+              "orientation_mean_deg": 3.6702422454709627,
+              "position_rmse_mm": 16.958731143329945,
+              "orientation_rmse_deg": 4.348891352175343
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 306.9526570140133,
+              "target_excursion_deg": 68.20159023847425,
+              "target_q90_excursion_mm": 191.69596846291188,
+              "target_q90_excursion_deg": 46.00589875114634,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 13.541093089658471,
+              "alignment_gain_from_zero": 47.231606681826136
+            },
+            "target_samples": 3245,
+            "source_clock": {
+              "samples": 3245,
+              "offset_ms": 0.0,
+              "position_mean_mm": 49.3983374322232,
+              "orientation_mean_deg": 7.79644200476358,
+              "position_rmse_mm": 60.77269977148454,
+              "orientation_rmse_deg": 10.431575267210787
+            },
+            "playback_80_ms": {
+              "samples": 3245,
+              "offset_ms": 80.0,
+              "position_mean_mm": 26.094756922919693,
+              "orientation_mean_deg": 5.317633622603197,
+              "position_rmse_mm": 30.923460439775948,
+              "orientation_rmse_deg": 6.844576060840156
+            },
+            "own_fit": {
+              "samples": 3245,
+              "offset_ms": 145.0,
+              "position_mean_mm": 11.676321401700038,
+              "orientation_mean_deg": 3.7809179362275613,
+              "position_rmse_mm": 13.541093089658476,
+              "orientation_rmse_deg": 4.53062989777632
+            },
+            "teacher_fit": {
+              "samples": 3245,
+              "offset_ms": 140.0,
+              "position_mean_mm": 11.942579976826192,
+              "orientation_mean_deg": 3.858638017777524,
+              "position_rmse_mm": 13.811784681839596,
+              "orientation_rmse_deg": 4.653974774932563
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 393.2424559249161,
+              "target_excursion_deg": 65.51947232282463,
+              "target_q90_excursion_mm": 293.5277224481425,
+              "target_q90_excursion_deg": 41.48017404491576,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 15.362747719085098,
+              "alignment_gain_from_zero": 49.368226515191544
+            },
+            "target_samples": 3246,
+            "source_clock": {
+              "samples": 3246,
+              "offset_ms": 0.0,
+              "position_mean_mm": 55.45176649830889,
+              "orientation_mean_deg": 7.267635099333573,
+              "position_rmse_mm": 64.73097423427666,
+              "orientation_rmse_deg": 8.787672655991113
+            },
+            "playback_80_ms": {
+              "samples": 3246,
+              "offset_ms": 80.0,
+              "position_mean_mm": 29.162061481827486,
+              "orientation_mean_deg": 4.890164948615325,
+              "position_rmse_mm": 33.69783921121292,
+              "orientation_rmse_deg": 5.904336629804607
+            },
+            "own_fit": {
+              "samples": 3246,
+              "offset_ms": 150.0,
+              "position_mean_mm": 13.276119325438195,
+              "orientation_mean_deg": 3.6835400408137327,
+              "position_rmse_mm": 15.362747719085098,
+              "orientation_rmse_deg": 4.403109465712313
+            },
+            "teacher_fit": {
+              "samples": 3246,
+              "offset_ms": 140.0,
+              "position_mean_mm": 13.541318689866234,
+              "orientation_mean_deg": 3.7389926529552286,
+              "position_rmse_mm": 15.846180876416371,
+              "orientation_rmse_deg": 4.490675729313501
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 306.9526570140133,
+              "target_excursion_deg": 68.20159023847425,
+              "target_q90_excursion_mm": 191.69596846291188,
+              "target_q90_excursion_deg": 46.00589875114634,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 12.755299097384093,
+              "alignment_gain_from_zero": 47.12970715237198
+            },
+            "target_samples": 3245,
+            "source_clock": {
+              "samples": 3245,
+              "offset_ms": 0.0,
+              "position_mean_mm": 48.019387915108766,
+              "orientation_mean_deg": 7.8487886670828475,
+              "position_rmse_mm": 59.88500624975613,
+              "orientation_rmse_deg": 10.378334548506697
+            },
+            "playback_80_ms": {
+              "samples": 3245,
+              "offset_ms": 80.0,
+              "position_mean_mm": 24.621856785313188,
+              "orientation_mean_deg": 5.387350001574451,
+              "position_rmse_mm": 29.71118796239184,
+              "orientation_rmse_deg": 6.856731459391105
+            },
+            "own_fit": {
+              "samples": 3245,
+              "offset_ms": 145.0,
+              "position_mean_mm": 10.997905676640016,
+              "orientation_mean_deg": 3.86743274822059,
+              "position_rmse_mm": 12.755299097384096,
+              "orientation_rmse_deg": 4.670531470106698
+            },
+            "teacher_fit": {
+              "samples": 3245,
+              "offset_ms": 140.0,
+              "position_mean_mm": 11.0915846472934,
+              "orientation_mean_deg": 3.944080789266073,
+              "position_rmse_mm": 12.858853119568687,
+              "orientation_rmse_deg": 4.781047175306353
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 10,
+            "position_mm": {
+              "rmse": 2.1103860866005184,
+              "p95": 2.5185182304339144,
+              "max": 2.525600175552875
+            },
+            "orientation_deg": {
+              "rmse": 3.564961149259202,
+              "p95": 3.7981188745547394,
+              "max": 3.8072626459842573
+            }
+          },
+          "right_hand": {
+            "samples": 8,
+            "position_mm": {
+              "rmse": 27.129696612797826,
+              "p95": 27.9442719511383,
+              "max": 27.979551571646205
+            },
+            "orientation_deg": {
+              "rmse": 3.127217273079873,
+              "p95": 3.19447024811959,
+              "max": 3.1956579004135284
+            }
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 10,
+            "position_mm": {
+              "rmse": 3.401278642444953,
+              "p95": 3.664770736394251,
+              "max": 3.674658787809505
+            },
+            "orientation_deg": {
+              "rmse": 5.912505465697796,
+              "p95": 6.30692398047986,
+              "max": 6.317999867419168
+            }
+          },
+          "right_hand": {
+            "samples": 8,
+            "position_mm": {
+              "rmse": 27.39534958580807,
+              "p95": 28.231371758952097,
+              "max": 28.24068931789851
+            },
+            "orientation_deg": {
+              "rmse": 3.1456730873925087,
+              "p95": 3.208257219394712,
+              "max": 3.2108041551805537
+            }
+          }
+        }
+      },
+      "recording_id": 716,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 263,
+          "max_nominal_overshoot_rad": 0.03379807010600522,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.21542437438637418,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 291,
+          "max_nominal_overshoot_rad": 0.0024380249757827155,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.28987547497876176,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 6.4,
+        "first_recovery_s": 6.865,
+        "first_deviation_to_recovery_s": 0.465,
+        "sustained_deviations": 19,
+        "recovered_deviations": 19,
+        "deviated_ticks": 2133,
+        "completed_recovery_times_s": [
+          0.465,
+          0.365,
+          0.35000000000000003,
+          0.58,
+          0.47000000000000003,
+          1.18,
+          0.735,
+          0.29,
+          1.3900000000000001,
+          0.26,
+          0.685,
+          1.2650000000000001,
+          0.225,
+          0.195,
+          0.97,
+          0.3,
+          0.155,
+          0.20500000000000002,
+          0.58
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.00013920327464736205,
+          "0.5": 0.024288684153801372,
+          "1.0": 0.05039089018634621
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 13241,
+      "expected_ticks": 13241,
+      "joint_error": {
+        "q_cmd_rmse": 0.15930798664484833,
+        "v_cmd_rmse": 0.308287188158532,
+        "q_state_rmse": 0.15912052603175858,
+        "v_state_rmse": 0.3158399309964237
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 890,
+          "max_mm": 2.5664420127868652,
+          "positive_fraction": 0.06721546710973492
+        },
+        "teacher": {
+          "positive_ticks": 4,
+          "max_mm": 0.2909749746322632,
+          "positive_fraction": 0.00030209198701004454
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 211856,
+          "acceleration_axis_ticks": 7,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 3.3041311079223623e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 211856,
+          "acceleration_axis_ticks": 27,
+          "velocity_axis_ticks": 6,
+          "acceleration_axis_fraction": 0.00012744505701986256,
+          "velocity_axis_fraction": 2.8321123782191676e-05
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 399.6311344717938,
+              "target_excursion_deg": 85.81937900171812,
+              "target_q90_excursion_mm": 286.660178469492,
+              "target_q90_excursion_deg": 52.382158227569235,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 8.967166801669302,
+              "alignment_gain_from_zero": 46.98442032808494
+            },
+            "target_samples": 3295,
+            "source_clock": {
+              "samples": 3295,
+              "offset_ms": 0.0,
+              "position_mean_mm": 44.8983160023913,
+              "orientation_mean_deg": 4.7227146075231,
+              "position_rmse_mm": 55.951587129754266,
+              "orientation_rmse_deg": 6.191540471297002
+            },
+            "playback_80_ms": {
+              "samples": 3295,
+              "offset_ms": 80.0,
+              "position_mean_mm": 20.643676079704363,
+              "orientation_mean_deg": 2.1197039587932194,
+              "position_rmse_mm": 26.192649806802873,
+              "orientation_rmse_deg": 2.781529461254015
+            },
+            "own_fit": {
+              "samples": 3295,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.7063261143557833,
+              "orientation_mean_deg": 0.26956115717738305,
+              "position_rmse_mm": 8.967166801669308,
+              "orientation_rmse_deg": 0.3617874359961994
+            },
+            "teacher_fit": {
+              "samples": 3295,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.7063261143557833,
+              "orientation_mean_deg": 0.26956115717738305,
+              "position_rmse_mm": 8.967166801669308,
+              "orientation_rmse_deg": 0.3617874359961994
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 401.12682207473534,
+              "target_excursion_deg": 58.45440416158499,
+              "target_q90_excursion_mm": 269.61466964442076,
+              "target_q90_excursion_deg": 42.82140116481436,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 6.7284559614788,
+              "alignment_gain_from_zero": 64.59032467312208
+            },
+            "target_samples": 3294,
+            "source_clock": {
+              "samples": 3294,
+              "offset_ms": 0.0,
+              "position_mean_mm": 58.70124318779284,
+              "orientation_mean_deg": 7.175903157467582,
+              "position_rmse_mm": 71.31878063460101,
+              "orientation_rmse_deg": 9.719275098080844
+            },
+            "playback_80_ms": {
+              "samples": 3294,
+              "offset_ms": 80.0,
+              "position_mean_mm": 26.528045160758275,
+              "orientation_mean_deg": 3.245012237369205,
+              "position_rmse_mm": 32.46636392287391,
+              "orientation_rmse_deg": 4.438827810466309
+            },
+            "own_fit": {
+              "samples": 3294,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.294335080339708,
+              "orientation_mean_deg": 0.37322094822716406,
+              "position_rmse_mm": 6.728455961478794,
+              "orientation_rmse_deg": 0.5417340881357142
+            },
+            "teacher_fit": {
+              "samples": 3294,
+              "offset_ms": 140.0,
+              "position_mean_mm": 3.294335080339708,
+              "orientation_mean_deg": 0.37322094822716406,
+              "position_rmse_mm": 6.728455961478794,
+              "orientation_rmse_deg": 0.5417340881357142
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 399.6311344717938,
+              "target_excursion_deg": 85.81937900171812,
+              "target_q90_excursion_mm": 286.660178469492,
+              "target_q90_excursion_deg": 52.382158227569235,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                155,
+                155
+              ],
+              "objective_minimum": 22.80272307625106,
+              "alignment_gain_from_zero": 40.16111266511854
+            },
+            "target_samples": 3295,
+            "source_clock": {
+              "samples": 3295,
+              "offset_ms": 0.0,
+              "position_mean_mm": 52.532069617519056,
+              "orientation_mean_deg": 7.12717173096838,
+              "position_rmse_mm": 62.96383574136953,
+              "orientation_rmse_deg": 8.375021805054994
+            },
+            "playback_80_ms": {
+              "samples": 3295,
+              "offset_ms": 80.0,
+              "position_mean_mm": 31.31262401839332,
+              "orientation_mean_deg": 5.278005819108732,
+              "position_rmse_mm": 37.09674314954726,
+              "orientation_rmse_deg": 5.996924988010259
+            },
+            "own_fit": {
+              "samples": 3295,
+              "offset_ms": 155.0,
+              "position_mean_mm": 18.519293688077738,
+              "orientation_mean_deg": 4.430069586630397,
+              "position_rmse_mm": 22.80272307625108,
+              "orientation_rmse_deg": 4.96849558931194
+            },
+            "teacher_fit": {
+              "samples": 3295,
+              "offset_ms": 140.0,
+              "position_mean_mm": 18.942655457683458,
+              "orientation_mean_deg": 4.469492430994565,
+              "position_rmse_mm": 23.551471883906046,
+              "orientation_rmse_deg": 5.008105595084669
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 401.12682207473534,
+              "target_excursion_deg": 58.45440416158499,
+              "target_q90_excursion_mm": 269.61466964442076,
+              "target_q90_excursion_deg": 42.82140116481436,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 16.71182139703821,
+              "alignment_gain_from_zero": 58.48882185439831
+            },
+            "target_samples": 3294,
+            "source_clock": {
+              "samples": 3294,
+              "offset_ms": 0.0,
+              "position_mean_mm": 63.62909139515038,
+              "orientation_mean_deg": 9.034964359718415,
+              "position_rmse_mm": 75.2006432514365,
+              "orientation_rmse_deg": 11.636585839234913
+            },
+            "playback_80_ms": {
+              "samples": 3294,
+              "offset_ms": 80.0,
+              "position_mean_mm": 33.54176041152275,
+              "orientation_mean_deg": 6.191141105351452,
+              "position_rmse_mm": 38.80817374918379,
+              "orientation_rmse_deg": 7.851727554766817
+            },
+            "own_fit": {
+              "samples": 3294,
+              "offset_ms": 150.0,
+              "position_mean_mm": 14.10494203005332,
+              "orientation_mean_deg": 4.8428461468664565,
+              "position_rmse_mm": 16.711821397038207,
+              "orientation_rmse_deg": 5.7212826438874895
+            },
+            "teacher_fit": {
+              "samples": 3294,
+              "offset_ms": 140.0,
+              "position_mean_mm": 14.518558728373673,
+              "orientation_mean_deg": 4.901530933106243,
+              "position_rmse_mm": 17.236293347327447,
+              "orientation_rmse_deg": 5.8685751653050895
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 399.6311344717938,
+              "target_excursion_deg": 85.81937900171812,
+              "target_q90_excursion_mm": 286.660178469492,
+              "target_q90_excursion_deg": 52.382158227569235,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                150,
+                155
+              ],
+              "objective_minimum": 18.18861589816476,
+              "alignment_gain_from_zero": 43.27947229679627
+            },
+            "target_samples": 3295,
+            "source_clock": {
+              "samples": 3295,
+              "offset_ms": 0.0,
+              "position_mean_mm": 50.842019209403766,
+              "orientation_mean_deg": 6.556159692389354,
+              "position_rmse_mm": 61.468088194961126,
+              "orientation_rmse_deg": 7.955800355471725
+            },
+            "playback_80_ms": {
+              "samples": 3295,
+              "offset_ms": 80.0,
+              "position_mean_mm": 28.7445977621757,
+              "orientation_mean_deg": 4.5869278047966855,
+              "position_rmse_mm": 34.04179983850472,
+              "orientation_rmse_deg": 5.37975431386896
+            },
+            "own_fit": {
+              "samples": 3295,
+              "offset_ms": 155.0,
+              "position_mean_mm": 15.136858343404725,
+              "orientation_mean_deg": 3.618097334077688,
+              "position_rmse_mm": 18.18861589816476,
+              "orientation_rmse_deg": 4.153354590891438
+            },
+            "teacher_fit": {
+              "samples": 3295,
+              "offset_ms": 140.0,
+              "position_mean_mm": 15.559303192740117,
+              "orientation_mean_deg": 3.66400326173929,
+              "position_rmse_mm": 18.859516061494432,
+              "orientation_rmse_deg": 4.213243382807593
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 401.12682207473534,
+              "target_excursion_deg": 58.45440416158499,
+              "target_q90_excursion_mm": 269.61466964442076,
+              "target_q90_excursion_deg": 42.82140116481436,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 145,
+              "near_optimal_ms": [
+                145,
+                145
+              ],
+              "objective_minimum": 14.853016328714554,
+              "alignment_gain_from_zero": 59.39483048072871
+            },
+            "target_samples": 3294,
+            "source_clock": {
+              "samples": 3294,
+              "offset_ms": 0.0,
+              "position_mean_mm": 62.50968716027408,
+              "orientation_mean_deg": 8.794739646611086,
+              "position_rmse_mm": 74.24784680944322,
+              "orientation_rmse_deg": 11.20129821999165
+            },
+            "playback_80_ms": {
+              "samples": 3294,
+              "offset_ms": 80.0,
+              "position_mean_mm": 32.101053261597606,
+              "orientation_mean_deg": 5.743038613033479,
+              "position_rmse_mm": 37.264342529816595,
+              "orientation_rmse_deg": 7.1752325737746805
+            },
+            "own_fit": {
+              "samples": 3294,
+              "offset_ms": 145.0,
+              "position_mean_mm": 12.711938908814135,
+              "orientation_mean_deg": 4.173982799392206,
+              "position_rmse_mm": 14.853016328714563,
+              "orientation_rmse_deg": 4.919298200039599
+            },
+            "teacher_fit": {
+              "samples": 3294,
+              "offset_ms": 140.0,
+              "position_mean_mm": 12.922992457599998,
+              "orientation_mean_deg": 4.216602159930592,
+              "position_rmse_mm": 15.189546432188532,
+              "orientation_rmse_deg": 5.004931906595268
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 10,
+            "position_mm": {
+              "rmse": 6.465480894301473,
+              "p95": 6.861326088840351,
+              "max": 6.871253797817767
+            },
+            "orientation_deg": {
+              "rmse": 2.2339551579435413,
+              "p95": 2.3139259552571834,
+              "max": 2.314756844297284
+            }
+          },
+          "right_hand": {
+            "samples": 8,
+            "position_mm": {
+              "rmse": 21.432426458196286,
+              "p95": 21.928693901749703,
+              "max": 21.92916736570689
+            },
+            "orientation_deg": {
+              "rmse": 2.769176011646335,
+              "p95": 2.8443007858988185,
+              "max": 2.8457008746237165
+            }
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 10,
+            "position_mm": {
+              "rmse": 6.846946400572437,
+              "p95": 7.445034485696622,
+              "max": 7.462659079644822
+            },
+            "orientation_deg": {
+              "rmse": 2.9825334934474625,
+              "p95": 3.2461437194476814,
+              "max": 3.248214056027723
+            }
+          },
+          "right_hand": {
+            "samples": 8,
+            "position_mm": {
+              "rmse": 21.709555574645925,
+              "p95": 22.156184656039414,
+              "max": 22.16586129746438
+            },
+            "orientation_deg": {
+              "rmse": 2.7987042015866828,
+              "p95": 2.8668228694825952,
+              "max": 2.8682530432278215
+            }
+          }
+        }
+      },
+      "recording_id": 796,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 342,
+          "max_nominal_overshoot_rad": 0.04798332386227189,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.3230255913284411,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 428,
+          "max_nominal_overshoot_rad": 0.0033795841732049414,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.34424324800771666,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 4.295,
+        "first_recovery_s": 4.5,
+        "first_deviation_to_recovery_s": 0.20500000000000002,
+        "sustained_deviations": 7,
+        "recovered_deviations": 6,
+        "deviated_ticks": 11007,
+        "completed_recovery_times_s": [
+          0.20500000000000002,
+          0.58,
+          0.135,
+          0.225,
+          1.67,
+          0.115
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.0002041905682479841,
+          "0.5": 0.023705798709752958,
+          "1.0": 0.032573089281034834
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 13541,
+      "expected_ticks": 13541,
+      "joint_error": {
+        "q_cmd_rmse": 0.24454227256963884,
+        "v_cmd_rmse": 0.435735311924311,
+        "q_state_rmse": 0.23733731633083774,
+        "v_state_rmse": 0.446523380840294
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 1475,
+          "max_mm": 3.727123260498047,
+          "positive_fraction": 0.10892843955394726
+        },
+        "teacher": {
+          "positive_ticks": 75,
+          "max_mm": 0.093117356300354,
+          "positive_fraction": 0.005538734214607488
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 216656,
+          "acceleration_axis_ticks": 31,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00014308396721069344,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 216656,
+          "acceleration_axis_ticks": 49,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00022616498042980578,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 515.4339592854551,
+              "target_excursion_deg": 89.13040699803967,
+              "target_q90_excursion_mm": 339.3155772392562,
+              "target_q90_excursion_deg": 66.42089923948367,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 9.274619334626797,
+              "alignment_gain_from_zero": 64.72177751644729
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 65.64892834278844,
+              "orientation_mean_deg": 10.349560689128918,
+              "position_rmse_mm": 73.99639685107404,
+              "orientation_rmse_deg": 11.450923915225301
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 29.838114522661826,
+              "orientation_mean_deg": 4.757597020978023,
+              "position_rmse_mm": 33.79073246983661,
+              "orientation_rmse_deg": 5.331010470952634
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.4283627349323735,
+              "orientation_mean_deg": 0.6167489253820622,
+              "position_rmse_mm": 9.274619334626799,
+              "orientation_rmse_deg": 0.8211873038628018
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.4283627349323735,
+              "orientation_mean_deg": 0.6167489253820622,
+              "position_rmse_mm": 9.274619334626799,
+              "orientation_rmse_deg": 0.8211873038628018
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.975878596212,
+              "target_excursion_deg": 90.72158916503861,
+              "target_q90_excursion_mm": 267.4749470041674,
+              "target_q90_excursion_deg": 47.4291091757727,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 9.244010591440272,
+              "alignment_gain_from_zero": 60.78437023548652
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 58.680988908233516,
+              "orientation_mean_deg": 7.863866426667845,
+              "position_rmse_mm": 70.02838082692674,
+              "orientation_rmse_deg": 9.745181997056102
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 27.673667178754183,
+              "orientation_mean_deg": 3.6368977835147467,
+              "position_rmse_mm": 33.334052332152744,
+              "orientation_rmse_deg": 4.558150531994215
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.3640337191790435,
+              "orientation_mean_deg": 0.41507460479450176,
+              "position_rmse_mm": 9.24401059144026,
+              "orientation_rmse_deg": 0.5438773381713673
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 4.3640337191790435,
+              "orientation_mean_deg": 0.41507460479450176,
+              "position_rmse_mm": 9.24401059144026,
+              "orientation_rmse_deg": 0.5438773381713673
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 515.4339592854551,
+              "target_excursion_deg": 89.13040699803967,
+              "target_q90_excursion_mm": 339.3155772392562,
+              "target_q90_excursion_deg": 66.42089923948367,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                155,
+                155
+              ],
+              "objective_minimum": 39.192774000119556,
+              "alignment_gain_from_zero": 49.1049539408055
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 78.9698909680356,
+              "orientation_mean_deg": 13.1811880094613,
+              "position_rmse_mm": 88.29772794092501,
+              "orientation_rmse_deg": 14.874593316224649
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 48.038439361684475,
+              "orientation_mean_deg": 9.068882574404821,
+              "position_rmse_mm": 55.38246202547574,
+              "orientation_rmse_deg": 10.66733229167755
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 155.0,
+              "position_mean_mm": 30.692546702571548,
+              "orientation_mean_deg": 6.900202626546486,
+              "position_rmse_mm": 39.19277400011955,
+              "orientation_rmse_deg": 8.511944374929579
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 30.699423812756525,
+              "orientation_mean_deg": 6.982933668329045,
+              "position_rmse_mm": 39.90572590850278,
+              "orientation_rmse_deg": 8.65803196596459
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.975878596212,
+              "target_excursion_deg": 90.72158916503861,
+              "target_q90_excursion_mm": 267.4749470041674,
+              "target_q90_excursion_deg": 47.4291091757727,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 160,
+              "near_optimal_ms": [
+                160,
+                160
+              ],
+              "objective_minimum": 33.14068682542873,
+              "alignment_gain_from_zero": 49.1545524389805
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 72.1082255430545,
+              "orientation_mean_deg": 11.00883261868213,
+              "position_rmse_mm": 82.29523926440929,
+              "orientation_rmse_deg": 12.94991482313526
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 44.81208161416996,
+              "orientation_mean_deg": 7.976387389905782,
+              "position_rmse_mm": 51.919567158396816,
+              "orientation_rmse_deg": 9.545525035715208
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 160.0,
+              "position_mean_mm": 25.803686409129007,
+              "orientation_mean_deg": 6.277640236551615,
+              "position_rmse_mm": 33.14068682542872,
+              "orientation_rmse_deg": 7.701779951254349
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 26.385733041848315,
+              "orientation_mean_deg": 6.338665894049934,
+              "position_rmse_mm": 34.607624810329355,
+              "orientation_rmse_deg": 7.855465168855117
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 515.4339592854551,
+              "target_excursion_deg": 89.13040699803967,
+              "target_q90_excursion_mm": 339.3155772392562,
+              "target_q90_excursion_deg": 66.42089923948367,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                145,
+                150
+              ],
+              "objective_minimum": 23.19568085912317,
+              "alignment_gain_from_zero": 56.86285451452521
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 71.12032797249745,
+              "orientation_mean_deg": 11.653508498132652,
+              "position_rmse_mm": 80.0585353736483,
+              "orientation_rmse_deg": 12.877023442332908
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 37.566771927944174,
+              "orientation_mean_deg": 7.113309750865918,
+              "position_rmse_mm": 42.863771171738314,
+              "orientation_rmse_deg": 8.033058574933099
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 150.0,
+              "position_mean_mm": 17.865898723469996,
+              "orientation_mean_deg": 4.639113795757858,
+              "position_rmse_mm": 23.195680859123183,
+              "orientation_rmse_deg": 5.483260991362572
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 17.87995074357289,
+              "orientation_mean_deg": 4.701972202866754,
+              "position_rmse_mm": 23.507298740601566,
+              "orientation_rmse_deg": 5.577261251975747
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 463.975878596212,
+              "target_excursion_deg": 90.72158916503861,
+              "target_q90_excursion_mm": 267.4749470041674,
+              "target_q90_excursion_deg": 47.4291091757727,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 22.09950357646325,
+              "alignment_gain_from_zero": 53.33589650991202
+            },
+            "target_samples": 3370,
+            "source_clock": {
+              "samples": 3370,
+              "offset_ms": 0.0,
+              "position_mean_mm": 64.70626960161205,
+              "orientation_mean_deg": 9.434751916449384,
+              "position_rmse_mm": 75.43540008637531,
+              "orientation_rmse_deg": 10.937742076672045
+            },
+            "playback_80_ms": {
+              "samples": 3370,
+              "offset_ms": 80.0,
+              "position_mean_mm": 35.33311460564849,
+              "orientation_mean_deg": 6.058570487420501,
+              "position_rmse_mm": 41.62116313098176,
+              "orientation_rmse_deg": 6.9107316738271924
+            },
+            "own_fit": {
+              "samples": 3370,
+              "offset_ms": 150.0,
+              "position_mean_mm": 16.094250109859566,
+              "orientation_mean_deg": 4.2845634239670645,
+              "position_rmse_mm": 22.09950357646325,
+              "orientation_rmse_deg": 4.9277974498995825
+            },
+            "teacher_fit": {
+              "samples": 3370,
+              "offset_ms": 140.0,
+              "position_mean_mm": 16.087671189309102,
+              "orientation_mean_deg": 4.308524644046946,
+              "position_rmse_mm": 22.534034642547812,
+              "orientation_rmse_deg": 4.974345315144492
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        }
+      },
+      "recording_id": 595,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 5716,
+          "max_nominal_overshoot_rad": 0.3891547574958816,
+          "large_nominal_overshoot_ticks": 4041,
+          "max_nominal_feedback_gap_rad": 0.40758628595144386,
+          "severe_ticks": 2299,
+          "first_severe_s": 42.85,
+          "first_severe_joints": [
+            "Waist2_Joint"
+          ],
+          "severe_axis_ticks": [
+            0,
+            2299,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 109,
+          "max_pitch_soft_overshoot_rad": 0.001235556602477983
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 995,
+          "max_nominal_overshoot_rad": 0.0047382837995001426,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.31150207975397315,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 0.97,
+        "first_recovery_s": 2.16,
+        "first_deviation_to_recovery_s": 1.19,
+        "sustained_deviations": 3,
+        "recovered_deviations": 2,
+        "deviated_ticks": 13206,
+        "completed_recovery_times_s": [
+          1.19,
+          0.625
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.0002647476870161441,
+          "0.5": 0.024440174459334933,
+          "1.0": 0.04779601791050064
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 13469,
+      "expected_ticks": 13469,
+      "joint_error": {
+        "q_cmd_rmse": 0.10629224586559848,
+        "v_cmd_rmse": 0.30870117090545296,
+        "q_state_rmse": 0.10630112112389299,
+        "v_state_rmse": 0.3148978219513025
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 64,
+          "max_mm": 1.101851463317871,
+          "positive_fraction": 0.004751651941495285
+        },
+        "teacher": {
+          "positive_ticks": 0,
+          "max_mm": -0.0,
+          "positive_fraction": 0.0
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 8,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 3.712228079293192e-05,
+          "velocity_axis_fraction": 0.0
+        },
+        "teacher": {
+          "axis_ticks": 215504,
+          "acceleration_axis_ticks": 33,
+          "velocity_axis_ticks": 0,
+          "acceleration_axis_fraction": 0.00015312940827084417,
+          "velocity_axis_fraction": 0.0
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 421.2497414622691,
+              "target_excursion_deg": 85.03769338595943,
+              "target_q90_excursion_mm": 328.76616359485456,
+              "target_q90_excursion_deg": 63.586821828554825,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 4.941642449694884,
+              "alignment_gain_from_zero": 65.64399955841029
+            },
+            "target_samples": 3352,
+            "source_clock": {
+              "samples": 3352,
+              "offset_ms": 0.0,
+              "position_mean_mm": 59.893022576107754,
+              "orientation_mean_deg": 8.327795241783491,
+              "position_rmse_mm": 70.58564200810515,
+              "orientation_rmse_deg": 10.153689231810972
+            },
+            "playback_80_ms": {
+              "samples": 3352,
+              "offset_ms": 80.0,
+              "position_mean_mm": 26.99804160711682,
+              "orientation_mean_deg": 3.8135187867693463,
+              "position_rmse_mm": 31.960756946518583,
+              "orientation_rmse_deg": 4.733584780938747
+            },
+            "own_fit": {
+              "samples": 3352,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.8875169086870045,
+              "orientation_mean_deg": 0.41507117853277437,
+              "position_rmse_mm": 4.941642449694874,
+              "orientation_rmse_deg": 0.5300090118434028
+            },
+            "teacher_fit": {
+              "samples": 3352,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.8875169086870045,
+              "orientation_mean_deg": 0.41507117853277437,
+              "position_rmse_mm": 4.941642449694874,
+              "orientation_rmse_deg": 0.5300090118434028
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 404.96862776027007,
+              "target_excursion_deg": 86.93002868598047,
+              "target_q90_excursion_mm": 246.01038590859756,
+              "target_q90_excursion_deg": 49.97300753231966,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 140,
+              "near_optimal_ms": [
+                140,
+                140
+              ],
+              "objective_minimum": 3.0928144557888175,
+              "alignment_gain_from_zero": 66.61843708250983
+            },
+            "target_samples": 3348,
+            "source_clock": {
+              "samples": 3348,
+              "offset_ms": 0.0,
+              "position_mean_mm": 52.3065417861837,
+              "orientation_mean_deg": 6.379786179773654,
+              "position_rmse_mm": 69.71125153829863,
+              "orientation_rmse_deg": 8.692780268724727
+            },
+            "playback_80_ms": {
+              "samples": 3348,
+              "offset_ms": 80.0,
+              "position_mean_mm": 24.31244118714843,
+              "orientation_mean_deg": 3.0307539748135843,
+              "position_rmse_mm": 32.41483312829437,
+              "orientation_rmse_deg": 4.14568002247849
+            },
+            "own_fit": {
+              "samples": 3348,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.326474196467781,
+              "orientation_mean_deg": 0.35430426266031134,
+              "position_rmse_mm": 3.0928144557888175,
+              "orientation_rmse_deg": 0.4706305446091656
+            },
+            "teacher_fit": {
+              "samples": 3348,
+              "offset_ms": 140.0,
+              "position_mean_mm": 2.326474196467781,
+              "orientation_mean_deg": 0.35430426266031134,
+              "position_rmse_mm": 3.0928144557888175,
+              "orientation_rmse_deg": 0.4706305446091656
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 421.2497414622691,
+              "target_excursion_deg": 85.03769338595943,
+              "target_q90_excursion_mm": 328.76616359485456,
+              "target_q90_excursion_deg": 63.586821828554825,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                155,
+                155
+              ],
+              "objective_minimum": 19.597509028971228,
+              "alignment_gain_from_zero": 57.53126352463819
+            },
+            "target_samples": 3352,
+            "source_clock": {
+              "samples": 3352,
+              "offset_ms": 0.0,
+              "position_mean_mm": 66.07060656182566,
+              "orientation_mean_deg": 10.799258481327554,
+              "position_rmse_mm": 77.12877255360942,
+              "orientation_rmse_deg": 12.826252883652101
+            },
+            "playback_80_ms": {
+              "samples": 3352,
+              "offset_ms": 80.0,
+              "position_mean_mm": 36.24288241918546,
+              "orientation_mean_deg": 7.548186777618744,
+              "position_rmse_mm": 41.934335214663,
+              "orientation_rmse_deg": 8.89781741310818
+            },
+            "own_fit": {
+              "samples": 3352,
+              "offset_ms": 155.0,
+              "position_mean_mm": 17.079489448943168,
+              "orientation_mean_deg": 5.79717498975863,
+              "position_rmse_mm": 19.597509028971235,
+              "orientation_rmse_deg": 6.663027550302078
+            },
+            "teacher_fit": {
+              "samples": 3352,
+              "offset_ms": 140.0,
+              "position_mean_mm": 17.787493738086273,
+              "orientation_mean_deg": 5.92179949514587,
+              "position_rmse_mm": 20.729173418884265,
+              "orientation_rmse_deg": 6.845307975080084
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 404.96862776027007,
+              "target_excursion_deg": 86.93002868598047,
+              "target_q90_excursion_mm": 246.01038590859756,
+              "target_q90_excursion_deg": 49.97300753231966,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                155,
+                155
+              ],
+              "objective_minimum": 15.892711937944558,
+              "alignment_gain_from_zero": 58.931760672857564
+            },
+            "target_samples": 3348,
+            "source_clock": {
+              "samples": 3348,
+              "offset_ms": 0.0,
+              "position_mean_mm": 58.094491324226304,
+              "orientation_mean_deg": 8.776657949711232,
+              "position_rmse_mm": 74.82447261080212,
+              "orientation_rmse_deg": 10.372129370468048
+            },
+            "playback_80_ms": {
+              "samples": 3348,
+              "offset_ms": 80.0,
+              "position_mean_mm": 33.064974381277516,
+              "orientation_mean_deg": 6.318600430127124,
+              "position_rmse_mm": 40.78700551995102,
+              "orientation_rmse_deg": 7.132020337246837
+            },
+            "own_fit": {
+              "samples": 3348,
+              "offset_ms": 155.0,
+              "position_mean_mm": 14.144899191285916,
+              "orientation_mean_deg": 4.814386942442151,
+              "position_rmse_mm": 15.892711937944553,
+              "orientation_rmse_deg": 5.346398204665236
+            },
+            "teacher_fit": {
+              "samples": 3348,
+              "offset_ms": 140.0,
+              "position_mean_mm": 15.218626509834294,
+              "orientation_mean_deg": 4.913605381899749,
+              "position_rmse_mm": 17.426115724840916,
+              "orientation_rmse_deg": 5.4530227140833505
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 421.2497414622691,
+              "target_excursion_deg": 85.03769338595943,
+              "target_q90_excursion_mm": 328.76616359485456,
+              "target_q90_excursion_deg": 63.586821828554825,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                155
+              ],
+              "objective_minimum": 20.191469940898966,
+              "alignment_gain_from_zero": 56.62512675551187
+            },
+            "target_samples": 3352,
+            "source_clock": {
+              "samples": 3352,
+              "offset_ms": 0.0,
+              "position_mean_mm": 65.61929500395196,
+              "orientation_mean_deg": 10.239877160171831,
+              "position_rmse_mm": 76.81659669641088,
+              "orientation_rmse_deg": 12.233736743743394
+            },
+            "playback_80_ms": {
+              "samples": 3352,
+              "offset_ms": 80.0,
+              "position_mean_mm": 35.77059394899037,
+              "orientation_mean_deg": 6.800359064492369,
+              "position_rmse_mm": 41.641602906429235,
+              "orientation_rmse_deg": 8.14385386125372
+            },
+            "own_fit": {
+              "samples": 3352,
+              "offset_ms": 150.0,
+              "position_mean_mm": 17.10038454139653,
+              "orientation_mean_deg": 4.807258980633569,
+              "position_rmse_mm": 20.19146994089898,
+              "orientation_rmse_deg": 5.764913033377352
+            },
+            "teacher_fit": {
+              "samples": 3352,
+              "offset_ms": 140.0,
+              "position_mean_mm": 17.69305227717802,
+              "orientation_mean_deg": 4.935304693038351,
+              "position_rmse_mm": 21.061003647976598,
+              "orientation_rmse_deg": 5.920551965126977
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 404.96862776027007,
+              "target_excursion_deg": 86.93002868598047,
+              "target_q90_excursion_mm": 246.01038590859756,
+              "target_q90_excursion_deg": 49.97300753231966,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 15.120003053031162,
+              "alignment_gain_from_zero": 58.67355381807145
+            },
+            "target_samples": 3348,
+            "source_clock": {
+              "samples": 3348,
+              "offset_ms": 0.0,
+              "position_mean_mm": 57.16452014562193,
+              "orientation_mean_deg": 8.235526515071017,
+              "position_rmse_mm": 73.79355687110261,
+              "orientation_rmse_deg": 9.805152340072416
+            },
+            "playback_80_ms": {
+              "samples": 3348,
+              "offset_ms": 80.0,
+              "position_mean_mm": 31.653124710526768,
+              "orientation_mean_deg": 5.737190943374976,
+              "position_rmse_mm": 39.157106194794544,
+              "orientation_rmse_deg": 6.453717659087925
+            },
+            "own_fit": {
+              "samples": 3348,
+              "offset_ms": 150.0,
+              "position_mean_mm": 13.30284617793706,
+              "orientation_mean_deg": 4.3936277451183265,
+              "position_rmse_mm": 15.120003053031146,
+              "orientation_rmse_deg": 4.839240857198665
+            },
+            "teacher_fit": {
+              "samples": 3348,
+              "offset_ms": 140.0,
+              "position_mean_mm": 13.996378737698857,
+              "orientation_mean_deg": 4.430763909765084,
+              "position_rmse_mm": 16.047363741774202,
+              "orientation_rmse_deg": 4.873974598436899
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 20,
+            "position_mm": {
+              "rmse": 13.519601099077635,
+              "p95": 17.461365885902428,
+              "max": 17.491424568879182
+            },
+            "orientation_deg": {
+              "rmse": 1.9742321233999993,
+              "p95": 2.5137239982690356,
+              "max": 2.5259877423851993
+            }
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 20,
+            "position_mm": {
+              "rmse": 13.923278546668891,
+              "p95": 17.522493736331253,
+              "max": 17.527945783090985
+            },
+            "orientation_deg": {
+              "rmse": 1.9471601096445952,
+              "p95": 2.5125394023344714,
+              "max": 2.5231288962360074
+            }
+          }
+        }
+      },
+      "recording_id": 200,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 428,
+          "max_nominal_overshoot_rad": 0.08332798830515298,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.25890879351883833,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 626,
+          "max_nominal_overshoot_rad": 0.0030894812285153783,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.29610267609915375,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 2.785,
+        "first_recovery_s": 3.2600000000000002,
+        "first_deviation_to_recovery_s": 0.47500000000000003,
+        "sustained_deviations": 27,
+        "recovered_deviations": 26,
+        "deviated_ticks": 7208,
+        "completed_recovery_times_s": [
+          0.47500000000000003,
+          0.28,
+          0.655,
+          0.485,
+          0.29,
+          0.545,
+          0.9550000000000001,
+          0.64,
+          0.325,
+          0.245,
+          0.36,
+          0.29,
+          0.385,
+          0.39,
+          0.71,
+          0.385,
+          0.985,
+          3.225,
+          0.24,
+          0.355,
+          11.245000000000001,
+          0.725,
+          0.805,
+          0.15,
+          2.805,
+          0.375
+        ],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.00015903107793808176,
+          "0.5": 0.026531527488826014,
+          "1.0": 0.02711482875969075
+        }
+      }
+    },
+    {
+      "complete": true,
+      "ticks": 13259,
+      "expected_ticks": 13259,
+      "joint_error": {
+        "q_cmd_rmse": 0.7754079833000792,
+        "v_cmd_rmse": 0.6793109464152842,
+        "q_state_rmse": 0.7642344802513544,
+        "v_state_rmse": 0.7077457188581358
+      },
+      "contact": {
+        "student": {
+          "positive_ticks": 2588,
+          "max_mm": 4.626959800720215,
+          "positive_fraction": 0.19518817407044273
+        },
+        "teacher": {
+          "positive_ticks": 8,
+          "max_mm": 1.916244626045227,
+          "positive_fraction": 0.0006033637529225432
+        }
+      },
+      "saturation": {
+        "student": {
+          "axis_ticks": 212144,
+          "acceleration_axis_ticks": 59,
+          "velocity_axis_ticks": 4,
+          "acceleration_axis_fraction": 0.00027811297986273474,
+          "velocity_axis_fraction": 1.8855117278829475e-05
+        },
+        "teacher": {
+          "axis_ticks": 212144,
+          "acceleration_axis_ticks": 130,
+          "velocity_axis_ticks": 21,
+          "acceleration_axis_fraction": 0.0006127913115619579,
+          "velocity_axis_fraction": 9.898936571385475e-05
+        }
+      },
+      "endpoints": {
+        "teacher": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 468.2607030482678,
+              "target_excursion_deg": 90.11535253038966,
+              "target_q90_excursion_mm": 296.8171271975505,
+              "target_q90_excursion_deg": 57.69695731427284,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 22.464846611471536,
+              "alignment_gain_from_zero": 61.16213487887463
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 66.00947810715073,
+              "orientation_mean_deg": 9.37253205428738,
+              "position_rmse_mm": 83.62698149034614,
+              "orientation_rmse_deg": 13.109372903593849
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 30.508184182242626,
+              "orientation_mean_deg": 4.549365543381868,
+              "position_rmse_mm": 45.086533096822045,
+              "orientation_rmse_deg": 8.056214357970731
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 6.49557926806338,
+              "orientation_mean_deg": 1.1967198013589178,
+              "position_rmse_mm": 22.464846611471515,
+              "orientation_rmse_deg": 5.276948596717539
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 6.49557926806338,
+              "orientation_mean_deg": 1.1967198013589178,
+              "position_rmse_mm": 22.464846611471515,
+              "orientation_rmse_deg": 5.276948596717539
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 392.09741797258977,
+              "target_excursion_deg": 54.9596267626624,
+              "target_q90_excursion_mm": 245.3321129140256,
+              "target_q90_excursion_deg": 36.33755967285378,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 150,
+              "near_optimal_ms": [
+                150,
+                150
+              ],
+              "objective_minimum": 33.88516393759396,
+              "alignment_gain_from_zero": 50.982246099629904
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 62.14907469854743,
+              "orientation_mean_deg": 8.073808500361322,
+              "position_rmse_mm": 84.86741003722386,
+              "orientation_rmse_deg": 12.086472682398288
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 32.8227619979537,
+              "orientation_mean_deg": 4.533054054945844,
+              "position_rmse_mm": 51.59232291188264,
+              "orientation_rmse_deg": 8.149613931545016
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 12.008438718545282,
+              "orientation_mean_deg": 1.8905594894623363,
+              "position_rmse_mm": 33.885163937593916,
+              "orientation_rmse_deg": 5.891910904316033
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 12.008438718545282,
+              "orientation_mean_deg": 1.8905594894623363,
+              "position_rmse_mm": 33.885163937593916,
+              "orientation_rmse_deg": 5.891910904316033
+            }
+          }
+        },
+        "student": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 468.2607030482678,
+              "target_excursion_deg": 90.11535253038966,
+              "target_q90_excursion_mm": 296.8171271975505,
+              "target_q90_excursion_deg": 57.69695731427284,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 185,
+              "near_optimal_ms": [
+                185,
+                185
+              ],
+              "objective_minimum": 56.55303512490794,
+              "alignment_gain_from_zero": 51.41923734635537
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 91.60001564876787,
+              "orientation_mean_deg": 18.299403927147562,
+              "position_rmse_mm": 107.97227247126337,
+              "orientation_rmse_deg": 20.63626186558829
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 66.7495347750947,
+              "orientation_mean_deg": 15.748018263128191,
+              "position_rmse_mm": 79.1183512507288,
+              "orientation_rmse_deg": 17.5827025296644
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 185.0,
+              "position_mean_mm": 47.12817649466956,
+              "orientation_mean_deg": 13.693017330479096,
+              "position_rmse_mm": 56.553035124907986,
+              "orientation_rmse_deg": 15.064963800273992
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 49.335709038831084,
+              "orientation_mean_deg": 14.055622496998385,
+              "position_rmse_mm": 59.665698470629025,
+              "orientation_rmse_deg": 15.543215015434377
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 392.09741797258977,
+              "target_excursion_deg": 54.9596267626624,
+              "target_q90_excursion_mm": 245.3321129140256,
+              "target_q90_excursion_deg": 36.33755967285378,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 185,
+              "near_optimal_ms": [
+                185,
+                190
+              ],
+              "objective_minimum": 62.09241780792799,
+              "alignment_gain_from_zero": 49.99905504494987
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 91.4456826715196,
+              "orientation_mean_deg": 19.612884556071798,
+              "position_rmse_mm": 112.0914728528778,
+              "orientation_rmse_deg": 22.01550542391908
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 70.59655284021326,
+              "orientation_mean_deg": 18.11332757030491,
+              "position_rmse_mm": 85.00091630752289,
+              "orientation_rmse_deg": 20.070779013038944
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 185.0,
+              "position_mean_mm": 53.804558835237245,
+              "orientation_mean_deg": 17.176610994438345,
+              "position_rmse_mm": 62.09241780792791,
+              "orientation_rmse_deg": 18.71374590978305
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 56.04016743486403,
+              "orientation_mean_deg": 17.260689023954214,
+              "position_rmse_mm": 65.47345716823908,
+              "orientation_rmse_deg": 18.897705167087697
+            }
+          }
+        },
+        "r8": {
+          "left_hand": {
+            "fit": {
+              "target_excursion_mm": 468.2607030482678,
+              "target_excursion_deg": 90.11535253038966,
+              "target_q90_excursion_mm": 296.8171271975505,
+              "target_q90_excursion_deg": 57.69695731427284,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 170,
+              "near_optimal_ms": [
+                165,
+                170
+              ],
+              "objective_minimum": 33.86304775432854,
+              "alignment_gain_from_zero": 60.36441431134066
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 76.32894367110086,
+              "orientation_mean_deg": 11.574604370482936,
+              "position_rmse_mm": 94.22746206566923,
+              "orientation_rmse_deg": 15.07082427977615
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 45.08960015261799,
+              "orientation_mean_deg": 8.128983542138089,
+              "position_rmse_mm": 59.2034156055142,
+              "orientation_rmse_deg": 10.954693665611316
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 170.0,
+              "position_mean_mm": 24.496502688695998,
+              "orientation_mean_deg": 6.097243282849442,
+              "position_rmse_mm": 33.863047754328555,
+              "orientation_rmse_deg": 8.285086040186252
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 23.88883738269608,
+              "orientation_mean_deg": 6.175161797598624,
+              "position_rmse_mm": 35.279304751516115,
+              "orientation_rmse_deg": 8.471116460466153
+            }
+          },
+          "right_hand": {
+            "fit": {
+              "target_excursion_mm": 392.09741797258977,
+              "target_excursion_deg": 54.9596267626624,
+              "target_q90_excursion_mm": 245.3321129140256,
+              "target_q90_excursion_deg": 36.33755967285378,
+              "status": "identified",
+              "objective": "position_rmse_mm",
+              "grid_argmin_ms": 155,
+              "near_optimal_ms": [
+                155,
+                155
+              ],
+              "objective_minimum": 35.34378892550985,
+              "alignment_gain_from_zero": 53.93651996250768
+            },
+            "target_samples": 3300,
+            "source_clock": {
+              "samples": 3300,
+              "offset_ms": 0.0,
+              "position_mean_mm": 65.99612411179118,
+              "orientation_mean_deg": 9.422540507313451,
+              "position_rmse_mm": 89.28030888801756,
+              "orientation_rmse_deg": 12.965959900161867
+            },
+            "playback_80_ms": {
+              "samples": 3300,
+              "offset_ms": 80.0,
+              "position_mean_mm": 37.35865618211495,
+              "orientation_mean_deg": 6.525681370454633,
+              "position_rmse_mm": 55.68791042927792,
+              "orientation_rmse_deg": 9.638151643575405
+            },
+            "own_fit": {
+              "samples": 3300,
+              "offset_ms": 155.0,
+              "position_mean_mm": 17.501648487170403,
+              "orientation_mean_deg": 5.3247373902240165,
+              "position_rmse_mm": 35.34378892550979,
+              "orientation_rmse_deg": 8.026465242425484
+            },
+            "teacher_fit": {
+              "samples": 3300,
+              "offset_ms": 150.0,
+              "position_mean_mm": 17.261689877064512,
+              "orientation_mean_deg": 5.291474326423929,
+              "position_rmse_mm": 35.51933869938266,
+              "orientation_rmse_deg": 8.032258532248479
+            }
+          }
+        }
+      },
+      "held_hand": {
+        "student": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        },
+        "teacher": {
+          "left_hand": {
+            "samples": 0
+          },
+          "right_hand": {
+            "samples": 0
+          }
+        }
+      },
+      "recording_id": 204,
+      "physics": {
+        "student": {
+          "nominal_overshoot_ticks": 12110,
+          "max_nominal_overshoot_rad": 0.4106339380568541,
+          "large_nominal_overshoot_ticks": 10003,
+          "max_nominal_feedback_gap_rad": 0.43296521682371625,
+          "severe_ticks": 5285,
+          "first_severe_s": 7.3100000000000005,
+          "first_severe_joints": [
+            "Rarm4_Joint"
+          ],
+          "severe_axis_ticks": [
+            55,
+            5220,
+            0,
+            0,
+            0,
+            31,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            9,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 464,
+          "max_pitch_soft_overshoot_rad": 0.0014521598815917525
+        },
+        "teacher": {
+          "nominal_overshoot_ticks": 732,
+          "max_nominal_overshoot_rad": 0.003957458393123003,
+          "large_nominal_overshoot_ticks": 0,
+          "max_nominal_feedback_gap_rad": 0.3723842722147318,
+          "severe_ticks": 0,
+          "first_severe_s": null,
+          "first_severe_joints": [],
+          "severe_axis_ticks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "physical_hard_violation_ticks": 0,
+          "max_physical_hard_violation_rad": 0.0,
+          "pitch_soft_upper_exceedance_ticks": 0,
+          "max_pitch_soft_overshoot_rad": 0.0
+        }
+      },
+      "recovery": {
+        "first_deviation_s": 0.14,
+        "first_recovery_s": null,
+        "first_deviation_to_recovery_s": null,
+        "sustained_deviations": 1,
+        "recovered_deviations": 0,
+        "deviated_ticks": 13232,
+        "completed_recovery_times_s": [],
+        "initial_q_state_rmse_rad": {
+          "0.1": 0.006903975951395819,
+          "0.5": 0.4957132518794891,
+          "1.0": 0.7094975966981344
+        }
+      }
+    }
+  ]
+}

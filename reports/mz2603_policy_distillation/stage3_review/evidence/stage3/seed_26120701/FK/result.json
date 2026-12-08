@@ -1,0 +1,61 @@
+{
+  "group": "FK",
+  "run_name": "FK",
+  "seed": 26120701,
+  "optimizer_updates": 160,
+  "initial_checkpoint_sha256": "dba86ec25f61ee73c80387383088a549062731f7b69eb1da411f4a9f2a3f3f95",
+  "initial_optimizer_step": 9467,
+  "configuration_sha256": "fc78601945ba511d08199ba081ebe9b5d2eb9ebce71d4a9bac4a7094132eb483",
+  "objective_configuration_sha256": "7b9c441688e7a13ad70aef3ece15b04469ea95c2dcceeddecad8ccbef4dca029",
+  "data_index_sha256": "134911d3bdb08abe7bf0b76813b67cd2e27372735324fdb565f0e3dde8b7c577",
+  "checkpoint_sha256": "560f400be2a9f8f3414ac9ff3868093779876d14b1c954a0622e8603513fcb5d",
+  "actual_sample_order_sha256": "6bb787a29d330d7225b94d997fb062cc0e3d4f2fe9ea81e96e90f5fd7186ec82",
+  "weights": {
+    "action": 1.0,
+    "ik": 0.3,
+    "elbow": 0.1,
+    "ref_q": 0.5,
+    "ref_v": 0.3,
+    "validity": 0.05,
+    "rollout": 0.15,
+    "fk_position": 0.011264143935414073,
+    "fk_rotation": 0.017379024354045536
+  },
+  "exposure": {
+    "bc": {
+      "updates": 96,
+      "supervised_ticks": 196608,
+      "context_ticks": 0,
+      "valid_action_axis_labels": 3143606,
+      "unique_episodes": 32,
+      "unique_recording_sessions": 32,
+      "unique_supervised_ticks": 196608,
+      "repeated_fraction": 0.0
+    },
+    "dagger": {
+      "updates": 35,
+      "supervised_ticks": 84063,
+      "context_ticks": 646930,
+      "valid_action_axis_labels": 1343594,
+      "unique_episodes": 144,
+      "unique_recording_sessions": 119,
+      "unique_supervised_ticks": 84063,
+      "repeated_fraction": 0.0
+    },
+    "dagger_latest": {
+      "updates": 29,
+      "supervised_ticks": 52962,
+      "context_ticks": 268488,
+      "valid_action_axis_labels": 847168,
+      "unique_episodes": 48,
+      "unique_recording_sessions": 48,
+      "unique_supervised_ticks": 52962,
+      "repeated_fraction": 0.0
+    }
+  },
+  "mean_gradient_l2": 1.2769200253300368,
+  "clip_fraction": 0.6375,
+  "auxiliary_counts": {
+    "stage3_ik_fk_events": 83433
+  }
+}
