@@ -9,3 +9,9 @@ Candidate teleop timing: input/prediction/control 5 ms, playback 25 ms, horizon 
 The two YAMLs here are staged separately from the historical native default. Do not point the old target_feedforward-only native library at this full_dynamics config.
 
 Remaining gate: import the actual new source snapshot, preserve ROS-free adaptation, update the native batch-QP and feedback-dependent force-control ABI, and build both new .so files; validate IK/MPC/effort, physical feasibility at pitch 0.8, 8 rad/s limits, and complete closed loop. No policy training before this gate. Do not use existing R8 checkpoints/data under the new contract.
+
+## Prepared resampling
+
+`uv run python scripts/mz2603_resample_200hz.py <input> --out <new-directory>`
+
+Creates synthetic 5 ms input knots with position interpolation, quaternion SLERP, retained raw arrays and a separate provenance record. Does not bridge gaps over 40 ms or missing poses. The new 200 Hz stream is a synthetic source, not a measured live latency trace. Interpolation core was tested separately against integer epoch timestamps, gaps, invalid poses, antipodal quaternions and singleton trajectories. The entire mjlab pipeline requires local validation.

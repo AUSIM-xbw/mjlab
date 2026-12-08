@@ -147,7 +147,8 @@ def read_npz(path: Path):
       data.get("q0"),
       data.get("v0"),
       data["initial_stamp_ns"].item() if "initial_stamp_ns" in data else None,
-      "provided",
+      str(data["availability_source"].item())
+      if "availability_source" in data else "provided",
     )
 
 
