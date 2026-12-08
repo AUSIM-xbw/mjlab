@@ -116,8 +116,6 @@ class HeadFollowHandIntegrationTest(unittest.TestCase):
             yaml.safe_dump(config, sort_keys=False), newline="\n")
         fixture = dict(
             commands=[], trajectories={}, feedback=feedback,
-            trajectory_offset_ns=(20000000 if config.get("analytic_ik", {}).get("implementation") == "express"
-                                  and general.get("robot_model") != "MZ2603_V1.1" else 0),
             body=self.node.create_publisher(JointState, prefix + "/body", 10),
             pose=self.node.create_publisher(PoseArray, prefix + "/pose", 10),
             gripper=self.node.create_publisher(JointState, prefix + "/gripper", 10))
@@ -166,11 +164,9 @@ class HeadFollowHandIntegrationTest(unittest.TestCase):
         message.header.stamp = self.node.get_clock().now().to_msg()
         fixture["pose"].publish(message)
 
-    def assert_pair(self, fixture, command, pose_driven=True):
+    def assert_pair(self, fixture, command):
         """The first 19 slots and appended head slots must match on both topics."""
-        sec, ns = stamp_key(command)
-        expected_stamp = divmod(sec * 1000000000 + ns +
-                                (fixture["trajectory_offset_ns"] if pose_driven else 0), 1000000000)
+        expected_stamp = stamp_key(command)
         deadline = time.monotonic() + 2.0
         while expected_stamp not in fixture["trajectories"] and time.monotonic() < deadline:
             self.pump(0.01)
@@ -273,7 +269,7 @@ class HeadFollowHandIntegrationTest(unittest.TestCase):
             self.assertTrue(all(math.isnan(value) for value in command.position[19:21]))
             self.assertAlmostEqual(command.position[17], 0.27, places=5)
             self.assertAlmostEqual(command.position[18], 0.73, places=5)
-            self.assert_pair(fixture, command, pose_driven=False)
+            self.assert_pair(fixture, command)
 
 
 if __name__ == "__main__":

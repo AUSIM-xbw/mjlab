@@ -1,6 +1,6 @@
 #pragma once
-#include "force_control/batch_trajectory.h"
 #include "force_control/trajectory_frames.hpp"
+#include "force_control/batch_trajectory.h"
 #include <string>
 
 namespace force_control {

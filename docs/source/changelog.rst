@@ -112,6 +112,10 @@ Added
 Changed
 ^^^^^^^
 
+- Added a staged 200 Hz MZ2603 V1.1 Teacher profile with the latest Express IK
+  and batch MPC, source-clock replay and an independently evaluated actuator
+  delay. The profile has a separate physical acceptance report.
+
 - MZ2603 V1.1 ROS IK trajectories carry the source pose timestamp in both the
   header and the absolute trajectory point time.
 

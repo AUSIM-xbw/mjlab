@@ -4,6 +4,7 @@
 #include "kinematic.h"
 #include "whole_body_sampling.h"
 #include "arm67_joint_limit.hpp"
+#include "elbow_outward_domain.h"
 #include <algorithm>
 #include <fstream>
 #include <limits>
@@ -94,30 +95,36 @@ bool elbowCircle(float l1,float l2,const Vector3f& AB,ElbowCircle& circle) {
     return true;
 }
 
+// Shared geometry for the J1 update and the final frames. Keep the original
+// circle expression, norm guards and normalization (including NaN behavior).
+bool computeArmShoulderGeometry(
+    float l1, float l2, const Eigen::Vector3f& B,
+    float cosTheta, float sinTheta,
+    Eigen::Vector3f& C, Eigen::Vector3f& X, Eigen::Vector3f& Z)
+{
+    ElbowCircle circle;
+    if (!elbowCircle(l1,l2,B,circle)) return false;
+    C=circle.center+circle.radius*(circle.u*cosTheta+circle.v*sinTheta);
+    const Eigen::Vector3f AC = C;
+    Z = AC.cross(B);
+    if (Z.norm() < 1e-9f) return false;
+    X = AC.normalized();
+    return true;
+}
+
 bool computeArmFrames(
     float l1,
     float l2,
     int elbowDirection,
     const Eigen::Vector3f& B,
-    float theta,
+    float cosTheta,
+    float sinTheta,
     Eigen::Matrix4f& shoulderTelbow,
     Eigen::Matrix4f& shoulderTwrist
 ) {
-    ElbowCircle circle;
-    if (!elbowCircle(l1,l2,B,circle)) return false;
-    const Vector3f& AB=B;
-    const Vector3f C=circle.center+circle.radius*(circle.u*std::cos(theta)+circle.v*std::sin(theta));
-
-    const Eigen::Vector3f AC = C;
-    Eigen::Vector3f Z = AC.cross(AB);
-    if (Z.norm() < 1e-9f) {
-        return false;
-    }
+    Eigen::Vector3f C, X, Z;
+    if (!computeArmShoulderGeometry(l1,l2,B,cosTheta,sinTheta,C,X,Z)) return false;
     Z = Z.normalized() * static_cast<float>(elbowDirection);
-    //Z = Z.normalized();
-
-
-    const Eigen::Vector3f X = AC.normalized();
     const Eigen::Vector3f Y = Z.cross(X);
 
     shoulderTelbow.setIdentity();
@@ -144,6 +151,18 @@ bool computeArmFrames(
 }
 
 using ArmSampleResult = ArmThetaCandidate;
+
+// The J1 fixed-point update consumes only the first ZYX angle. Keep the
+// original asin/cos singularity test (including its NaN behavior), but avoid
+// computing the unused third angle on every iteration.
+float shoulderYawForIteration(const Eigen::Vector3f& shoulderX)
+{
+    const float pitch = std::asin(-shoulderX(2));
+    if (std::abs(std::cos(pitch)) > 1e-6) {
+        return std::atan2(shoulderX(1), shoulderX(0));
+    }
+    return 0.0f;
+}
 
 Eigen::Vector3f rotationErrorVector(
     const Eigen::Matrix3f& achievedRotation,
@@ -220,9 +239,10 @@ bool translateBodyContact(CollisionChecker& checker, bool left, const ArmBodyPus
     float distance=contact.translation.norm();
     if (distance<=1e-8f) return singleArmCollisionFree(&checker,arm,left);
     const Vector3f normal=contact.translation/distance;
+    const Vector3f shoulderNormal=bodyRshoulder.transpose()*normal;
     auto translated=[&](float length) {
         Eigen::Matrix4f target=goal;
-        target.block<3,1>(0,3)+=bodyRshoulder.transpose()*normal*length;
+        target.block<3,1>(0,3)+=shoulderNormal*length;
         return target;
     };
     if (adaptive && contact.wrist_fraction<1.f-1e-5f) {
@@ -425,7 +445,8 @@ Eigen::VectorXf SingleArmKinematic::canonicalToPhysical(const Eigen::VectorXf& c
 
 void SingleArmKinematic::calTriangle(Eigen::Matrix4f &shoulderTelbow, Eigen::Matrix4f &shoulderTwrist,
     const Eigen::Vector3f &B, float theta) {
-    if (!computeArmFrames(l1, l2, elbowDirection, B, theta, shoulderTelbow, shoulderTwrist)) {
+    if (!computeArmFrames(l1, l2, elbowDirection, B, std::cos(theta), std::sin(theta),
+                          shoulderTelbow, shoulderTwrist)) {
         shoulderTelbow.setIdentity();
         shoulderTwrist.setIdentity();
     }
@@ -567,6 +588,16 @@ bool SingleArmKinematic::forwardLinkPositions(
     return true;
 }
 
+ik::ArmFeedbackGeometry SingleArmKinematic::feedbackGeometry() const {
+    ik::ArmFeedbackGeometry g;
+    g.upper_length=l1; g.forearm_length=l2; g.inter_axis=shoulderInterAxisTranslation.cast<double>();
+    g.canonical_offset=physicalToCanonical(Eigen::VectorXf::Zero(7)).cast<double>();
+    g.direction=jointDirection.cast<double>(); g.elbow_direction=elbowDirection;
+    g.order={{shoulderJointID[0],shoulderJointID[1],shoulderJointID[2],elbowJointID,
+              wristJointID[0],wristJointID[1],wristJointID[2]}};
+    return g;
+}
+
 bool SingleArmKinematic::forwardTargetPose(
     const Eigen::VectorXf& jointCmd,
     Eigen::Matrix4f& shoulderTtarget,
@@ -589,8 +620,9 @@ bool SingleArmKinematic::forwardTargetPose(
     const float j6 = internalJoint(wristJointID(1));
     const float j7 = internalJoint(wristJointID(2));
 
+    const Eigen::Matrix4f shoulderYaw = Rotz(j1, 0, 0, 0);
     const Eigen::Matrix3f shoulderRot =
-        Rotz(j1, 0, 0, 0).block<3, 3>(0, 0) *
+        shoulderYaw.block<3, 3>(0, 0) *
         Roty(j2, 0, 0, 0).block<3, 3>(0, 0) *
         Rotx(j3, 0, 0, 0).block<3, 3>(0, 0);
     const Eigen::Matrix3f elbowRot =
@@ -600,7 +632,7 @@ bool SingleArmKinematic::forwardTargetPose(
         Roty(j6, 0, 0, 0).block<3, 3>(0, 0) *
         Rotz(j7, 0, 0, 0).block<3, 3>(0, 0);
     const Eigen::Vector3f shoulderPjoint2 =
-        Rotz(j1, 0, 0, 0).block<3, 3>(0, 0) * shoulderInterAxisTranslation;
+        shoulderYaw.block<3, 3>(0, 0) * shoulderInterAxisTranslation;
     const Eigen::Vector3f shoulderPelbow = shoulderPjoint2 + shoulderRot.col(0) * l1;
     const Eigen::Vector3f shoulderPwrist =
         shoulderPelbow + shoulderRot * elbowRot.col(0) * l2;
@@ -720,45 +752,86 @@ bool SingleArmKinematic::fixedWristTooCloseForElbowArc(const Vector3f& shoulderP
 bool SingleArmKinematic::solveWithInterAxisTranslation(
     const Eigen::Matrix4f& target, Eigen::VectorXf& command, float theta,
     Eigen::Matrix4f& elbowFrame, Eigen::Matrix4f& wristFrame,
-    const Eigen::VectorXf* reference)
+    const Eigen::VectorXf* reference, const float* validatedReferenceYaw)
 {
     command = Eigen::VectorXf::Constant(numJoints, std::numeric_limits<float>::quiet_NaN());
     elbowFrame.setIdentity();
     wristFrame.setIdentity();
     if (!target.allFinite() || !std::isfinite(theta)) return false;
     const Eigen::Vector3f position = target.block<3, 1>(0, 3);
-    const bool hasReference = reference && reference->size() == numJoints && reference->allFinite();
-    std::vector<float> seeds;
-    if (hasReference) seeds.push_back(physicalToCanonical(*reference)(shoulderJointID(0)) *
-                                     jointDirection(shoulderJointID(0)));
-    seeds.insert(seeds.end(), {std::atan2(position.y(), position.x()), 0.0f,
-                              static_cast<float>(M_PI_2), -static_cast<float>(M_PI_2),
-                              static_cast<float>(M_PI)});
-    auto frames = [&](float j1, float& length, bool& clipped) {
-        const Eigen::Vector3f origin = Rotz(j1, 0, 0, 0).block<3, 3>(0, 0) *
-                                       shoulderInterAxisTranslation;
-        Eigen::Vector3f effective = position - origin;
+    const bool hasReference = validatedReferenceYaw ||
+        (reference && reference->size() == numJoints && reference->allFinite());
+    std::array<float, 6> seeds{};
+    std::size_t seedCount = 0;
+    if (hasReference) seeds[seedCount++] = validatedReferenceYaw ? *validatedReferenceYaw :
+        physicalToCanonical(*reference)(shoulderJointID(0)) * jointDirection(shoulderJointID(0));
+    for (float seed : {std::atan2(position.y(), position.x()), 0.0f,
+                       static_cast<float>(M_PI_2), -static_cast<float>(M_PI_2),
+                       static_cast<float>(M_PI)}) seeds[seedCount++] = seed;
+    // Theta is invariant across every J1 iteration and retry in this solve.
+    const float cosTheta = std::cos(theta), sinTheta = std::sin(theta);
+    auto effectiveTarget = [&](float j1, float& length, bool& clipped,
+                               Eigen::Vector3f& origin, Eigen::Vector3f& effective) {
+        origin = Rotz(j1, 0, 0, 0).block<3, 3>(0, 0) * shoulderInterAxisTranslation;
+        effective = position - origin;
         const float norm = effective.norm();
         if (!std::isfinite(norm) || norm < 1e-6f) return false;
         length = std::clamp(norm, lengthLower, lengthUpper);
         clipped = length != norm;
         effective *= length / norm;
-        if (!computeArmFrames(l1, l2, elbowDirection, effective, theta, elbowFrame, wristFrame))
+        return true;
+    };
+    auto frames = [&](float j1, float& length, bool& clipped) {
+        Eigen::Vector3f origin, effective;
+        if (!effectiveTarget(j1, length, clipped, origin, effective)) return false;
+        if (!computeArmFrames(l1, l2, elbowDirection, effective, cosTheta, sinTheta,
+                              elbowFrame, wristFrame))
             return false;
         elbowFrame.block<3, 1>(0, 3) += origin;
         wristFrame.block<3, 1>(0, 3) += origin;
         return true;
     };
+    // Intermediate frames are observable even on failure. Remember the most
+    // recent full write and any later elbow-only write, and materialize them
+    // only if no final full frame supersedes them. No per-iteration matrices.
+    bool pendingFull = false, pendingElbow = false;
+    float pendingFullJ1 = 0.0f, pendingElbowJ1 = 0.0f;
+    auto iterationX = [&](float j1, float& length, bool& clipped, Eigen::Vector3f& X) {
+        Eigen::Vector3f origin, effective, C, Z;
+        if (!effectiveTarget(j1, length, clipped, origin, effective) ||
+            !computeArmShoulderGeometry(l1,l2,effective,cosTheta,sinTheta,C,X,Z))
+            return false;
+        // computeArmFrames writes the elbow before checking the wrist norm.
+        const Eigen::Vector3f CB = effective - C;
+        if (CB.norm() < 1e-6f) {
+            pendingElbow = true;
+            pendingElbowJ1 = j1;
+            return false;
+        }
+        pendingFull = true;
+        pendingFullJ1 = j1;
+        pendingElbow = false;
+        return true;
+    };
+    auto materializePending = [&] {
+        float ignoredLength = 0.0f;
+        bool ignoredClipped = false;
+        if (pendingFull) frames(pendingFullJ1, ignoredLength, ignoredClipped);
+        if (pendingElbow) frames(pendingElbowJ1, ignoredLength, ignoredClipped);
+        pendingFull = pendingElbow = false;
+    };
     // The 15 mm translation rotates with J1. Iterate the same principal ZYX
     // solution to consistency, as in main; seeds are numerical retries, not
     // alternate shoulder/wrist Euler branches or extra scored candidates.
-    for (float j1 : seeds) {
+    for (std::size_t seed = 0; seed < seedCount; ++seed) {
+        float j1 = seeds[seed];
         bool converged = false, clipped = false;
         float length = 0.0f;
         for (int iteration = 0; iteration < 32; ++iteration) {
-            if (!frames(j1, length, clipped)) break;
+            Eigen::Vector3f X;
+            if (!iterationX(j1, length, clipped, X)) break;
             const float next = unwrapAngleNearReference(
-                getEulerZYX(elbowFrame.block<3, 3>(0, 0))(0), j1);
+                shoulderYawForIteration(X), j1);
             if (std::abs(next - j1) < 2e-6f) {
                 j1 = next;
                 converged = true;
@@ -766,7 +839,16 @@ bool SingleArmKinematic::solveWithInterAxisTranslation(
             }
             j1 = next;
         }
-        if (!converged || !frames(j1, length, clipped)) continue;
+        if (!converged) continue;
+        // Recompute at the UPDATED J1, exactly as before. A successful full
+        // write supersedes all deferred frames. If it fails, restore the prior
+        // writes first, then reproduce this call's possible partial write.
+        if (!frames(j1, length, clipped)) {
+            materializePending();
+            frames(j1, length, clipped);
+            continue;
+        }
+        pendingFull = pendingElbow = false;
         const Eigen::Vector3f shoulder = getEulerZYX(elbowFrame.block<3, 3>(0, 0));
         if (std::abs(minAngleDiff(shoulder(0), j1)) > 5e-5f) continue;
         const Eigen::Vector3f wrist = getEulerXYZ(
@@ -787,6 +869,7 @@ bool SingleArmKinematic::solveWithInterAxisTranslation(
         if (!command.allFinite()) continue;
         return jointWithinLimit(command) && !clipped;
     }
+    materializePending();
     command.setConstant(std::numeric_limits<float>::quiet_NaN());
     return false;
 }
@@ -1212,11 +1295,31 @@ ArmThetaCandidateSet WholeBodyKinematic::buildArmThetaCandidates(
         CenterExpandGenerator<float> generator(thetaSearchFullRange_?-pi:centers[side]-thetaSearchHalfRange_,
                                                thetaSearchFullRange_?pi:centers[side]+thetaSearchHalfRange_);
         generator.setStart(centers[side],step);
-        auto solveTarget=[&,side](const Eigen::Matrix4f& target,float solveTheta,bool shifted, ArmThetaCandidate& result) {
+        const auto outwardDomain = ElbowOutwardDomain::make(shoulders[side].block<3,1>(0,3),
+            body.base_yaw + (pWaistKine->isRotationWaist() ? body.height : body.yaw),
+            side == 0, centers[side], thetaSearchHalfRange_, thetaSearchFullRange_);
+        // Offset shoulders have a circle origin that moves with J1. Test each
+        // theta against its solved circle, rather than cutting a frozen circle
+        // built from the previous J1. Every repair/probe uses the same domain.
+        const bool offsetShoulder=!arms[side]->shoulderInterAxisTranslation.isZero(0.f);
+        const float referenceYaw=offsetShoulder ?
+            arms[side]->physicalToCanonical(reference[side])(arms[side]->shoulderJointID(0))*
+                arms[side]->jointDirection(arms[side]->shoulderJointID(0)) : 0.f;
+        // The deferred contact callback runs after the side loop. Capture both
+        // its prepared seed and outward domain by value.
+        auto solveTarget=[&,side,outwardDomain,offsetShoulder,referenceYaw](const Eigen::Matrix4f& target,float solveTheta,bool shifted, ArmThetaCandidate& result) {
+            if (!outwardDomain.containsTheta(solveTheta)) return false;
             result.theta=solveTheta;
-            Eigen::Matrix4f elbowFrame,wristFrame;
-            const bool exact=arms[side]->solve(target,result.jointCmd,solveTheta,elbowFrame,wristFrame,&reference[side]);
+            Eigen::Matrix4f elbowFrame = Eigen::Matrix4f::Constant(std::numeric_limits<float>::quiet_NaN());
+            Eigen::Matrix4f wristFrame = elbowFrame;
+            const bool exact=offsetShoulder ?
+                arms[side]->solveWithInterAxisTranslation(target,result.jointCmd,solveTheta,
+                    elbowFrame,wristFrame,&reference[side],&referenceYaw) :
+                arms[side]->solve(target,result.jointCmd,solveTheta,elbowFrame,wristFrame,&reference[side]);
             if(!result.jointCmd.allFinite()) return false;
+            const Eigen::Vector3f circleElbow = shoulders[side].block<3,3>(0,0) *
+                elbowFrame.block<3,1>(0,3) + shoulders[side].block<3,1>(0,3);
+            if (!outwardDomain.containsElbow(circleElbow)) return false;
             if(!exact) {
                 Eigen::VectorXf clipped;
                 if(!arms[side]->buildApproximateSolution(result.jointCmd,clipped)) return false;
@@ -1234,6 +1337,17 @@ ArmThetaCandidateSet WholeBodyKinematic::buildArmThetaCandidates(
             }
             result.bodyTgripper=shoulders[side]*result.shoulderTactual;result.bodyTwrist=result.bodyTgripper;
             result.bodyTelbow.block<3,1>(0,3)=shoulders[side].block<3,3>(0,0)*elbow+shoulders[side].block<3,1>(0,3);
+            // Joint clipping can change the elbow/actual swivel. A nominally
+            // allowed theta must not reintroduce an inward or out-of-window FK.
+            Eigen::Vector3f actualElbow = elbow, actualWrist;
+            if (result.exact && !arms[side]->forwardLinkPositions(result.jointCmd,actualElbow,actualWrist)) return false;
+            if (!outwardDomain.containsElbow(shoulders[side].block<3,3>(0,0) * actualElbow +
+                    shoulders[side].block<3,1>(0,3))) return false;
+            if (!exact) {
+                float actualTheta = 0.f;
+                if (!arms[side]->estimateThetaFromJoint(result.shoulderTactual,result.jointCmd,actualTheta) ||
+                    !outwardDomain.containsTheta(actualTheta)) return false;
+            }
             return true;
         };
         auto& checker=*pCollisionChecker;
@@ -1432,7 +1546,16 @@ WholeBodyIkCandidate WholeBodyKinematic::combineArmThetaCandidates(
 {
     WholeBodyIkCandidate result;
     result.joints={left.jointCmd,right.jointCmd};result.theta={left.theta,right.theta};result.exact={left.exact,right.exact};
-    auto& d=result.diagnostic;d.left=left.diagnostic;d.right=right.diagnostic;
+    result.diagnostic=combineArmThetaDiagnostics(left,right,centers,step);
+    return result;
+}
+
+WholeBodyIkSamplingDiagnostic WholeBodyKinematic::combineArmThetaDiagnostics(
+    const ArmThetaCandidate& left,const ArmThetaCandidate& right,
+    const std::array<float,2>& centers,float step) const
+{
+    WholeBodyIkSamplingDiagnostic d;
+    d.left=left.diagnostic;d.right=right.diagnostic;
     d.left_theta_search_center=centers[0];d.right_theta_search_center=centers[1];
     d.theta_search_full_range=thetaSearchFullRange_;
     d.theta_search_half_range=thetaSearchFullRange_?static_cast<float>(M_PI):thetaSearchHalfRange_;d.theta_search_step=step;
@@ -1457,7 +1580,7 @@ WholeBodyIkCandidate WholeBodyKinematic::combineArmThetaCandidates(
         d.orientation_error_body /= residualCount;
         d.has_residual = true;
     }
-    return result;
+    return d;
 }
 
 bool WholeBodyKinematic::armPairCollisionFree(const ArmThetaCandidate& left,const ArmThetaCandidate& right) const

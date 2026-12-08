@@ -19,7 +19,10 @@ ResetCoordinator::ResetCoordinator(const std::shared_ptr<MQ02_Ros>& node, Solver
     : mq02_ros_node(node), solver(backend), generalConfig(config),
       waistJointCmd(commands.waist), leftJointCmd(commands.left), rightJointCmd(commands.right),
       leftGripperCmd(commands.left_gripper), rightGripperCmd(commands.right_gripper),
-      mainLoopPeriod(mainLoopPeriodFromRate(config.main_loop_rate_hz))
+      mainLoopPeriod(mainLoopPeriodFromRate(config.main_loop_rate_hz)),
+      resetPublishPeriod(config.reset_publish_rate_hz
+          ? mainLoopPeriodFromRate(*config.reset_publish_rate_hz, "reset_publish_rate_hz")
+          : mainLoopPeriod)
 {
     const auto& waistOutputSign = node->waistIo().output_sign;
     if (!convertWaistCommandToPublishInput(config.reset_home_waist_qpos,
@@ -39,7 +42,9 @@ ResetCoordinator::ResetCoordinator(const std::shared_ptr<MQ02_Ros>& node, Solver
                     waistJointCmd, leftJointCmd, rightJointCmd, leftGripperCmd, rightGripperCmd,
                     mq02_ros_node->get_logger());
             });
-        LOG_INFO("Reset to home action server started on %s", config.reset_action_name.c_str());
+        LOG_INFO("Reset to home action server started on %s, publish_rate_hz=%.6f",
+                 config.reset_action_name.c_str(),
+                 config.reset_publish_rate_hz.value_or(config.main_loop_rate_hz));
     } else {
         LOG_INFO("Reset to home action server disabled by configuration");
     }
@@ -160,7 +165,7 @@ bool ResetCoordinator::process(std::chrono::steady_clock::time_point loop_start,
         }
 
         const auto loop_sleep_duration =
-            computeLoopSleepDuration(std::chrono::steady_clock::now() - loop_start, mainLoopPeriod);
+            computeLoopSleepDuration(std::chrono::steady_clock::now() - loop_start, resetPublishPeriod);
         if (loop_sleep_duration.count() > 0) {
             std::this_thread::sleep_for(loop_sleep_duration);
         }

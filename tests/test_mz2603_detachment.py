@@ -5,7 +5,7 @@ from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 
 def test_detachment_requires_simultaneous_sustained_outward_motion():
   rule = DetachmentRule.from_config()
-  np.testing.assert_allclose([rule.lower[1], rule.upper[1]], [0.025, 0.55])
+  np.testing.assert_allclose([rule.lower[1], rule.upper[1]], [0.0, 0.8])
   n = rule.sustained_ticks
   q = np.broadcast_to(rule.upper + 0.2, (2 * n + 2, len(rule.upper))).copy()
   v = np.ones_like(q)

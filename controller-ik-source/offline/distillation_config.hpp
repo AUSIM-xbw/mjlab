@@ -75,8 +75,10 @@ inline TimeNs ns(double seconds) {
 }
 
 inline fc::transport::Time stamp(TimeNs time) {
-  return {static_cast<std::int32_t>(time / kNanosPerSecond),
-          static_cast<std::uint32_t>(time % kNanosPerSecond)};
+  fc::transport::Time result;
+  result.sec = static_cast<std::int32_t>(time / kNanosPerSecond);
+  result.nanosec = static_cast<std::uint32_t>(time % kNanosPerSecond);
+  return result;
 }
 
 inline TimeNs stampNs(fc::transport::Time value) {

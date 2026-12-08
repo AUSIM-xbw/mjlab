@@ -44,7 +44,7 @@ std::optional<AnalyticOutputPlan> AnalyticPostprocess::prepare(const AnalyticCom
     constexpr std::size_t kPlannerLeftGripperIndex = 17;
     constexpr std::size_t kPlannerRightGripperIndex = 18;
 
-    transport::JointState msg;
+    auto msg = transport::JointState();
     msg.header.stamp = input.stamp;
     msg.position.resize(kPlannerIkJointCount);
     const double nan = std::numeric_limits<double>::quiet_NaN();
@@ -103,7 +103,7 @@ std::optional<AnalyticOutputPlan> AnalyticPostprocess::prepare(const AnalyticCom
 
     transport::JointTrajectory trajectory_msg;
     trajectory_msg.header.stamp = msg.header.stamp;
-    if (input.pose_driven && waist_io_.pose_trajectory_offset_ns != 0) {
+    if (input.pose_driven) {
         const std::int64_t stamp = std::int64_t(msg.header.stamp.sec) * 1000000000 +
             msg.header.stamp.nanosec + waist_io_.pose_trajectory_offset_ns;
         const auto seconds = stamp >= 0 ? stamp / 1000000000 : (stamp - 999999999) / 1000000000;

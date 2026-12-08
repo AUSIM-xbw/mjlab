@@ -107,6 +107,10 @@ inline std::string formatBrakeLogEvent(const BrakeLogEvent& event) {
         << " wall_ms=" << diagnosticMilliseconds(s.solve_wall_time_sec)
         << " primal_residual=" << s.primal_residual
         << " dual_residual=" << s.dual_residual
+        << " axis_primal_residual=" << s.axis_primal_residual
+        << " axis_dual_residual=" << s.axis_dual_residual
+        << " axis_primal_tolerance=" << s.axis_primal_tolerance
+        << " axis_dual_tolerance=" << s.axis_dual_tolerance
         << " first_dt_ns=" << d.first_period_ns
         << " reference_points=" << d.reference_points
         << " reference_begin_ns=" << d.reference_begin_ns

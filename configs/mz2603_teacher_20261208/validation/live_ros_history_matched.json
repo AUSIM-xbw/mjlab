@@ -1,0 +1,101 @@
+{
+  "native_decisions": 1200,
+  "native_ik_admitted": 1199,
+  "ik_q_rad": {
+    "rows": 1199,
+    "finite_elements": 19184,
+    "rmse": 0.0,
+    "max_abs": 0.0
+  },
+  "body_cmd": {
+    "position_rad": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.00012870293892910134,
+      "max_abs": 0.013659866369512885
+    },
+    "velocity_rad_s": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.000378916371046091,
+      "max_abs": 0.03344976526339294
+    },
+    "effort_nm": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.006835042384772755,
+      "max_abs": 0.7182151009069351
+    }
+  },
+  "body_cmd_last_publication": {
+    "position_rad": {
+      "rows": 1200,
+      "finite_elements": 19184,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "velocity_rad_s": {
+      "rows": 1200,
+      "finite_elements": 19184,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "effort_nm": {
+      "rows": 1200,
+      "finite_elements": 19184,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "mpc_trace": {
+    "unique_decision_axis_knots": 76800,
+    "common_decision_axis_knots": 76672,
+    "rows_without_matching_native_knot": 192,
+    "reference_q": {
+      "rows": 76672,
+      "finite_elements": 76672,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "reference_v": {
+      "rows": 76672,
+      "finite_elements": 76672,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_q": {
+      "rows": 76672,
+      "finite_elements": 76672,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_v": {
+      "rows": 76672,
+      "finite_elements": 76672,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_a": {
+      "rows": 76672,
+      "finite_elements": 76672,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "mode": "ordered",
+  "ros_messages": {
+    "ik": 1199,
+    "cmd": 3582
+  },
+  "ros_unique_stamped_messages": {
+    "ik": 1199,
+    "cmd": 1201,
+    "last_cmd": 1201
+  },
+  "wall_pose_interval_ms": {
+    "rows": 1,
+    "finite_elements": 1198,
+    "rmse": 15.074586168303425,
+    "max_abs": 25.2272617071867
+  }
+}

@@ -39,17 +39,27 @@ struct WaistMotionConfig {
     float min_step = .0001f;
     float pitch_acceleration_reference = 2.f, yaw_acceleration_reference = 2.f;
     float pitch_acceleration_weight = .002f, yaw_acceleration_weight = .002f;
+    // Opt-in: weights describe this fixed reference period, not the input rate.
+    // Keep nominal_dt's history-recovery role independent of score tuning.
+    bool yaw_time_normalization = false;
+    bool pitch_time_normalization = false;
+    float yaw_reference_dt = .02f;
+    float pitch_reference_dt = .02f;
     float position_cost_scale = .02f;
     PitchReturnConfig pitch_return;
     void validate() const {
         pitch_return.validate();
         for (float x : {nominal_dt,min_dt,reset_gap,min_step,pitch_acceleration_reference,
-                        yaw_acceleration_reference,position_cost_scale})
+                        yaw_acceleration_reference,position_cost_scale,yaw_reference_dt,pitch_reference_dt})
             if (!std::isfinite(x) || x<=0) throw std::invalid_argument("waist_motion positive scales required");
         for (float x : {pitch_acceleration_weight,yaw_acceleration_weight})
             if (!std::isfinite(x) || x<0) throw std::invalid_argument("waist_motion nonnegative weights required");
         if (local_samples<1 || min_dt>nominal_dt || nominal_dt>reset_gap)
             throw std::invalid_argument("invalid waist_motion budget/time bounds");
+        if (yaw_reference_dt < 1e-6f || yaw_reference_dt > 10.f)
+            throw std::invalid_argument("yaw_reference_dt must be in [1e-6, 10] seconds");
+        if (pitch_reference_dt < 1e-6f || pitch_reference_dt > 10.f)
+            throw std::invalid_argument("pitch_reference_dt must be in [1e-6, 10] seconds");
     }
 };
 struct WaistMotionState {
@@ -118,12 +128,27 @@ inline float waistAccelerationCost(const WaistSample& q,const WaistSample& refer
     const int yaw=rotation?0:2;
     float cost=0;
     if (axes[1].upper_bound>axes[1].lower_bound) {
-        const auto pitch=pitchReturnScore(q.pitch,reference.pitch,motion,config);
+        auto pitch=pitchReturnScore(q.pitch,reference.pitch,motion,config);
+        if (config.pitch_time_normalization) {
+            // Normalize the effective weight after the near-zero return multiplier.
+            // Return speed cost/envelope and braking proposals retain physical time.
+            const float sensitivity = motion.dt * (motion.dt + motion.previous_dt) * .5f;
+            pitch.acceleration_weight *= sensitivity / (config.pitch_reference_dt * config.pitch_reference_dt);
+        }
         if (returnScore) *returnScore=pitch;
         cost+=pitch.acceleration_weight*std::pow(accel[1]/config.pitch_acceleration_reference,2);
     }
-    if (axes[yaw].upper_bound>axes[yaw].lower_bound)
-        cost+=config.yaw_acceleration_weight*std::pow(accel[yaw]/config.yaw_acceleration_reference,2);
+    if (axes[yaw].upper_bound>axes[yaw].lower_bound) {
+        float weight = config.yaw_acceleration_weight;
+        if (config.yaw_time_normalization) {
+            // A candidate acceleration changes position by a * dt*(dt+previous_dt)/2.
+            // Scale its penalty by that same sensitivity: a shorter source period
+            // must not make staying at rest artificially cheaper than starting.
+            const float sensitivity = motion.dt * (motion.dt + motion.previous_dt) * .5f;
+            weight *= sensitivity / (config.yaw_reference_dt * config.yaw_reference_dt);
+        }
+        cost+=weight*std::pow(accel[yaw]/config.yaw_acceleration_reference,2);
+    }
     return cost;
 }
 inline std::vector<WaistSample> waistMotionCandidates(const WaistSample& current,
@@ -156,6 +181,16 @@ inline std::vector<WaistSample> waistMotionCandidates(const WaistSample& current
     }
     const float dp=std::max(c.min_step,c.pitch_acceleration_reference*m.dt*(m.dt+m.previous_dt)*.5f);
     const float dy=std::max(c.min_step,c.yaw_acceleration_reference*m.dt*(m.dt+m.previous_dt)*.5f);
+    if (c.yaw_time_normalization && axes[yaw].upper_bound > axes[yaw].lower_bound) {
+        // Reserve both yaw directions before the coarse/diagonal tail fills the
+        // existing budget. Reference and pitch-return proposals keep priority.
+        // At 100 Hz the half step is 1e-4 rad, above the existing 1e-5 dedup bound.
+        for (float sign : {-1.f, 1.f}) {
+            auto next = predicted;
+            next[yaw] += sign * .5f * dy;
+            add(next);
+        }
+    }
     // Interleave axes and diagonals; don't let the first axis consume the budget.
     for (float scale : {1.f,2.f,.5f,4.f}) {
         for (const auto& direction : std::array<std::array<int,2>,8>{{{1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,-1},{1,-1},{-1,1}}}) {

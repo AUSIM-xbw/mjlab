@@ -94,7 +94,11 @@ int runApplication(int argc, char** argv, const ApplicationOptions& application)
         return 1;
     }
 
-    if (!morphilog::init(application.log_module)) {
+    const char* replay_log_config = std::getenv("MORPHILOG_CONFIG_PATH");
+    const bool logging_initialized = replay_log_config
+        ? morphilog::init(application.log_module, replay_log_config)
+        : morphilog::init(application.log_module);
+    if (!logging_initialized) {
         fprintf(stderr, "Failed to init morphilog for %s\n", application.log_module);
         return 1;
     }
@@ -287,13 +291,9 @@ int runApplication(int argc, char** argv, const ApplicationOptions& application)
     HeadControlConfig headControlConfig;
     HeadFollowHandConfig headFollowHandConfig;
     try {
-        auto ros_waist_io = *waist_io;
-        if (generalConfig.ros_ik_trajectory_use_target_stamp) {
-            ros_waist_io.pose_trajectory_offset_ns = 0;
-        }
         mq02_ros_node = std::make_shared<MQ02_Ros>(
             generalConfig.node_name,
-            ros_waist_io,
+            *waist_io,
             unifiedConfig,
             generalConfig.target_pose_topics,
             generalConfig.target_gripper_topics,
@@ -304,9 +304,6 @@ int runApplication(int argc, char** argv, const ApplicationOptions& application)
             generalConfig.target_pose_z_offset,
             generalConfig.enable_model_input
         );
-        if (mq02_ros_node->teacherMode() && (!selection.analytic || whole_body_node)) {
-            throw std::invalid_argument("teacher mode requires the analytic IK pipeline");
-        }
         mq02_ros_node->preprocess()->declareSolverRequirements(
             selection.skeleton ? "skeleton" : "analytic", input_requirements);
         // 开关来自本可执行程序选中的 general/auto 段；基准与限位由同一机型共享。
@@ -320,6 +317,9 @@ int runApplication(int argc, char** argv, const ApplicationOptions& application)
             generalConfig.target_pose_resync_timeout_sec,
             generalConfig.target_pose_arms_in_arm_base_link);
         mq02_ros_node->configureTargetPoseResync(generalConfig.target_pose_resync_timeout_sec);
+        if (!selection.skeleton && !mq02_ros_node->teacherMode())
+            mq02_ros_node->configureTargetPoseJumpFilter(generalConfig.target_pose_max_position_jump_m,
+                generalConfig.target_pose_max_orientation_jump_rad, generalConfig.target_pose_arms_in_arm_base_link);
 
     } catch (const std::exception& e) {
         LOG_ERROR("Failed to create IK node from %s: %s", configPath.c_str(), e.what());

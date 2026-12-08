@@ -1,0 +1,112 @@
+{
+  "native_decisions": 1200,
+  "native_ik_admitted": 1118,
+  "ik_q_rad": {
+    "rows": 1118,
+    "finite_elements": 17888,
+    "rmse": 0.0,
+    "max_abs": 0.0
+  },
+  "body_cmd": {
+    "position_rad": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.00010172149378579982,
+      "max_abs": 0.004079052107649028
+    },
+    "velocity_rad_s": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.0016958878702624067,
+      "max_abs": 0.0674031194806965
+    },
+    "effort_nm": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.024351613621845108,
+      "max_abs": 1.5359311837320182
+    }
+  },
+  "body_cmd_last_publication": {
+    "position_rad": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "velocity_rad_s": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "effort_nm": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "mpc_trace": {
+    "unique_decision_axis_knots": 71744,
+    "common_decision_axis_knots": 71616,
+    "rows_without_matching_native_knot": 256,
+    "reference_q": {
+      "rows": 71616,
+      "finite_elements": 71616,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "reference_v": {
+      "rows": 71616,
+      "finite_elements": 71616,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_q": {
+      "rows": 71616,
+      "finite_elements": 71616,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_v": {
+      "rows": 71616,
+      "finite_elements": 71616,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    },
+    "cmd_a": {
+      "rows": 71616,
+      "finite_elements": 71616,
+      "rmse": 0.0,
+      "max_abs": 0.0
+    }
+  },
+  "mode": "ordered",
+  "injected_source_indices": {
+    "missing_left": [
+      80,
+      88
+    ],
+    "right_jump": 130,
+    "no_arrival": [
+      230,
+      310
+    ]
+  },
+  "ros_messages": {
+    "ik": 1118,
+    "cmd": 3435
+  },
+  "ros_unique_stamped_messages": {
+    "ik": 1118,
+    "cmd": 1201,
+    "last_cmd": 1201
+  },
+  "wall_pose_interval_ms": {
+    "rows": 1,
+    "finite_elements": 1118,
+    "rmse": 28.551645204498367,
+    "max_abs": 814.6142847836018
+  }
+}

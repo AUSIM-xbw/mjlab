@@ -361,6 +361,7 @@ class TrajectoryProcessor::Impl {
     std::lock_guard<std::mutex> lock(mutex_);
     if (active == active_) return;
     active_ = active;
+    solve_failures_.clear();
     epoch_=++nextTrajectoryEpoch;
     batch_selected_.clear();
     batch_origin_.reset(); batch_last_stamp_=0;
@@ -381,7 +382,7 @@ class TrajectoryProcessor::Impl {
     const TimeNs jitter = std::min<TimeNs>(dt2_ / 10, 1000000);
     bool integrate = !next_tick_ || now + jitter >= *next_tick_;
     if (integrate) next_tick_ = next_tick_ ? *next_tick_ + dt2_ : now + dt2_;
-    if (integrate) { frame_begin_ = now; ++sequence_; }
+    if (integrate) { frame_begin_ = now; ++sequence_; solve_failures_.clear(); }
     if (batch_origin_) {
       bool valid=has_body_ && now>=body_receipt_ && now-body_receipt_<=ns(config_.body_state_timeout_sec);
       for (const auto& group:groups_) if (group.batch_mode)
@@ -395,6 +396,7 @@ class TrajectoryProcessor::Impl {
       }
     }
     for (auto& group : groups_) {
+      group.prepared.pending=false;
       std::vector<double> measured;
       if (has_body_ && now >= body_receipt_ && now - body_receipt_ <= ns(config_.body_state_timeout_sec)) {
         for (const auto& joint : group.config.joints) {
@@ -427,6 +429,32 @@ class TrajectoryProcessor::Impl {
           continue;
         }
       }
+    }
+    solve_requests_.clear();
+    for (auto& group:groups_) if (group.prepared.pending) {
+      for (std::size_t i=0;i<group.state.size();++i) {
+        auto& grid=group.prepared.grids[i];
+        if (grid.time_ns.empty()) continue;
+        auto start=group.state[i]; start.time_ns=group.phase;
+        solve_requests_.push_back({&group.solver[i],start,&grid,group.previous_acceleration[i]});
+      }
+    }
+    batch_solver_.solve(solve_requests_,solve_results_);
+    std::size_t solved_index=0;
+    for (auto& group:groups_) {
+      if (group.prepared.pending) {
+        for (std::size_t i=0;i<group.state.size();++i)
+          if (!group.prepared.grids[i].time_ns.empty()) {
+            auto& candidate=solve_results_[solved_index++];
+            if (candidate.status!=AccelerationMpcStatus::kSolved)
+              solve_failures_.push_back({group.config.joints[i],candidate.status,candidate.diagnostics});
+            group.prepared.result[i]=std::move(candidate);
+          }
+        if (!finishStep(group)) {
+          resetReference(group); group.seeded=false;
+        }
+      }
+      if (!group.seeded) continue;
       for (std::size_t i = 0; i < group.state.size(); ++i) {
         const auto index = group.offset + i;
         output.command.position[index] = group.config.type == GroupType::kPassthrough
@@ -455,6 +483,10 @@ class TrajectoryProcessor::Impl {
     return output;
   }
 
+  std::vector<TrajectoryProcessor::SolveFailure> solveFailures() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return solve_failures_;
+  }
  private:
   std::ofstream reference_trace_;
   std::size_t reference_trace_rows_{0};
@@ -488,6 +520,13 @@ class TrajectoryProcessor::Impl {
     Group(const Group&) = delete;
     Group& operator=(const Group&) = delete;
     struct ReceivedTarget { TimeNs receipt; std::vector<double> q; };
+    struct PreparedStep {
+      bool pending{false}, tracking{false}, tracing{false};
+      std::vector<ReferenceGrid> grids;
+      std::vector<std::optional<PositionBounds>> bounds;
+      std::vector<AccelerationMpcResult> result;
+      std::vector<bool> solved;
+    } prepared;
     GroupConfig config;
     std::size_t offset{0};
     bool batch_mode{false};
@@ -630,16 +669,16 @@ class TrajectoryProcessor::Impl {
         timestamp_grid.push_back(group.phase + offset);
       }
     }
-    std::vector<AccelerationMpcResult> result;
-    const bool tracing=group.batch_mode && reference_trace_.is_open() &&
-                       sequence_%config_.reference_trace_stride==0;
-    std::vector<ReferenceGrid> trace_grids;
-    std::vector<std::optional<PositionBounds>> bounds(group.state.size());
-    bool solved = tracking;
+    auto& prepared=group.prepared;
+    prepared.tracking=tracking;
+    prepared.tracing=group.batch_mode && reference_trace_.is_open() &&
+                     sequence_%config_.reference_trace_stride==0;
+    prepared.grids.clear(); prepared.grids.resize(group.state.size());
+    prepared.bounds.clear(); prepared.bounds.resize(group.state.size());
+    prepared.result.clear(); prepared.result.resize(group.state.size());
+    auto& bounds=prepared.bounds;
     for (std::size_t i = 0; i < group.state.size(); ++i) {
-      auto start = group.state[i];
-      start.time_ns = group.phase;
-      ReferenceGrid grid;
+      auto& grid=prepared.grids[i];
       if (group.config.joint_configs[i].stopping_distance_enabled) {
         bounds[i] = group.config.joint_configs[i].position_bounds;
         grid.position_bounds = bounds[i];
@@ -669,20 +708,28 @@ class TrajectoryProcessor::Impl {
           grid.v.push_back(sample.v);
         }
       }
-      auto candidate = grid.time_ns.empty() ? AccelerationMpcResult{} :
-          group.solver[i].solve(start, grid, group.previous_acceleration[i]);
-      if (candidate.boundary_infeasible) {
+    }
+    prepared.pending=true;
+    return true;
+  }
+  bool finishStep(Group& group) {
+    auto& prepared=group.prepared;
+    auto& result=prepared.result;
+    const auto& bounds=prepared.bounds;
+    auto& solved=prepared.solved;
+    solved.resize(result.size());
+    for (std::size_t i=0;i<result.size();++i) {
+      if (result[i].boundary_infeasible) {
         RCLCPP_WARN_THROTTLE(logger_, *clock_, 2000,
             "Physical joint stopping limits infeasible for %s: bounded braking, no position clipping",
             group.config.joints[i].c_str());
       }
-      solved = solved && candidate.status == AccelerationMpcStatus::kSolved;
-      result.push_back(std::move(candidate));
-      if (tracing) trace_grids.push_back(std::move(grid));
+      solved[i]=prepared.tracking && result[i].status==AccelerationMpcStatus::kSolved;
     }
-    // Group-atomic fallback: no arm mixes a new solved plan with a stale joint.
+    // The batch already propagates a common failure to all participating
+    // axes. A rejected axis brakes without discarding healthy sibling plans.
     for (std::size_t i = 0; i < result.size(); ++i) {
-      if (!solved) {
+      if (!solved[i]) {
         auto start = group.state[i]; start.time_ns = group.phase;
         result[i] = group.solver[i].brake(start, bounds[i]);
       }
@@ -692,7 +739,7 @@ class TrajectoryProcessor::Impl {
           !std::isfinite(result[i].acceleration)) return false;
     }
     for (std::size_t i = 0; i < result.size(); ++i) {
-      if (timestampBuffered() && (solved || group.batch_mode)) {
+      if (timestampBuffered() && (solved[i] || group.batch_mode)) {
         if (group.batch_mode) {
           if (!group.batch_reference[i].freezeThrough(group.phase+dt2_)) return false;
         } else if (!group.reference[i].freezeThrough(group.phase+dt2_)) return false;
@@ -703,8 +750,8 @@ class TrajectoryProcessor::Impl {
       group.state[i] = result[i].next;
       group.command_state[i] = result[i].next;
       group.previous_acceleration[i] = result[i].acceleration;
-      if (tracing) traceReference(group.config.joints[i],group.phase,
-          group.batch_reference[i].boundary(),trace_grids[i],result[i]);
+      if (prepared.tracing) traceReference(group.config.joints[i],group.phase,
+          group.batch_reference[i].boundary(),prepared.grids[i],result[i]);
     }
     if (group.playing) group.phase += dt2_;
     // Once playback exhausted known data, close the epoch instead of replaying
@@ -741,6 +788,10 @@ class TrajectoryProcessor::Impl {
   std::optional<TimeNs> next_tick_;
   std::vector<std::string> names_;
   std::vector<Group> groups_;
+  BatchAccelerationMpc batch_solver_;
+  std::vector<BatchAccelerationMpc::Request> solve_requests_;
+  std::vector<AccelerationMpcResult> solve_results_;
+  std::vector<TrajectoryProcessor::SolveFailure> solve_failures_;
   std::optional<TimeNs> batch_origin_;
   TimeNs batch_last_stamp_{0};
   std::unordered_set<std::string> batch_selected_;
@@ -765,3 +816,7 @@ std::optional<double> TrajectoryProcessor::batchTimePastEndSec() { return impl_-
 
 void TrajectoryProcessor::requestBatchStop() { impl_->requestBatchStop(); }
 bool TrajectoryProcessor::batchStopComplete() { return impl_->batchStopComplete(); }
+
+std::vector<TrajectoryProcessor::SolveFailure> TrajectoryProcessor::solveFailures() const {
+  return impl_->solveFailures();
+}

@@ -4,6 +4,8 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <yaml-cpp/yaml.h>
+#include <Eigen/Geometry>
+#include <map>
 
 #include <signal.h>
 #include <sys/prctl.h>
@@ -14,7 +16,6 @@
 #include <cerrno>
 #include <chrono>
 #include <cmath>
-#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -143,12 +144,42 @@ bool startupRejected(const char* executable, const std::string& cfg_dir) {
     return false;
 }
 
+// Independent recorded URDF chain: the input guard requires a physically
+// consistent first target, rather than an arbitrary Cartesian test pose.
+geometry_msgs::msg::Pose measuredLeftTarget(const std::string& source, const JointState& feedback) {
+    std::map<std::string, double> positions;
+    for (std::size_t i = 0; i < feedback.name.size(); ++i) positions[feedback.name[i]] = feedback.position[i];
+    std::map<std::string, Eigen::Isometry3d> transforms;
+    transforms["base_link"] = Eigen::Isometry3d::Identity();
+    const auto chain = YAML::LoadFile(source + "/test/fixtures/mz2603_v1_0_urdf_chain.yaml");
+    for (const auto& joint : chain["joints"]) {
+        Eigen::Isometry3d origin = Eigen::Isometry3d::Identity();
+        Eigen::Vector3d xyz, rpy, axis;
+        for (int i = 0; i < 3; ++i) {
+            xyz[i] = joint["xyz"][i].as<double>();
+            rpy[i] = joint["rpy"][i].as<double>();
+            axis[i] = joint["axis"][i].as<double>();
+        }
+        origin.translation() = xyz;
+        origin.linear() = (Eigen::AngleAxisd(rpy.z(), Eigen::Vector3d::UnitZ()) *
+            Eigen::AngleAxisd(rpy.y(), Eigen::Vector3d::UnitY()) *
+            Eigen::AngleAxisd(rpy.x(), Eigen::Vector3d::UnitX())).toRotationMatrix();
+        Eigen::Isometry3d motion = Eigen::Isometry3d::Identity();
+        motion.linear() = Eigen::AngleAxisd(positions[joint["name"].as<std::string>()], axis).toRotationMatrix();
+        transforms[joint["child"].as<std::string>()] = transforms.at(joint["parent"].as<std::string>()) * origin * motion;
+    }
+    const auto& t = transforms.at("Larm09_link");
+    const Eigen::Quaterniond q(t.linear());
+    geometry_msgs::msg::Pose p;
+    p.position.x = t.translation().x(); p.position.y = t.translation().y(); p.position.z = t.translation().z();
+    p.orientation.x = q.x(); p.orientation.y = q.y(); p.orientation.z = q.z(); p.orientation.w = q.w();
+    return p;
+}
+
 // Execute the real node against a temporary production-derived configuration.
 // The initialization command serves as a barrier after its 20-second startup;
 // each following event is sent once and observed with a bounded deadline.
-int run(const char* executable, const char* source, const std::string& express_model) {
-    const bool express = !express_model.empty();
-    const std::string model = express ? express_model : "MZ2603_V1.0";
+int run(const char* executable, const char* source, bool express) {
     TemporaryDirectory dir;
     if (!expect(!dir.path().empty(), "cannot create temporary directory")) return 1;
     const std::string domain = std::to_string(40 + getpid() % 160);
@@ -162,8 +193,8 @@ int run(const char* executable, const char* source, const std::string& express_m
         malformed << "general_config: [\n";
     }
     if (!expect(startupRejected(executable, dir.path()), "malformed config must fail startup")) return 1;
-    YAML::Node config = (express ? YAML::LoadFile : loadHotelYaml)(
-        std::string(source) + "/config/" + model + "/analytic_ik_service_node.yaml");
+    YAML::Node config = (express ? YAML::LoadFile : loadHotelYaml)(std::string(source) +
+        "/config/MZ2603_V1.0/analytic_ik_service_node.yaml");
     auto general = config["general_config"];
     if (express) general["waist_control_mode"] = "hold";
     const std::string topic = "/ik_event_test_" + std::to_string(getpid());
@@ -284,11 +315,7 @@ int run(const char* executable, const char* source, const std::string& express_m
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
         }
         geometry_msgs::msg::PoseArray single = invalid;
-        single.poses[0].position.x = 0.3;
-        single.poses[0].position.y = 0.3;
-        single.poses[0].position.z = 0.5;
-        single.poses[0].orientation.x = 0.0;
-        single.poses[0].orientation.w = 1.0;
+        single.poses[0] = measuredLeftTarget(source, feedback);
         single.header.stamp.sec = 42;
         single.header.stamp.nanosec = 990000000;
         pose->publish(single);
@@ -309,18 +336,13 @@ int run(const char* executable, const char* source, const std::string& express_m
         }
     }
     if (express && ok) {
-        const bool use_source_stamp = express_model == "MZ2603_V1.1";
-        const int32_t expected_sec = use_source_stamp ? 42 : 43;
-        const uint32_t expected_nsec = use_source_stamp ? 990000000 : 10000000;
         ok = expect(waitUntil(node, [&] {
-            if (trajectories.empty()) return false;
-            const auto& trajectory = trajectories.back();
-            return trajectory.header.stamp.sec == expected_sec &&
-                trajectory.header.stamp.nanosec == expected_nsec &&
-                trajectory.points.size() == 1 &&
-                trajectory.points.front().time_from_start.sec == expected_sec &&
-                trajectory.points.front().time_from_start.nanosec == expected_nsec;
-        }, std::chrono::seconds(2)), "express pose trajectory timestamp contract") && ok;
+            return !trajectories.empty() && trajectories.back().header.stamp.sec == 42 &&
+                trajectories.back().header.stamp.nanosec == 990000000 &&
+                trajectories.back().points.size() == 1 &&
+                trajectories.back().points[0].time_from_start.sec == 42 &&
+                trajectories.back().points[0].time_from_start.nanosec == 990000000;
+        }, std::chrono::seconds(2)), "express pose trajectory and absolute point time must preserve consumed stamp") && ok;
         ok = expect(!commands.empty() && commands.back().header.stamp.sec == 42 &&
             commands.back().header.stamp.nanosec == 990000000, "express JointState source stamp") && ok;
     }
@@ -331,11 +353,11 @@ int run(const char* executable, const char* source, const std::string& express_m
 
 int main(int argc, char** argv) {
     if (argc != 3 && argc != 4) {
-        std::cerr << "usage: analytic_node_event_test <node> <source> [Express model]\n";
+        std::cerr << "usage: analytic_node_event_test <node executable> <source directory>\n";
         return 2;
     }
     try {
-        return run(argv[1], argv[2], argc == 4 ? argv[3] : "");
+        return run(argv[1], argv[2], argc == 4 && std::string(argv[3]) == "express");
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';
         return 1;

@@ -46,7 +46,7 @@ def test_xml_default_pose_drives_reset_and_action_offset():
   mujoco.mj_forward(model, data)
   for name, value in expected.items():
     assert data.qpos[model.joint(name).qposadr[0]] == pytest.approx(value)
-  np.testing.assert_allclose(model.joint("Waist2_Joint").range, [0.025, 0.55])
+  np.testing.assert_allclose(model.joint("Waist2_Joint").range, [0.0, 0.8])
   for side in ("left", "right"):
     assert data.ten_length[model.tendon(f"tendon_rod_{side}").id] == pytest.approx(
       0.079, abs=1e-12
@@ -89,14 +89,14 @@ def test_xml_default_pose_drives_reset_and_action_offset():
     default_env.close()
 
 
-def test_pitch_lower_stop_excludes_spring_transition_for_commands_and_state():
+def test_pitch_lower_stop_preserves_inward_velocity():
   k = WaistKinematics("cpu", (False, True, True, True, True, True, True, True))
-  q = torch.tensor([[0.0, 0.0], [0.01, 0.0]], dtype=torch.float64)
+  q = torch.tensor([[-0.01, 0.0], [0.01, 0.0]], dtype=torch.float64)
   v = torch.tensor([[-0.1, 0.0], [0.1, 0.0]], dtype=torch.float64)
   for project in (k.project_command, k.project_reset, k.project_state):
     projected_q, projected_v = project(q, v)
     torch.testing.assert_close(
-      projected_q, torch.tensor([[0.025, 0.0]]).double().expand(2, -1)
+      projected_q, torch.tensor([[0.0, 0.0], [0.01, 0.0]], dtype=torch.float64)
     )
     torch.testing.assert_close(
       projected_v, torch.tensor([[0.0, 0.0], [0.1, 0.0]]).double()
@@ -455,7 +455,7 @@ def test_waist_commands_project_before_ik_and_velocity_mapping(env):
   # Soft state upper bound, unreachable raw IK, raw IK branch switch, and
   # negative roll face. Commands must be projected before either IK or J.
   cmd.position_target[:] = torch.tensor(
-    [[0.6, 0.0], [0.0, 0.5], [1.44, 0.185], [-0.05, -0.3]], device=env.device
+    [[0.85, 0.0], [0.0, 0.5], [1.44, 0.185], [-0.05, -0.3]], device=env.device
   )
   cmd.velocity_target[:] = torch.tensor(
     [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.1], [0.0, -1.0]], device=env.device
@@ -467,7 +467,7 @@ def test_waist_commands_project_before_ik_and_velocity_mapping(env):
   expected_second = original_q[1].double() - normal * 0.492 / (normal @ normal)
   torch.testing.assert_close(q[1], expected_second)
   torch.testing.assert_close(
-    q[0], torch.tensor([0.55, 0.0], device=env.device, dtype=torch.float64)
+    q[0], torch.tensor([0.8, 0.0], device=env.device, dtype=torch.float64)
   )
   torch.testing.assert_close(
     v[0], torch.zeros(2, device=env.device, dtype=torch.float64)
@@ -492,15 +492,13 @@ def test_waist_commands_project_before_ik_and_velocity_mapping(env):
 
 def test_command_pitch_upper_is_independent_of_soft_state_upper():
   k = WaistKinematics("cpu", (False, True, True, True, True, True, True, True))
-  q = torch.tensor([[0.6, 0.0]], dtype=torch.float64)
+  q = torch.tensor([[0.85, 0.0]], dtype=torch.float64)
   v = torch.tensor([[0.1, 0.0]], dtype=torch.float64)
   state_q, state_v = k.project_state(q, v)
   torch.testing.assert_close(state_q, q, atol=0, rtol=0)
   torch.testing.assert_close(state_v, v, atol=0, rtol=0)
   command_q, command_v = k.project_command(q, v)
-  torch.testing.assert_close(
-    command_q, torch.tensor([[0.55, 0.0]], dtype=torch.float64)
-  )
+  torch.testing.assert_close(command_q, torch.tensor([[0.8, 0.0]], dtype=torch.float64))
   torch.testing.assert_close(command_v, torch.zeros_like(v))
   # Feasible commands must remain bitwise unchanged, including their velocities.
   q = torch.tensor([[0.2, 0.04]], dtype=torch.float64)
@@ -537,7 +535,7 @@ def test_runtime_coupled_stop_soft_pitch_and_closure(env):
   robot = env.scene["robot"]
   waist = next(a for a in robot.actuators if isinstance(a, ParallelWaistActuator))
   q = torch.tensor(
-    [[0.0, 0.5], [0.56, 0.0], [0.2, 0.02], [0.2, 0.02]], device=env.device
+    [[0.0, 0.5], [0.81, 0.0], [0.2, 0.02], [0.2, 0.02]], device=env.device
   )
   v = torch.tensor([[0.0, 1.0], [0.1, 0.0], [0.0, 0.0], [0.0, 0.0]], device=env.device)
   robot.write_joint_state_to_sim(q, v, waist.target_ids)
@@ -582,12 +580,12 @@ def test_runtime_coupled_stop_soft_pitch_and_closure(env):
 
 
 def test_pitch_upper_can_be_configured_hard_and_corner_velocity():
-  q = torch.tensor([[0.6, 0.0], [0.8, 0.8]], dtype=torch.float64)
+  q = torch.tensor([[0.85, 0.0], [0.8, 0.8]], dtype=torch.float64)
   v = torch.tensor([[0.1, 0.2], [0.0, 1.0]], dtype=torch.float64)
   k = WaistKinematics("cpu")
   projected_q, projected_v = k.project_state(q, v)
   torch.testing.assert_close(
-    projected_q[0], torch.tensor([0.55, 0.0], dtype=torch.float64)
+    projected_q[0], torch.tensor([0.8, 0.0], dtype=torch.float64)
   )
   torch.testing.assert_close(
     projected_v[0], torch.tensor([0.0, 0.2], dtype=torch.float64)
@@ -628,7 +626,7 @@ def test_reset_hard_stops_are_partial_and_soft_pitch_is_preserved(env):
     device=env.device,
   )
   robot.write_joint_state_to_sim(
-    torch.tensor([[0.7, 0.56]], device=env.device).expand(2, -1),
+    torch.tensor([[0.7, 0.81]], device=env.device).expand(2, -1),
     torch.tensor([[1.0, 0.1]], device=env.device).expand(2, -1),
     ids,
     selected,
@@ -642,7 +640,7 @@ def test_reset_hard_stops_are_partial_and_soft_pitch_is_preserved(env):
   torch.testing.assert_close(robot.data.joint_vel[untouched], v, atol=0, rtol=0)
   torch.testing.assert_close(
     robot.data.joint_pos[selected][:, ids],
-    torch.tensor([[0.5, 0.56]], device=env.device).expand(2, -1),
+    torch.tensor([[0.5, 0.81]], device=env.device).expand(2, -1),
   )
   torch.testing.assert_close(
     robot.data.joint_vel[selected][:, ids],

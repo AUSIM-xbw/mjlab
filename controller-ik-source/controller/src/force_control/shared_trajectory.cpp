@@ -600,6 +600,11 @@ void SharedTrajectory::stepJointLane(
 void SharedTrajectory::stepJoint(
     Joint& joint, TimeNs absolute_now, TimeNs now, JointStep& step) const {
   step.brake.reset();
+  step.pending_solve=false;
+  step.braking=true;
+  step.brake_called=step.solve_attempted=step.stream_shortage_braking=false;
+  step.brake_diagnostic={};
+  step.result={};
   step.acceleration_status=AccelerationStatus::Invalid;
   step.integration_period_ns=0;
   const bool linear=joint.type==GroupType::kLinearPosition;
@@ -611,7 +616,7 @@ void SharedTrajectory::stepJoint(
   const bool valid=feedbackValid(joint,now);
   const bool mpc=joint.type==GroupType::kAccelerationLimited;
   const bool policy_joint=source_==Source::Policy && mpc;
-  const bool policy_tracking=valid && policy_joint && !stopped_ && policy_receipt_ &&
+  const bool policy_tracking=step.policy_tracking=valid && policy_joint && !stopped_ && policy_receipt_ &&
       now-*policy_receipt_<=joint.timeout;
   if (policy_tracking) {
     joint.awaiting_first_target=false;
@@ -645,8 +650,8 @@ void SharedTrajectory::stepJoint(
   // q/v belong to the last issued endpoint, not to a relabeled nominal tick.
   // Preserve that state and vary only the first control block's duration.
   if (!mpc) joint.state.time_ns=joint_time;
-  const bool committed_ahead=mpc && joint.seeded && endpoint<=joint.state.time_ns;
-  const TimeNs first_period=committed_ahead ? dt_ : endpoint-joint.state.time_ns;
+  const bool committed_ahead=step.committed_ahead=mpc && joint.seeded && endpoint<=joint.state.time_ns;
+  const TimeNs first_period=step.first_period=committed_ahead ? dt_ : endpoint-joint.state.time_ns;
   auto& reference=step.reference;
   reference.time_ns.clear();
   reference.q.clear();
@@ -679,16 +684,17 @@ void SharedTrajectory::stepJoint(
       reference.q.push_back(sample.q); reference.v.push_back(sample.v);
     }
   }
-  bool braking=true;
-  bool brake_called=false, solve_attempted=false, stream_shortage_braking=false;
-  BrakeDiagnostic brake_diagnostic;
+  auto& brake_called=step.brake_called;
+  auto& solve_attempted=step.solve_attempted;
+  auto& stream_shortage_braking=step.stream_shortage_braking;
+  auto& brake_diagnostic=step.brake_diagnostic;
   if (joint.seeded) {
     step.acceleration_start=joint.state;
     step.previous_acceleration=joint.acceleration;
     brake_diagnostic.before=joint.state;
     brake_diagnostic.previous_acceleration=joint.acceleration;
-    AccelerationMpcResult result;
-    const bool profile_braking=joint.transition_solver && !startup_hold && !joint.calibration &&
+    auto& result=step.result;
+    const bool profile_braking=step.profile_braking=joint.transition_solver && !startup_hold && !joint.calibration &&
         (std::abs(joint.state.v)>joint.solver->config().max_velocity+1e-9 ||
          (reference.time_ns.size()<2 && std::abs(joint.state.v)>1e-9));
     if (committed_ahead) {
@@ -755,7 +761,7 @@ void SharedTrajectory::stepJoint(
           joint.state,joint.policy_acceleration,joint.bounds,first_period);
     } else if (reference.time_ns.size()>=2) {
       solve_attempted=true;
-#ifdef FORCE_CONTROL_STANDALONE
+#if defined(FORCE_CONTROL_STANDALONE) || defined(MZ2603_VALIDATE_ROS_TRANSPORT)
       if (diagnostic_grids_) {
         const auto it=diagnostic_grids_->find(joint.name);
         if (it!=diagnostic_grids_->end()) {
@@ -771,7 +777,8 @@ void SharedTrajectory::stepJoint(
         }
       }
 #endif
-      result=joint.solver->solve(joint.state,reference,joint.acceleration);
+      step.pending_solve=true;
+      return; // The frame owner solves every prepared axis in one block QP.
     } else if (!stopped_ && joint.state.v!=0.0 &&
                (policy_joint || (joint.streaming && joint.generation==generation_ &&
                                  now-joint.receipt<=joint.timeout))) {
@@ -795,57 +802,70 @@ void SharedTrajectory::stepJoint(
       joint.has_curve=false;
       joint.stream_braking=false;
     }
-    braking=result.status!=AccelerationMpcStatus::kSolved;
-    if (braking && !profile_braking && !stream_shortage_braking) {
-      // Preserve the failed solve before the unchanged braking fallback
-      // replaces it. Explicit stop has no preceding solve and is separate.
-      brake_called=true;
-      brake_diagnostic.reason=stopped_ ? BrakeReason::kExplicitStop
-                                       : BrakeReason::kSolverFailure;
-      brake_diagnostic.solve_attempted=solve_attempted;
-      brake_diagnostic.solve_status=result.status;
-      brake_diagnostic.solver=result.diagnostics;
-      // Read the real trigger clock only on failure, after the original
-      // solve timing is captured. Frame entry is earlier for later axes.
-      brake_diagnostic.trigger_steady_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(
-          std::chrono::steady_clock::now().time_since_epoch()).count();
-      result=joint.solver->brake(joint.state,joint.bounds,first_period);
-      joint.has_curve=false; // next splice anchors the continuing command state
-    } else if (!committed_ahead && joint.has_curve && linear) {
-      if (!joint.linear.commit(joint_time+dt_)) joint.has_curve=false;
-    } else if (!committed_ahead && joint.has_curve) {
-      joint.curve.freezeThrough(joint_time+dt_);
-      joint.curve.advanceTo(joint_time+dt_);
+    finishJoint(joint,step);
+  }
+}
+
+void SharedTrajectory::finishJoint(Joint& joint, JointStep& step) const {
+  const auto joint_time=step.time, first_period=step.first_period;
+  const bool linear=joint.type==GroupType::kLinearPosition;
+  const auto committed_ahead=step.committed_ahead, profile_braking=step.profile_braking;
+  const auto stream_shortage_braking=step.stream_shortage_braking;
+  const auto solve_attempted=step.solve_attempted;
+  auto& brake_called=step.brake_called;
+  auto& brake_diagnostic=step.brake_diagnostic;
+  auto& reference=step.reference;
+  auto& result=step.result;
+  const bool braking=result.status!=AccelerationMpcStatus::kSolved;
+  if (braking && !profile_braking && !stream_shortage_braking) {
+    // Preserve the failed solve before the unchanged braking fallback
+    // replaces it. Explicit stop has no preceding solve and is separate.
+    brake_called=true;
+    brake_diagnostic.reason=stopped_ ? BrakeReason::kExplicitStop
+                                     : BrakeReason::kSolverFailure;
+    brake_diagnostic.solve_attempted=solve_attempted;
+    brake_diagnostic.solve_status=result.status;
+    brake_diagnostic.solver=result.diagnostics;
+    // Read the real trigger clock only on failure, after the original
+    // solve timing is captured. Frame entry is earlier for later axes.
+    brake_diagnostic.trigger_steady_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    result=joint.solver->brake(joint.state,joint.bounds,first_period);
+    joint.has_curve=false; // next splice anchors the continuing command state
+  } else if (!committed_ahead && joint.has_curve && linear) {
+    if (!joint.linear.commit(joint_time+dt_)) joint.has_curve=false;
+  } else if (!committed_ahead && joint.has_curve) {
+    joint.curve.freezeThrough(joint_time+dt_);
+    joint.curve.advanceTo(joint_time+dt_);
+  }
+  if (!profile_braking) joint.transition_solver.reset();
+  if (std::isfinite(result.next.q) && std::isfinite(result.next.v) && std::isfinite(result.acceleration) &&
+      (result.status==AccelerationMpcStatus::kSolved || result.status==AccelerationMpcStatus::kBraking)) {
+    if (brake_called) step.acceleration_status=AccelerationStatus::Braking;
+    else if (committed_ahead) step.acceleration_status=AccelerationStatus::Reused;
+    else if (solve_attempted || step.policy_tracking) step.acceleration_status=AccelerationStatus::Tracking;
+    else step.acceleration_status=AccelerationStatus::Hold;
+    if (step.acceleration_status==AccelerationStatus::Tracking ||
+        step.acceleration_status==AccelerationStatus::Braking)
+      step.integration_period_ns=result.next.time_ns-joint.state.time_ns;
+    joint.state=result.next; joint.acceleration=result.acceleration;
+  } else { joint.seeded=false; joint.has_curve=false; }
+  if (brake_called) {
+    // These are actual command-path calls, not the profile feasibility
+    // probe or the legacy diagnostic's default braking=true on invalid data.
+    brake_diagnostic.joint=joint.name;
+    brake_diagnostic.brake_status=result.status;
+    brake_diagnostic.brake_failure_reason=result.diagnostics.failure_reason;
+    brake_diagnostic.after=result.next;
+    brake_diagnostic.acceleration=result.acceleration;
+    brake_diagnostic.first_period_ns=first_period;
+    brake_diagnostic.reference_points=reference.time_ns.size();
+    if (!reference.time_ns.empty()) {
+      brake_diagnostic.reference_begin_ns=reference.time_ns.front();
+      brake_diagnostic.reference_end_ns=reference.time_ns.back();
     }
-    if (!profile_braking) joint.transition_solver.reset();
-    if (std::isfinite(result.next.q) && std::isfinite(result.next.v) && std::isfinite(result.acceleration) &&
-        (result.status==AccelerationMpcStatus::kSolved || result.status==AccelerationMpcStatus::kBraking)) {
-      if (brake_called) step.acceleration_status=AccelerationStatus::Braking;
-      else if (committed_ahead) step.acceleration_status=AccelerationStatus::Reused;
-      else if (solve_attempted || policy_tracking) step.acceleration_status=AccelerationStatus::Tracking;
-      else step.acceleration_status=AccelerationStatus::Hold;
-      if (step.acceleration_status==AccelerationStatus::Tracking ||
-          step.acceleration_status==AccelerationStatus::Braking)
-        step.integration_period_ns=result.next.time_ns-joint.state.time_ns;
-      joint.state=result.next; joint.acceleration=result.acceleration;
-    } else { joint.seeded=false; joint.has_curve=false; }
-    if (brake_called) {
-      // These are actual command-path calls, not the profile feasibility
-      // probe or the legacy diagnostic's default braking=true on invalid data.
-      brake_diagnostic.joint=joint.name;
-      brake_diagnostic.brake_status=result.status;
-      brake_diagnostic.brake_failure_reason=result.diagnostics.failure_reason;
-      brake_diagnostic.after=result.next;
-      brake_diagnostic.acceleration=result.acceleration;
-      brake_diagnostic.first_period_ns=first_period;
-      brake_diagnostic.reference_points=reference.time_ns.size();
-      if (!reference.time_ns.empty()) {
-        brake_diagnostic.reference_begin_ns=reference.time_ns.front();
-        brake_diagnostic.reference_end_ns=reference.time_ns.back();
-      }
-      brake_diagnostic.command_valid=joint.seeded;
-      step.brake=std::move(brake_diagnostic);
-    }
+    brake_diagnostic.command_valid=joint.seeded;
+    step.brake=std::move(brake_diagnostic);
   }
   step.braking=braking;
 }
@@ -853,7 +873,7 @@ void SharedTrajectory::stepJoint(
 // Advance the original per-joint command path, then retain scalar evidence for
 // actual brake calls. Evidence never changes solver admission or control state;
 // the publisher consumes it once per epoch/sequence and logs after unlocking.
-#ifdef FORCE_CONTROL_STANDALONE
+#if defined(FORCE_CONTROL_STANDALONE) || defined(MZ2603_VALIDATE_ROS_TRANSPORT)
 TrajectoryOutput SharedTrajectory::processDiagnostic(TimeNs absolute_now,
     TimeNs steady_now, const DiagnosticGrids& grids) {
   struct Clear {
@@ -893,6 +913,18 @@ TrajectoryOutput SharedTrajectory::process(TimeNs absolute_now, TimeNs now) {
   clearInvalidFeedback(now);
   if (joint_workers_) joint_workers_->run(absolute_now, now);
   else stepJointLane(0, 1, absolute_now, now);
+  solve_requests_.clear(); solve_indices_.clear();
+  for (std::size_t i=0;i<joints_.size();++i) if (joint_steps_[i].pending_solve) {
+    auto& joint=joints_[i];
+    solve_indices_.push_back(i);
+    solve_requests_.push_back({joint.solver.get(),joint.state,&joint_steps_[i].reference,joint.acceleration});
+  }
+  batch_solver_.solve(solve_requests_,solve_results_);
+  for (std::size_t i=0;i<solve_indices_.size();++i) {
+    auto index=solve_indices_[i];
+    joint_steps_[index].result=std::move(solve_results_[i]);
+    finishJoint(joints_[index],joint_steps_[index]);
+  }
 
   for (std::size_t i = 0; i < joints_.size(); ++i) {
     const auto& joint=joints_[i];

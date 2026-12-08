@@ -100,11 +100,9 @@ class MpcController : public rclcpp::Node {
         bool forcectrl_processor_enabled_ = true;
         bool waist_velocity_reduction_enabled_ = false; // body_state ingress only
         std::unique_ptr<VIservo_chain> viservo_chain_;
-        std::unique_ptr<force_control::SharedTrajectory> shared_trajectory_;
         std::unique_ptr<force_control::ForcectrlProcessor> forcectrl_processor_;
-        force_control::SharedTrajectory* sharedTrajectory() const noexcept {
-            return shared_trajectory_.get();
-        }
+
+        std::unique_ptr<force_control::SharedTrajectory> shared_trajectory_;
         enum class DistillationMode { Off, Teacher, Policy };
         DistillationMode distillation_mode_ = DistillationMode::Off;
         rclcpp::Subscription<trajectory_msgs::msg::JointTrajectory>::SharedPtr policy_acceleration_sub_;
@@ -258,9 +256,9 @@ class MpcController : public rclcpp::Node {
         void solveLoop();
         void publishLoop();
         void publishTeacherLoop();
-        bool publishBodyCommand(sensor_msgs::msg::JointState& body_cmd);
         void publishTeacherAcceleration();
         void PolicyAccelerationCallback(const trajectory_msgs::msg::JointTrajectory& msg);
+        void publishBodyCommand(sensor_msgs::msg::JointState& body_cmd);
         void updateFeedbackAndState(FeedbackSnapshot& fb,
                                     WorkChainState& chain_state,
                                     UpperHoldState& hold_state);

@@ -176,7 +176,7 @@ TrajectoryConfig ForceConfigLoader::loadTrajectory(
   m.acceleration_change_weight = reader.declare<double>("acceleration_mpc.acceleration_change_weight", 0.10);
   m.max_horizon_steps = static_cast<int>(reader.declare<int64_t>("acceleration_mpc.max_horizon_steps", 128));
   m.max_iterations = static_cast<int>(reader.declare<int64_t>("acceleration_mpc.max_iterations", 1000));
-  m.tolerance = reader.declare<double>("acceleration_mpc.tolerance", 1e-6);
+  m.tolerance = reader.declare<double>("acceleration_mpc.tolerance", 1e-4);
   m.time_limit_sec = reader.declare<double>("acceleration_mpc.time_limit_sec", 0.0025);
   if (!finitePositive(config.input_period_sec) || !finitePositive(config.control_period_sec) ||
       config.input_period_sec < 1e-6 || config.control_period_sec < 1e-6 ||

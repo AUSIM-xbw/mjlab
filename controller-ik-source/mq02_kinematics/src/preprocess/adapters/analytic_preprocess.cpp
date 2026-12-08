@@ -2,6 +2,7 @@
 #include "solver/analytic_ik/analytic_types.h"
 #include "common/config/analytic_ik_config.h"
 #include "log_manager.h"
+#include "common/analytic_feedback_geometry.h"
 namespace ik {
 namespace {
 
@@ -134,6 +135,7 @@ void AnalyticPreprocess::discardTargetPose()
         auto& events = events_[source];
         events.gripper_pose_window.clear();
         events.stream_history.clear();
+        events.jump = {};
         if (return_gate_events_enabled_) events.arm_history.clear();
     }
 }
@@ -147,6 +149,7 @@ bool AnalyticPreprocess::setTargetPoseReceptionEnabled(bool enabled)
     for (std::size_t source = 0; source < events_.size(); ++source) {
         store().discard(sourceName(source));
         events_[source].stream_history.clear();
+        events_[source].jump = {};
         if (return_gate_events_enabled_) events_[source].arm_history.clear();
     }
     return true;
@@ -342,6 +345,106 @@ Eigen::Matrix4f AnalyticPreprocess::loadTargetPoseTransform(
     return fallback;
 }
 
+void AnalyticPreprocess::configureTargetPoseJumpFilter(double position_m, double orientation_rad, bool arm_base)
+{
+    if (!std::isfinite(position_m) || position_m <= 0 || !std::isfinite(orientation_rad) ||
+        orientation_rad <= 0 || orientation_rad > std::acos(-1.0))
+        throw std::invalid_argument("Invalid target_pose jump thresholds");
+    if (!waist_io_.feedback_geometry)
+        throw std::invalid_argument("target_pose jump filter requires feedback geometry");
+    for (int side=0; side<2; ++side) {
+        const auto& t=target_pose_link8_T_ee_[side];
+        if (!t.allFinite() || std::abs(t.determinant()) < 1e-8f)
+            throw std::invalid_argument("target_pose jump filter requires invertible calibration");
+    }
+    auto lock=store().lockInputs();
+    jump_position_m_=position_m; jump_orientation_rad_=orientation_rad; jump_arm_base_=arm_base;
+    jump_filter_enabled_=true;
+    for (auto& e:events_) e.jump={};
+}
+
+bool AnalyticPreprocess::feedbackRawArmTargets(const std::array<bool,2>& needed,
+    std::array<Eigen::Matrix4d,2>& raw, std::chrono::steady_clock::time_point now)
+{
+    BodyStateSnapshot feedback;
+    if (!getBodyStateSnapshot(feedback, true)) return false;
+    if (feedback.received_at>now || now-feedback.received_at>std::chrono::milliseconds(100) ||
+        feedback.qpos.size()!=17 || !feedback.qpos.allFinite()) return false;
+    const auto& g=*waist_io_.feedback_geometry;
+    const Eigen::Matrix4d waist=feedbackWaistPose(g.waist,feedback.qpos.head<3>().cast<double>());
+    for (int side=0;side<2;++side) {
+        if (!needed[side]) continue;
+        const Eigen::Matrix4d local=feedbackArmPose(g.arms[side],feedback.qpos.segment<7>(3+7*side).cast<double>());
+        Eigen::Matrix4d input;
+        if (jump_arm_base_) input=g.arm_base_to_shoulder[side].inverse()*local;
+        else input=waist*g.waist.shoulders[side]*local;
+        input(2,3)-=target_pose_z_offset_;
+        raw[side]=input*target_pose_link8_T_ee_[side].cast<double>().inverse();
+        if (!raw[side].allFinite()) return false;
+    }
+    return true;
+}
+
+bool AnalyticPreprocess::validateArmTargetJumps(const AnalyticPoseEvent& event, JumpHistory& h,
+    std::array<std::optional<Eigen::Matrix4d>,2>& raw)
+{
+    auto& events=events_[event.from_model?1:0];
+    if (h.last_arrival && (event.received_at<=*h.last_arrival ||
+        std::chrono::duration<double>(event.received_at-*h.last_arrival).count()>target_pose_resync_timeout_sec_)) {
+        h.accepted={};
+        store().discard(sourceName(event.from_model?1:0));
+        events.stream_history.requestResync();
+    }
+    h.last_arrival=event.received_at;
+    // Rejected targets count as arrivals, never as trusted targets. A sustained
+    // bad stream must not manufacture an interruption and re-anchor itself.
+    events.stream_history.receivedPose(event.received_at,target_pose_resync_timeout_sec_);
+    auto reject=[&](const char* reason,int side,bool measured,double ep,double eo) {
+        if (!h.last_warning || event.received_at-*h.last_warning>=std::chrono::seconds(1)) {
+            LOG_WARN("[TARGET_POSE_REJECT] source=%s hand=%s reason=%s reference=%s position_m=%.6f limit_m=%.6f orientation_rad=%.6f limit_rad=%.6f",
+                event.from_model?"model":"primary",side?"right":"left",reason,measured?"feedback_EE":"accepted_target",
+                ep,jump_position_m_,eo,jump_orientation_rad_);
+            h.last_warning=event.received_at;
+        }
+        return false;
+    };
+    std::array<bool,2> needed{};
+    std::array<Eigen::Matrix4d,2> reference;
+    for (int side=0;side<2;++side) {
+        const auto& p=event.poses[side];
+        const double values[]={p.position.x,p.position.y,p.position.z,p.orientation.w,p.orientation.x,p.orientation.y,p.orientation.z};
+        for (double v:values) if (std::isinf(v)) return reject("malformed_pose",side,false,NAN,NAN);
+        if (poseHasNaN(p)) continue; // Existing disabled-hand convention.
+        Eigen::Quaterniond q(p.orientation.w,p.orientation.x,p.orientation.y,p.orientation.z);
+        const double norm=q.coeffs().stableNorm();
+        if (!std::isfinite(norm) || norm<1e-12) return reject("malformed_pose",side,false,NAN,NAN);
+        // Keep the existing float conversion for admitted targets. Reject
+        // quaternions whose float normalization would overflow/underflow.
+        const float float_norm = q.cast<float>().norm();
+        if (!std::isfinite(float_norm) || float_norm < 1e-12f)
+            return reject("malformed_pose",side,false,NAN,NAN);
+        q.coeffs()/=norm;
+        Eigen::Matrix4d t=Eigen::Matrix4d::Identity();
+        t.block<3,3>(0,0)=q.toRotationMatrix(); t.block<3,1>(0,3)<<p.position.x,p.position.y,p.position.z;
+        if (!t.cast<float>().allFinite() || !poseToMatrix4f(p).allFinite())
+            return reject("malformed_pose",side,false,NAN,NAN);
+        raw[side]=t; needed[side]=!h.accepted[side];
+    }
+    if ((needed[0]||needed[1]) && !feedbackRawArmTargets(needed, reference,
+            event.guard_time.value_or(std::chrono::steady_clock::now())))
+        return reject("fresh_feedback_unavailable",needed[0]?0:1,true,NAN,NAN);
+    for (int side=0;side<2;++side) {
+        if (!raw[side]) continue;
+        if (!needed[side]) reference[side]=*h.accepted[side];
+        const double ep=(raw[side]->block<3,1>(0,3)-reference[side].block<3,1>(0,3)).norm();
+        const Eigen::Quaterniond a(raw[side]->block<3,3>(0,0)),b(reference[side].block<3,3>(0,0));
+        const double eo=2*std::acos(std::clamp(std::abs(a.normalized().dot(b.normalized())),0.0,1.0));
+        if (!std::isfinite(ep)||!std::isfinite(eo)||ep>jump_position_m_||eo>jump_orientation_rad_)
+            return reject("jump",side,needed[side],ep,eo);
+    }
+    return true;
+}
+
 void AnalyticPreprocess::ingestPose(const AnalyticPoseEvent& event)
 {
     const auto* msg = &event;
@@ -365,9 +468,12 @@ void AnalyticPreprocess::ingestPose(const AnalyticPoseEvent& event)
             if (!target_pose_reception_enabled_ ||
                 received_at < target_pose_reception_started_at_) return;
             PoseRecord target;
+            auto& events = events_[from_model ? 1 : 0];
+            std::array<std::optional<Eigen::Matrix4d>,2> admitted_raw;
+            if (complete_layout && jump_filter_enabled_ &&
+                !validateArmTargetJumps(event, events.jump, admitted_raw)) return;
             target.pose_valid = {{false, false, false}};
             if (!complete_layout) target.poses.fill(makeNaNMatrix());
-            auto& events = events_[from_model ? 1 : 0];
             for (auto& position : target.raw_hand_positions) {
                 position.setConstant(std::numeric_limits<float>::quiet_NaN());
             }
@@ -429,13 +535,15 @@ void AnalyticPreprocess::ingestPose(const AnalyticPoseEvent& event)
                     {{target.pose_valid[0], target.pose_valid[1]}}, received_at,
                     return_gate_gap_timeout_sec_);
             }
-            events.stream_history.receivedPose(received_at, target_pose_resync_timeout_sec_);
-            events.gripper_pose_window.receivedPose(std::chrono::steady_clock::now());
+            if (!jump_filter_enabled_) events.stream_history.receivedPose(received_at, target_pose_resync_timeout_sec_);
+
             Preprocess::TargetFrame frame;
             frame.stamp_ns = int64_t(event.stamp.sec) * 1000000000LL + event.stamp.nanosec;
             frame.received_steady_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(received_at.time_since_epoch()).count();
             frame.data = frameValue(std::move(target));
             store().appendFrame(sourceName(from_model ? 1 : 0), std::move(frame));
+            if (jump_filter_enabled_) events.jump.accepted=std::move(admitted_raw);
+            events.gripper_pose_window.receivedPose(std::chrono::steady_clock::now());
         }
         target_pose_condition_.notify_one();
     }
@@ -556,8 +664,7 @@ void AnalyticPreprocess::configureReturnGateEvents(const YAML::Node& solver_para
 }
 
 
-AnalyticPreprocess::AnalyticPreprocess(const WaistIoDescription& waist, float z_offset,
-                                       bool teacher_mode)
+AnalyticPreprocess::AnalyticPreprocess(const WaistIoDescription& waist, float z_offset, bool teacher_mode)
     : waist_io_(waist), teacher_mode_(teacher_mode), target_pose_z_offset_(z_offset) {
     for (auto& transform : target_pose_link8_T_ee_) transform = Eigen::Matrix4f::Identity();
 }

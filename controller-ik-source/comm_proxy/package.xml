@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <!-- 1. 包核心信息 -->
+  <name>comm_proxy</name>
+  <version>1.0.0</version>
+  <description>SPI 通信代理节点，通过 SPI 与 S32 MCU 通信控制 5 路 CAN 共 29 个电机</description>
+  <maintainer email="siimy.ren@morphi.com">siimy</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- 2. 构建依赖 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>rclcpp</build_depend>
+  <build_depend>rclpy</build_depend>
+  <build_depend>ament_cmake_python</build_depend>
+  <build_depend>yaml-cpp</build_depend>
+  <build_depend>ament_index_cpp</build_depend>
+
+  <!-- 3. 运行依赖 -->
+  <exec_depend>rclcpp</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>yaml-cpp</exec_depend>
+  <exec_depend>ament_index_cpp</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+
+  <depend>ament_python</depend>
+  <depend>morphi_msgs</depend>
+  <depend>rclcpp_action</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>eigen</depend>
+  <depend>tinyxml2_vendor</depend>
+  <depend>eigen3_cmake_module</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <!-- 构建类型 -->
+  <export>
+    <build_type>ament_cmake</build_type>
+    <launch_directory>launch</launch_directory>
+  </export>
+</package>

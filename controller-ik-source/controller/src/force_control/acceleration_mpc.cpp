@@ -2,6 +2,9 @@
 
 #include <Eigen/Core>
 #include <osqp.h>
+#ifdef FORCE_QP_FP32_NEON
+#include "fp32/backend_info.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -9,8 +12,16 @@
 #include <limits>
 #include <stdexcept>
 #include <utility>
+#include <tuple>
 
 namespace force_control {
+const char* accelerationMpcBackendName() noexcept {
+#ifdef FORCE_QP_FP32_NEON
+  return "fp32-neon";
+#else
+  return "fp64-qdldl";
+#endif
+}
 namespace {
 bool positive(double x) { return std::isfinite(x) && x > 0.0; }
 bool nonnegative(double x) { return std::isfinite(x) && x >= 0.0; }
@@ -42,6 +53,12 @@ bool validBounds(const PositionBounds& bounds) {
 void snapshotInfo(const OSQPSolver* solver, AccelerationMpcDiagnostics& out) {
   if (!solver || !solver->info) return;
   const auto& info = *solver->info;
+#ifdef FORCE_QP_FP32_NEON
+  const auto counters=fq_neon_osqp_stats(solver);
+  out.neon_solve_calls=counters.optimized;
+  out.neon_fallback_calls=counters.fallback;
+  out.neon_repacks=counters.repacks;
+#endif
   out.info_available = true;
   out.status_val = info.status_val;
   out.iterations = info.iter;
@@ -69,8 +86,9 @@ ControlInterval stoppableControl(const PlanningState& s,
                                const AccelerationMpcConfig& cfg,
                                const PositionBounds& bounds, std::int64_t first_period_ns) {
   const double h = seconds(first_period_ns);
-  auto interval = velocityLimitedControl(s, cfg, h);
-  interval.feasible = false;
+  ControlInterval interval{
+      std::max(-cfg.max_acceleration, (-cfg.max_velocity - s.v) / h),
+      std::min(cfg.max_acceleration, (cfg.max_velocity - s.v) / h), false};
   if (!validBounds(bounds) || interval.lower > interval.upper) return interval;
   // Roundoff allowance in position only; not a configurable overshoot band.
   constexpr double eps = 1e-10;
@@ -113,13 +131,18 @@ struct Csc {
   std::vector<OSQPFloat> x;
   std::vector<OSQPInt> i, p;
   OSQPCscMatrix matrix{};
+  void bind(int rows, int cols) {
+    OSQPCscMatrix_set_data(&matrix, rows, cols, x.size(), x.data(), i.data(), p.data());
+  }
   void assign(const Eigen::MatrixXd& dense, bool upper_only) {
     x.clear(); i.clear(); p.clear();
     for (Eigen::Index col = 0; col < dense.cols(); ++col) {
       p.push_back(static_cast<OSQPInt>(x.size()));
       for (Eigen::Index row = 0; row < dense.rows(); ++row) {
         if (upper_only && row > col) continue;
-        // Retain structural zeros: update_data_mat requires a stable sparsity.
+        // P keeps its triangular structure; A stores only actual entries.
+        // A pattern change is detected before reusing an OSQP workspace.
+        if (!upper_only && dense(row,col)==0.0) continue;
         x.push_back(dense(row, col));
         i.push_back(static_cast<OSQPInt>(row));
       }
@@ -151,10 +174,10 @@ class AccelerationMpc::Impl {
     dimension = constraint_rows = 0;
     warm.clear();
   }
-  AccelerationMpcResult solve(const PlanningState& start, const ReferenceGrid& r,
+  AccelerationMpcResult prepare(const PlanningState& start, const ReferenceGrid& r,
                               std::optional<double> previous) {
-    // Preserve every existing rejection and QP operation order. Diagnostics
-    // explain the first failing condition without introducing a recovery path.
+    // Preserve input rejection order. Diagnostics explain the first failing
+    // condition before this axis can enter the combined problem.
     AccelerationMpcResult out;
     out.next = start;
     auto invalid = [&](const char* reason) {
@@ -162,8 +185,7 @@ class AccelerationMpc::Impl {
       return out;
     };
     if (!finite(start)) return invalid("invalid_start_state");
-    if (previous && !std::isfinite(*previous))
-      return invalid("nonfinite_previous_acceleration");
+    if (previous && !std::isfinite(*previous)) return invalid("nonfinite_previous_acceleration");
     if (r.time_ns.size() < 2) return invalid("reference_too_short");
     if (r.q.size() != r.time_ns.size()) return invalid("reference_position_size");
     if (r.v.size() != r.time_ns.size()) return invalid("reference_velocity_size");
@@ -179,9 +201,9 @@ class AccelerationMpc::Impl {
           : 1 + (offset - first_period) / cfg.dt2_ns;
     };
     const int n = static_cast<int>(r.time_ns.size()) - 1;
-    std::vector<double> h(n);
-    std::vector<std::int64_t> block(n);
-    int issued_endpoint = 0, equalities = 0;
+    h.resize(n); block.resize(n);
+    issued_endpoint = 0;
+    int equalities = 0;
     for (int k = 0; k <= n; ++k) {
       if (!std::isfinite(r.q[k])) return invalid("nonfinite_reference_position");
       if (!std::isfinite(r.v[k])) return invalid("nonfinite_reference_velocity");
@@ -204,7 +226,7 @@ class AccelerationMpc::Impl {
       }
     }
     if (!issued_endpoint) return invalid("missing_first_control_endpoint");
-    ControlInterval guard;
+    guard = {};
     if (cfg.stopping_distance_enabled) {
       if (!r.position_bounds) return invalid("missing_position_bounds");
       if (!validBounds(*r.position_bounds)) return invalid("invalid_position_bounds");
@@ -217,53 +239,47 @@ class AccelerationMpc::Impl {
       }
     }
 
-    // Condensed model: q = q_base + Bq*a, v = v_base + Bv*a.
-    Eigen::MatrixXd bq = Eigen::MatrixXd::Zero(n, n);
-    Eigen::MatrixXd bv = Eigen::MatrixXd::Zero(n, n);
-    Eigen::VectorXd eq(n), ev(n);
-    for (int row = 0; row < n; ++row) {
-      const double elapsed = seconds(r.time_ns[row + 1] - start.time_ns);
-      eq[row] = start.q + start.v * elapsed - r.q[row + 1];
-      ev[row] = start.v - r.v[row + 1];
-      for (int col = 0; col <= row; ++col) {
-        bq(row, col) = h[col] *
-            (seconds(r.time_ns[row + 1] - r.time_ns[col]) - 0.5 * h[col]);
-        bv(row, col) = h[col];
+    // Only the relative time grid and fixed tuning determine P and A. Keep
+    // their storage and factorization when merely q/v/reference/previous change.
+    bool grid_changed = cached_intervals != h || cached_blocks != block ||
+                        cached_anchored != previous.has_value();
+    if (grid_changed) {
+      bq.setZero(n,n); bv.setZero(n,n);
+      for (int row=0; row<n; ++row) {
+        for (int col=0; col<=row; ++col) {
+          bq(row,col)=h[col]*(seconds(r.time_ns[row+1]-r.time_ns[col])-0.5*h[col]);
+          bv(row,col)=h[col];
+        }
+      }
+      Eigen::VectorXd energy_weights(n);
+      for (int i=0;i<n;++i) energy_weights[i]=h[i]/seconds(cfg.dt2_ns);
+      Eigen::MatrixXd diff=Eigen::MatrixXd::Identity(n,n);
+      if (!previous) diff(0,0)=0.0;
+      for (int i=1;i<n;++i) diff(i,i-1)=-1.0;
+      p=2.0*(cfg.position_weight*bq.transpose()*bq +
+             cfg.velocity_weight*bv.transpose()*bv +
+             cfg.acceleration_change_weight*diff.transpose()*diff);
+      p.diagonal().array()+=2.0*cfg.acceleration_weight*energy_weights.array();
+      a.setZero(2*n+equalities,n);
+      a.topRows(n).setIdentity();
+      a.middleRows(n,n)=bv;
+      int row=2*n;
+      for (int i=1;i<n;++i) if (block[i]==block[i-1]) {
+        a(row,i-1)=-1.0; a(row++,i)=1.0;
+      }
+      if (cfg.stopping_distance_enabled) {
+        for (int i=0;i<n;++i) a.row(n+i)/=bv.row(i).cwiseAbs().maxCoeff();
       }
     }
-    // Every predicted state has the same tracking cost, including the last
-    // state. The fixed t=0 error is constant and drops out of the condensed QP.
-    // Only acceleration energy is integrated by interval duration.
-    Eigen::VectorXd energy_weights(n);
-    for (int i = 0; i < n; ++i) energy_weights[i] = h[i] / seconds(cfg.dt2_ns);
-    Eigen::MatrixXd diff = Eigen::MatrixXd::Identity(n, n);
-    for (int i = 1; i < n; ++i) diff(i, i - 1) = -1.0;
-    Eigen::VectorXd offset = Eigen::VectorXd::Zero(n);
-    if (previous) offset[0] = -*previous;
-    else diff(0, 0) = 0.0;
-    Eigen::MatrixXd p = 2.0 * (
-        cfg.position_weight * bq.transpose() * bq +
-        cfg.velocity_weight * bv.transpose() * bv +
-        cfg.acceleration_change_weight * diff.transpose() * diff);
-    p.diagonal().array() += 2.0 * cfg.acceleration_weight * energy_weights.array();
-    Eigen::VectorXd cost = 2.0 * (
-        cfg.position_weight * bq.transpose() * eq +
-        cfg.velocity_weight * bv.transpose() * ev +
-        cfg.acceleration_change_weight * diff.transpose() * offset);
-    // Fine-grid accelerations within one publish period represent the same
-    // actuator command. Equality rows enforce this in the optimization itself.
-    const int rows = 2 * n + equalities;
-    Eigen::MatrixXd a = Eigen::MatrixXd::Zero(rows, n);
-    a.topRows(n).setIdentity();
-    a.middleRows(n, n) = bv;
-    int equality_row = 2 * n;
-    for (int i = 1; i < n; ++i) {
-      if (block[i] == block[i - 1]) {
-        a(equality_row, i - 1) = -1.0;
-        a(equality_row++, i) = 1.0;
-      }
+    eq.resize(n); ev.resize(n);
+    for (int row=0;row<n;++row) {
+      eq[row]=start.q+start.v*seconds(r.time_ns[row+1]-start.time_ns)-r.q[row+1];
+      ev[row]=start.v-r.v[row+1];
     }
-    // Slight solver margin; final commands are independently checked below.
+    cost=2.0*(cfg.position_weight*bq.transpose()*eq + cfg.velocity_weight*bv.transpose()*ev);
+    if (previous) cost[0]-=2.0*cfg.acceleration_change_weight*(*previous);
+    const int rows=2*n+equalities;
+    // Slight solver margin; final commands retain whole-block projection below.
     const double amax = cfg.max_acceleration * (cfg.stopping_distance_enabled ? 1.0 : (1.0 - 1e-7));
     const double vmax = cfg.max_velocity;  // a=0 remains feasible at the bound.
     lower.assign(rows, -amax);
@@ -275,7 +291,6 @@ class AccelerationMpc::Impl {
         // Normalize velocity rows to acceleration units for the protected
         // joint. Keep other joints' numerical behavior unchanged.
         const double sv = bv.row(i).cwiseAbs().maxCoeff();
-        a.row(n + i) /= sv;
         lower[n + i] /= sv; upper[n + i] /= sv;
       }
     }
@@ -290,9 +305,23 @@ class AccelerationMpc::Impl {
     if (!p.allFinite()) return invalid("nonfinite_hessian");
     if (!a.allFinite()) return invalid("nonfinite_constraint_matrix");
     if (!cost.allFinite()) return invalid("nonfinite_linear_cost");
-    P.assign(p, true);
-    A.assign(a, false);
-    if (dimension != n || constraint_rows != rows) clear();
+    if (grid_changed) {
+      const auto old_rows=A.i, old_columns=A.p;
+      P.assign(p, true); A.assign(a, false);
+      if (solver && (old_rows!=A.i || old_columns!=A.p)) clear();
+      cached_anchored=previous.has_value();
+      cached_intervals=h; cached_blocks=block;
+      matrices_dirty=true;
+      ++matrix_revision;
+    }
+    out.status=AccelerationMpcStatus::kSolved; // prepared; OSQP has not run yet
+    return out;
+  }
+
+  AccelerationMpcResult run(int shift, bool joint_solve=false) {
+    AccelerationMpcResult out;
+    const int n=P.matrix.n, rows=A.matrix.m;
+    if (solver && (dimension != n || constraint_rows != rows)) clear();
     if (!solver) {
       OSQPSettings settings;
       osqp_set_default_settings(&settings);
@@ -302,6 +331,11 @@ class AccelerationMpc::Impl {
       settings.eps_rel = cfg.tolerance;
       settings.time_limit = cfg.time_limit_sec;
       settings.warm_starting = 1;
+      if (joint_solve) {
+        // React to a 2x residual-balancing rho estimate instead of the
+        // default 5x gate. This changes ADMM adaptation, not solve accuracy.
+        settings.adaptive_rho_tolerance = 2.0;
+      }
       if (cfg.stopping_distance_enabled) settings.rho = 1.0;
       const auto code = osqp_setup(&solver, &P.matrix, linear.data(), &A.matrix,
                                    lower.data(), upper.data(), rows, n, &settings);
@@ -320,8 +354,8 @@ class AccelerationMpc::Impl {
     } else {
       // Keep the original short circuit: a failed matrix update must not be
       // followed by a vector update. Save the failing code before cleanup.
-      auto code = osqp_update_data_mat(solver, P.x.data(), nullptr, P.x.size(),
-                                      A.x.data(), nullptr, A.x.size());
+      auto code = matrices_dirty ? osqp_update_data_mat(solver, P.x.data(), nullptr, P.x.size(),
+                                      A.x.data(), nullptr, A.x.size()) : 0;
       const bool matrix_update_failed = code != 0;
       out.diagnostics.api_stage = "update_matrix";
       out.diagnostics.api_return_code = code;
@@ -342,10 +376,11 @@ class AccelerationMpc::Impl {
         return out;
       }
     }
+    matrices_dirty=false;
     if (warm.size() == static_cast<std::size_t>(n)) {
       // Shift one complete publish interval, not one fine-grid sample.
-      std::rotate(warm.begin(), warm.begin() + issued_endpoint, warm.end());
-      std::fill(warm.end() - issued_endpoint, warm.end(), 0.0);
+      std::rotate(warm.begin(), warm.begin() + shift, warm.end());
+      std::fill(warm.end() - shift, warm.end(), 0.0);
       osqp_warm_start(solver, warm.data(), nullptr);
     }
     const auto begin = std::chrono::steady_clock::now();
@@ -359,7 +394,7 @@ class AccelerationMpc::Impl {
     out.diagnostics.solve_wall_time_sec = out.solve_time_sec;
     snapshotInfo(solver, out.diagnostics);
     if (code != 0 || !solver->info || solver->info->status_val != OSQP_SOLVED ||
-        !solver->solution || !solver->solution->x) {
+        !solver->solution || !solver->solution->x || !solver->solution->y) {
       out.status = AccelerationMpcStatus::kSolverFailure;
       if (code != 0) out.diagnostics.failure_reason = "osqp_solve_api_error";
       else if (!solver->info) out.diagnostics.failure_reason = "osqp_missing_info";
@@ -367,11 +402,25 @@ class AccelerationMpc::Impl {
         out.diagnostics.failure_reason = "osqp_status_not_solved";
       else if (!solver->solution)
         out.diagnostics.failure_reason = "osqp_missing_solution";
-      else out.diagnostics.failure_reason = "osqp_missing_solution_vector";
+      else out.diagnostics.failure_reason = !solver->solution->x
+          ? "osqp_missing_solution_vector" : "osqp_missing_dual_vector";
       return out;
     }
     warm.assign(solver->solution->x, solver->solution->x + n);
+    out.status=AccelerationMpcStatus::kSolved;
+    return out;
+  }
+
+  AccelerationMpcResult finish(const PlanningState& start, const ReferenceGrid& r,
+                               AccelerationMpcResult out, const OSQPFloat* solution=nullptr,
+                               bool validate_controls=true) {
+    out.next=start;
+    if (out.status!=AccelerationMpcStatus::kSolved) return out;
+    const int n=static_cast<int>(h.size());
+    if (!solution) solution=warm.data();
     PlanningState state = start;
+    out.prediction.reserve(n+1);
+    out.acceleration_plan.reserve(n);
     out.prediction.push_back(start);
     const double tolerance = 20.0 * cfg.tolerance *
         (1.0 + std::max(cfg.max_velocity, cfg.max_acceleration));
@@ -380,31 +429,39 @@ class AccelerationMpc::Impl {
       while (last < n && block[last] == block[first]) ++last;
       double control = 0.0;
       for (int i = first; i < last; ++i) {
-        if (!std::isfinite(warm[i]) || std::abs(warm[i] - warm[first]) > tolerance) {
+        if (!std::isfinite(solution[i]) ||
+            (validate_controls && std::abs(solution[i] - solution[first]) > tolerance)) {
           out.status = AccelerationMpcStatus::kSolverFailure;
-          out.diagnostics.failure_reason = !std::isfinite(warm[i])
+          out.diagnostics.failure_reason = !std::isfinite(solution[i])
               ? "solution_nonfinite" : "solution_control_block_mismatch";
           return out;
         }
-        control += warm[i] / (last - first);
+        control += solution[i] / (last - first);
       }
       // Project numerical roundoff once for the WHOLE control block. Clipping
       // individual 10 ms controls would break the exact a0 == a1 contract.
       const double duration = seconds(r.time_ns[last] - r.time_ns[first]);
-      const auto interval = velocityLimitedControl(state, cfg, duration);
-      double lo = interval.lower;
-      double hi = interval.upper;
+      double lo = std::max(-cfg.max_acceleration,
+                          (-cfg.max_velocity - state.v) / duration);
+      double hi = std::min(cfg.max_acceleration,
+                          (cfg.max_velocity - state.v) / duration);
       if (cfg.stopping_distance_enabled && first == 0) {
         lo = std::max(lo, guard.lower);
         hi = std::min(hi, guard.upper);
       }
-      if (lo > hi || control < lo - tolerance || control > hi + tolerance) {
+      if (validate_controls &&
+          (lo > hi || control < lo - tolerance || control > hi + tolerance)) {
         out.status = AccelerationMpcStatus::kSolverFailure;
         out.diagnostics.failure_reason = lo > hi ? "solution_control_infeasible"
                                                  : "solution_control_out_of_bounds";
         return out;
       }
-      control = std::clamp(control, lo, hi);
+      // The batch accepts OSQP_SOLVED without a second per-axis acceptance
+      // test. Keep the existing whole-block command projection so solver
+      // roundoff cannot accumulate into an invalid next-frame velocity.
+      // An empty numerical interval must not be passed to std::clamp.
+      control = lo <= hi ? std::clamp(control, lo, hi)
+                        : std::clamp(control, -cfg.max_acceleration, cfg.max_acceleration);
       for (int i = first; i < last; ++i) {
         state = integrate(state, control, r.time_ns[i + 1]);
         if (!finite(state)) {
@@ -422,12 +479,158 @@ class AccelerationMpc::Impl {
     out.next = out.prediction[issued_endpoint];
     return out;
   }
+  AccelerationMpcResult solve(const PlanningState& start, const ReferenceGrid& r, std::optional<double> previous) {
+    auto out=prepare(start,r,previous);
+    if (out.status!=AccelerationMpcStatus::kSolved) return out;
+    return finish(start,r,run(issued_endpoint));
+  }
+  Eigen::MatrixXd bq,bv,p,a;
+  Eigen::VectorXd eq,ev,cost;
+  std::vector<double> h,cached_intervals;
+  std::vector<std::int64_t> block,cached_blocks;
+  int issued_endpoint{0};
+  ControlInterval guard;
+  bool matrices_dirty{true}, cached_anchored{true};
+  std::uint64_t revision{0}, matrix_revision{0};
   AccelerationMpcConfig cfg;
   OSQPSolver* solver{nullptr};
   int dimension{0}, constraint_rows{0};
   Csc P, A;
   std::vector<OSQPFloat> linear, lower, upper, warm;
 };
+
+class BatchAccelerationMpc::Impl {
+ public:
+  // Scalar solver settings are shared by OSQP. Use the strictest tolerance,
+  // largest iteration allowance and the original sum of per-axis time budgets.
+  // Exactly one OSQP attempt per frame. A common failure is returned to every
+  // admitted axis. A solved joint QP is accepted without per-axis revalidation;
+  // only nonfinite extraction/integration can reject an individual result.
+  // Callers retain these diagnostics before applying their bounded brake.
+  void solve(const std::vector<Request>& requests, std::vector<AccelerationMpcResult>& results) {
+    results.clear(); results.resize(requests.size());
+    active.clear(); next_keys.clear();
+    int variables=0, rows=0;
+    AccelerationMpcConfig settings;
+    settings.tolerance=std::numeric_limits<double>::infinity();
+    settings.max_iterations=0; settings.time_limit_sec=0;
+    settings.stopping_distance_enabled=false;
+    for (std::size_t i=0;i<requests.size();++i) {
+      const auto& request=requests[i];
+      if (!request.solver || !request.reference)
+        throw std::invalid_argument("null batch MPC request");
+      auto* axis=request.solver->impl_.get();
+      for (std::size_t index=0;index<i;++index) if (requests[index].solver==request.solver)
+        throw std::invalid_argument("duplicate batch MPC axis");
+      results[i]=axis->prepare(request.start,*request.reference,request.previous_acceleration);
+      if (results[i].status!=AccelerationMpcStatus::kSolved) continue;
+      active.push_back(i);
+      next_keys.emplace_back(axis,axis->revision,axis->matrix_revision);
+      variables+=axis->P.matrix.n; rows+=axis->A.matrix.m;
+      settings.tolerance=std::min(settings.tolerance,axis->cfg.tolerance);
+      settings.max_iterations=std::max(settings.max_iterations,axis->cfg.max_iterations);
+      settings.time_limit_sec+=axis->cfg.time_limit_sec;
+      settings.stopping_distance_enabled |= axis->cfg.stopping_distance_enabled;
+    }
+    if (active.empty()) return;
+    bool layout_changed=keys.size()!=next_keys.size();
+    if (!layout_changed) for (std::size_t i=0;i<keys.size();++i) {
+      layout_changed |= std::get<0>(keys[i])!=std::get<0>(next_keys[i]) ||
+                        std::get<1>(keys[i])!=std::get<1>(next_keys[i]);
+    }
+    const bool settings_changed=workspace.cfg.tolerance!=settings.tolerance ||
+        workspace.cfg.max_iterations!=settings.max_iterations ||
+        workspace.cfg.time_limit_sec!=settings.time_limit_sec ||
+        workspace.cfg.stopping_distance_enabled!=settings.stopping_distance_enabled;
+    if (layout_changed || settings_changed) workspace.clear();
+    workspace.cfg=settings;
+    if (keys!=next_keys) {
+      const auto old_p=workspace.P.p, old_i=workspace.P.i;
+      const auto old_ap=workspace.A.p, old_ai=workspace.A.i;
+      for (auto* matrix:{&workspace.P,&workspace.A}) {
+        matrix->x.clear(); matrix->i.clear(); matrix->p.clear();
+      }
+      int col_offset=0, row_offset=0;
+      for (auto index:active) {
+        const auto& axis=*requests[index].solver->impl_;
+        auto append=[](Csc& target,const Csc& block,int row_base) {
+          for (int col=0;col<block.matrix.n;++col) {
+            target.p.push_back(target.x.size());
+            for (int k=block.p[col];k<block.p[col+1];++k) {
+              target.i.push_back(row_base+block.i[k]); target.x.push_back(block.x[k]);
+            }
+          }
+        };
+        append(workspace.P,axis.P,col_offset);
+        append(workspace.A,axis.A,row_offset);
+        col_offset+=axis.P.matrix.n; row_offset+=axis.A.matrix.m;
+      }
+      workspace.P.p.push_back(workspace.P.x.size());
+      workspace.A.p.push_back(workspace.A.x.size());
+      workspace.P.bind(variables,variables); workspace.A.bind(rows,variables);
+      // Equal total dimensions do not imply equal block sparsity after an
+      // individual horizon/equality count changes. Such changes require setup.
+      if (workspace.P.p!=old_p || workspace.P.i!=old_i ||
+          workspace.A.p!=old_ap || workspace.A.i!=old_ai) workspace.clear();
+      workspace.matrices_dirty=true;
+      keys=next_keys;
+    }
+    workspace.linear.clear(); workspace.lower.clear(); workspace.upper.clear();
+    workspace.warm.clear();
+    for (auto index:active) {
+      const auto& axis=*requests[index].solver->impl_;
+      workspace.linear.insert(workspace.linear.end(),axis.linear.begin(),axis.linear.end());
+      workspace.lower.insert(workspace.lower.end(),axis.lower.begin(),axis.lower.end());
+      workspace.upper.insert(workspace.upper.end(),axis.upper.begin(),axis.upper.end());
+      const int n=axis.P.matrix.n, shift=axis.issued_endpoint;
+      // Shift by one complete control block and extend the last acceleration.
+      // Zero-padding the tail adds an artificial discontinuity to the seed.
+      // Bound the index within this axis; an unseeded/reset axis stays zero.
+      for (int i=0;i<n;++i) workspace.warm.push_back(
+          axis.warm.size()==static_cast<std::size_t>(n)
+              ? axis.warm[std::min(i+shift,n-1)] : 0.0);
+    }
+    if (!workspace.solver) ++stats.setups;
+    else if (workspace.matrices_dirty) ++stats.matrix_updates;
+    auto common=workspace.run(0, /*joint_solve=*/true);
+    if (common.diagnostics.solve_called) ++stats.solves;
+    stats.solve_time_sec+=common.solve_time_sec;
+    if (common.status!=AccelerationMpcStatus::kSolved) ++stats.failed_batches;
+    int offset=0;
+    for (auto index:active) {
+      const auto& request=requests[index];
+      auto& axis=*request.solver->impl_;
+      const int n=axis.P.matrix.n;
+      auto& result=results[index];
+      if (common.status==AccelerationMpcStatus::kSolved) {
+        // OSQP's joint convergence decision is authoritative. Splitting and
+        // integrating the solution must not re-solve or reject individual axes
+        // based on local residual scales or control-bound roundoff.
+        result=axis.finish(request.start,*request.reference,common,
+                           workspace.warm.data()+offset,false);
+        if (result.status!=AccelerationMpcStatus::kSolved) ++stats.rejected_axes;
+        if (result.status==AccelerationMpcStatus::kSolved)
+          axis.warm.assign(workspace.warm.begin()+offset,workspace.warm.begin()+offset+n);
+      } else {
+        result=common;
+        result.next=request.start;
+      }
+      offset+=n;
+    }
+  }
+  AccelerationMpc::Impl workspace{AccelerationMpcConfig{}};
+  using Key=std::tuple<AccelerationMpc::Impl*,std::uint64_t,std::uint64_t>;
+  std::vector<Key> keys,next_keys;
+  std::vector<std::size_t> active;
+  Statistics stats;
+};
+BatchAccelerationMpc::BatchAccelerationMpc() : impl_(std::make_unique<Impl>()) {}
+BatchAccelerationMpc::~BatchAccelerationMpc() = default;
+void BatchAccelerationMpc::solve(const std::vector<Request>& requests,
+                                 std::vector<AccelerationMpcResult>& results) {
+  impl_->solve(requests,results);
+}
+BatchAccelerationMpc::Statistics BatchAccelerationMpc::statistics() const { return impl_->stats; }
 
 const char* accelerationMpcOsqpStatusName(std::int64_t status) noexcept {
   switch (status) {
@@ -454,7 +657,7 @@ AccelerationMpc::AccelerationMpc(AccelerationMpcConfig config)
 AccelerationMpc::~AccelerationMpc() = default;
 AccelerationMpc::AccelerationMpc(AccelerationMpc&&) noexcept = default;
 AccelerationMpc& AccelerationMpc::operator=(AccelerationMpc&&) noexcept = default;
-void AccelerationMpc::reset() { impl_->clear(); }
+void AccelerationMpc::reset() { impl_->clear(); ++impl_->revision; }
 const AccelerationMpcConfig& AccelerationMpc::config() const noexcept { return impl_->cfg; }
 AccelerationMpcResult AccelerationMpc::solve(
     const PlanningState& start, const ReferenceGrid& reference, double previous) {

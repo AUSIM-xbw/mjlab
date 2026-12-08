@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -18,7 +19,7 @@ struct AccelerationMpcConfig {
   double acceleration_weight{0.02};
   double acceleration_change_weight{0.10};
   int max_iterations{1000};
-  double tolerance{1e-6};
+  double tolerance{1e-4};
   double time_limit_sec{0.0025};
   // First issued endpoint must remain stoppable inside the supplied physical joint limits.
   bool stopping_distance_enabled{false};
@@ -51,12 +52,16 @@ enum class AccelerationMpcStatus { kSolved, kBraking, kInvalidInput, kSolverFail
 // Return a static OSQP status name without referencing workspace-owned strings.
 // -1 denotes unavailable information; unrecognized numeric values return unknown.
 const char* accelerationMpcOsqpStatusName(std::int64_t status) noexcept;
+// Build-selected implementation; no OSQP types cross this public boundary.
+const char* accelerationMpcBackendName() noexcept;
 
 // Value snapshot copied before workspace cleanup or a brake result replaces the
 // failed solve. Names are stable static literals; this record owns no strings.
 // -1 means unavailable/not called. An update failure can expose the preceding
 // workspace's OSQPInfo, so inspect solve_called before treating it as this solve.
 struct AccelerationMpcDiagnostics {
+  // Cumulative counters for the current private linear-solver workspace.
+  std::uint64_t neon_solve_calls{0}, neon_fallback_calls{0}, neon_repacks{0};
   const char* failure_reason{"none"};
   const char* api_stage{"not_called"};
   std::int64_t api_return_code{-1};
@@ -72,6 +77,10 @@ struct AccelerationMpcDiagnostics {
   double solve_wall_time_sec{-1.0};
   double primal_residual{-1.0};
   double dual_residual{-1.0};
+  // Legacy per-block evidence fields. Joint acceptance no longer computes these;
+  // they remain -1 (unavailable). Raw global OSQP residuals above are retained.
+  double axis_primal_residual{-1.0}, axis_dual_residual{-1.0};
+  double axis_primal_tolerance{-1.0}, axis_dual_tolerance{-1.0};
 };
 
 struct AccelerationMpcResult {
@@ -87,7 +96,8 @@ struct AccelerationMpcResult {
 };
 
 // Piecewise CONSTANT acceleration, state = (q,v). No hard continuous-time jerk
-// guarantee. Each instance owns its OSQP workspace; instances may run in parallel.
+// guarantee. Each instance caches its axis matrices/history. Direct solve()
+// owns a scalar workspace; the batch path never invokes the scalar solver.
 class AccelerationMpc {
  public:
   explicit AccelerationMpc(AccelerationMpcConfig config);
@@ -125,6 +135,37 @@ class AccelerationMpc {
       std::int64_t start_ns, std::int64_t end_ns, std::int64_t reference_dt_ns,
       std::int64_t control_dt_ns, int max_steps = 128);
 
+ private:
+  friend class BatchAccelerationMpc;
+  class Impl;
+  std::unique_ptr<Impl> impl_;
+};
+// Block-diagonal QP across all admitted axes in one execution frame. Requests
+// must contain distinct, live solvers and references for the duration of solve().
+// Axis solvers retain tuning, matrix caches, reset identity and warm histories;
+// the batch owns the single persistent OSQP workspace. Not thread safe.
+class BatchAccelerationMpc {
+ public:
+  struct Request {
+    AccelerationMpc* solver{nullptr};
+    PlanningState start;
+    const ReferenceGrid* reference{nullptr};
+    double previous_acceleration{0.0};
+  };
+  struct Statistics {
+    std::size_t setups{0}, matrix_updates{0}, solves{0};
+    std::size_t failed_batches{0}, rejected_axes{0};
+    double solve_time_sec{0.0};
+  };
+  BatchAccelerationMpc();
+  ~BatchAccelerationMpc();
+  BatchAccelerationMpc(const BatchAccelerationMpc&) = delete;
+  BatchAccelerationMpc& operator=(const BatchAccelerationMpc&) = delete;
+  // At most one osqp_solve(). Common failures propagate to admitted axes;
+  // OSQP_SOLVED is accepted without per-axis residual/control validation.
+  // Nonfinite result protection retains the common OSQP evidence. No retries.
+  void solve(const std::vector<Request>& requests, std::vector<AccelerationMpcResult>& results);
+  Statistics statistics() const;
  private:
   class Impl;
   std::unique_ptr<Impl> impl_;

@@ -21,6 +21,8 @@ public:
         last_received_ = now;
     }
 
+    void requestResync() { resync_pending_ = true; }
+
     // Transfer responsibility to main, which keeps retrying until feedback is
     // trustworthy. Later receiver events remain pending for the next snapshot.
     bool takeResyncRequest()

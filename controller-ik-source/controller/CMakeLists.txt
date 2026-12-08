@@ -54,6 +54,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 rosidl_get_typesupport_target(teacher_acceleration_typesupport
   ${PROJECT_NAME} rosidl_typesupport_cpp)
 
+
 if(TARGET osqp::osqp)
   set(FORCE_OSQP_TARGET osqp::osqp)
 elseif(TARGET osqp::osqpstatic)
@@ -100,15 +101,17 @@ ament_target_dependencies(force_control_config
   rclcpp ament_index_cpp urdf
 )
 
+set(CONTROLLER_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+include(cmake/ForceQpBackend.cmake)
 add_library(force_preview_core STATIC
   src/force_control/discrete_trajectory.cpp
   src/force_control/batch_trajectory.cpp
   src/force_control/linear_position_trajectory.cpp
-  src/force_control/acceleration_mpc.cpp)
+  ${FORCE_ACCELERATION_SOURCE})
 target_include_directories(force_preview_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(force_preview_core PUBLIC Eigen3::Eigen ${FORCE_OSQP_TARGET})
+target_link_libraries(force_preview_core PUBLIC Eigen3::Eigen ${FORCE_ACCELERATION_TARGET})
 
 add_library(force_control_trajectory STATIC
   src/force_control/trajectory_processor.cpp
@@ -138,8 +141,7 @@ add_library(forcectrl_processor STATIC
   src/force_control/computed_torque_controller.cpp
 )
 target_include_directories(forcectrl_processor PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_link_libraries(forcectrl_processor
   PUBLIC
@@ -150,12 +152,6 @@ target_link_libraries(forcectrl_processor
     pinocchio::pinocchio
     Threads::Threads
 )
-
-add_library(acceleration_command STATIC src/force_control/acceleration_command.cpp)
-target_include_directories(acceleration_command PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>)
-target_link_libraries(acceleration_command PUBLIC force_preview_core forcectrl_processor)
 
 # Keep the controller cores consumable by the standalone validation packages.
 # The executable below owns the complete runtime wiring; these targets expose
@@ -268,8 +264,7 @@ target_link_libraries(mpc
   pthread
 )
 
-install(TARGETS force_preview_core mpc_controller_ddr_core mpc_controller_viservo_core
-  force_control_trajectory forcectrl_processor acceleration_command
+install(TARGETS force_preview_core mpc_controller_ddr_core mpc_controller_viservo_core force_control_trajectory
   EXPORT export_mpc_controller_targets
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib
@@ -292,6 +287,21 @@ install(DIRECTORY launch/
 )
 
 if(BUILD_TESTING)
+  # Existing --wrap tests inspect the system FP64 OSQP ABI. Keep them as the
+  # FP64 reference suite; separately exercise the installed/private FP32 path.
+  set(FORCE_REFERENCE_TEST_TARGET force_preview_core)
+  if(FORCE_QP_FP32_NEON)
+    add_library(force_preview_fp64_reference STATIC
+      src/force_control/discrete_trajectory.cpp src/force_control/batch_trajectory.cpp
+      src/force_control/linear_position_trajectory.cpp src/force_control/acceleration_mpc.cpp)
+    target_include_directories(force_preview_fp64_reference PUBLIC include)
+    target_link_libraries(force_preview_fp64_reference PUBLIC Eigen3::Eigen ${FORCE_OSQP_TARGET})
+    set(FORCE_REFERENCE_TEST_TARGET force_preview_fp64_reference)
+    add_executable(test_force_fp32_backend validation_tests/force_fp32/test_backend.cpp)
+    target_include_directories(test_force_fp32_backend PRIVATE include)
+    target_link_libraries(test_force_fp32_backend PRIVATE force_preview_core Threads::Threads ${FORCE_OSQP_TARGET})
+    add_test(NAME test_force_fp32_backend COMMAND test_force_fp32_backend)
+  endif()
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_ddr_trajectory_age_monitor
     validation_tests/manual/unit/test_ddr_trajectory_age_monitor.cpp)
@@ -330,10 +340,12 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_force_preview
     validation_tests/force_preview/test_batch_trajectory.cpp
+    validation_tests/force_preview/test_batch_acceleration_mpc.cpp
     validation_tests/force_preview/test_preview.cpp
   )
   if(TARGET test_force_preview)
-    target_link_libraries(test_force_preview force_preview_core)
+    target_link_libraries(test_force_preview ${FORCE_REFERENCE_TEST_TARGET})
+    set_property(TARGET test_force_preview APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--wrap=osqp_solve -Wl,--wrap=osqp_warm_start")
   endif()
 
   ament_add_gtest(test_ddi_snapshot_trigger_serialization
@@ -387,14 +399,6 @@ if(BUILD_TESTING)
     target_link_libraries(test_forcectrl_processor forcectrl_processor)
     target_compile_definitions(test_forcectrl_processor PRIVATE
       FORCE_TEST_URDF="${CMAKE_CURRENT_SOURCE_DIR}/validation_tests/manual/fixtures/force_test_robot.urdf"
-      FORCE_COUPLED_URDF="${CMAKE_CURRENT_SOURCE_DIR}/validation_tests/manual/fixtures/force_coupled_robot.urdf")
-  endif()
-
-  ament_add_gtest(test_acceleration_command
-    validation_tests/manual/unit/test_acceleration_command.cpp)
-  if(TARGET test_acceleration_command)
-    target_link_libraries(test_acceleration_command acceleration_command force_control_trajectory)
-    target_compile_definitions(test_acceleration_command PRIVATE
       FORCE_COUPLED_URDF="${CMAKE_CURRENT_SOURCE_DIR}/validation_tests/manual/fixtures/force_coupled_robot.urdf")
   endif()
 
@@ -1004,6 +1008,6 @@ ament_export_include_directories(include)
 ament_export_dependencies(
   rclcpp std_msgs nav_msgs visualization_msgs geometry_msgs sensor_msgs trajectory_msgs
   morphi_msgs traj_opt tf2 tf2_geometry_msgs pcl_conversions mpc_base Eigen3 osqp Threads
-  pinocchio rosidl_default_runtime)
+  rosidl_default_runtime)
 
 ament_package()

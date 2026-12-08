@@ -52,6 +52,7 @@ public:
     // Install the selected general/auto timeout before input execution starts;
     // invalid values throw without changing the previous setting.
     void configureTargetPoseResync(double timeout_sec);
+    void configureTargetPoseJumpFilter(double position_m, double orientation_rad, bool arm_base);
     rclcpp::CallbackGroup::SharedPtr inputCallbackGroup() const { return input_callback_group_; }
 
     // 旧程序入口仅选择腰部补偿；非法配置抛异常且保留原状态。

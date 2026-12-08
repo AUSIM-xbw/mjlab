@@ -1,5 +1,6 @@
 // Imported from br_feature_demo_express@db58fd554e5a6343b50ee88fbf15e32221aaa81c.
 #pragma once
+#include "common/analytic_feedback_geometry.h"
 #include "ik_config_sections.h"
 #include <iostream>
 #include <fstream>
@@ -36,23 +37,23 @@ inline Eigen::Matrix4f Translation(float px, float py, float pz){
 inline Eigen::Matrix4f Rotx(float theta, float px, float py, float pz){
     Eigen::Matrix4f rot = Eigen::Matrix4f::Identity();
     rot.row(0) << 1, 0, 0, px;
-    rot.row(1) << 0, cos(theta), -sin(theta), py;
-    rot.row(2) << 0, sin(theta), cos(theta), pz;
+    rot.row(1) << 0, std::cos(theta), -std::sin(theta), py;
+    rot.row(2) << 0, std::sin(theta), std::cos(theta), pz;
     return rot;
 }
 
 inline Eigen::Matrix4f Roty(float theta, float px, float py, float pz){
     Eigen::Matrix4f rot = Eigen::Matrix4f::Identity();
-    rot.row(0) << cos(theta), 0, sin(theta), px;
+    rot.row(0) << std::cos(theta), 0, std::sin(theta), px;
     rot.row(1) << 0, 1, 0, py;
-    rot.row(2) << -sin(theta), 0, cos(theta), pz;
+    rot.row(2) << -std::sin(theta), 0, std::cos(theta), pz;
     return rot;
 }
 
 inline Eigen::Matrix4f Rotz(float theta, float px, float py, float pz){
     Eigen::Matrix4f rot = Eigen::Matrix4f::Identity();
-    rot.row(0) << cos(theta), -sin(theta), 0, px;
-    rot.row(1) << sin(theta), cos(theta), 0, py;
+    rot.row(0) << std::cos(theta), -std::sin(theta), 0, px;
+    rot.row(1) << std::sin(theta), std::cos(theta), 0, py;
     rot.row(2) << 0, 0, 1, pz;
     return rot;
 }
@@ -176,6 +177,8 @@ public:
     ) const;
 
     // 由当前关节角恢复解析 IK 使用的末端目标位姿（肩坐标系下的 link6 pose）。
+    ik::ArmFeedbackGeometry feedbackGeometry() const;
+
     bool forwardTargetPose(
         const Eigen::VectorXf& jointCmd,
         Eigen::Matrix4f& shoulderTtarget,
@@ -227,7 +230,10 @@ private:
     bool solveWithInterAxisTranslation(
         const Eigen::Matrix4f& shoulderTtarget, Eigen::VectorXf& jointCmd, float theta,
         Eigen::Matrix4f& shoulderTelbow, Eigen::Matrix4f& shoulderTwrist,
-        const Eigen::VectorXf* referenceJointCmd);
+        const Eigen::VectorXf* referenceJointCmd,
+        // Private batch path only: referenceJointCmd was validated and remains
+        // unchanged for this arm/body sample. Never retained beyond the call.
+        const float* validatedReferenceYaw = nullptr);
 
 public:
     float l1; // 大臂长度 upper limb
@@ -392,6 +398,10 @@ public:
         const std::array<float,2>& centers, float step, bool bothOperatorHands,
         int workers);
 
+    // Same diagnostic reduction as the owning pair, without copying joints.
+    WholeBodyIkSamplingDiagnostic combineArmThetaDiagnostics(
+        const ArmThetaCandidate& left, const ArmThetaCandidate& right,
+        const std::array<float, 2>& thetaCenters, float thetaStep) const;
     WholeBodyIkCandidate combineArmThetaCandidates(
         const ArmThetaCandidate& left, const ArmThetaCandidate& right,
         const std::array<float, 2>& thetaCenters, float thetaStep) const;

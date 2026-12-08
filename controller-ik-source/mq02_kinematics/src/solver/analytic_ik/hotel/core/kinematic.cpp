@@ -706,6 +706,15 @@ void WaistKinematic::setShoulderOffsets(float leftOffset, float rightOffset)
     rightWaistTshoulder = rawRightWaistTshoulder * Roty(rightOffset, 0, 0, 0);
 }
 
+ik::WaistFeedbackGeometry WaistKinematic::feedbackGeometry() const {
+    ik::WaistFeedbackGeometry g;
+    g.lift=waistType == WaistType::kLift; g.base_x=g.lift ? 0.0 : baseLinkXWaist; g.base_z=baseLinkZWaist;
+    g.pitch_roll_distance=pitchRollAxisDistance;
+    g.shoulders={leftWaistTshoulder.cast<double>(),rightWaistTshoulder.cast<double>()};
+    for (int i=0;i<3;++i) g.direction[i]=waistJointDirection.at(i);
+    return g;
+}
+
 void WaistKinematic::forward(float& height, float& pitch, float& yaw,
                                     Eigen::Matrix4f& leftBodyTshoulder,
                                     Eigen::Matrix4f& rightBodyTshoulder,
@@ -1132,6 +1141,16 @@ bool SingleArmKinematic::forwardLinkPositions(
         Rotz(static_cast<float>(elbowDirection) * elbow, 0, 0, 0).block<3, 3>(0, 0);
     shoulderPwrist = shoulderPelbow + shoulderRot * elbowRot.col(0) * l2;
     return true;
+}
+
+ik::ArmFeedbackGeometry SingleArmKinematic::feedbackGeometry() const {
+    ik::ArmFeedbackGeometry g;
+    g.upper_length=l1; g.forearm_length=l2; g.inter_axis=shoulderInterAxisTranslation.cast<double>();
+    g.canonical_offset=physicalToCanonical(Eigen::VectorXf::Zero(7)).cast<double>();
+    g.direction=jointDirection.cast<double>(); g.elbow_direction=elbowDirection;
+    g.order={{shoulderJointID[0],shoulderJointID[1],shoulderJointID[2],elbowJointID,
+              wristJointID[0],wristJointID[1],wristJointID[2]}};
+    return g;
 }
 
 bool SingleArmKinematic::forwardTargetPose(

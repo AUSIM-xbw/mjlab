@@ -1,0 +1,18 @@
+# The public MPC interface contains only double-valued model data and no OSQP
+# types. Embed FP32 OSQP in a private shared object to coexist with system FP64.
+set(_force_fp32_default OFF)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+  set(_force_fp32_default ON)
+endif()
+option(FORCE_QP_FP32_NEON "Use private FP32 NEON acceleration MPC backend" ${_force_fp32_default})
+if(FORCE_QP_FP32_NEON)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+    message(FATAL_ERROR "FORCE_QP_FP32_NEON requires AArch64 Linux; use OFF for FP64")
+  endif()
+  add_subdirectory(${CONTROLLER_ROOT}/src/force_control/fp32 ${CMAKE_CURRENT_BINARY_DIR}/force-qp-fp32)
+  set(FORCE_ACCELERATION_SOURCE "")
+  set(FORCE_ACCELERATION_TARGET force_acceleration_fp32)
+else()
+  set(FORCE_ACCELERATION_SOURCE ${CONTROLLER_ROOT}/src/force_control/acceleration_mpc.cpp)
+  set(FORCE_ACCELERATION_TARGET ${FORCE_OSQP_TARGET})
+endif()

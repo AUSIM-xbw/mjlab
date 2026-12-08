@@ -17,6 +17,8 @@ void MQ02_Ros::setTargetPoseReceptionEnabled(bool enabled)
         postprocess_.resetTracking();
     }
 }
+void MQ02_Ros::configureTargetPoseJumpFilter(double position_m, double orientation_rad, bool arm_base)
+{ inputs().configureTargetPoseJumpFilter(position_m, orientation_rad, arm_base); }
 void MQ02_Ros::configureTargetPoseResync(double timeout)
 { inputs().configureTargetPoseResync(timeout); }
 bool MQ02_Ros::getBodyStateSnapshot(BodyStateSnapshot& snapshot, bool require_latest_valid)

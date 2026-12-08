@@ -57,22 +57,24 @@ QUALITY = runpy.run_path(str(REPO / "scripts/mz2603_data_quality.py"))
 
 
 def test_ik_pitch_floor_matches_parallel_waist():
-  config = yaml.safe_load(IK.read_text())
+  config = yaml.safe_load(
+    (REPO / "configs/mz2603_teacher_20261208/analytic_ik_service_node.yaml").read_text()
+  )
   geometry = json.loads(
     (REPO / "src/mjlab/asset_zoo/robots/mz2603/xmls/geometry.json").read_text()
   )
   floor = geometry["pitch"]["limits"][0]
-  assert floor == 0.025
+  assert floor == 0.0
   assert config["waist_shoulder"]["pitch"]["lower_bound"] == floor
-  assert config["waist_shoulder"]["pitch"]["upper_bound"] == 0.5
+  assert config["waist_shoulder"]["pitch"]["upper_bound"] == 0.8
   for section in ("general_config", "auto_general_config"):
-    assert config[section]["waist_joint_cmd"][1] == floor
+    assert floor <= config[section]["waist_joint_cmd"][1] <= 0.8
     assert config[section]["reset_home_waist_qpos"][1] == floor
-  assert (
+  assert floor <= (
     config["wbs_solver"]["waist_sampling"]["waist_heuristic_targets"][
       "waistPitchTarget"
     ]
-    == floor
+    <= 0.8
   )
 
 

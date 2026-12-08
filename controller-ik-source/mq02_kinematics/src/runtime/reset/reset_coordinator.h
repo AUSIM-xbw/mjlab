@@ -23,6 +23,7 @@ private:
     float& leftGripperCmd;
     float& rightGripperCmd;
     std::chrono::nanoseconds mainLoopPeriod;
+    std::chrono::nanoseconds resetPublishPeriod;
     ResetExecutionState reset_state;
     Eigen::VectorXf resetHomeWaistPublishInput;
     bool resetThetaSeedSyncPending = false;

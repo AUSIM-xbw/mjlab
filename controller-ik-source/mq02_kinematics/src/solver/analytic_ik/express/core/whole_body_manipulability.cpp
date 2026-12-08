@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <vector>
+#include <array>
 
 namespace ik::express_core {
 namespace whole_body {
@@ -22,7 +22,9 @@ constexpr float kMinNormalizedSpan = 1e-6f;
 constexpr float kSigmaFloor = 1e-4f;
 
 struct TaskPoses {
-    std::vector<Eigen::Matrix4f> body_t_targets;
+    std::array<Eigen::Matrix4f, 2> body_t_targets;
+    std::array<Eigen::Matrix4f, 2> body_t_shoulders;
+    std::size_t count = 0;
 };
 
 float finiteDifferenceStep(float variable_scale)
@@ -50,39 +52,45 @@ bool computeTaskPoses(
     const SingleArmKinematic& left_arm_kinematic,
     const SingleArmKinematic& right_arm_kinematic,
     const WholeBodyManipulabilityInput& input,
-    TaskPoses& poses)
+    TaskPoses& poses,
+    const std::array<Eigen::Matrix4f, 2>* fixed_shoulders = nullptr)
 {
-    poses.body_t_targets.clear();
+    poses.count = 0;
     if (!input.enable_left && !input.enable_right) {
         return false;
     }
 
-    float base_x = input.sample.base_x;
-    float base_y = input.sample.base_y;
-    float base_yaw = input.sample.base_yaw;
-    float height = input.sample.height;
-    float pitch = input.sample.pitch;
-    float yaw = input.sample.yaw;
-    Eigen::Matrix4f left_body_t_shoulder = Eigen::Matrix4f::Identity();
-    Eigen::Matrix4f right_body_t_shoulder = Eigen::Matrix4f::Identity();
-    Eigen::Matrix4f body_t_waist = Eigen::Matrix4f::Identity();
-    waist_kinematic.forward(
-        base_x,
-        base_y,
-        base_yaw,
-        height,
-        pitch,
-        yaw,
-        left_body_t_shoulder,
-        right_body_t_shoulder,
-        body_t_waist);
+    if (fixed_shoulders) {
+        poses.body_t_shoulders = *fixed_shoulders;
+    } else {
+        float base_x = input.sample.base_x;
+        float base_y = input.sample.base_y;
+        float base_yaw = input.sample.base_yaw;
+        float height = input.sample.height;
+        float pitch = input.sample.pitch;
+        float yaw = input.sample.yaw;
+        Eigen::Matrix4f left_body_t_shoulder = Eigen::Matrix4f::Identity();
+        Eigen::Matrix4f right_body_t_shoulder = Eigen::Matrix4f::Identity();
+        Eigen::Matrix4f body_t_waist = Eigen::Matrix4f::Identity();
+        waist_kinematic.forward(
+            base_x,
+            base_y,
+            base_yaw,
+            height,
+            pitch,
+            yaw,
+            left_body_t_shoulder,
+            right_body_t_shoulder,
+            body_t_waist);
+        poses.body_t_shoulders = {left_body_t_shoulder, right_body_t_shoulder};
+    }
 
     if (input.enable_left) {
         Eigen::Matrix4f left_shoulder_t_target = Eigen::Matrix4f::Identity();
         if (!left_arm_kinematic.forwardTargetPose(input.left_joint_cmd, left_shoulder_t_target)) {
             return false;
         }
-        poses.body_t_targets.push_back(left_body_t_shoulder * left_shoulder_t_target);
+        poses.body_t_targets[poses.count++] = poses.body_t_shoulders[0] * left_shoulder_t_target;
     }
 
     if (input.enable_right) {
@@ -90,7 +98,7 @@ bool computeTaskPoses(
         if (!right_arm_kinematic.forwardTargetPose(input.right_joint_cmd, right_shoulder_t_target)) {
             return false;
         }
-        poses.body_t_targets.push_back(right_body_t_shoulder * right_shoulder_t_target);
+        poses.body_t_targets[poses.count++] = poses.body_t_shoulders[1] * right_shoulder_t_target;
     }
 
     return true;
@@ -116,7 +124,8 @@ bool fillJacobianColumn(
     const WholeBodyManipulabilityInput& minus_input,
     float normalized_span,
     Eigen::MatrixXf& jacobian,
-    int column)
+    int column,
+    const std::array<Eigen::Matrix4f, 2>* fixed_shoulders = nullptr)
 {
     if (normalized_span <= kMinNormalizedSpan) {
         jacobian.col(column).setZero();
@@ -130,22 +139,24 @@ bool fillJacobianColumn(
             left_arm_kinematic,
             right_arm_kinematic,
             plus_input,
-            plus_poses) ||
+            plus_poses,
+            fixed_shoulders) ||
         !computeTaskPoses(
             waist_kinematic,
             left_arm_kinematic,
             right_arm_kinematic,
             minus_input,
-            minus_poses)) {
+            minus_poses,
+            fixed_shoulders)) {
         return false;
     }
 
-    if (plus_poses.body_t_targets.size() != minus_poses.body_t_targets.size()) {
+    if (plus_poses.count != minus_poses.count) {
         return false;
     }
 
     int row = 0;
-    for (std::size_t i = 0; i < plus_poses.body_t_targets.size(); ++i) {
+    for (std::size_t i = 0; i < plus_poses.count; ++i) {
         const Eigen::Matrix4f& plus_pose = plus_poses.body_t_targets[i];
         const Eigen::Matrix4f& minus_pose = minus_poses.body_t_targets[i];
 
@@ -169,21 +180,20 @@ bool addWaistColumn(
     WaistKinematic& waist_kinematic,
     const SingleArmKinematic& left_arm_kinematic,
     const SingleArmKinematic& right_arm_kinematic,
-    const WholeBodyManipulabilityInput& input,
+    WholeBodyManipulabilityInput& plus_input,
+    WholeBodyManipulabilityInput& minus_input,
     float WaistSample::* field,
     const WaistSamplingAxis& axis,
     Eigen::MatrixXf& jacobian,
     int& column)
 {
-    const float value = input.sample.*field;
+    const float value = plus_input.sample.*field;
     const float variable_scale = axisScale(axis);
     const float perturb = finiteDifferenceStep(variable_scale);
     const float plus_value = clampAxis(value + perturb, axis);
     const float minus_value = clampAxis(value - perturb, axis);
     const float normalized_span = (plus_value - minus_value) / variable_scale;
 
-    WholeBodyManipulabilityInput plus_input = input;
-    WholeBodyManipulabilityInput minus_input = input;
     plus_input.sample.*field = plus_value;
     minus_input.sample.*field = minus_value;
 
@@ -196,6 +206,8 @@ bool addWaistColumn(
         normalized_span,
         jacobian,
         column);
+    plus_input.sample.*field = value;
+    minus_input.sample.*field = value;
     ++column;
     return ok;
 }
@@ -204,17 +216,17 @@ bool addArmColumn(
     WaistKinematic& waist_kinematic,
     const SingleArmKinematic& left_arm_kinematic,
     const SingleArmKinematic& right_arm_kinematic,
-    const WholeBodyManipulabilityInput& input,
+    WholeBodyManipulabilityInput& plus_input,
+    WholeBodyManipulabilityInput& minus_input,
     bool is_left_arm,
     Eigen::Index joint_index,
     Eigen::MatrixXf& jacobian,
-    int& column)
+    int& column,
+    const std::array<Eigen::Matrix4f, 2>& fixed_shoulders)
 {
     const float perturb = finiteDifferenceStep(kArmJointScale);
     const float normalized_span = (2.0f * perturb) / kArmJointScale;
 
-    WholeBodyManipulabilityInput plus_input = input;
-    WholeBodyManipulabilityInput minus_input = input;
     Eigen::VectorXf& plus_joint =
         is_left_arm ? plus_input.left_joint_cmd : plus_input.right_joint_cmd;
     Eigen::VectorXf& minus_joint =
@@ -223,6 +235,7 @@ bool addArmColumn(
         return false;
     }
 
+    const float value = plus_joint(joint_index);
     plus_joint(joint_index) += perturb;
     minus_joint(joint_index) -= perturb;
 
@@ -234,7 +247,11 @@ bool addArmColumn(
         minus_input,
         normalized_span,
         jacobian,
-        column);
+        column,
+        &fixed_shoulders);
+    // Restore the original bits; subtracting the perturbation can round.
+    plus_joint(joint_index) = value;
+    minus_joint(joint_index) = value;
     ++column;
     return ok;
 }
@@ -245,8 +262,14 @@ float manipulabilityScore(const Eigen::MatrixXf& jacobian)
         return std::numeric_limits<float>::quiet_NaN();
     }
 
-    const Eigen::JacobiSVD<Eigen::MatrixXf> svd(jacobian);
-    const Eigen::VectorXf singular_values = svd.singularValues();
+    // Scratch belongs to the calling thread, never a candidate or model. Each
+    // compute overwrites it; separate task sizes avoid reallocating when hand
+    // masks alternate. No references escape this non-reentrant leaf function.
+    thread_local Eigen::JacobiSVD<Eigen::MatrixXf> single_arm_svd;
+    thread_local Eigen::JacobiSVD<Eigen::MatrixXf> dual_arm_svd;
+    auto& svd = jacobian.rows() == 12 ? dual_arm_svd : single_arm_svd;
+    svd.compute(jacobian, 0);
+    const auto& singular_values = svd.singularValues();
     if (singular_values.size() == 0 || !singular_values.allFinite()) {
         return std::numeric_limits<float>::quiet_NaN();
     }
@@ -276,7 +299,7 @@ Eigen::MatrixXf computeWholeBodyTaskJacobian(
         return {};
     }
 
-    const int row_count = static_cast<int>(baseline_poses.body_t_targets.size() * 6);
+    const int row_count = static_cast<int>(baseline_poses.count * 6);
     const int column_count =
         3 +
         (input.enable_left ? static_cast<int>(input.left_joint_cmd.size()) : 0) +
@@ -288,13 +311,17 @@ Eigen::MatrixXf computeWholeBodyTaskJacobian(
     Eigen::MatrixXf jacobian(row_count, column_count);
     jacobian.setZero();
 
+    // Request-local buffers: every column restores its perturbed scalar.
+    WholeBodyManipulabilityInput plus_input = input;
+    WholeBodyManipulabilityInput minus_input = input;
     int column = 0;
     bool ok = true;
     ok = addWaistColumn(
         waist_kinematic,
         left_arm_kinematic,
         right_arm_kinematic,
-        input,
+        plus_input,
+        minus_input,
         &WaistSample::height,
         input.height_axis,
         jacobian,
@@ -303,7 +330,8 @@ Eigen::MatrixXf computeWholeBodyTaskJacobian(
         waist_kinematic,
         left_arm_kinematic,
         right_arm_kinematic,
-        input,
+        plus_input,
+        minus_input,
         &WaistSample::pitch,
         input.pitch_axis,
         jacobian,
@@ -312,23 +340,28 @@ Eigen::MatrixXf computeWholeBodyTaskJacobian(
         waist_kinematic,
         left_arm_kinematic,
         right_arm_kinematic,
-        input,
+        plus_input,
+        minus_input,
         &WaistSample::yaw,
         input.yaw_axis,
         jacobian,
         column) && ok;
 
+    // Arm perturbations keep the body sample unchanged. Reuse only this
+    // call's baseline transforms; waist perturbations still recompute them.
     if (input.enable_left) {
         for (Eigen::Index i = 0; i < input.left_joint_cmd.size(); ++i) {
             ok = addArmColumn(
                 waist_kinematic,
                 left_arm_kinematic,
                 right_arm_kinematic,
-                input,
+                plus_input,
+                minus_input,
                 true,
                 i,
                 jacobian,
-                column) && ok;
+                column,
+                baseline_poses.body_t_shoulders) && ok;
         }
     }
 
@@ -338,11 +371,13 @@ Eigen::MatrixXf computeWholeBodyTaskJacobian(
                 waist_kinematic,
                 left_arm_kinematic,
                 right_arm_kinematic,
-                input,
+                plus_input,
+                minus_input,
                 false,
                 i,
                 jacobian,
-                column) && ok;
+                column,
+                baseline_poses.body_t_shoulders) && ok;
         }
     }
 
@@ -372,7 +407,8 @@ float computeWholeBodyManipulabilityFromJacobians(
     if (!enableLeft) return enableRight ? manipulabilityScore(right) : std::numeric_limits<float>::quiet_NaN();
     if (!enableRight) return manipulabilityScore(left);
     const Eigen::Index leftArms = left.cols() - 3, rightArms = right.cols() - 3;
-    Eigen::MatrixXf combined = Eigen::MatrixXf::Zero(12, 3 + leftArms + rightArms);
+    thread_local Eigen::MatrixXf combined;
+    combined.setZero(12, 3 + leftArms + rightArms);
     combined.block(0, 0, 6, 3) = left.leftCols(3);
     combined.block(6, 0, 6, 3) = right.leftCols(3);
     combined.block(0, 3, 6, leftArms) = left.rightCols(leftArms);

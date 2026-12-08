@@ -71,21 +71,29 @@ struct NativeRuntime {
     // the original SharedTrajectory only supports serialized solver calls.
     workers = 1;
 #endif
+    const auto input_ns = ns(trajectory_config.input_period_sec);
+    const auto prediction_ns = ns(trajectory_config.prediction_period_sec.value_or(
+        trajectory_config.input_period_sec));
+    const auto horizon_ns = ns(trajectory_config.prediction_horizon_sec.value_or(0));
+    const auto delay_ns = ns(delay);
+    const bool current = input_ns == 5'000'000 && prediction_ns == 5'000'000 &&
+        horizon_ns == 15'000'000 && delay_ns == 25'000'000;
+    native_200hz = current;
+    const bool historical = input_ns == 20'000'000 &&
+        horizon_ns == 60'000'000 && delay_ns == 80'000'000;
     if (ns(trajectory_config.control_period_sec) != kControlPeriodNs ||
-        ns(trajectory_config.input_period_sec) != 20'000'000 ||
-        ns(trajectory_config.prediction_horizon_sec.value_or(0)) != 60'000'000 ||
-        ns(delay) != 80'000'000 ||
+        (!current && !historical) ||
         ik_config["general_config"]["robot_model"].as<std::string>()!="MZ2603_V1.1" ||
         ik_config["general_config"]["waist3_enabled"].as<bool>() ||
         general.reset_home_waist_qpos[2] != 0.0)
-      throw std::invalid_argument("Expected MZ2603 V1.1, zero roll, 5/20/60/80 ms timing");
+      throw std::invalid_argument("Expected zero-roll MZ2603 V1.1 with supported native timing");
     if (ros_origin <= ns(delay) ||
         ros_origin / kNanosPerSecond > std::numeric_limits<std::int32_t>::max())
       throw std::invalid_argument("Invalid ROS clock origin for streaming replay");
     for (const auto& group : trajectory_config.active_groups)
       if (group.type==fc::GroupType::kAccelerationLimited &&
-          ns(group.playback_delay_sec.value_or(delay))!=80'000'000)
-        throw std::invalid_argument("All controlled groups must share the 80 ms reference clock");
+          ns(group.playback_delay_sec.value_or(delay))!=delay_ns)
+        throw std::invalid_argument("Controlled groups must share the reference clock");
     auto options = std::make_shared<ik::AnalyticOptions>();
     options->config = ik_config;
     const auto result = solver.init({"analytic", options});
@@ -108,11 +116,15 @@ struct NativeRuntime {
     for (std::size_t i = kMpcJoints; i < kBodyJoints; ++i)
       trajectory->setTargetPositionBounds(bodyNames()[i], head_bounds[i - kMpcJoints]);
     preprocess = std::make_unique<ik::Preprocess>(ik::loadFifoOptions(ik_config));
-    auto adapter = std::make_shared<ik::AnalyticPreprocess>(*waist, general.target_pose_z_offset, true);
+    auto adapter = std::make_shared<ik::AnalyticPreprocess>(
+        *waist, general.target_pose_z_offset, !native_200hz);
     preprocess->attach("analytic", adapter);
     adapter->configureReturnGateEvents(ik_config["solver_params"]);
     adapter->loadTargetPoseTransforms(ik_config);
     adapter->configureTargetPoseResync(general.target_pose_resync_timeout_sec);
+    if (native_200hz)
+      adapter->configureTargetPoseJumpFilter(general.target_pose_max_position_jump_m,
+          general.target_pose_max_orientation_jump_rad, general.target_pose_arms_in_arm_base_link);
     output = std::make_unique<ik::postprocess::AnalyticPostprocess>(*waist);
     output->configure(general.enable_head_compensation, general.enable_head_follow_hand,
         loadHeadControlConfig(ik_config, general.enable_head_compensation || general.enable_head_follow_hand),
@@ -138,6 +150,7 @@ struct NativeRuntime {
     ik::AnalyticPoseEvent event;
     event.stamp = stamp(target_time);
     event.received_at = steadyTime(available);
+    event.guard_time = steadyTime(steady_now);
     for (int i = 0; i < 3; ++i) {
       const auto* p = poses + 7 * i;
       event.poses.push_back({{p[0], p[1], p[2]}, {p[3], p[4], p[5], p[6]}});
@@ -148,21 +161,21 @@ struct NativeRuntime {
     if (prepared.kind != ik::PreparedInput::Kind::Solve || !pub)
       return fail("ik_feedback_or_target_unavailable");
     const auto& target = pub->target;
-    if (!target.arm_pose_valid[0] || !target.arm_pose_valid[1])
+    if (!native_200hz && (!target.arm_pose_valid[0] || !target.arm_pose_valid[1]))
       return fail("invalid_dual_hand_target");
     const auto solved = solver.step(prepared.frame, {steady_now, history});
     const auto result = std::dynamic_pointer_cast<const ik::ExpressOutput>(solved.output);
     if (solved.status != ik::SolverStatus::Ready || !result)
       return fail(solved.message.empty() ? "ik_solver_failed" : solved.message);
-    for (int side = 0; side < 2; ++side) {
+    if (!native_200hz) for (int side = 0; side < 2; ++side) {
       if (!result->reported_success[side] || !result->publishable[side] ||
           !result->joints[side].allFinite()) return fail("ik_no_dual_hand_solution");
     }
 
     ik::postprocess::AnalyticCommand input;
     input.waist = result->waist_publish_input;
-    input.left = result->joints[0];
-    input.right = result->joints[1];
+    input.left = result->publishable[0] ? result->joints[0] : pub->feedback.qpos.segment(3, 7).eval();
+    input.right = result->publishable[1] ? result->joints[1] : pub->feedback.qpos.segment(10, 7).eval();
     input.gripper = {target.target_gripper[0], target.target_gripper[1]};
     input.pose_driven = true;
     input.stamp = *target.source_stamp;
@@ -176,7 +189,7 @@ struct NativeRuntime {
     }
     input.head_target = &head;
     const ik::postprocess::TargetValidity validity{target.waist_orientation_valid,
-        target.waist_height_valid, target.arm_pose_valid, result->reported_success,
+        target.waist_height_valid, target.arm_pose_valid, result->publishable,
         result->waist_valid, result->held_target};
     const auto masked = output->mask(input, validity);
     const auto plan = masked ? output->prepare(*masked) : std::nullopt;
@@ -226,7 +239,8 @@ struct NativeRuntime {
     // executor cannot admit this point, just as in the ROS path.
     output->commit(*plan);
     ik::recordPublication(solved, true, history);
-    ik_result.result = result->diagnostic.candidate.exact() ? 1 : 2;
+    const bool any_success = result->reported_success[0] || result->reported_success[1];
+    ik_result.result = !any_success ? 3 : result->diagnostic.candidate.exact() ? 1 : 2;
     ik_result.stamp = stampNs(plan->trajectory.header.stamp) - ros_origin;
     std::string reason;
     ik_result.admitted = trajectory->submit(trajectory_input, Source::Ik, steady_now, reason);
@@ -366,6 +380,7 @@ struct NativeRuntime {
   ik::ExpressAnalyticSolver solver;
   std::shared_ptr<const ik::WaistIoDescription> waist;
   std::shared_ptr<const ik::SolverState> history;
+  bool native_200hz{false};
   std::unique_ptr<ik::Preprocess> preprocess;
   std::unique_ptr<ik::postprocess::AnalyticPostprocess> output;
   std::unique_ptr<fc::SharedTrajectory> trajectory;
@@ -421,6 +436,15 @@ int mz2603_reset(NativeRuntime* runtime) { return checked([&] { runtime->reset()
 double mz2603_playback_delay(NativeRuntime* runtime) { return runtime->delay; }
 std::int64_t mz2603_ik_offset(NativeRuntime* runtime) { return runtime->waist->pose_trajectory_offset_ns; }
 int mz2603_solver_workers(NativeRuntime* runtime) { return static_cast<int>(runtime->workers); }
+double mz2603_solver_statistics(NativeRuntime* runtime, std::uint64_t* counts) {
+  const auto stats = runtime->trajectory->solverStatistics();
+  counts[0] = stats.setups;
+  counts[1] = stats.matrix_updates;
+  counts[2] = stats.solves;
+  counts[3] = stats.failed_batches;
+  counts[4] = stats.rejected_axes;
+  return stats.solve_time_sec;
+}
 
 int mz2603_teacher_step(NativeRuntime* runtime, TimeNs elapsed, const double* q,
                         const double* dq, TimeNs feedback_stamp, TimeNs feedback_available,

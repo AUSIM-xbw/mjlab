@@ -39,6 +39,7 @@ if(BUILD_TESTING)
 endif()
 
 option(MZ2603_BUILD_DISTILLATION "Build the offline distillation runtime" OFF)
+option(MZ2603_VALIDATE_ROS_TRANSPORT "Build the replay runtime with ROS message types" OFF)
 if(MZ2603_BUILD_DISTILLATION)
   find_package(pinocchio CONFIG REQUIRED)
   set(CONTROLLER_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../controller")
@@ -61,7 +62,18 @@ if(MZ2603_BUILD_DISTILLATION)
     "${IK_ROOT}/src/preprocess/adapters/analytic_preprocess.cpp"
     "${IK_ROOT}/src/solver/analytic_ik/express/express_analytic_solver.cpp"
     "${IK_ROOT}/src/postprocess/analytic/analytic_postprocess.cpp")
-  target_compile_definitions(mz2603_streaming_core PUBLIC FORCE_CONTROL_STANDALONE)
+  if(MZ2603_VALIDATE_ROS_TRANSPORT)
+    find_package(rclcpp REQUIRED)
+    find_package(sensor_msgs REQUIRED)
+    find_package(trajectory_msgs REQUIRED)
+    target_compile_definitions(mz2603_streaming_core PUBLIC MZ2603_VALIDATE_ROS_TRANSPORT)
+    target_link_libraries(mz2603_streaming_core PUBLIC
+      rclcpp::rclcpp
+      sensor_msgs::sensor_msgs__rosidl_generator_cpp
+      trajectory_msgs::trajectory_msgs__rosidl_generator_cpp)
+  else()
+    target_compile_definitions(mz2603_streaming_core PUBLIC FORCE_CONTROL_STANDALONE)
+  endif()
   target_include_directories(mz2603_streaming_core PRIVATE "${MORPHILOG_INCLUDE_DIR}")
   target_link_libraries(mz2603_streaming_core
     PUBLIC mz2603_express_core force_preview_core Threads::Threads)
@@ -69,7 +81,7 @@ if(MZ2603_BUILD_DISTILLATION)
   target_link_libraries(mz2603_distillation_native
     PRIVATE mz2603_streaming_core mz2603_target_feedforward)
 
-  if(BUILD_TESTING)
+  if(BUILD_TESTING AND NOT MZ2603_VALIDATE_ROS_TRANSPORT)
     add_executable(mz2603_student_receipt_test student_receipt_test.cpp)
     target_link_libraries(mz2603_student_receipt_test PRIVATE mz2603_streaming_core)
     add_test(NAME mz2603_student_receipt_test COMMAND mz2603_student_receipt_test)

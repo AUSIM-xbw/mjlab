@@ -4,6 +4,7 @@
 
 #ifndef KINEMATIC_H
 #define KINEMATIC_H
+#include "common/analytic_feedback_geometry.h"
 
 #include <iostream>
 #include <fstream>
@@ -321,6 +322,7 @@ enum class WaistType { kLift, kRotation };
 
 class WaistKinematic {
 public:
+    ik::WaistFeedbackGeometry feedbackGeometry() const;
     WaistKinematic(const std::string& yamlFilePath, float leftOffset = 0.0f, float rightOffset = 0.0f){
         init(yamlFilePath);
         setShoulderOffsets(leftOffset, rightOffset);
@@ -457,6 +459,8 @@ public:
     ) const;
 
     // 由当前关节角恢复解析 IK 使用的末端目标位姿（肩坐标系下的 link6 pose）。
+    ik::ArmFeedbackGeometry feedbackGeometry() const;
+
     bool forwardTargetPose(
         const Eigen::VectorXf& jointCmd,
         Eigen::Matrix4f& shoulderTtarget

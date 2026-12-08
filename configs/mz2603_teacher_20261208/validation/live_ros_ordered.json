@@ -1,0 +1,80 @@
+{
+  "native_decisions": 1200,
+  "native_ik_admitted": 1199,
+  "ik_q_rad": {
+    "rows": 1199,
+    "finite_elements": 19184,
+    "rmse": 0.0,
+    "max_abs": 0.0
+  },
+  "body_cmd": {
+    "position_rad": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.00012171659084607374,
+      "max_abs": 0.006929574274253669
+    },
+    "velocity_rad_s": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.0021773262802559914,
+      "max_abs": 0.09522805914075239
+    },
+    "effort_nm": {
+      "rows": 1200,
+      "finite_elements": 19200,
+      "rmse": 0.024370218145746046,
+      "max_abs": 1.3294929933834947
+    }
+  },
+  "mpc_trace": {
+    "unique_decision_axis_knots": 76224,
+    "common_decision_axis_knots": 75952,
+    "rows_without_matching_native_knot": 272,
+    "reference_q": {
+      "rows": 75952,
+      "finite_elements": 75952,
+      "rmse": 2.0148618390853397e-05,
+      "max_abs": 0.0014358304437380731
+    },
+    "reference_v": {
+      "rows": 75952,
+      "finite_elements": 75952,
+      "rmse": 0.00389298058173783,
+      "max_abs": 0.32084470213756355
+    },
+    "cmd_q": {
+      "rows": 75952,
+      "finite_elements": 75952,
+      "rmse": 7.146789055534872e-05,
+      "max_abs": 0.0009881865397138173
+    },
+    "cmd_v": {
+      "rows": 75952,
+      "finite_elements": 75952,
+      "rmse": 0.001141557488063539,
+      "max_abs": 0.0208632624710966
+    },
+    "cmd_a": {
+      "rows": 75952,
+      "finite_elements": 75952,
+      "rmse": 0.047365648103084176,
+      "max_abs": 1.1236940447921437
+    }
+  },
+  "mode": "ordered",
+  "ros_messages": {
+    "ik": 1199,
+    "cmd": 2359
+  },
+  "ros_unique_stamped_messages": {
+    "ik": 1199,
+    "cmd": 1201
+  },
+  "wall_pose_interval_ms": {
+    "rows": 1,
+    "finite_elements": 1198,
+    "rmse": 9.886552988732683,
+    "max_abs": 15.338879078626633
+  }
+}

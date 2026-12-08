@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <sstream>
 #include <iomanip>
-#include <limits>
 #include <type_traits>
 
 #include <tf2/utils.h>
@@ -54,24 +53,18 @@ static_assert(
 }  // namespace
 
 void MpcController::createSubscriptions(const ControllerQosParams& qos_params) {
-    auto body_state_qos = rclcpp::QoS(rclcpp::KeepLast(10));
-    if (qos_params.body_state_reliable) {
-        body_state_qos.reliability(rclcpp::ReliabilityPolicy::Reliable);
-    } else {
-        body_state_qos.reliability(rclcpp::ReliabilityPolicy::BestEffort);
-    }
-    body_state_sub_ = this->create_subscription<sensor_msgs::msg::JointState>(
-        body_state_topic_, body_state_qos,
-        std::bind(&MpcController::BodyStateCallback, this, std::placeholders::_1));
-    fsm_state_sub_ = this->create_subscription<morphi_msgs::msg::FsmState>(
-        fsm_state_topic_, 10, std::bind(&MpcController::FsmStateCallback, this, std::placeholders::_1));
     if (distillation_mode_ == DistillationMode::Teacher) {
+        body_state_sub_ = create_subscription<sensor_msgs::msg::JointState>(
+            body_state_topic_, 10,
+            std::bind(&MpcController::BodyStateCallback, this, std::placeholders::_1));
+        fsm_state_sub_ = create_subscription<morphi_msgs::msg::FsmState>(
+            fsm_state_topic_, 10,
+            std::bind(&MpcController::FsmStateCallback, this, std::placeholders::_1));
         manual_ik_sub_ = create_subscription<trajectory_msgs::msg::JointTrajectory>(
             "/teacher/ik_joint_trajectory_cmd", 10,
             std::bind(&MpcController::ManualIkCallback, this, std::placeholders::_1));
         return;
     }
-
     if (distillation_mode_ == DistillationMode::Policy) {
         policy_acceleration_sub_ = create_subscription<trajectory_msgs::msg::JointTrajectory>(
             "/policy/acceleration", rclcpp::QoS(1).best_effort(),
@@ -93,10 +86,20 @@ void MpcController::createSubscriptions(const ControllerQosParams& qos_params) {
         wb_ik_override_topic_, wb_ik_override_qos,
         std::bind(&MpcController::WbIkOverrideCallback, this, std::placeholders::_1));
 
+    auto body_state_qos = rclcpp::QoS(rclcpp::KeepLast(10));
+    if (qos_params.body_state_reliable) {
+        body_state_qos.reliability(rclcpp::ReliabilityPolicy::Reliable);
+    } else {
+        body_state_qos.reliability(rclcpp::ReliabilityPolicy::BestEffort);
+    }
+    body_state_sub_ = this->create_subscription<sensor_msgs::msg::JointState>(
+        body_state_topic_, body_state_qos, std::bind(&MpcController::BodyStateCallback, this, std::placeholders::_1));
     gripper_ctrl_sub_ = this->create_subscription<sensor_msgs::msg::JointState>(
         gripper_ctrl_topic_, 10, std::bind(&MpcController::GripperCtrlCallback, this, std::placeholders::_1));
     odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
         odom_topic_, 1, std::bind(&MpcController::OdomCallback, this, std::placeholders::_1));
+    fsm_state_sub_ = this->create_subscription<morphi_msgs::msg::FsmState>(
+        fsm_state_topic_, 10, std::bind(&MpcController::FsmStateCallback, this, std::placeholders::_1));
 
     auto auto_ik_qos = rclcpp::QoS(rclcpp::KeepLast(1));
     if (qos_params.auto_ik_reliable) {
@@ -176,7 +179,7 @@ void MpcController::updateGripperCommandFromTrajectory(
     const trajectory_msgs::msg::JointTrajectory& traj,
     const char* source)
 {
-    if (sharedTrajectory() || gripper_profile_ != GripperProfile::kLegacy ||
+    if (shared_trajectory_ || gripper_profile_ != GripperProfile::kLegacy ||
         traj.joint_names.empty() || traj.points.empty()) return;
 
     const auto& pt = traj.points.front();
@@ -283,7 +286,7 @@ void MpcController::TrajCallback(const morphi_msgs::msg::NavPolyTraj::SharedPtr 
 void MpcController::WholeBodyTrajCallback(const trajectory_msgs::msg::JointTrajectory::SharedPtr input) {
     std::unique_lock<std::mutex> shared_lock(shared_trajectory_mutex_);
     if (ControllerInbox::stopMode(inbox_.fsmStateCode()) != ControllerInbox::StopMode::Normal) return;
-    if (sharedTrajectory()) {
+    if (shared_trajectory_) {
         const auto session = inbox_.modelSession();
         if (session.state_code != morphi_msgs::msg::FsmState::STATE_MODEL &&
             sharedSource(session.state_code) != force_control::SharedTrajectory::Source::Batch) return;
@@ -311,20 +314,20 @@ void MpcController::WholeBodyTrajCallback(const trajectory_msgs::msg::JointTraje
     WbRuntimeData rt;
     double start_sec = 0.0;
     if (!wb_chain_->validateTraj(msg, rt, start_sec)) return;
-    if (sharedTrajectory()) {
-        if (!rt.external_joint_only && sharedTrajectory()->controlPeriod(
+    if (shared_trajectory_) {
+        if (!rt.external_joint_only && shared_trajectory_->controlPeriod(
                 force_control::SharedTrajectory::Source::Batch)!=20000000LL) {
             RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),2000,
                 "[shared batch] mixed legacy WB/chassis reference requires a 20 ms control period");
             return;
         }
-        const auto previous_source = sharedTrajectory()->source();
-        sharedTrajectory()->setSource(force_control::SharedTrajectory::Source::Batch,
+        const auto previous_source = shared_trajectory_->source();
+        shared_trajectory_->setSource(force_control::SharedTrajectory::Source::Batch,
             sharedSteadyNow(), this->now().nanoseconds(), shared_source_event_stamp_ns_);
         std::string error;
-        if (!sharedTrajectory()->submit(*msg,force_control::SharedTrajectory::Source::Batch,sharedSteadyNow(),error) &&
+        if (!shared_trajectory_->submit(*msg,force_control::SharedTrajectory::Source::Batch,sharedSteadyNow(),error) &&
             error!="no_controlled_joints") {
-            sharedTrajectory()->setSource(previous_source, sharedSteadyNow(),
+            shared_trajectory_->setSource(previous_source, sharedSteadyNow(),
                 this->now().nanoseconds(), shared_source_event_stamp_ns_);
             RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),2000,"[shared batch] %s",error.c_str());
             return;
@@ -345,23 +348,23 @@ void MpcController::ModelIkCallback(const trajectory_msgs::msg::JointTrajectory:
     const auto session = inbox_.modelSession();
     if (session.state_code != morphi_msgs::msg::FsmState::STATE_MODEL ||
         session.source == ModelControlGate::Source::Joint) return;
-    if (sharedTrajectory() && msg->points.size() != 1) {
+    if (shared_trajectory_ && msg->points.size() != 1) {
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
             "[shared model IK] rejected: expected one trajectory point");
         return;
     }
     trajectory_msgs::msg::JointTrajectory validated;
     if (!viservo_chain_->validateIkJointTrajectory(*msg, validated)) return;
-    if (sharedTrajectory()) {
-        const auto previous_source = sharedTrajectory()->source();
-        sharedTrajectory()->setSource(force_control::SharedTrajectory::Source::ModelIk,
+    if (shared_trajectory_) {
+        const auto previous_source = shared_trajectory_->source();
+        shared_trajectory_->setSource(force_control::SharedTrajectory::Source::ModelIk,
             sharedSteadyNow(), this->now().nanoseconds(), shared_source_event_stamp_ns_);
         std::string error;
         // Apply the existing joint-limit clamp before shared execution. Dropped
         // NaN/omitted columns retain hold; header.stamp remains absolute time.
-        if (!sharedTrajectory()->submit(validated, force_control::SharedTrajectory::Source::ModelIk,
+        if (!shared_trajectory_->submit(validated, force_control::SharedTrajectory::Source::ModelIk,
                                        sharedSteadyNow(), error)) {
-            sharedTrajectory()->setSource(previous_source, sharedSteadyNow(),
+            shared_trajectory_->setSource(previous_source, sharedSteadyNow(),
                 this->now().nanoseconds(), shared_source_event_stamp_ns_);
             RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
                 "[shared model IK] rejected: %s", error.c_str());
@@ -371,7 +374,7 @@ void MpcController::ModelIkCallback(const trajectory_msgs::msg::JointTrajectory:
     inbox_.commitModelInput(session.epoch, ModelControlGate::Source::Ik, [&]() {
         // The admitted sample also reaches force control from the active plan,
         // after lifecycle activation, so a single MODEL command is not dropped.
-        if (sharedTrajectory() && session.source == ModelControlGate::Source::None) {
+        if (shared_trajectory_ && session.source == ModelControlGate::Source::None) {
             RCLCPP_INFO(get_logger(), "[shared MODEL] admitted model IK stream: topic=%s epoch=%llu",
                 model_ik_topic_.c_str(), static_cast<unsigned long long>(session.epoch));
         }
@@ -382,7 +385,7 @@ void MpcController::ModelIkCallback(const trajectory_msgs::msg::JointTrajectory:
 
 void MpcController::WbIkOverrideCallback(const trajectory_msgs::msg::JointTrajectory::SharedPtr msg) {
     const auto session = inbox_.modelSession();
-    if (sharedTrajectory()) return;
+    if (shared_trajectory_) return;
     const uint8_t fsm_code = inbox_.fsmStateCode();
     if (fsm_code != morphi_msgs::msg::FsmState::STATE_MOTION) {
         RCLCPP_DEBUG_THROTTLE(this->get_logger(), *this->get_clock(), 5000,
@@ -430,7 +433,7 @@ void MpcController::BodyStateCallback(sensor_msgs::msg::JointState::SharedPtr ms
     }
     std::unique_lock<std::mutex> shared_lock(shared_trajectory_mutex_);
     if (distillation_mode_ == DistillationMode::Teacher) {
-        sharedTrajectory()->observe(*msg, sharedSteadyNow());
+        shared_trajectory_->observe(*msg, sharedSteadyNow());
         return;
     }
     if (!stop_hold_positions_.empty()) {
@@ -445,15 +448,15 @@ void MpcController::BodyStateCallback(sensor_msgs::msg::JointState::SharedPtr ms
     }
     // All consumers retain valid samples with their original per-joint times.
     inbox_.mergeBodyState(*msg);
-    forcectrl_processor_->observeBodyState(*msg);
-    if (sharedTrajectory()) {
+    if (forcectrl_processor_) forcectrl_processor_->observeBodyState(*msg);
+    if (shared_trajectory_) {
         if (gripper_profile_ == GripperProfile::kMappingOnly) {
             auto trajectory_feedback = *msg;
             normalizeMappedGripperFeedback(
                 trajectory_feedback, gripper_position_output_min_, gripper_position_output_max_);
-            sharedTrajectory()->observe(trajectory_feedback, sharedSteadyNow());
+            shared_trajectory_->observe(trajectory_feedback, sharedSteadyNow());
         } else {
-            sharedTrajectory()->observe(*msg, sharedSteadyNow());
+            shared_trajectory_->observe(*msg, sharedSteadyNow());
         }
     }
     if (wb_chain_) wb_chain_->observeBatchBodyState(*msg);
@@ -487,18 +490,14 @@ void MpcController::FsmStateCallback(const morphi_msgs::msg::FsmState::SharedPtr
     const auto previous = inbox_.modelSession();
     inbox_.storeFsmState(*msg);
     const auto session = inbox_.modelSession();
-    if (sharedTrajectory() && previous.state_code != session.state_code) {
-        shared_source_event_stamp_ns_ = rclcpp::Time(msg->header.stamp).nanoseconds();
-        if (!shared_source_event_stamp_ns_) shared_source_event_stamp_ns_ = now().nanoseconds();
-    }
     if (distillation_mode_ == DistillationMode::Teacher) {
         using Source = force_control::SharedTrajectory::Source;
         const auto source = sharedSource(session.state_code) == Source::Ik ? Source::Ik : Source::None;
-        if (source != sharedTrajectory()->source()) {
+        if (source != shared_trajectory_->source()) {
             teacher_has_reference_ = false;
-            if (source == Source::None) sharedTrajectory()->reset();
-            else sharedTrajectory()->setSource(source, sharedSteadyNow(), now().nanoseconds(),
-                                                shared_source_event_stamp_ns_);
+            if (source == Source::None) shared_trajectory_->reset();
+            else shared_trajectory_->setSource(source, sharedSteadyNow(), now().nanoseconds(),
+                                               rclcpp::Time(msg->header.stamp).nanoseconds());
         }
         return;
     }
@@ -515,19 +514,23 @@ void MpcController::FsmStateCallback(const morphi_msgs::msg::FsmState::SharedPtr
                     stop_hold_positions_[last_published_body_cmd_.name[i]] = last_published_body_cmd_.position[i];
         }
         fallback_hold_positions_.clear();
-        if (sharedTrajectory()) sharedTrajectory()->reset();
-        forcectrl_processor_->resetReference();
+        if (shared_trajectory_) shared_trajectory_->reset();
+        if (forcectrl_processor_) forcectrl_processor_->resetReference();
         RCLCPP_INFO(get_logger(), "[FSM stop] state=%u mode=%s, old targets discarded",
             session.state_code, mode == ControllerInbox::StopMode::Disable ? "NAN" :
             mode == ControllerInbox::StopMode::Hold ? "HOLD" : "NORMAL");
     }
-    if (sharedTrajectory()) {
+    if (shared_trajectory_) {
+        if (previous.state_code != session.state_code) {
+            shared_source_event_stamp_ns_ = rclcpp::Time(msg->header.stamp).nanoseconds();
+            if (!shared_source_event_stamp_ns_) shared_source_event_stamp_ns_ = this->now().nanoseconds();
+        }
         // Repeated MODEL heartbeats preserve the already admitted owner/curve.
         auto source = sharedSource(session.state_code, session.source);
         if (source == force_control::SharedTrajectory::Source::Ik &&
             distillation_mode_ == DistillationMode::Policy)
             source = force_control::SharedTrajectory::Source::Policy;
-        sharedTrajectory()->setSource(source,
+        shared_trajectory_->setSource(source,
             sharedSteadyNow(), this->now().nanoseconds(), shared_source_event_stamp_ns_);
     }
 }
@@ -549,11 +552,11 @@ void MpcController::ManualIkCallback(const trajectory_msgs::msg::JointTrajectory
             "[teacher IK reference] expected finite positions for both arms");
         return;
     }
-    if (sharedTrajectory()) {
+    if (shared_trajectory_.get()) {
         std::string error;
         const auto source = distillation_mode_ == DistillationMode::Policy
             ? force_control::SharedTrajectory::Source::Policy : force_control::SharedTrajectory::Source::Ik;
-        if (!sharedTrajectory()->submit(*msg,source,sharedSteadyNow(),error)) {
+        if (!shared_trajectory_.get()->submit(*msg,source,sharedSteadyNow(),error)) {
             RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),2000,"[shared IK] %s",error.c_str());
             return;
         }
@@ -575,7 +578,7 @@ void MpcController::ManualIkCallback(const trajectory_msgs::msg::JointTrajectory
 
 void MpcController::PolicyAccelerationCallback(const trajectory_msgs::msg::JointTrajectory& msg) {
     std::lock_guard<std::mutex> shared_lock(shared_trajectory_mutex_);
-    auto* trajectory = sharedTrajectory();
+    auto* trajectory = shared_trajectory_.get();
     if (!trajectory || trajectory->source() != force_control::SharedTrajectory::Source::Policy) return;
 
     const auto& stamp = msg.header.stamp;
@@ -594,7 +597,7 @@ void MpcController::PolicyAccelerationCallback(const trajectory_msgs::msg::Joint
 }
 
 void MpcController::publishTeacherAcceleration() {
-    const auto* trajectory = sharedTrajectory();
+    const auto* trajectory = shared_trajectory_.get();
     if (!trajectory || trajectory->source() != force_control::SharedTrajectory::Source::Ik) return;
 
     const auto& tick = trajectory->brakeFrame().context;
@@ -635,9 +638,9 @@ void MpcController::AutoIkCallback(const trajectory_msgs::msg::JointTrajectory::
         return;
     }
 
-    if (sharedTrajectory()) {
+    if (shared_trajectory_) {
         std::string error;
-        if (!sharedTrajectory()->submit(*msg,force_control::SharedTrajectory::Source::AutoIk,sharedSteadyNow(),error)) {
+        if (!shared_trajectory_->submit(*msg,force_control::SharedTrajectory::Source::AutoIk,sharedSteadyNow(),error)) {
             RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),2000,"[shared IK] %s",error.c_str());
             return;
         }
@@ -732,8 +735,8 @@ void MpcController::ControllerStopRequestCallback(const std_msgs::msg::Int8::Sha
     if (ControllerInbox::stopMode(inbox_.fsmStateCode()) != ControllerInbox::StopMode::Normal) return;
     // 无 odom/body_state 时也必须停止已接纳的模型速度。
     inbox_.stopModelChassisCmdVel();
-    if (sharedTrajectory()) {
-        sharedTrajectory()->stop();
+    if (shared_trajectory_) {
+        shared_trajectory_->stop();
     }
     RCLCPP_INFO(this->get_logger(), "[stop] Emergency stop requested");
 

@@ -215,12 +215,6 @@ public:
     }
 
 private:
-    struct QueuedSample {
-        WaistSample sample;
-        float score = 0.0f;
-        std::size_t sequence = 0;
-    };
-
     using SampleKey = std::tuple<
         std::int64_t,
         std::int64_t,
@@ -228,6 +222,14 @@ private:
         std::int64_t,
         std::int64_t,
         std::int64_t>;
+
+    struct QueuedSample {
+        WaistSample sample;
+        // The clamped pose is unchanged while pending; only its score can change.
+        SampleKey key;
+        float score = 0.0f;
+        std::size_t sequence = 0;
+    };
 
     static float clampDelta(float value, float maxAbsValue)
     {
@@ -388,7 +390,7 @@ private:
         const SampleKey key = makeKey(clampedSample);
         if (!seen_.insert(key).second) {
             for (QueuedSample& queuedSample : pending_) {
-                if (makeKey(queuedSample.sample) == key && score < queuedSample.score) {
+                if (queuedSample.key == key && score < queuedSample.score) {
                     queuedSample.score = score;
                     break;
                 }
@@ -396,7 +398,7 @@ private:
             return;
         }
 
-        pending_.push_back({clampedSample, score, nextSequence_++});
+        pending_.push_back({clampedSample, key, score, nextSequence_++});
     }
 
     WaistSamplingAxis baseXAxis_;

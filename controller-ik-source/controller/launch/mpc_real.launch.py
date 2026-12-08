@@ -60,7 +60,6 @@ def launch_setup(context, *args, **kwargs):
     robot_version = LaunchConfiguration("robot_version").perform(context)
     urdf_path = LaunchConfiguration("urdf_path").perform(context)
     force_mode = LaunchConfiguration("force_mode").perform(context).lower()
-    distillation_mode = LaunchConfiguration("distillation_mode").perform(context)
 
     # 根据 robot_version 选择配置目录下的 controller.yaml
     mpc_yaml = os.path.join(pkg_dir, "config", robot_version, "controller.yaml")
@@ -73,8 +72,6 @@ def launch_setup(context, *args, **kwargs):
         node_parameters.append({"force_mode": force_mode == "true"})
     if urdf_path:
         node_parameters.append({"urdf_path": urdf_path})
-    if distillation_mode:
-        node_parameters.append({"distillation.mode": distillation_mode})
 
     mpc_node = Node(
         package="mpc_controller",
@@ -91,13 +88,11 @@ def generate_launch_description():
     declare_args = [
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("robot_version", default_value="MZ2603_V1.0",
-                              description="机器人版本: MZ2501_V0.5/V1.0/V1.2 或 MZ2603_V1.0/V1.1"),
+                              description="机器人版本: MZ2501_V0.5/V1.0/V1.2 或 MZ2603_V1.0"),
         DeclareLaunchArgument("force_mode", default_value="config",
                               description="Startup force mode: config, true or false"),
         DeclareLaunchArgument("urdf_path", default_value="",
                               description="Optional robot URDF override for simulation/test"),
-        DeclareLaunchArgument("distillation_mode", default_value="",
-                              description="Optional distillation mode override: off, teacher or policy"),
     ]
 
     return LaunchDescription(declare_args + [OpaqueFunction(function=launch_setup)])

@@ -1,0 +1,635 @@
+comm_proxy:
+  ros__parameters:
+    urdf_path: /robot/config/robot_description.urdf
+    urdf_revolute_limit_margin_rad: 0.05
+    command_topic: /body_cmd
+    state_topic: /body_state
+    motor_info_topic: /motor_info
+    state_rate_hz: 50.0
+    motor_info_rate_hz: 1.0
+    comm_proxy:
+      motor_operation:
+        enabled: true
+        transfer_timeout_ms: 1000
+        set_zero_max_velocity: 0.02
+        set_zero_max_linear_velocity: 0.0001
+      spidev: 4.0
+      body_err_bad_sof_timeout_ms: 200
+      startup_motor_debug_group: none
+      gripper_command_mode: direct
+      gripper_fixed_velocity: 90.0
+      gripper_fixed_effort: 0.015
+      body_command_prediction_period_seconds: 0.07
+      waist1_prediction_period_seconds: 0.05
+      waist1_collect: n
+      waist1: 0.16
+      waist2_collect: n
+      waist2: -0.31415927
+      waist3_collect: n
+      waist3: 0.0
+      head1_collect: n
+      head1: -0.07572
+      head2_collect: n
+      head2: 0.0
+    controllers:
+      left_arm_controller:
+        controller:
+          can_interface: can0
+          online_timeout_ms: 500
+        joint_config:
+          joint1:
+            name: Larm1_Joint
+            motor_type: Encos
+            motor_config:
+              id: 1
+              run_mode: mit
+              kt: 2.35
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 60.0
+              current_range: [-70, 70]
+              torque_range: [-150, 150]
+              mit_kp: 300.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint2:
+            name: Larm2_Joint
+            motor_type: Encos
+            motor_config:
+              id: 2
+              run_mode: mit
+              kt: 2.74
+              pos_limit: [-0.2118, 2.0444]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 200.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint3:
+            name: Larm3_Joint
+            motor_type: Encos
+            motor_config:
+              id: 3
+              run_mode: mit
+              kt: 2.65
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 200.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint4:
+            name: Larm4_Joint
+            motor_type: Encos
+            motor_config:
+              id: 4
+              run_mode: mit
+              kt: 2.74
+              pos_limit: [-2.1317, 0.1245]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 150.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint5:
+            name: Larm5_Joint
+            motor_type: Encos
+            motor_config:
+              id: 5
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 80.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint6:
+            name: Larm6_Joint
+            motor_type: Encos
+            motor_config:
+              id: 6
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-0.7354, 0.7354]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 60.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint7:
+            name: Larm7_Joint
+            motor_type: Encos
+            motor_config:
+              id: 7
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-1.5208, 1.5208]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 60.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+              invert_direction: true
+          joint8:
+            name: Lgripper_Joint
+            motor_type: DaMiao
+            motor_config:
+              id: 8
+              run_mode: mit
+              kt: 1.0
+              pos_limit: [0.0, 1.0]
+              vel_limit: 45
+              kp: 0.30
+              kd: 0.5
+              calibration_kp: 0.0
+              calibration_kd: 0.5
+              gripper_spi_closed: 2.9
+              gripper_spi_open: -2.3
+              current_limit: 1.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+      right_arm_controller:
+        controller:
+          can_interface: can1
+          online_timeout_ms: 500
+        joint_config:
+          joint1:
+            name: Rarm1_Joint
+            motor_type: Encos
+            motor_config:
+              id: 11
+              run_mode: mit
+              kt: 2.35
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 60.0
+              current_range: [-70, 70]
+              torque_range: [-150, 150]
+              mit_kp: 300.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint2:
+            name: Rarm2_Joint
+            motor_type: Encos
+            motor_config:
+              id: 12
+              run_mode: mit
+              kt: 2.74
+              pos_limit: [-2.0444, 0.2118]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 200.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint3:
+            name: Rarm3_Joint
+            motor_type: Encos
+            motor_config:
+              id: 13
+              run_mode: mit
+              kt: 2.65
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 200.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint4:
+            name: Rarm4_Joint
+            motor_type: Encos
+            motor_config:
+              id: 14
+              run_mode: mit
+              kt: 2.74
+              pos_limit: [-2.1317, 0.1245]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              current_range: [-60, 60]
+              torque_range: [-120, 120]
+              mit_kp: 150.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint5:
+            name: Rarm5_Joint
+            motor_type: Encos
+            motor_config:
+              id: 15
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-2.568, 2.568]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 80.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint6:
+            name: Rarm6_Joint
+            motor_type: Encos
+            motor_config:
+              id: 16
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-0.7354, 0.7354]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 60.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint7:
+            name: Rarm7_Joint
+            motor_type: Encos
+            motor_config:
+              id: 17
+              run_mode: mit
+              kt: 1.4
+              pos_limit: [-1.5208, 1.5208]
+              vel_limit: 3.14
+              velocity_servo_kp: 0.03
+              velocity_servo_kd: 0.0
+              current_limit: 10.0
+              current_range: [-30, 30]
+              torque_range: [-30, 30]
+              mit_kp: 60.0
+              mit_kd: 5.0
+              calibration_kp: 0.0
+              calibration_kd: 5.0
+              kp_range: [0.0, 500.0]
+              kd_range: [0.0, 5.0]
+              pos_range: [-12.5, 12.5]
+              vel_range: [-18.0, 18.0]
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint8:
+            name: Rgripper_Joint
+            motor_type: DaMiao
+            motor_config:
+              id: 8
+              run_mode: mit
+              kt: 1.0
+              pos_limit: [0.0, 1.0]
+              vel_limit: 45
+              kp: 0.30
+              kd: 0.5
+              calibration_kp: 0.0
+              calibration_kd: 0.5
+              gripper_spi_closed: 2.9
+              gripper_spi_open: -2.3
+              current_limit: 1.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+      chassis_controller:
+        controller:
+          can_interface: can2
+          online_timeout_ms: 200
+        joint_config:
+          joint1:
+            name: LFSteer_Joint
+            motor_type: Encos
+            motor_config:
+              id: 21
+              run_mode: velocity
+              kt: 2.35
+              pos_limit: [-2.44346, 2.44346]
+              vel_limit: 8.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint2:
+            name: LFHub_Joint
+            motor_type: Syntron
+            motor_config:
+              id: 22
+              run_mode: velocity
+              reduction_ratio: 1.0
+              position_cnt_per_rev: 2097152
+              kt: 2.35
+              pos_limit: [0.0, 0.0]
+              vel_limit: 15.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint3:
+            name: RFSteer_Joint
+            motor_type: Encos
+            motor_config:
+              id: 23
+              run_mode: velocity
+              kt: 2.35
+              pos_limit: [-2.44346, 2.44346]
+              vel_limit: 8.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint4:
+            name: RFHub_Joint
+            motor_type: Syntron
+            motor_config:
+              id: 24
+              run_mode: velocity
+              reduction_ratio: 1.0
+              position_cnt_per_rev: 2097152
+              kt: 2.35
+              pos_limit: [0.0, 0.0]
+              vel_limit: 15.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint5:
+            name: RRSteer_Joint
+            motor_type: Encos
+            motor_config:
+              id: 25
+              run_mode: velocity
+              kt: 2.35
+              pos_limit: [-2.44346, 2.44346]
+              vel_limit: 8.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint6:
+            name: RRHub_Joint
+            motor_type: Syntron
+            motor_config:
+              id: 26
+              run_mode: velocity
+              reduction_ratio: 1.0
+              position_cnt_per_rev: 2097152
+              kt: 2.35
+              pos_limit: [0.0, 0.0]
+              vel_limit: 15.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint7:
+            name: LRSteer_Joint
+            motor_type: Encos
+            motor_config:
+              id: 27
+              run_mode: velocity
+              kt: 2.35
+              pos_limit: [-2.44346, 2.44346]
+              vel_limit: 8.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint8:
+            name: LRHub_Joint
+            motor_type: Syntron
+            motor_config:
+              id: 28
+              run_mode: velocity
+              reduction_ratio: 1.0
+              position_cnt_per_rev: 2097152
+              kt: 2.35
+              pos_limit: [0.0, 0.0]
+              vel_limit: 15.0
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+      head_controller:
+        controller:
+          can_interface: can3
+          online_timeout_ms: 200
+        joint_config:
+          joint1:
+            name: Head1_Joint
+            motor_type: DaMiao
+            motor_config:
+              id: 1
+              run_mode: position
+              kt: 2.35
+              pos_limit: [-0.9, 0.9]
+              vel_limit: 3.14
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+          joint2:
+            name: Head2_Joint
+            motor_type: DaMiao
+            motor_config:
+              id: 2
+              run_mode: position
+              kt: 2.35
+              pos_limit: [-1.471, 1.471]
+              vel_limit: 3.14
+              current_limit: 10.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+      trunk_controller:
+        controller:
+          can_interface: can3
+          online_timeout_ms: 200
+        joint_config:
+          joint1:
+            name: Waist1_Joint
+            motor_type: DaYan
+            motor_config:
+              id: 43
+              run_mode: velocity
+              kt: 2.35
+              pos_limit: [0.03, 0.29]
+              vel_limit: 0.1
+              velocity_servo_kp: 0.01
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+              gear_ratio: 2.0
+              position_resolution: 10000
+          joint2:
+            name: Waist2_Joint
+            motor_type: TaiHu
+            motor_config:
+              id: 42
+              run_mode: position
+              kt: 2.35
+              pos_limit: [-1.47100, 1.47100]
+              vel_limit: 1.57
+              velocity_servo_kp: 0.05
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+              position_resolution: 262144
+          joint3:
+            name: Waist3_Joint
+            motor_type: TaiHu
+            motor_config:
+              id: 41
+              run_mode: position
+              kt: 2.35
+              pos_limit: [-1.09100, 1.09100]
+              vel_limit: 1.57
+              velocity_servo_kp: 0.05
+              velocity_servo_kd: 0.0
+              current_limit: 30.0
+              pos_pid: [0.0, 0.0, 0.0]
+              vel_pid: [0.0, 0.0, 0.0]
+              cur_pid: [0.0, 0.0, 0.0]
+              position_resolution: 262144

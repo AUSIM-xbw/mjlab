@@ -240,6 +240,25 @@ class NativeController:
   def _native_step(self, *args):
     return self.dll.mz2603_teacher_step(*args)
 
+  def solver_statistics(self):
+    """Cumulative native batch-QP counts and solver wall time."""
+    stats = bind(
+      self.dll,
+      "mz2603_solver_statistics",
+      (C.c_void_p, C.POINTER(C.c_uint64)),
+      C.c_double,
+    )
+    counts = (C.c_uint64 * 5)()
+    seconds = stats(self.handle, counts)
+    return dict(
+      zip(
+        ("setups", "matrix_updates", "solves", "failed_batches", "rejected_axes"),
+        counts,
+        strict=True,
+      ),
+      solve_time_sec=seconds,
+    )
+
   def _fail(self):
     raise RuntimeError(self.dll.mz2603_error().decode(errors="replace"))
 

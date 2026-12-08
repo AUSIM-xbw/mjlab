@@ -78,6 +78,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 rosidl_get_typesupport_target(teacher_ik_typesupport
   ${PROJECT_NAME} rosidl_typesupport_cpp)
 
+
 # ─────────────────────────────────────────────────────────────────────────────
 # whole-body (WBC) chain dependencies
 #
@@ -485,7 +486,6 @@ install(CODE
 
 install(DIRECTORY bag
   DESTINATION share/${PROJECT_NAME}
-  OPTIONAL
 )
 
 install(TARGETS
@@ -541,6 +541,29 @@ ament_export_dependencies(
 )
 
 if(BUILD_TESTING)
+  # Compile the same driver against a pinned baseline for exact output and
+  # paired timing comparisons; this target is not a self-generated oracle.
+  add_executable(express_compute_replay test/express_compute_replay.cpp)
+  target_link_libraries(express_compute_replay PRIVATE ik_express_core)
+  add_executable(express_waist_queue_replay test/express_waist_queue_replay.cpp)
+  target_link_libraries(express_waist_queue_replay PRIVATE ik_express_core)
+  add_executable(express_j1_replay test/express_j1_replay.cpp)
+  target_link_libraries(express_j1_replay PRIVATE ik_express_core)
+
+  add_executable(express_yaw_frequency_test test/express_yaw_frequency_test.cpp)
+  target_link_libraries(express_yaw_frequency_test PRIVATE ik_express_core)
+  add_test(NAME express_yaw_frequency_test COMMAND express_yaw_frequency_test ${CMAKE_CURRENT_SOURCE_DIR})
+  add_executable(express_pitch_score_replay test/express_pitch_score_replay.cpp)
+  target_link_libraries(express_pitch_score_replay PRIVATE ik_express_core)
+  add_executable(express_yaw_frequency_replay test/express_yaw_frequency_replay.cpp)
+  target_link_libraries(express_yaw_frequency_replay PRIVATE ik_solver_analytic)
+
+  add_executable(express_elbow_outward_test test/express_elbow_outward_test.cpp)
+  target_compile_definitions(express_elbow_outward_test PRIVATE PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(express_elbow_outward_test PRIVATE ik_solver_analytic)
+  add_test(NAME analytic_ik_service_express_elbow_outward COMMAND express_elbow_outward_test)
+  set_tests_properties(analytic_ik_service_express_elbow_outward PROPERTIES TIMEOUT 120)
+
   add_executable(preprocess_test test/preprocess_test.cpp)
   target_link_libraries(preprocess_test PRIVATE ik_preprocess)
   add_test(NAME analytic_ik_service_preprocess COMMAND preprocess_test)
@@ -983,6 +1006,19 @@ if(BUILD_TESTING)
     NAME analytic_ik_service_chassis_waist_sampling
     COMMAND chassis_waist_sampling_test
   )
+  add_test(NAME analytic_ik_service_target_pose_guard_node
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/target_pose_guard_node_test.py
+      --executable $<TARGET_FILE:analytic_ik_service_node>
+      --auto-executable $<TARGET_FILE:auto_analytic_ik_service_node>
+      --source ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(analytic_ik_service_target_pose_guard_node PROPERTIES TIMEOUT 100 LABELS pytest)
+
+  add_executable(target_pose_guard_test test/target_pose_guard_test.cpp)
+  target_compile_definitions(target_pose_guard_test PRIVATE PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(target_pose_guard_test ik_preprocess_analytic)
+  add_test(NAME analytic_ik_service_target_pose_guard COMMAND target_pose_guard_test)
+  set_tests_properties(analytic_ik_service_target_pose_guard PROPERTIES TIMEOUT 30)
+
   add_executable(preprocess_pipeline_test test/preprocess_pipeline_test.cpp)
   target_link_libraries(preprocess_pipeline_test ik_preprocess_skeleton ik_preprocess_wbc)
   ament_target_dependencies(preprocess_pipeline_test rclcpp)
@@ -1004,17 +1040,14 @@ if(BUILD_TESTING)
 
   add_executable(analytic_node_event_test test/analytic_node_event_test.cpp)
   add_dependencies(analytic_node_event_test analytic_ik_service_node)
-  target_link_libraries(analytic_node_event_test yaml-cpp)
+  target_link_libraries(analytic_node_event_test yaml-cpp Eigen3::Eigen)
   ament_target_dependencies(analytic_node_event_test rclcpp sensor_msgs geometry_msgs trajectory_msgs)
   add_test(NAME analytic_node_event_test COMMAND analytic_node_event_test
     $<TARGET_FILE:analytic_ik_service_node> ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(analytic_node_event_test PROPERTIES TIMEOUT 75)
   add_test(NAME express_node_event_test COMMAND analytic_node_event_test
-    $<TARGET_FILE:analytic_ik_service_node> ${CMAKE_CURRENT_SOURCE_DIR} MZ2603_V1.0)
+    $<TARGET_FILE:analytic_ik_service_node> ${CMAKE_CURRENT_SOURCE_DIR} express)
   set_tests_properties(express_node_event_test PROPERTIES TIMEOUT 75)
-  add_test(NAME express_target_stamp_test COMMAND analytic_node_event_test
-    $<TARGET_FILE:analytic_ik_service_node> ${CMAKE_CURRENT_SOURCE_DIR} MZ2603_V1.1)
-  set_tests_properties(express_target_stamp_test PROPERTIES TIMEOUT 75)
 
 
   add_executable(wbc_config_validation_test test/wbc_config_validation_test.cpp)

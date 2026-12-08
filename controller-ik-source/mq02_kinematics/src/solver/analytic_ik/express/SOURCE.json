@@ -1,6 +1,6 @@
 {
   "commit": "db58fd554e5a6343b50ee88fbf15e32221aaa81c",
-  "changes": "Namespace and MQ02 prefix isolation; owned YAML constructors; numerical algorithm unchanged.",
+  "changes": "Namespace and MQ02 prefix isolation; owned YAML constructors; subsequent express numerical changes are recorded in local_patches. File hashes below identify the imported source, not the patched destinations.",
   "files": {
     "include/analytic_ik_config.h": {
       "sha256": "ef59d250c35b13c12b1ee686b2a0073fee665950d599cd262c41551c25519f61",
@@ -78,5 +78,46 @@
       "sha256": "8fd9045e6d382488cf59581cc629ba6edbc83c099ba916f5f774c22c14e7c611",
       "destination": "src/solver/analytic_ik/express/core/whole_body_sampling.cpp"
     }
-  }
+  },
+  "local_patches": [
+    {
+      "date": "2026-12-04",
+      "files": [
+        "src/solver/analytic_ik/express/core/kinematic.cpp",
+        "src/solver/analytic_ik/express/core/elbow_outward_domain.h"
+      ],
+      "description": "Intersect the reference-theta domain with the candidate-yaw shoulder outward half-space; validate solved-circle and final-FK elbows, including clipping and collision repair. Waist sampling and scoring are unchanged.",
+      "documentation": "docs/ik_refactor/solver/elbow_outward_theta.md"
+    },
+    {
+      "date": "2026-12-04",
+      "source_commit": "04702513419fc897a04e5c7ec0ef25c38ac59fef",
+      "source_smr": "https://git-mm.morphic.cn/smr/2126",
+      "files": [
+        "src/solver/analytic_ik/express/core/kinematic.cpp",
+        "src/solver/analytic_ik/express/core/kinematic.h",
+        "src/solver/analytic_ik/express/core/whole_body_manipulability.cpp",
+        "src/solver/analytic_ik/express/core/whole_body_sampling.cpp"
+      ],
+      "description": "Port computation and scratch reuse, preserving the elbow-outward gate and original double rotation trigonometry. Exclude 1a299581 float-trigonometry changes.",
+      "documentation": "docs/ik_refactor/solver/smr2126_compute_reuse.md"
+    },
+    {
+      "date": "2026-12-04",
+      "baseline_commit": "0138ee5897d5405ca589b6851a3d919a1f987d57",
+      "files": [
+        "src/solver/analytic_ik/express/core/kinematic.cpp"
+      ],
+      "description": "Compute shoulder X and original geometry guards during J1 iterations; materialize full frames after convergence and replay deferred full/partial writes on failure. Preserve precision, seeds, tolerances, search, scoring and outward constraints.",
+      "documentation": "docs/ik_refactor/solver/j1_iteration_geometry.md"
+    },
+    {
+      "date": "2026-12-04",
+      "files": [
+        "src/solver/analytic_ik/express/core/waist_sampling_utils.h"
+      ],
+      "description": "Store the existing quantized six-component key beside each pending pose; reuse it in duplicate scans. Preserve proposal generation, quantization, seen set, score updates, scan/break conditions and dequeue order. No IK result cache. Baseline includes the preceding working-tree J1 optimization.",
+      "documentation": "docs/ik_refactor/solver/waist_candidate_key_cache.md"
+    }
+  ]
 }

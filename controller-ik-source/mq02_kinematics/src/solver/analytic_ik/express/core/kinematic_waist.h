@@ -1,5 +1,6 @@
 // Imported from br_feature_demo_express@db58fd554e5a6343b50ee88fbf15e32221aaa81c.
 #pragma once
+#include "common/analytic_feedback_geometry.h"
 #include <string>
 #include <yaml-cpp/yaml.h>
 #include <vector>
@@ -18,6 +19,7 @@ enum class WaistType { kLift, kRotation };
 
 class WaistKinematic {
 public:
+    ik::WaistFeedbackGeometry feedbackGeometry() const;
   WaistKinematic(
     const std::string & yamlFilePath, float leftOffset = 0.0f, float rightOffset = 0.0f) {
     init(yamlFilePath);

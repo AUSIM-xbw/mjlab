@@ -58,7 +58,7 @@ class SharedTrajectory {
   // Discard every unexecuted target and seed a new hold from feedback on recovery.
   void reset();
   TrajectoryOutput process(TimeNs absolute_now, TimeNs steady_now);
-#ifdef FORCE_CONTROL_STANDALONE
+#if defined(FORCE_CONTROL_STANDALONE) || defined(MZ2603_VALIDATE_ROS_TRANSPORT)
   // Offline attribution only. An external reference replaces a complete
   // solver grid on exact timestamp equality, independently per joint.
   using DiagnosticGrids = std::unordered_map<std::string, ReferenceGrid>;
@@ -84,6 +84,7 @@ class SharedTrajectory {
   // Read under the same serialization as process(); copy before releasing it.
   // A coalesced process call retains the previous epoch/sequence unchanged.
   const BrakeFrame& brakeFrame() const { return brake_frame_; }
+  BatchAccelerationMpc::Statistics solverStatistics() const { return batch_solver_.statistics(); }
   // One entry for each acceleration-controlled joint, including invalid joints.
   std::vector<AccelerationSample> accelerationSamples() const;
   bool sample(const std::string& name, TimeNs time, ReferenceSample& out) const;
@@ -94,7 +95,7 @@ class SharedTrajectory {
   const char* profileName() const { return !profiles_ ? "LEGACY" : active_profile_ ? "MODEL" : "TELEOP"; }
   Source source() const { return source_; }
  private:
-#ifdef FORCE_CONTROL_STANDALONE
+#if defined(FORCE_CONTROL_STANDALONE) || defined(MZ2603_VALIDATE_ROS_TRANSPORT)
   const DiagnosticGrids* diagnostic_grids_{nullptr};
 #endif
   bool independent_execution_{false};
@@ -142,9 +143,16 @@ class SharedTrajectory {
     PlanningState acceleration_start;
     TimeNs integration_period_ns{};
     double previous_acceleration{};
+    bool pending_solve{false}, committed_ahead{false}, profile_braking{false};
+    bool policy_tracking{false};
+    bool brake_called{false}, solve_attempted{false}, stream_shortage_braking{false};
+    TimeNs first_period{};
+    BrakeDiagnostic brake_diagnostic;
+    AccelerationMpcResult result;
   };
   class JointWorkers;
   void stepJoint(Joint& joint, TimeNs absolute_now, TimeNs now, JointStep& step) const;
+  void finishJoint(Joint& joint, JointStep& step) const;
   void stepJointLane(std::size_t lane, std::size_t lanes, TimeNs absolute_now, TimeNs now);
   static std::size_t profileIndex(Source source);
   void configureTiming(double playback_delay_sec);
@@ -181,6 +189,10 @@ class SharedTrajectory {
   std::array<std::size_t, 2> profile_trace_rows_{};
   std::array<bool, 2> trace_initialized_{{true,false}};
   std::vector<JointStep> joint_steps_;
+  BatchAccelerationMpc batch_solver_;
+  std::vector<BatchAccelerationMpc::Request> solve_requests_;
+  std::vector<std::size_t> solve_indices_;
+  std::vector<AccelerationMpcResult> solve_results_;
   std::unique_ptr<JointWorkers> joint_workers_;
 };
 }

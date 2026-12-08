@@ -25,6 +25,15 @@ class TrajectoryProcessor {
 
   using Output = force_control::TrajectoryOutput;
 
+  struct SolveFailure {
+    std::string joint;
+    force_control::AccelerationMpcStatus status;
+    force_control::AccelerationMpcDiagnostics solver;
+  };
+  // Owning snapshots from the last processed frame, before brake replaces a
+  // failed solve. Copy under the processor lock; format outside control work.
+  std::vector<SolveFailure> solveFailures() const;
+
   using SteadyNow = std::function<std::int64_t()>;
 
   TrajectoryProcessor(

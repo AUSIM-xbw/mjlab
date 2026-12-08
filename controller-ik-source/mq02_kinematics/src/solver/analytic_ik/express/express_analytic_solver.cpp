@@ -314,10 +314,14 @@ InitResult ExpressAnalyticSolver::initialize(const SolverInit& request) {
     lower_ = {waist.getHeightLowerBound(), waist.getPitchLowerBound(), waist.getYawLowerBound()};
     upper_ = {waist.getHeightUpperBound(), waist.getPitchUpperBound(), waist.getYawUpperBound()};
     auto description = std::make_shared<WaistIoDescription>();
+    auto geometry = std::make_shared<AnalyticFeedbackGeometry>();
+    geometry->waist = model_->pWaistKine->feedbackGeometry();
+    geometry->arms = {model_->pLeftArmKine->feedbackGeometry(), model_->pRightArmKine->feedbackGeometry()};
+    description->feedback_geometry = geometry;
+
     description->lift = false;
-    description->pose_trajectory_offset_ns =
-        root[options->general_section]["robot_model"].as<std::string>("") == "MZ2603_V1.1"
-        ? 0 : 20000000;
+    // Pose commands preserve the consumed source stamp on both output topics.
+    description->pose_trajectory_offset_ns = 0;
     for (int i = 0; i < 3; ++i) {
         direction_[i] = waist.waistJointDirection.at(i);
         const auto signs = root["waist_shoulder"]["waist_joint_output_sign"];

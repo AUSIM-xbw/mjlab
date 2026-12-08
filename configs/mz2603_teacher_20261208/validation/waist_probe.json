@@ -1,0 +1,104 @@
+{
+  "motor_names": [
+    "tendon_motor_left",
+    "tendon_motor_right"
+  ],
+  "runtime_gains": {
+    "robot/motor_Waist1_Joint": {
+      "kp": 2000.0,
+      "kd": 50.0,
+      "delay_ms": 13.0
+    },
+    "robot/tendon_motor_left": {
+      "kp": 2000.0,
+      "kd": 50.0,
+      "delay_ms": 0.0
+    },
+    "robot/tendon_motor_right": {
+      "kp": 2000.0,
+      "kd": 50.0,
+      "delay_ms": 0.0
+    }
+  },
+  "orientation_pitch_grid": {
+    "valid_targets": 801,
+    "grid_count": 801,
+    "stroke_lower_rad": [
+      -1.02,
+      -0.01
+    ],
+    "stroke_upper_rad": [
+      0.01,
+      1.02
+    ],
+    "minimum_motor_rad": [
+      -0.7999999999999975,
+      3.774758283725532e-15
+    ],
+    "maximum_motor_rad": [
+      4.218847493575595e-15,
+      0.8000000000000027
+    ],
+    "motor_rad_at_0_0p4_0p8": [
+      [
+        4.218847493575595e-15,
+        3.774758283725532e-15
+      ],
+      [
+        -0.3999999999999971,
+        0.40000000000000374
+      ],
+      [
+        -0.7999999999999975,
+        0.8000000000000027
+      ]
+    ]
+  },
+  "physical": [
+    {
+      "target_pitch_rad": 0.0,
+      "settled_pitch_rad": 0.0,
+      "pitch_min_rad": 0.0,
+      "pitch_max_rad": 0.025049453601241112,
+      "peak_abs_roll_rad": 3.392555125714125e-09,
+      "motor_min_rad": [
+        -0.02504945546388626,
+        -5.975742123354166e-11
+      ],
+      "motor_max_rad": [
+        -5.955169690707862e-11,
+        0.02504933811724186
+      ]
+    },
+    {
+      "target_pitch_rad": 0.4,
+      "settled_pitch_rad": 0.4000003933906555,
+      "pitch_min_rad": 0.024974742904305458,
+      "pitch_max_rad": 0.40005171298980713,
+      "peak_abs_roll_rad": 3.3908063024057356e-09,
+      "motor_min_rad": [
+        -0.400051474571228,
+        0.024974698200821877
+      ],
+      "motor_max_rad": [
+        -0.02497473545372486,
+        0.4000513553619385
+      ]
+    },
+    {
+      "target_pitch_rad": 0.8,
+      "settled_pitch_rad": 0.8000000715255737,
+      "pitch_min_rad": 0.024983307346701622,
+      "pitch_max_rad": 0.800072431564331,
+      "peak_abs_roll_rad": 3.3897218365552817e-09,
+      "motor_min_rad": [
+        -0.8000720143318176,
+        0.024983294308185577
+      ],
+      "motor_max_rad": [
+        -0.024983303621411324,
+        0.8000720739364624
+      ]
+    }
+  ]
+}

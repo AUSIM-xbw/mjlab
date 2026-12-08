@@ -1,0 +1,69 @@
+<robot name="mz2501_test">
+  <link name="base_link"/>
+  <link name="waist01_link"/>
+  <link name="waist02_link"/>
+  <link name="waist03_link"/>
+  <link name="head02_link"/>
+  <link name="head01_link"/>
+  <link name="Larm00_link"/>
+  <link name="Rarm00_link"/>
+  <link name="turn01_link"/>
+  <link name="tire02_link"/>
+  <link name="turn03_link"/>
+  <link name="tire04_link"/>
+  <link name="turn05_link"/>
+  <link name="tire06_link"/>
+  <link name="turn07_link"/>
+  <link name="tire08_link"/>
+  <link name="Larm_base_link"/>
+  <link name="Larm1_Link"/>
+  <link name="Larm2_Link"/>
+  <link name="Larm3_Link"/>
+  <link name="Larm4_Link"/>
+  <link name="Larm5_Link"/>
+  <link name="Larm6_Link"/>
+  <link name="Larm7_Link"/>
+  <link name="Larm08_link"/>
+  <link name="Rarm_base_link"/>
+  <link name="Rarm1_Link"/>
+  <link name="Rarm2_Link"/>
+  <link name="Rarm3_Link"/>
+  <link name="Rarm4_Link"/>
+  <link name="Rarm5_Link"/>
+  <link name="Rarm6_Link"/>
+  <link name="Rarm7_Link"/>
+  <link name="Rarm08_link"/>
+  <joint name="Waist1_Joint" type="prismatic"><parent link="base_link" /><child link="waist01_link" /><axis xyz="0 0 1" /><limit lower="0" upper="0.3" effort="2700" velocity="0.125" /></joint>
+  <joint name="Waist2_Joint" type="revolute"><parent link="waist01_link" /><child link="waist02_link" /><axis xyz="0 0 1" /><limit lower="-1.5708" upper="1.5708" effort="133" velocity="3.7699" /></joint>
+  <joint name="Waist3_Joint" type="revolute"><parent link="waist02_link" /><child link="waist03_link" /><axis xyz="0 0 1" /><limit lower="-2.094" upper="2.094" effort="133" velocity="3.7699" /></joint>
+  <joint name="Head2_Joint" type="revolute"><parent link="waist03_link" /><child link="head02_link" /><axis xyz="0 0 1" /><limit lower="-0.6458" upper="0.6458" effort="12.5" velocity="47.124" /></joint>
+  <joint name="Head1_Joint" type="revolute"><parent link="head02_link" /><child link="head01_link" /><axis xyz="0 0 1" /><limit lower="-1.5708" upper="1.5708" effort="12.5" velocity="47.124" /></joint>
+  <joint name="Larm00_joint" type="fixed"><parent link="waist03_link" /><child link="Larm00_link" /><axis xyz="0 0 0" /></joint>
+  <joint name="Rarm00_joint" type="fixed"><parent link="waist03_link" /><child link="Rarm00_link" /><axis xyz="0 0 0" /></joint>
+  <joint name="LFSteer_Joint" type="revolute"><parent link="base_link" /><child link="turn01_link" /><axis xyz="0 0 1" /><limit lower="-2.7925" upper="2.7925" effort="60" velocity="15.603" /></joint>
+  <joint name="LFHub_Joint" type="revolute"><parent link="turn01_link" /><child link="tire02_link" /><axis xyz="0 0 1" /><limit lower="-6.28" upper="6.28" effort="15" velocity="45.03" /></joint>
+  <joint name="RFSteer_Joint" type="revolute"><parent link="base_link" /><child link="turn03_link" /><axis xyz="0 0 1" /><limit lower="-2.7925" upper="2.7925" effort="60" velocity="15.603" /></joint>
+  <joint name="RFHub_Joint" type="revolute"><parent link="turn03_link" /><child link="tire04_link" /><axis xyz="0 0 1" /><limit lower="-6.28" upper="6.28" effort="15" velocity="45.03" /></joint>
+  <joint name="LRSteer_Joint" type="revolute"><parent link="base_link" /><child link="turn05_link" /><axis xyz="0 0 1" /><limit lower="-2.7925" upper="2.7925" effort="60" velocity="15.603" /></joint>
+  <joint name="LRHub_Joint" type="revolute"><parent link="turn05_link" /><child link="tire06_link" /><axis xyz="0 0 1" /><limit lower="-6.28" upper="6.28" effort="15" velocity="45.03" /></joint>
+  <joint name="RRSteer_Joint" type="revolute"><parent link="base_link" /><child link="turn07_link" /><axis xyz="0 0 1" /><limit lower="-2.7925" upper="2.7925" effort="60" velocity="15.603" /></joint>
+  <joint name="RRHub_Joint" type="revolute"><parent link="turn07_link" /><child link="tire08_link" /><axis xyz="0 0 1" /><limit lower="-6.28" upper="6.28" effort="15" velocity="45.03" /></joint>
+  <joint name="Larm_base_fixed_joint" type="fixed"><parent link="Larm00_link" /><child link="Larm_base_link" /></joint>
+  <joint name="Larm1_Joint" type="revolute"><parent link="Larm_base_link" /><child link="Larm1_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="130" velocity="14.661" /></joint>
+  <joint name="Larm2_Joint" type="revolute"><parent link="Larm1_Link" /><child link="Larm2_Link" /><axis xyz="0 0 1" /><limit lower="-0.2618" upper="2.0944" effort="120" velocity="12.566" /></joint>
+  <joint name="Larm3_Joint" type="revolute"><parent link="Larm2_Link" /><child link="Larm3_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="132" velocity="12.462" /></joint>
+  <joint name="Larm4_Joint" type="revolute"><parent link="Larm3_Link" /><child link="Larm4_Link" /><axis xyz="0 0 1" /><limit lower="-2.1817" upper="0.1745" effort="120" velocity="12.566" /></joint>
+  <joint name="Larm5_Joint" type="revolute"><parent link="Larm4_Link" /><child link="Larm5_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="36" velocity="9.3201" /></joint>
+  <joint name="Larm6_Joint" type="revolute"><parent link="Larm5_Link" /><child link="Larm6_Link" /><axis xyz="0 0 1" /><limit lower="-0.7854" upper="0.7854" effort="36" velocity="9.3201" /></joint>
+  <joint name="Larm7_Joint" type="revolute"><parent link="Larm6_Link" /><child link="Larm7_Link" /><axis xyz="0 0 -1" /><limit lower="-1.5708" upper="1.5708" effort="36" velocity="9.3201" /></joint>
+  <joint name="Lgripper_Joint" type="fixed"><parent link="Larm7_Link" /><child link="Larm08_link" /><axis xyz="0 0 0" /></joint>
+  <joint name="Rarm_base_fixed_joint" type="fixed"><parent link="Rarm00_link" /><child link="Rarm_base_link" /></joint>
+  <joint name="Rarm1_Joint" type="revolute"><parent link="Rarm_base_link" /><child link="Rarm1_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="130" velocity="14.661" /></joint>
+  <joint name="Rarm2_Joint" type="revolute"><parent link="Rarm1_Link" /><child link="Rarm2_Link" /><axis xyz="0 0 1" /><limit lower="-2.0944" upper="0.2618" effort="120" velocity="12.566" /></joint>
+  <joint name="Rarm3_Joint" type="revolute"><parent link="Rarm2_Link" /><child link="Rarm3_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="132" velocity="12.462" /></joint>
+  <joint name="Rarm4_Joint" type="revolute"><parent link="Rarm3_Link" /><child link="Rarm4_Link" /><axis xyz="0 0 1" /><limit lower="-2.1817" upper="0.1745" effort="120" velocity="12.566" /></joint>
+  <joint name="Rarm5_Joint" type="revolute"><parent link="Rarm4_Link" /><child link="Rarm5_Link" /><axis xyz="0 0 1" /><limit lower="-2.618" upper="2.618" effort="36" velocity="9.3201" /></joint>
+  <joint name="Rarm6_Joint" type="revolute"><parent link="Rarm5_Link" /><child link="Rarm6_Link" /><axis xyz="0 0 1" /><limit lower="-0.7854" upper="0.7854" effort="36" velocity="9.3201" /></joint>
+  <joint name="Rarm7_Joint" type="revolute"><parent link="Rarm6_Link" /><child link="Rarm7_Link" /><axis xyz="0 0 1" /><limit lower="-1.5708" upper="1.5708" effort="36" velocity="9.3201" /></joint>
+  <joint name="Rgripper_Joint" type="fixed"><parent link="Rarm7_Link" /><child link="Rarm08_link" /><axis xyz="0 0 0" /></joint>
+</robot>

@@ -217,7 +217,6 @@ MpcController::MpcController() : Node("mpc_node") {
         : declare_parameter<bool>("batch_trajectory.enabled",false));
     if (distillation_mode_ != DistillationMode::Off && !batch_enabled)
         throw std::invalid_argument("distillation requires the shared force trajectory");
-    std::unique_ptr<force_control::SharedTrajectory> shared_trajectory;
     double force_frequency=publish_rate_hz_;
     if (batch_enabled) {
         try {
@@ -234,11 +233,11 @@ MpcController::MpcController() : Node("mpc_node") {
                     item.first,p.playback_delay_sec,p.trajectory.prediction_horizon_sec.value_or(3*p.trajectory.input_period_sec),
                     p.trajectory.control_period_sec);
             }
-            shared_trajectory = std::make_unique<force_control::SharedTrajectory>(
+            shared_trajectory_ = std::make_unique<force_control::SharedTrajectory>(
                 std::move(profiles), parallelism);
             RCLCPP_INFO(get_logger(), "[shared trajectory] joint execution parallelism=%zu", parallelism);
             // A partial shared profile still needs WB HOLD for the other body joints.
-            const auto& owned = shared_trajectory->ownedJoints();
+            const auto& owned = shared_trajectory_->ownedJoints();
             coordinator_.setSharedIdleHoldEnabled(std::all_of(
                 kRequiredBodyJoints.begin(), kRequiredBodyJoints.end(),
                 [&](const std::string& name) {
@@ -246,11 +245,11 @@ MpcController::MpcController() : Node("mpc_node") {
                 }));
             // Head targets previously passed through the WB/VISERVO position limiter.
             for (const auto* name : {"Head1_Joint", "Head2_Joint"}) {
-                if (!shared_trajectory->ownedJoints().count(name)) continue;
+                if (!shared_trajectory_->ownedJoints().count(name)) continue;
                 const auto limit = wb_params.body_joint_limit_map.find(name);
                 if (limit == wb_params.body_joint_limit_map.end())
                     throw std::invalid_argument(std::string("missing shared head position limits for ") + name);
-                shared_trajectory->setTargetPositionBounds(name, {limit->second.q_min, limit->second.q_max});
+                shared_trajectory_->setTargetPositionBounds(name, {limit->second.q_min, limit->second.q_max});
             }
         } catch (const std::exception& error) {
             RCLCPP_FATAL(get_logger(),"[shared trajectory] configuration rejected: %s",error.what());
@@ -270,16 +269,8 @@ MpcController::MpcController() : Node("mpc_node") {
         }
     }
 
-    shared_trajectory_ = std::move(shared_trajectory);
-    if (sharedTrajectory()) {
-        try {
-            brake_log_writer_ = std::make_unique<BrakeLogWriter>(get_logger());
-        } catch (const std::system_error& error) {
-            RCLCPP_WARN(get_logger(), "[shared_brake_queue] writer unavailable: %s", error.what());
-        }
-    }
     if (distillation_mode_ == DistillationMode::Teacher) {
-        const auto axes = sharedTrajectory()->accelerationSamples();
+        const auto axes = shared_trajectory_.get()->accelerationSamples();
         const std::unordered_set<std::string> expected(
             kRequiredBodyJoints.begin(), kRequiredBodyJoints.begin() + 17);
         if (axes.size() != expected.size() ||
@@ -306,7 +297,7 @@ MpcController::MpcController() : Node("mpc_node") {
             viservo_chain_->clearPlan();
         },
         &wb_relative_frame_, force_mode_ ? this : nullptr,
-        sharedTrajectory() ? &sharedTrajectory()->ownedJoints() : nullptr);
+        shared_trajectory_ ? &shared_trajectory_->ownedJoints() : nullptr);
 
     ViservoPubHandles vp{ body_cmd_pub_, cmd_vel_pub_ };
     ViservoParams viservo_params = loadViservoParams();
@@ -318,8 +309,8 @@ MpcController::MpcController() : Node("mpc_node") {
             viservo_params.trajectory_owned_joints.insert(
                 group.joints.begin(), group.joints.end());
         }
-        viservo_params.external_trajectory = sharedTrajectory() != nullptr;
-        if (!sharedTrajectory()) trajectory_processor = std::make_unique<TrajectoryProcessor>(
+        viservo_params.external_trajectory=static_cast<bool>(shared_trajectory_);
+        if (!shared_trajectory_) trajectory_processor = std::make_unique<TrajectoryProcessor>(
             std::move(trajectory_config), this->get_clock(), this->get_logger());
     }
     viservo_chain_ = std::make_unique<VIservo_chain>(
@@ -332,13 +323,21 @@ MpcController::MpcController() : Node("mpc_node") {
         *this, "forcectrl_processor", force_frequency, force_mode_);
     // The inbox and torque processor share the same measured-state validity policy.
     inbox_.configureBodyStateTimeout(forcectrl_config.body_state_timeout_sec);
-    const bool force_enabled = forcectrl_config.enabled;
-    forcectrl_processor_ = std::make_unique<force_control::ForcectrlProcessor>(
-        std::move(forcectrl_config));
+    if (forcectrl_config.enabled) {
+        forcectrl_processor_ = std::make_unique<force_control::ForcectrlProcessor>(
+            std::move(forcectrl_config));
+    }
 
     RCLCPP_INFO(this->get_logger(), "[controller] force_mode=%d: teleop=%s WB=%s torque_feedforward=%s",
         force_mode_, force_mode_ ? "force" : "pd", force_mode_ ? "jerk_mpc" : "legacy_mpc",
-        force_enabled ? "enabled" : "disabled");
+        forcectrl_processor_ ? "enabled" : "disabled");
+    if (shared_trajectory_) {
+        try {
+            brake_log_writer_ = std::make_unique<BrakeLogWriter>(get_logger());
+        } catch (const std::system_error& error) {
+            RCLCPP_WARN(get_logger(), "[shared_brake_queue] writer unavailable: %s", error.what());
+        }
+    }
     running_ = true;
     solve_thread_   = std::thread(&MpcController::solveLoop,   this);
     publish_thread_ = std::thread(&MpcController::publishLoop, this);
@@ -386,7 +385,7 @@ void MpcController::solveLoop(){
         const auto loop_start = std::chrono::steady_clock::now();
         const auto session = inbox_.modelSession();
         if (session.epoch != last_model_epoch ||
-            (sharedTrajectory() && session.state_code != last_shared_fsm)) {
+            (shared_trajectory_ && session.state_code != last_shared_fsm)) {
             state_machine_.withLock([this](auto& state) {
                 clearPlansOnTransition();
                 wb_chain_->resetPending();
@@ -418,19 +417,19 @@ void MpcController::solveLoop(){
     }
 }
 
-bool MpcController::publishBodyCommand(sensor_msgs::msg::JointState& body_cmd) {
+void MpcController::publishBodyCommand(sensor_msgs::msg::JointState& body_cmd) {
     if (!forcectrl_processor_enabled_) {
         body_cmd.effort.assign(body_cmd.name.size(), 0.0);
     }
-    if (!safe_publish::safePublish(body_cmd_pub_, body_cmd, get_logger(), "/body_cmd")) return false;
-    last_published_body_cmd_ = body_cmd;
-    return true;
+    if (safe_publish::safePublish(body_cmd_pub_, body_cmd, get_logger(), "/body_cmd")) {
+        last_published_body_cmd_ = body_cmd;
+    }
 }
 
 void MpcController::publishTeacherLoop() {
     using Clock = std::chrono::steady_clock;
     auto next = Clock::now();
-    auto& trajectory = *sharedTrajectory();
+    auto& trajectory = *shared_trajectory_.get();
     const auto period = std::chrono::nanoseconds(trajectory.controlPeriod());
     force_control::BrakeLogTracker brake_log_tracker;
     while (rclcpp::ok() && running_.load()) {
@@ -456,7 +455,6 @@ void MpcController::publishTeacherLoop() {
 
 void MpcController::publishLoop(){
     auto next_publish = std::chrono::steady_clock::now();
-    auto* const shared_trajectory = sharedTrajectory();
     const char* logged_profile=nullptr;
     force_control::BrakeLogTracker brake_log_tracker;
     while (rclcpp::ok() && running_) {
@@ -464,7 +462,7 @@ void MpcController::publishLoop(){
         std::vector<force_control::BrakeLogEvent> brake_log_events;
         bool shared_frame_processed=false;
         const auto session = inbox_.modelSession();
-        const uint64_t publish_epoch = shared_trajectory ? session.epoch : solved_model_epoch_.load();
+        const uint64_t publish_epoch = shared_trajectory_ ? session.epoch : solved_model_epoch_.load();
         const auto stop_mode = ControllerInbox::stopMode(session.state_code);
         const bool stopped = stop_mode != ControllerInbox::StopMode::Normal ||
             solved_stop_revision_.load() != session.stop_revision;
@@ -487,7 +485,7 @@ void MpcController::publishLoop(){
         // configurable for VISERVO and the batch joint backend. Mixed WB/base
         // admission requires 20 ms so the chassis model keeps its native clock.
         const auto period = std::chrono::duration<double>(
-            shared_trajectory ? shared_trajectory->controlPeriod()*1e-9 :
+            shared_trajectory_ ? shared_trajectory_->controlPeriod()*1e-9 :
             force_mode_ && chain_state != WorkChainState::VISERVO_ACTIVE
                 ? (chain_state==WorkChainState::WB_ACTIVE && wb_chain_->batchControlActive()
                     ? wb_chain_->batchControlPeriod() : 0.02) : 1.0 / publish_rate_hz_);
@@ -510,10 +508,8 @@ void MpcController::publishLoop(){
                 ? ControllerInbox::StopMode::Disable : ControllerInbox::StopMode::Hold;
             buildStoppedCommand(mode, fb, body_cmd, body_cmd_aux);
             if (mode == ControllerInbox::StopMode::Hold) {
-                if (!forcectrl_processor_->usesTargetFeedforward())
-                    applyFeedbackFaultMask(body_cmd, &body_cmd_aux);
-                // The explicit stop command can be sent with its original effort values.
-                (void)forcectrl_processor_->process(body_cmd, body_cmd_aux);
+                applyFeedbackFaultMask(body_cmd, &body_cmd_aux);
+                if (forcectrl_processor_) forcectrl_processor_->process(body_cmd, body_cmd_aux);
                 applyFeedbackFaultMask(body_cmd);
             }
             command_pipeline_.filterUnknownJoints(body_cmd, &publish_joint_names_);
@@ -530,15 +526,15 @@ void MpcController::publishLoop(){
 
         if (chain_state == WorkChainState::DDR_ACTIVE) {
             ddr_chain_->readControlInto(body_cmd, cmd_vel, fb);
-            if (body_cmd.name.empty() && !shared_trajectory && !has_model_chassis) goto end_publish_loop_iter;
+            if (body_cmd.name.empty() && !shared_trajectory_ && !has_model_chassis) goto end_publish_loop_iter;
             publish_cmd_vel = true;
         } else if (chain_state == WorkChainState::WB_ACTIVE) {
             wb_chain_->readControlInto(body_cmd, cmd_vel, fb, &body_cmd_aux);
-            if (body_cmd.name.empty() && !shared_trajectory && !has_model_chassis) goto end_publish_loop_iter;
+            if (body_cmd.name.empty() && !shared_trajectory_ && !has_model_chassis) goto end_publish_loop_iter;
             publish_cmd_vel = true;
         } else if (chain_state == WorkChainState::VISERVO_ACTIVE) {
             viservo_chain_->readControlInto(body_cmd, cmd_vel, fb, body_cmd_aux);
-            if (body_cmd.name.empty() && !shared_trajectory && !has_model_chassis) goto end_publish_loop_iter;
+            if (body_cmd.name.empty() && !shared_trajectory_ && !has_model_chassis) goto end_publish_loop_iter;
             publish_cmd_vel = true;
         } else { // IDLE
             ddr_chain_->idleChassisHold(body_cmd, cmd_vel, fb);
@@ -571,27 +567,27 @@ void MpcController::publishLoop(){
             // self-follow its own output. Both are wrong; the WB-end anchor is the only writer.
         }
 
-        if (shared_trajectory) {
-            if (logged_profile!=shared_trajectory->profileName()) {
-                logged_profile=shared_trajectory->profileName();
+        if (shared_trajectory_) {
+            if (logged_profile!=shared_trajectory_->profileName()) {
+                logged_profile=shared_trajectory_->profileName();
                 RCLCPP_INFO(get_logger(),"[shared trajectory] active profile=%s",logged_profile);
             }
             // This executor alone publishes owned joints' timed q/v/a,
             // including startup, exhaustion and recovery hold references.
             for (std::size_t i=body_cmd.name.size();i-- > 0;) {
-                if (!shared_trajectory->ownedJoints().count(body_cmd.name[i])) continue;
+                if (!shared_trajectory_->ownedJoints().count(body_cmd.name[i])) continue;
                 body_cmd.name.erase(body_cmd.name.begin()+i);
                 for (auto* values:{&body_cmd.position,&body_cmd.velocity,&body_cmd.effort})
                     if (i<values->size()) values->erase(values->begin()+i);
             }
             const auto steady_now=std::chrono::duration_cast<std::chrono::nanoseconds>(
                 std::chrono::steady_clock::now().time_since_epoch()).count();
-            const auto output=shared_trajectory->process(this->now().nanoseconds(),steady_now);
+            const auto output=shared_trajectory_->process(this->now().nanoseconds(),steady_now);
             if (brake_log_writer_ && output.reference.sequence) {
                 shared_frame_processed=true;
-                brake_log_events=brake_log_tracker.observe(shared_trajectory->brakeFrame());
+                brake_log_events=brake_log_tracker.observe(shared_trajectory_->brakeFrame());
             }
-            wb_chain_->setExternalTrajectoryElapsed(shared_trajectory->timePastEnd(steady_now).value_or(
+            wb_chain_->setExternalTrajectoryElapsed(shared_trajectory_->timePastEnd(steady_now).value_or(
                 std::numeric_limits<double>::quiet_NaN()));
             body_cmd.position.resize(body_cmd.name.size(),std::numeric_limits<double>::quiet_NaN());
             body_cmd.velocity.resize(body_cmd.name.size(),std::numeric_limits<double>::quiet_NaN());
@@ -600,29 +596,30 @@ void MpcController::publishLoop(){
             body_cmd.position.insert(body_cmd.position.end(),output.command.position.begin(),output.command.position.end());
             body_cmd.velocity.insert(body_cmd.velocity.end(),output.command.velocity.begin(),output.command.velocity.end());
             body_cmd.effort.insert(body_cmd.effort.end(),output.command.effort.begin(),output.command.effort.end());
-            body_cmd_aux = {{output.acceleration.name, output.acceleration.value}, true,
-                            output.reference};
+            body_cmd_aux.acceleration={output.acceleration.name,output.acceleration.value};
+            body_cmd_aux.tracking_reference_required=true;
+            body_cmd_aux.tracking_reference=output.reference;
         }
 
-        if (!body_cmd.name.empty() || shared_trajectory) {
+        if (!body_cmd.name.empty() || shared_trajectory_) {
             const bool batch_active=chain_state==WorkChainState::WB_ACTIVE && wb_chain_->batchControlActive();
-            const bool trajectory_viservo_active = shared_trajectory || batch_active ||
+            const bool trajectory_viservo_active = shared_trajectory_ || batch_active ||
                 (chain_state == WorkChainState::VISERVO_ACTIVE && viservo_chain_->trajectoryControlEnabled());
-            const auto* trajectory_owned = shared_trajectory ? &shared_trajectory->ownedJoints() : batch_active ? &wb_chain_->batchOwnedJoints() :
+            const auto* trajectory_owned = shared_trajectory_ ? &shared_trajectory_->ownedJoints() : batch_active ? &wb_chain_->batchOwnedJoints() :
                 (trajectory_viservo_active ? &viservo_chain_->trajectoryOwnedJoints() : nullptr);
             body_cmd.header.stamp = this->now();
             // Do not alter the new WB's velocity alone: q/v/a must stay consistent.
             if (!force_mode_ || chain_state != WorkChainState::WB_ACTIVE)
                 command_pipeline_.applyUpperBodyVelocityDeadzone(body_cmd, trajectory_owned);
             // Shared grippers have one owner, including their hold references.
-            if (!shared_trajectory) augmentWithGripperCtrl(body_cmd);
+            if (!shared_trajectory_) augmentWithGripperCtrl(body_cmd);
             // 模型速度已接管底盘时，不使用上肢/WB 旧终点的停车死区。
             if (!model_chassis_active) applyChassisGoalDeadzone(body_cmd, cmd_vel, fb);
             command_pipeline_.applyModelXSteer(
                 body_cmd, fb,
                 !model_chassis_active &&
                 inbox_.fsmStateCode() == morphi_msgs::msg::FsmState::STATE_MODEL);
-            if (!shared_trajectory && gripper_profile_ == GripperProfile::kLegacy) {
+            if (!shared_trajectory_ && gripper_profile_ == GripperProfile::kLegacy) {
                 command_pipeline_.applyGripperPositionMapping(body_cmd);
                 command_pipeline_.fixGripperVelocityAndEffort(body_cmd, trajectory_owned);
             } else {
@@ -632,13 +629,14 @@ void MpcController::publishLoop(){
             fillMissingJointsFromLastCommandOrNaN(body_cmd, trajectory_viservo_active);
             if (gripper_profile_ == GripperProfile::kMappingOnly) {
                 applyGripperMitCommand(body_cmd, fb);
-            } else if (shared_trajectory) {
+            } else if (shared_trajectory_) {
                 applyConfiguredGripperCommands(body_cmd, gripper_joint_commands_);
             }
             command_pipeline_.sortForPublish(body_cmd);
-            if (!forcectrl_processor_->usesTargetFeedforward())
-                applyFeedbackFaultMask(body_cmd, &body_cmd_aux);
-            const bool force_accepted = forcectrl_processor_->process(body_cmd, body_cmd_aux);
+            applyFeedbackFaultMask(body_cmd, &body_cmd_aux);
+            if (forcectrl_processor_) {
+                forcectrl_processor_->process(body_cmd, body_cmd_aux);
+            }
             // Preserve all-three NaN semantics for feedback/producer failures
             // even when the force postprocessor is switched off.
             if (force_mode_ && chain_state == WorkChainState::WB_ACTIVE) {
@@ -655,14 +653,9 @@ void MpcController::publishLoop(){
             }
             applyFeedbackFaultMask(body_cmd);
             command_pipeline_.filterUnknownJoints(body_cmd, &publish_joint_names_);
-            if (force_accepted) {
-                inbox_.publishForModelSession(publish_epoch, [&]() {
-                    publishBodyCommand(body_cmd);
-                });
-            } else {
-                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
-                    "[target feedforward] rejected body command with invalid target q/v/a");
-            }
+            inbox_.publishForModelSession(publish_epoch, [&]() {
+                publishBodyCommand(body_cmd);
+            });
         }
         if (publish_cmd_vel) {
             const auto feedback=inbox_.bodyStateSnapshot();

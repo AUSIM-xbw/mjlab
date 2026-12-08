@@ -3,9 +3,9 @@
 #include "preprocess/gripper_pose_window.h"
 #include "preprocess/target_pose_stream_history.h"
 #include "common/solver_io_description.h"
-#include "common/analytic_transport_types.h"
 #include "common/robot_model/global_params.h"
 #include <Eigen/Dense>
+#include "common/analytic_transport_types.h"
 #include <yaml-cpp/yaml.h>
 #include <condition_variable>
 #include <chrono>
@@ -19,6 +19,9 @@ struct AnalyticPoseEvent : DecodedInput {
     transport::Time stamp;
     std::chrono::steady_clock::time_point received_at;
     bool from_model = false;
+    // Replay supplies the decision clock in the same domain as the feedback.
+    // Live callbacks check freshness against the host's current steady clock.
+    std::optional<std::chrono::steady_clock::time_point> guard_time;
 };
 struct AnalyticJointEvent : DecodedInput {
     enum class Kind { Body, Gripper };
@@ -98,8 +101,7 @@ public:
     };
 
 
-    AnalyticPreprocess(const WaistIoDescription& waist, float z_offset,
-                       bool teacher_mode = false);
+    AnalyticPreprocess(const WaistIoDescription& waist, float z_offset, bool teacher_mode = false);
     void push(const DecodedInput& event) override;
     PreparedInput prepare(Preprocess::TimeNs ros_now, Preprocess::TimeNs steady_now) override;
     void configureReturnGateEvents(const YAML::Node&);
@@ -110,6 +112,7 @@ public:
     void discardTargetPose();
     bool setTargetPoseReceptionEnabled(bool enabled);
     void configureTargetPoseResync(double timeout_sec);
+    void configureTargetPoseJumpFilter(double position_m, double orientation_rad, bool arm_base = false);
     bool getBodyStateSnapshot(BodyStateSnapshot&, bool require_latest_valid = true);
     bool takeTargetGripper(Eigen::Vector2f&);
     bool takeTargetGripper(Eigen::Vector2f&, bool& from_model);
@@ -143,7 +146,23 @@ private:
         std::chrono::steady_clock::time_point received_at{};
         bool waist_height_valid = false;
     };
+    // Admission references, not a second pending-target queue. Only a whole
+    // accepted frame advances these raw EE values, even if FIFO later coalesces it.
+    struct JumpHistory {
+        std::array<std::optional<Eigen::Matrix4d>, 2> accepted;
+        std::optional<std::chrono::steady_clock::time_point> last_arrival;
+        std::optional<std::chrono::steady_clock::time_point> last_warning;
+    };
+    bool validateArmTargetJumps(const AnalyticPoseEvent&, JumpHistory&,
+        std::array<std::optional<Eigen::Matrix4d>, 2>&);
+    bool feedbackRawArmTargets(const std::array<bool, 2>&, std::array<Eigen::Matrix4d, 2>&,
+        std::chrono::steady_clock::time_point);
+    bool jump_filter_enabled_ = false;
+    bool jump_arm_base_ = false;
+    double jump_position_m_ = 0.09;
+    double jump_orientation_rad_ = std::acos(-1.0)/6;
     struct SourceEvents {
+        JumpHistory jump;
         std::uint64_t consumed_gripper = 0;
         std::uint64_t attempted_pose = 0;
         GripperPoseWindow gripper_pose_window;

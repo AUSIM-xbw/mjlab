@@ -1,6 +1,10 @@
-# MZ2603 Teacher 2026-12-08 (preflight, NOT a validated baseline)
+# MZ2603 Teacher 2026-12-08
 
 Parent: cce2dc9bb6d1ad94732f50b65002c5765b8eb691. Previous R8 / Stage 3 remain frozen on main. This branch must pass the local Teacher acceptance gate before integration into main.
+
+The migration starts from experiment commit `1329d1e`. The current build, physical
+rollouts, ROS replay results, and integration decision are recorded in the
+[validation report](VALIDATION.md).
 
 ## Confirmed contract (latest user corrections)
 
@@ -33,4 +37,25 @@ The staged YAMLs remain separate from the historical native defaults until migra
 
 Creates synthetic 5 ms input knots with position interpolation, quaternion SLERP, retained raw arrays and a separate provenance record. Does not bridge gaps over 40 ms or missing poses. This is an offline synthetic source, not measured live Pico latency; future raw knots may be used only in offline synthesis, never in online inference. The interpolation core had standalone tests; full mjlab pipeline and the updated effective model still require local validation.
 
-The current commit only corrects staged configuration and three actuator damping values and records this task. It is not a claim that any new native library, GPU closed-loop validation, real-machine modification, or main integration has been completed.
+## Native interfaces for the 200 Hz profile
+
+Use this directory's `analytic_ik_service_node.yaml` and `controller.yaml` when
+creating `NativeController` and `NativeAccelerationExecutor`. Use the same URDF
+for both. The historical 80 ms profile remains available through its own YAMLs.
+
+Each 5 ms decision supplies the latest available measured body state and the
+target messages that arrived by that decision. Target stamps retain their
+original clock. Express IK admits events individually, and MPC runs with a
+25 ms playback offset and a 15 ms preview. The executor consumes the current
+16-axis acceleration and the nominal integration state from the teacher
+transaction. Apply the returned position, velocity and target feedforward
+effort to the plant, and commit the execution receipt before the next teacher
+decision. The next measured feedback comes from the plant. The axis order is
+defined by `JOINT_NAMES`, with waist yaw and pitch followed by seven joints on
+each arm. Roll is held at zero.
+
+For offline synthesis, the replay command above records both original and
+interpolated timestamp and validity arrays. It interpolates the rotational
+waist quaternion independently of its unused position. When a bag's first
+feedback arrives just after its first target, playback waits for that
+measurement to initialize. The original message times remain in the archive.

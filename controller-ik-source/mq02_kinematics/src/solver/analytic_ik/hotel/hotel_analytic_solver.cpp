@@ -102,6 +102,13 @@ InitResult HotelAnalyticSolver::initialize(const SolverInit& request)
     capabilities.input_schemas = {"analytic_calibrated_pose"};
     capabilities.waist_types = {lift_ ? "lift" : "rotation"};
     auto description = std::make_shared<WaistIoDescription>();
+    auto geometry = std::make_shared<AnalyticFeedbackGeometry>();
+    geometry->waist = model_->pWaistKine->feedbackGeometry();
+    geometry->arms = {model_->pLeftArmKine->feedbackGeometry(), model_->pRightArmKine->feedbackGeometry()};
+    for (int side=0;side<2;++side)
+        geometry->arm_base_to_shoulder[side] = WholeBodyKinematic::armBaseLinkToShoulderTransform(side==0).cast<double>();
+    description->feedback_geometry = geometry;
+
     description->lift = lift_;
     description->direction = model_->pWaistKine->waistJointDirection;
     description->output_sign = model_->pWaistKine->waistJointOutputSign;

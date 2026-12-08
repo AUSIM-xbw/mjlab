@@ -15,6 +15,7 @@
 
 #include <array>
 #include <cmath>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -215,6 +216,8 @@ struct MQ02GeneralConfig
     // A receive gap invalidates published IK references, independent of who moved
     // the robot. Separate general/auto sections may select different thresholds.
     double target_pose_resync_timeout_sec = 0.3;
+    double target_pose_max_position_jump_m = 0.09;
+    double target_pose_max_orientation_jump_rad = std::acos(-1.0) / 6.0;
 
     bool initial_at_qpos = false;
     bool initial_from_body_state = true;
@@ -255,6 +258,7 @@ struct MQ02GeneralConfig
     std::array<float, SIZE_RIGHT_ARM> reset_home_right_qpos =
         {0.0f, 0.0f, 0.0f, 1.57f, 0.0f, 0.0f, 0.0f};
     std::array<float, SIZE_WAIST> reset_home_waist_qpos = {0.16f, 0.0f, 0.0f};
+    std::optional<double> reset_publish_rate_hz;
     float reset_default_duration_sec = 2.7f;
     float reset_timeout_sec = 4.0f;
     // 转动关节与升降轴分别判定，避免混用弧度和米。
@@ -268,7 +272,6 @@ struct MQ02GeneralConfig
     std::string body_state_topic = "/body_state";
     std::string ik_joint_cmd_topic = "/ik_joint_cmd";
     std::string ik_joint_trajectory_cmd_topic = "/ik_joint_trajectory_cmd";
-    bool ros_ik_trajectory_use_target_stamp = false;
     std::string ik_result_topic = "/ik_result";
     std::string reset_action_name = "/reset_to_home";
     std::string rosbag_path;
@@ -469,16 +472,21 @@ inline MQ02GeneralConfig loadGeneralConfig(
 {
     MQ02GeneralConfig config;
 
-    // Validate before the legacy YAML fallback: an explicit bad rate must not
-    // silently select a different control cadence. Missing keys retain 50 Hz.
-    try {
-        if (root && root["main_loop_rate_hz"].IsDefined()) {
-            config.main_loop_rate_hz = root["main_loop_rate_hz"].as<double>();
+    // Explicit rates must be valid before the legacy YAML fallback.
+    const auto readRate = [&root](const char* key) -> std::optional<double> {
+        try {
+            if (root && root[key].IsDefined()) {
+                const double rate = root[key].as<double>();
+                mainLoopPeriodFromRate(rate, key);
+                return rate;
+            }
+            return std::nullopt;
+        } catch (const YAML::Exception& e) {
+            throw std::invalid_argument(std::string("Invalid ") + key + ": " + e.what());
         }
-    } catch (const YAML::Exception& e) {
-        throw std::invalid_argument(std::string("Invalid main_loop_rate_hz: ") + e.what());
-    }
-    mainLoopPeriodFromRate(config.main_loop_rate_hz);
+    };
+    config.main_loop_rate_hz = readRate("main_loop_rate_hz").value_or(config.main_loop_rate_hz);
+    config.reset_publish_rate_hz = readRate("reset_publish_rate_hz");
 
     // Keep validation outside legacy fallback: a malformed timeout must never
     // silently disable recovery or alter the intended threshold.
@@ -495,6 +503,19 @@ inline MQ02GeneralConfig loadGeneralConfig(
         config.target_pose_resync_timeout_sec <= 0.0) {
         throw std::invalid_argument("target_pose_resync_timeout_sec must be finite and positive");
     }
+
+    try {
+        if (root && root["target_pose_max_position_jump_m"])
+            config.target_pose_max_position_jump_m = root["target_pose_max_position_jump_m"].as<double>();
+        if (root && root["target_pose_max_orientation_jump_rad"])
+            config.target_pose_max_orientation_jump_rad = root["target_pose_max_orientation_jump_rad"].as<double>();
+    } catch (const YAML::Exception& e) {
+        throw std::invalid_argument(std::string("Invalid target_pose jump thresholds: ")+e.what());
+    }
+    if (!std::isfinite(config.target_pose_max_position_jump_m) || config.target_pose_max_position_jump_m<=0 ||
+        !std::isfinite(config.target_pose_max_orientation_jump_rad) || config.target_pose_max_orientation_jump_rad<=0 ||
+        config.target_pose_max_orientation_jump_rad>std::acos(-1.0))
+        throw std::invalid_argument("Invalid target_pose jump thresholds");
 
     // 此开关会控制头部运动，类型错误必须终止启动，不能落入下方旧字段回退。
     try {
@@ -622,10 +643,6 @@ inline MQ02GeneralConfig loadGeneralConfig(
             root,
             "ik_joint_trajectory_cmd_topic",
             config.ik_joint_trajectory_cmd_topic);
-        config.ros_ik_trajectory_use_target_stamp =
-            mq02_general_config_detail::loadBoolOrDefault(
-                root, "ros_ik_trajectory_use_target_stamp",
-                config.ros_ik_trajectory_use_target_stamp);
         config.ik_result_topic = mq02_general_config_detail::loadStringOrDefault(
             root,
             "ik_result_topic",

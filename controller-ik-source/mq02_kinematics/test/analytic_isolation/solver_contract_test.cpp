@@ -20,8 +20,7 @@ void run(const std::string& modelName, const std::string& section, const std::st
     auto init=solver->init({"analytic",options});
     require(init.status==ik::SolverStatus::Ready, "express init: "+init.message);
     auto io=std::dynamic_pointer_cast<const ik::WaistIoDescription>(init.model_description);
-    const bool passthrough=modelName=="MZ2603_V1.1";
-    require(io && !io->lift && io->pose_trajectory_offset_ns==(passthrough?0:20000000), "express IO description");
+    require(io && !io->lift && io->pose_trajectory_offset_ns==0, "express IO description");
     ik::express_core::WholeBodyKinematic oracle(config);
     oracle.pWaistKine->fixRuntimeChassis();
     auto input=std::make_shared<ik::AnalyticInput>();
@@ -120,16 +119,29 @@ void run(const std::string& modelName, const std::string& section, const std::st
     require(std::dynamic_pointer_cast<const ik::ExpressState>(after.proposed_state)->sources.size()==1,"reset retained old session");
     ik::postprocess::AnalyticPostprocess post(*io);
     ik::postprocess::AnalyticCommand command;command.left=out->joints[0];command.right=out->joints[1];
-    command.pose_driven=true;command.stamp.sec=42;command.stamp.nanosec=990000000;
-    auto plan=post.prepare(command);require(bool(plan),"postprocess rejected");
-    require(plan->joints.header.stamp.sec==42 &&
-        plan->trajectory.header.stamp.sec==(passthrough?42:43) &&
-        plan->trajectory.header.stamp.nanosec==(passthrough?990000000:10000000) &&
-        plan->trajectory.points[0].time_from_start.sec==plan->trajectory.header.stamp.sec &&
-        plan->trajectory.points[0].time_from_start.nanosec==plan->trajectory.header.stamp.nanosec,
-        "model-specific source timestamp contract");
-    command.pose_driven=false;command.gripper_only=true;plan=post.prepare(command);
-    require(plan->trajectory.header.stamp==command.stamp,"gripper timestamp shifted");
+    // Cover zero, near-rollover, nanosecond precision, duplicate and backward
+    // source stamps. Output time is metadata, not now or an execution deadline.
+    for (const std::int64_t stamp : {0LL, 42990000000LL, 43000000001LL,
+            1795675210123456789LL, 1795675210123456789LL, 1000000000LL}) {
+        command.stamp.sec = static_cast<std::int32_t>(stamp / 1000000000LL);
+        command.stamp.nanosec = static_cast<std::uint32_t>(stamp % 1000000000LL);
+        for (bool fromModel : {false, true}) {
+            command.from_model = fromModel;
+            for (int kind : {0, 1, 2}) {
+                command.pose_driven = kind == 0;
+                command.gripper_only = kind == 1;
+                const auto plan = post.prepare(command);
+                require(bool(plan), "postprocess rejected");
+                require(plan->joints.header.stamp == command.stamp, "JointState source stamp changed");
+                require(plan->trajectory.header.stamp == command.stamp, "trajectory source stamp shifted");
+                require(plan->trajectory.points.size() == 1, "trajectory point count changed");
+                const auto& point = plan->trajectory.points[0];
+                require(point.time_from_start.sec == command.stamp.sec &&
+                    point.time_from_start.nanosec == command.stamp.nanosec,
+                    "absolute trajectory point time shifted");
+            }
+        }
+    }
 }
 }
 int main() {

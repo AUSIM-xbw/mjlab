@@ -317,11 +317,16 @@ void WaistKinematic::init(const YAML::Node& config)
       if (!motion.IsMap()) throw std::invalid_argument("waist_motion must be a map");
       if (motion["enabled"]) waistMotion.enabled=motion["enabled"].as<bool>();
       if (motion["local_samples"]) waistMotion.local_samples=motion["local_samples"].as<int>();
+      if (motion["yaw_time_normalization"])
+        waistMotion.yaw_time_normalization=motion["yaw_time_normalization"].as<bool>();
+      if (motion["pitch_time_normalization"])
+        waistMotion.pitch_time_normalization=motion["pitch_time_normalization"].as<bool>();
 #define LOAD_MOTION(name) if (motion[#name]) waistMotion.name=motion[#name].as<float>();
       LOAD_MOTION(nominal_dt) LOAD_MOTION(min_dt) LOAD_MOTION(reset_gap) LOAD_MOTION(min_step)
       LOAD_MOTION(pitch_acceleration_reference) LOAD_MOTION(yaw_acceleration_reference)
       LOAD_MOTION(pitch_acceleration_weight) LOAD_MOTION(yaw_acceleration_weight)
       LOAD_MOTION(position_cost_scale)
+      LOAD_MOTION(yaw_reference_dt) LOAD_MOTION(pitch_reference_dt)
 #undef LOAD_MOTION
       if (const auto ret=motion["pitch_return"]) {
         if (!ret.IsMap()) throw std::invalid_argument("pitch_return must be a map");
@@ -540,6 +545,15 @@ void WaistKinematic::setShoulderOffsets(float leftOffset, float rightOffset)
   const Eigen::Vector3f origin(baseLinkXWaist, 0, baseLinkZWaist);
   zeroWaistShoulders = {origin + leftWaistTshoulder.block<3,1>(0,3),
                        origin + rightWaistTshoulder.block<3,1>(0,3)};
+}
+
+ik::WaistFeedbackGeometry WaistKinematic::feedbackGeometry() const {
+    ik::WaistFeedbackGeometry g;
+    g.lift=!isRotationWaist(); g.base_x=baseLinkXWaist; g.base_z=baseLinkZWaist;
+    g.pitch_roll_distance=pitchRollAxisDistance;
+    g.shoulders={leftWaistTshoulder.cast<double>(),rightWaistTshoulder.cast<double>()};
+    for (int i=0;i<3;++i) g.direction[i]=waistJointDirection.at(i);
+    return g;
 }
 
 void WaistKinematic::forward(

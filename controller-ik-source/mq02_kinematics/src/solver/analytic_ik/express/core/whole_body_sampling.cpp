@@ -65,7 +65,7 @@ public:
             }
             const auto item=frontier_.top();frontier_.pop();
             PairScore pair{0,order_[0][item.row],order_[1][item.column]};
-            auto record=recordFor(pair);
+            const auto record=scoreRecordFor(pair);
             const std::array<ArmScoreTerms,2> terms={caches_[0][pair.left].terms,caches_[1][pair.right].terms};
             if (!item.exactLowerBound) {
                 if (item.column+1<order_[1].size()) pushFrontier(item.row,item.column+1);
@@ -91,23 +91,14 @@ public:
 
     WaistHeuristicRecordInput recordFor(const PairScore& score) const
     {
-        const auto pair=model_.combineArmThetaCandidates(arms_.arms[0][score.left],arms_.arms[1][score.right],input_.theta,step_);
-        WaistHeuristicRecordInput record;
-        record.sample=sample_;record.left_enabled=input_.enabled[0];record.right_enabled=input_.enabled[1];
-        record.left_success=record.right_success=true;
-        record.left_exact=pair.exact[0];record.right_exact=pair.exact[1];
-        record.left_theta=pair.theta[0];record.right_theta=pair.theta[1];
-        record.left_joint_cmd=pair.joints[0];record.right_joint_cmd=pair.joints[1];
-        record.ep=pair.diagnostic.error.ep;record.eo=pair.diagnostic.error.eo;
-        record.has_residual=pair.diagnostic.has_residual;
-        record.position_error_body=pair.diagnostic.position_error_body;
-        record.orientation_error_body=pair.diagnostic.orientation_error_body;
-        record.residual_score=score.cost;record.manipulability_score=score.manipulability;
+        auto record=scoreRecordFor(score);
+        record.left_joint_cmd=arms_.arms[0][score.left].jointCmd;
+        record.right_joint_cmd=arms_.arms[1][score.right].jointCmd;
         return record;
     }
     WholeBodyIkSamplingDiagnostic diagnosticFor(const PairScore& score) const
     {
-        return model_.combineArmThetaCandidates(arms_.arms[0][score.left],arms_.arms[1][score.right],input_.theta,step_).diagnostic;
+        return model_.combineArmThetaDiagnostics(arms_.arms[0][score.left],arms_.arms[1][score.right],input_.theta,step_);
     }
     bool collisionFree(const PairScore& score) const
     {
@@ -115,6 +106,25 @@ public:
         return model_.armPairCollisionFree(arms_.arms[0][score.left],arms_.arms[1][score.right]);
     }
 private:
+    // Prepared-arm scoring consumes errors and cached terms, not joint vectors.
+    // Only recordFor() materializes joints for the sampler/history or selection.
+    WaistHeuristicRecordInput scoreRecordFor(const PairScore& score) const
+    {
+        const auto& left=arms_.arms[0][score.left];
+        const auto& right=arms_.arms[1][score.right];
+        const auto diagnostic=diagnosticFor(score);
+        WaistHeuristicRecordInput record;
+        record.sample=sample_;record.left_enabled=input_.enabled[0];record.right_enabled=input_.enabled[1];
+        record.left_success=record.right_success=true;
+        record.left_exact=left.exact;record.right_exact=right.exact;
+        record.left_theta=left.theta;record.right_theta=right.theta;
+        record.ep=diagnostic.error.ep;record.eo=diagnostic.error.eo;
+        record.has_residual=diagnostic.has_residual;
+        record.position_error_body=diagnostic.position_error_body;
+        record.orientation_error_body=diagnostic.orientation_error_body;
+        record.residual_score=score.cost;record.manipulability_score=score.manipulability;
+        return record;
+    }
     struct ArmCache { ArmScoreTerms terms; double bound=0; Eigen::MatrixXf jacobian; bool hasJacobian=false; };
     struct Frontier {
         double bound = std::numeric_limits<double>::infinity();

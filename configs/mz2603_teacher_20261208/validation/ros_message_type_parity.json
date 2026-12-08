@@ -1,0 +1,419 @@
+{
+  "recorded": {
+    "native": {
+      "injected_source_indices": {},
+      "solver": {
+        "setups": 3,
+        "matrix_updates": 0,
+        "solves": 4599,
+        "failed_batches": 0,
+        "rejected_axes": 0,
+        "solve_time_sec": 0.21253303299999943
+      }
+    },
+    "ros_typed": {
+      "injected_source_indices": {},
+      "solver": {
+        "setups": 3,
+        "matrix_updates": 0,
+        "solves": 4599,
+        "failed_batches": 0,
+        "rejected_axes": 0,
+        "solve_time_sec": 0.21395795100000067
+      }
+    },
+    "ik_result_counts": {
+      "1": 3884,
+      "2": 714
+    },
+    "differences": {
+      "sequence": {
+        "compared": 4618,
+        "different": 0
+      },
+      "command_valid": {
+        "compared": 4618,
+        "different": 0
+      },
+      "position": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "velocity": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "effort": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "position_start": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "velocity_start": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "previous_acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "reference_time_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "start_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "period_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "endpoint_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "feedback_stamp_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "status": {
+        "compared": 73888,
+        "different": 0
+      },
+      "reference_count": {
+        "compared": 73888,
+        "different": 0
+      },
+      "reference_stamp_ns": {
+        "compared": 960544,
+        "different": 0
+      },
+      "reference_position": {
+        "compared": 294288,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "reference_velocity": {
+        "compared": 294288,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "roll_endpoint_ns": {
+        "compared": 4618,
+        "different": 0
+      },
+      "executed_position": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_velocity": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_effort": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_endpoint_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "decision_ns": {
+        "compared": 4618,
+        "different": 0
+      },
+      "ik_event_id": {
+        "compared": 4598,
+        "different": 0
+      },
+      "ik_stamp_ns": {
+        "compared": 4598,
+        "different": 0
+      },
+      "ik_result": {
+        "compared": 4598,
+        "different": 0
+      },
+      "ik_admitted": {
+        "compared": 4598,
+        "different": 0
+      },
+      "ik_reason": {
+        "compared": 4598,
+        "different": 0
+      },
+      "ik_position": {
+        "compared": 73568,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "ik_elbow_angle": {
+        "compared": 9196,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "ik_residual": {
+        "compared": 18392,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      }
+    }
+  },
+  "injected_edges": {
+    "native": {
+      "injected_source_indices": {
+        "missing_left": [
+          80,
+          88
+        ],
+        "right_jump": 130,
+        "no_arrival": [
+          230,
+          310
+        ]
+      },
+      "solver": {
+        "setups": 8,
+        "matrix_updates": 0,
+        "solves": 4521,
+        "failed_batches": 0,
+        "rejected_axes": 0,
+        "solve_time_sec": 0.1967437399999993
+      }
+    },
+    "ros_typed": {
+      "injected_source_indices": {
+        "missing_left": [
+          80,
+          88
+        ],
+        "right_jump": 130,
+        "no_arrival": [
+          230,
+          310
+        ]
+      },
+      "solver": {
+        "setups": 8,
+        "matrix_updates": 0,
+        "solves": 4521,
+        "failed_batches": 0,
+        "rejected_axes": 0,
+        "solve_time_sec": 0.1960760249999999
+      }
+    },
+    "ik_result_counts": {
+      "1": 3795,
+      "2": 722,
+      "3": 1
+    },
+    "differences": {
+      "sequence": {
+        "compared": 4618,
+        "different": 0
+      },
+      "command_valid": {
+        "compared": 4618,
+        "different": 0
+      },
+      "position": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "velocity": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "effort": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "position_start": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "velocity_start": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "previous_acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "reference_time_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "start_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "period_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "endpoint_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "feedback_stamp_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "status": {
+        "compared": 73888,
+        "different": 0
+      },
+      "reference_count": {
+        "compared": 73888,
+        "different": 0
+      },
+      "reference_stamp_ns": {
+        "compared": 960544,
+        "different": 0
+      },
+      "reference_position": {
+        "compared": 289232,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "reference_velocity": {
+        "compared": 289232,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "roll_endpoint_ns": {
+        "compared": 4618,
+        "different": 0
+      },
+      "executed_position": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_velocity": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_effort": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_acceleration": {
+        "compared": 73888,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "executed_endpoint_ns": {
+        "compared": 73888,
+        "different": 0
+      },
+      "decision_ns": {
+        "compared": 4618,
+        "different": 0
+      },
+      "ik_event_id": {
+        "compared": 4518,
+        "different": 0
+      },
+      "ik_stamp_ns": {
+        "compared": 4518,
+        "different": 0
+      },
+      "ik_result": {
+        "compared": 4518,
+        "different": 0
+      },
+      "ik_admitted": {
+        "compared": 4518,
+        "different": 0
+      },
+      "ik_reason": {
+        "compared": 4518,
+        "different": 0
+      },
+      "ik_position": {
+        "compared": 72272,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "ik_elbow_angle": {
+        "compared": 9034,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      },
+      "ik_residual": {
+        "compared": 18068,
+        "different_finite_masks": 0,
+        "max_abs": 0.0,
+        "over_1e_9": 0
+      }
+    }
+  }
+}

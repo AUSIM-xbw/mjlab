@@ -78,15 +78,15 @@ void MpcController::buildStoppedCommand(
         if (grip != kGripperJointNames.end() && gripper_profile_ == GripperProfile::kLegacy) {
             // PVT velocity/effort are actuator limits. The position is already mapped.
             const auto& limits = gripper_joint_commands_[std::distance(kGripperJointNames.begin(), grip)];
-            command.velocity[i] = sharedTrajectory() ? limits.velocity :
+            command.velocity[i] = shared_trajectory_ ? limits.velocity :
                 gripper_command_velocity_.load(std::memory_order_relaxed);
-            command.effort[i] = sharedTrajectory() ? limits.effort :
+            command.effort[i] = shared_trajectory_ ? limits.effort :
                 gripper_command_effort_.load(std::memory_order_relaxed);
         }
     }
     const auto steady = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
-    const auto dt = sharedTrajectory() ? sharedTrajectory()->controlPeriod() :
+    const auto dt = shared_trajectory_ ? shared_trajectory_->controlPeriod() :
         static_cast<int64_t>(1e9 / publish_rate_hz_);
     force_control::ForceControlFrame frame{0, ++stop_reference_sequence_, steady, steady + dt,
         command.name, command.position, std::vector<double>(command.name.size(), 0),
@@ -142,7 +142,7 @@ void MpcController::fillMissingJointsFromLastCommandOrNaN(
             const auto& n = last_body_cmd->name[i];
             if (present.count(n)) continue;
             if (!fallback_hold_positions_.count(n)) continue;
-            if (sharedTrajectory() && sharedTrajectory()->ownedJoints().count(n)) continue;
+            if (shared_trajectory_ && shared_trajectory_->ownedJoints().count(n)) continue;
             if (trajectory_viservo_active &&
                 (wb_chain_->batchControlActive() ||
                  viservo_chain_->trajectoryOwnsJoint(n))) continue;
@@ -175,7 +175,7 @@ void MpcController::fillMissingJointsFromLastCommandOrNaN(
             (name == "Waist1_Joint" || name == "Waist2_Joint" || name == "Waist3_Joint")) {
             body_cmd.velocity[i] = 0.0;
         }
-        if (sharedTrajectory() && sharedTrajectory()->ownedJoints().count(name)) continue;
+        if (shared_trajectory_ && shared_trajectory_->ownedJoints().count(name)) continue;
         if (!feedback) continue;
         const auto measured=feedback->body_state_pos.find(name);
         if (measured==feedback->body_state_pos.end() || !std::isfinite(measured->second)) continue;
