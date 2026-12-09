@@ -395,3 +395,46 @@ candidates that pass the full gate on the original history. Genuine Train
 1057 and 1042 have in-range Student predictions close to the same bound.
 The Train coverage and hash audit is
 `pilot/training/kinematic-temporal-feasibility/train_waist2_startup_coverage_20261209.json`.
+
+#### Matched startup waist pitch training
+
+The fitted arms share the Control-wide parent and 1,282 unique Train rows.
+The material includes 224 captured startup rows, 749 genuine startup rows,
+and 309 interior rehearsal rows. Both arms visit the same 12,288 examples
+over 96 AdamW updates. Only the last affine row and bias for Waist2 receive
+gradients. The two saved checkpoints preserve 43 other state tensors, the
+remaining 19 affine outputs, and the original 482-input policy architecture.
+The native runtime gate and executor are used for every independent E3 run.
+
+The pointwise arm uses the native Waist2 position label. The treatment adds
+a squared lower-bound violation term when the Teacher label is within 20 mrad
+of the lower bound. Calibration targets 15% of the pointwise gradient norm
+on the initial Train examples, which yielded a coefficient of `0.33637184`.
+The models leave the other 15 joint candidates and four elbow components
+bitwise equal on identical input. Once the Student accepts different
+candidates, its subsequent history and other predicted joints can differ.
+
+| Fixed Train inputs | Parent underflow rows | Pointwise underflow rows | Treatment underflow rows |
+| --- | ---: | ---: | ---: |
+| Captured startup (224) | 224 | 195 | 105 |
+| Genuine startup (749) | 386 | 315 | 235 |
+| Genuine interior (309) | 0 | 0 | 0 |
+
+On fixed recorded Train feedback with autonomous Student history, the
+treatment raised startup admissions from 0 to 22 on Train 39 and from 0 to
+10 on 499. On the near-bound control 1042, admissions fell from 150 for
+the parent to 75 for the treatment. These replays expose why the measured
+underflow count alone is insufficient for selecting a checkpoint.
+
+```bash
+coverage="$pilot/training/kinematic-temporal-feasibility/train_waist2_startup_coverage_20261209.json"
+trial="$pilot/training/waist2-startup-row-paired-v1"
+uv run --with rosbags python scripts/mz2603_train_unified_waist2_startup.py \
+  --base "$base" --coverage "$coverage" \
+  --coverage-sha256 1cf66baac212feaaddbe075e1b9ae1bd130e38f4410d5cfc065556a605ab44ed \
+  --out "$trial"
+```
+
+The trial saves the actual sampled indices, per-update metrics, calibration,
+and both optimizer checkpoints. Its `result.json` has SHA-256
+`0bc3869b427ff1e6dfaf375e46b39eb98d8092c0740502d71eea7cc736636f04`.
