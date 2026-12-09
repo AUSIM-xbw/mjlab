@@ -1,0 +1,158 @@
+{
+  "scope": "Intermediate Control checkpoint selection for formal Joint BC using frozen Validation E3.",
+  "selected": "action",
+  "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+  "paired_comparison_sha256": "1569f0e8dca4a49c643a89c5f4278cb54639f61756b54a404721c490426cc889",
+  "action_e3_metrics_sha256": "aa0b6b80f91b605e1695521e3fab392febb703c6515a9b8f9d26ab9f523b2aa6",
+  "response_e3_metrics_sha256": "ac48b3b3946e6f9c0727b4c5df3536bef31fff79de37a50ed0033be3ffbcd9b8",
+  "matched_validation_episodes": 31,
+  "reason": "Both controllers completed all recordings with zero physical limit excursions and severe detachment. Action had lower per-hand aligned position and orientation error and fewer and shallower self-collision ticks. Response was 1 ms faster per hand and had a lower worst nominal limit excursion, with more nominal excursion ticks.",
+  "comparison": {
+    "action": {
+      "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+      "completed": 31,
+      "executed_ticks": 404007,
+      "hands": {
+        "left": {
+          "paired_interior_delay_ms_median": 53,
+          "aligned_position_mean_mm": 43.38876829080936,
+          "aligned_rotation_mean_deg": 6.587366760980058,
+          "fixed_50_ms_position_mean_mm": 43.297637758058094,
+          "matched_original_pose_samples": 100491
+        },
+        "right": {
+          "paired_interior_delay_ms_median": 55,
+          "aligned_position_mean_mm": 43.21422486107904,
+          "aligned_rotation_mean_deg": 5.836164671424987,
+          "fixed_50_ms_position_mean_mm": 43.20379457331492,
+          "matched_original_pose_samples": 100528
+        }
+      },
+      "health": {
+        "physical_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 0
+        },
+        "nominal_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 1316
+        },
+        "self_collision_gt_1_mm_ticks": {
+          "episodes": 31,
+          "count": 1092
+        },
+        "physical_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.0
+        },
+        "nominal_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.10186356337626079
+        },
+        "nominal_measured_max_gap_rad": {
+          "episodes": 31,
+          "peak": 0.19623427791267145
+        },
+        "self_collision_peak_mm": {
+          "episodes": 31,
+          "peak": 5.311563491821289
+        },
+        "severe_detachment_axis_ticks": {
+          "episodes": 31,
+          "total": 0,
+          "by_joint": {
+            "Waist1_Joint": 0,
+            "Waist2_Joint": 0,
+            "Larm1_Joint": 0,
+            "Larm2_Joint": 0,
+            "Larm3_Joint": 0,
+            "Larm4_Joint": 0,
+            "Larm5_Joint": 0,
+            "Larm6_Joint": 0,
+            "Larm7_Joint": 0,
+            "Rarm1_Joint": 0,
+            "Rarm2_Joint": 0,
+            "Rarm3_Joint": 0,
+            "Rarm4_Joint": 0,
+            "Rarm5_Joint": 0,
+            "Rarm6_Joint": 0,
+            "Rarm7_Joint": 0
+          }
+        }
+      }
+    },
+    "response": {
+      "checkpoint_sha256": "82a5fd7a61ed2d48f8d98c2ac8840fbc8dfac4ebb80e2b68034705790cc374e5",
+      "completed": 31,
+      "executed_ticks": 404007,
+      "hands": {
+        "left": {
+          "paired_interior_delay_ms_median": 52,
+          "aligned_position_mean_mm": 52.79366216821924,
+          "aligned_rotation_mean_deg": 7.7915225695868084,
+          "fixed_50_ms_position_mean_mm": 52.77639981812202,
+          "matched_original_pose_samples": 100491
+        },
+        "right": {
+          "paired_interior_delay_ms_median": 54,
+          "aligned_position_mean_mm": 54.05378028408095,
+          "aligned_rotation_mean_deg": 7.040895259498816,
+          "fixed_50_ms_position_mean_mm": 54.080976298636365,
+          "matched_original_pose_samples": 100528
+        }
+      },
+      "health": {
+        "physical_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 0
+        },
+        "nominal_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 4991
+        },
+        "self_collision_gt_1_mm_ticks": {
+          "episodes": 31,
+          "count": 1800
+        },
+        "physical_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.0
+        },
+        "nominal_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.04562286860993975
+        },
+        "nominal_measured_max_gap_rad": {
+          "episodes": 31,
+          "peak": 0.2569917894861682
+        },
+        "self_collision_peak_mm": {
+          "episodes": 31,
+          "peak": 6.279736518859863
+        },
+        "severe_detachment_axis_ticks": {
+          "episodes": 31,
+          "total": 0,
+          "by_joint": {
+            "Waist1_Joint": 0,
+            "Waist2_Joint": 0,
+            "Larm1_Joint": 0,
+            "Larm2_Joint": 0,
+            "Larm3_Joint": 0,
+            "Larm4_Joint": 0,
+            "Larm5_Joint": 0,
+            "Larm6_Joint": 0,
+            "Larm7_Joint": 0,
+            "Rarm1_Joint": 0,
+            "Rarm2_Joint": 0,
+            "Rarm3_Joint": 0,
+            "Rarm4_Joint": 0,
+            "Rarm5_Joint": 0,
+            "Rarm6_Joint": 0,
+            "Rarm7_Joint": 0
+          }
+        }
+      }
+    }
+  }
+}
