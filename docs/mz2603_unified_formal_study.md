@@ -76,7 +76,7 @@ run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" 
   --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control"
 control="$run/05-control/$(jq -er .selected_pretraining_checkpoint "$run/05-control/result.json")"
 
-joint=(--episode-batch 16 --bptt 64 --kinematic-bptt 4 --kinematic-lr-scale 0.01 --control-lr-scale 0.01)
+joint=(--episode-batch 31 --bptt 64 --kinematic-bptt 4 --kinematic-lr-scale 0.01 --control-lr-scale 0.01)
 run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
   --checkpoint "$control" --epochs 1 --out "$run/06-joint"
 jckpt="$run/06-joint/$(jq -er '.[-1].checkpoint' "$run/06-joint/validation_e1.json")"

@@ -189,6 +189,22 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 
 两组的三条录制都在替换 Reference 后降低了加速度误差，进一步替换当前 IK 输入的影响较小。替换所得动作只用于逐拍归因，状态始终由录制的实际回执推进。此结果量化了同状态下 Reference 输入对 Control 误差的贡献，闭环末端改善仍需独立 E3 验证。共同轴样本量及权重哈希见 `pilot/training/e3-frozen-same-visited-control-probe.json`。
 
+在仓库根目录复跑这项诊断。`TEACHER_NATIVE` 指向该批 Teacher 录制所用的 `libmz2603_distillation_native.so`。需要复核低学习率多步组时，将 `RUN` 换成 `e3-joint-rollout-response-retained-low_lr` 对应目录，并使用新的输出位置。脚本校验冻结 Validation 成员、输入波形和权重哈希，仅以 E3 录下的实际回执推进内部状态。
+
+```bash
+BASE=artifacts/mz2603_unified_200hz
+RUN="$BASE/pilot/training/e3-pretrained-wide-response"
+uv run --with rosbags python scripts/mz2603_audit_unified_control_inputs.py \
+  --run "$RUN" --checkpoint "$(jq -r .checkpoint "$RUN/metrics.json")" \
+  --inputs "$BASE"/pilot/inputs/validation/*.npz \
+  --frozen "$BASE/frozen_sources.json" \
+  --frozen-sha256 21e9827e2c8ac0ba2a2c0aef0b4c391b776e0c237a460f39fbcb33f66ce1047f \
+  --selection "$BASE/pilot/selection.json" \
+  --teacher-run "$BASE/pilot/teacher/validation" --teacher-native "$TEACHER_NATIVE" \
+  --arm-angles "$BASE/arm-angle-build/libmz2603_measured_arm_angles.so" \
+  --ticks 800 --out "$RUN/control-input-audit.json"
+```
+
 ## 同状态 DAgger 和恢复采集
 
 首轮纯 DAgger 在 Train 36、1129 的 25,785 拍 Student 独立执行中，生成 25,541 拍有效 Teacher 同状态动作，计 408,656 轴加速度监督。实测状态、Student 原始观测、实际动作及 Teacher 标签分开存档，原生积分只提交实际执行回执。两组各做 128 次、每次 256 行的监督更新。混合组用 8,192 行真实反事实样本替换相同位置的复习行，其中 7,024 行来自不同决策时刻。优化器、实际索引、哈希审计和权重位于 `pilot/training/dagger-round1-paired/`。对应独立 E3 使用原来的三条 Validation。[DAgger 监督说明](mz2603_unified_dagger_optimization.md)

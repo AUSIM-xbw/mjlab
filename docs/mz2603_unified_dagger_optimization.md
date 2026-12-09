@@ -113,3 +113,25 @@ DAgger visits covering 4,904 distinct captured decisions. In each arm,
 tensors changed. Source and native asset hashes, actual sample indices,
 checkpoints and the freeze audit are under
 `pilot/training/dagger-round2-wide-tracking-paired/`.
+
+Both round-two arms and the frozen parent completed all three independent
+Validation recordings. At each run's fitted delay, left/right position MAE
+was 59.80/55.98 mm for rehearsal and 65.77/65.02 mm for the mix, with
+orientation MAE of 8.91/7.72° and 9.16/9.58° respectively. The parent
+scored 72.61/79.34 mm and 11.81/9.25°. All side fits had an interior
+minimum. The mix had 47 self-collision ticks above 1 mm and 570 nominal
+limit ticks above 1 mrad, compared with 125 and 686 for rehearsal. Both
+arms had zero physical-limit ticks and severe detachment. The mix improved
+contact and nominal excursion counts relative to rehearsal, while rehearsal
+had lower pose errors on both hands. These three Pilot recordings do not
+determine formal model selection. Per-source results and raw waveform
+provenance are under `pilot/training/e3-dagger-round2-wide-comparison.{json,md}`.
+
+At a fixed 50 ms, the mean unsigned gap from the first Reference position
+node to the command FK was 60.83/64.65 mm for the parent, 49.08/45.16 mm
+for rehearsal and 51.83/49.29 mm for the mix. Command-to-measured gaps
+ranged from 4.53 to 7.65 mm. Both trained arms had identical frozen IK
+and Reference parameters. Their closed-loop feedback diverged, and the mix
+recorded 978 braking ticks compared with 541 for rehearsal. Layered results
+and their common scoring window are in
+`pilot/training/e3-layer-attribution-dagger-round2-control.json`.

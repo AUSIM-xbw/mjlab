@@ -258,12 +258,12 @@ finalization, an interrupted write conflict, and resumption from a separate
 raw directory. The final packs and normalization were byte-identical to
 ordinary static packing.
 
-After two formal batches, 31 of 32 published Train recordings passed. The
-accepted recordings contain 299,005 physical ticks, 296,306 matched action
-ticks, and 18,736,976 valid reference nodes. Source 1203 completed all 12,262
+After three formal batches, 47 of 48 published Train recordings passed. The
+accepted recordings contain 494,605 physical ticks, 490,506 matched action
+ticks, and 31,074,416 valid reference nodes. Source 1203 completed all 12,262
 physical ticks in hold and had no matched tracking labels. Its input and raw
 traces are retained with the rejection reason. The independent pack, input
-and raw hash audit is `formal_train_v1/incremental_pack_batch02_audit.json`.
+and raw hash audit is `formal_train_v1/incremental_pack_batch03_audit.json`.
 
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
@@ -357,3 +357,11 @@ These measurements cover forward, backward and clipping on real 512-tick
 prefixes. Full-corpus timing additionally includes cold preparation,
 optimizer steps and validation. The report is retained at
 `formal_train_v1/joint_bc_bptt_profile_batch01.json`.
+
+On the first 31 accepted recordings, a follow-up shared-GPU profile fixed
+BPTT at 64 and measured 1,456, 2,193, and 2,815 decisions/s at widths 16,
+24, and 31. All 31 lanes were active and supervised in the timed windows.
+Peak CUDA allocation for the 31-lane profile was 160 MiB with 256-tick
+prefixes. Use the measured wider batch for an initial formal Joint run and
+record its throughput over full recordings. The bounded profile is
+`formal_train_v1/joint_bc_bptt_profile_batch02.json`.

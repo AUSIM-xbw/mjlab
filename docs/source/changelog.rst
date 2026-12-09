@@ -17,8 +17,8 @@ Added
   for isolating Reference and Control updates on Student-visited states.
 - Added optional verified, disk-backed Unified Policy training arrays to bound
   host memory on the full Teacher corpus.
-- Added layered physical tracking audits and a Validation-based selection
-  record with a one-time final Test attempt for the Unified Policy.
+- Added layered physical tracking and same-state Control input audits for the
+  Unified Policy, plus a Validation-based record with a one-time Test attempt.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.
