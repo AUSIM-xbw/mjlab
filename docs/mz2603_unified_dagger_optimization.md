@@ -237,9 +237,62 @@ uv run --with rosbags python scripts/mz2603_audit_unified_kinematic_temporal.py 
   --out "$pilot/training/kinematic-temporal-feasibility/new_window_plan.json"
 ```
 
-The Pilot plan identified seven seedable chains in the two captured episodes
-and 54,449 verified chronological IK edges in five genuine rehearsal episodes.
-The next paired experiment can hold the checkpoint, optimizer budget, rows,
-and chronological carried histories fixed while varying supervision of the
-upstream transitions. Both arms need independent E3 coverage and safety
-comparison against the parent to establish recovery.
+### Matched chronological Kinematic Pilot
+
+The two captured Train sources contribute 803 pointwise-supervised decisions
+and 9,602 adjacent Teacher IK edges in seven seedable chains. Five genuine
+rehearsal sources contribute 54,449 edges. The loader verifies the original
+rejection audit and the planned rows and clocks, then reconstructs the actual
+target arrivals and measured feedback. Four timeout resets owned by the
+previous recording policy are left to the newly replayed Student's own gate.
+
+Both arms begin at the same Control-wide parent and update only Kinematic.
+Each arm builds its own history in order from the measured initial posture,
+keeps that history across 64-tick optimizer windows, and detaches the graph
+every four ticks. Both use the same pointwise joint, elbow, and hand-FK terms.
+The temporal arm adds a loss on the change in raw IK predictions between
+consecutive selected target events. It scales joint increments by the original
+source-time interval and each axis's speed limit. The first supervised window
+sets the incremental loss weight to give it 15% of the pointwise gradient norm.
+The loss still observes raw candidates when the Student's gate rejects them.
+E3 evaluates both checkpoints independently with the unchanged gate and native
+executor, on the same three Pilot Validation stimuli as the parent.
+
+```bash
+trial="$pilot/training/dagger-kinematic-chronological-v1"
+uv run --with rosbags python scripts/mz2603_train_unified_kinematic_temporal.py \
+  --plan "$pilot/training/kinematic-temporal-feasibility/train_713_512_window_plan.json" \
+  --plan-sha256 7fa6d57c39e5bebadc19f11c9f35bb6922fca023fba3470f9f2a7b0d092a0366 \
+  --audit "$pilot/training/dagger-round2-kinematic-rejections-paired-zero-update/audit.json" \
+  --audit-sha256 94cd6ba2e608d32616c139a3033e40da18b48fd324a44217f45bdaf417e1f741 \
+  --capture "$pilot/training/dagger-round2-wide-tracking/manifest.json" \
+  --checkpoint "$pilot/training/control-wide-response/checkpoint_0000492.pt" \
+  --frozen "$base/frozen_sources.json" \
+  --selection "$base/train_widening_15_v1/selection.json" \
+  --genuine "$pilot/combined_width_packs/manifest.json" \
+  --arm-angle-library "$base/arm-angle-build/libmz2603_measured_arm_angles.so" \
+  --out "$trial"
+
+for variant in pointwise temporal; do
+  checkpoint=$(jq -er --arg variant "$variant" '.variants[$variant].checkpoint' "$trial/result.json")
+  uv run --with rosbags python scripts/mz2603_evaluate_unified.py \
+    "$pilot"/inputs/validation/*.npz --checkpoint "$checkpoint" \
+    --teacher-run "$pilot/teacher/validation" \
+    --executor "$native/libmz2603_acceleration_executor.so" --policy-device cuda:0 \
+    --out "$pilot/training/e3-dagger-kinematic-chronological-$variant-v1"
+done
+```
+
+The indices, per-window training logs, input hashes, realized exposure,
+calibration, and checkpoint hashes are saved under the trial directory.
+Both arms completed 203 updates with 64,051 planned temporal edges and the
+same pointwise supervision. On replayed Train observations the pointwise and
+temporal arms admitted 60,164 and 60,272 target events, respectively. The
+calibrated temporal coefficient was `0.00764619`. Both changed 12 Kinematic
+tensors, with the other 33 parameters and buffers bitwise equal to the parent.
+The last 84 updates include only genuine rehearsal lanes as the captured lanes
+had ended. The initial run's checkpoint carries the parent's split metadata.
+Use the adjacent `training_inputs.json` and `training_indices.npz` to identify
+its actual seven Train lanes. The trainer now stores both split records.
+This is a Pilot with seven Train source lanes. Final selection requires
+complete frozen Validation and a separate held-out Test attempt.

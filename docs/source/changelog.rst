@@ -29,6 +29,8 @@ Added
   preserved the chosen inference backend in the final Test record.
 - Added a Train-only audit for chronological IK supervision around rejected
   Student decisions.
+- Added matched chronological Kinematic training with Student-owned IK history
+  and an optional target-time joint increment objective.
 - Added a validation-only retry for completed Unified Policy pretraining
   epochs with preserved optimizer and sampling evidence.
 

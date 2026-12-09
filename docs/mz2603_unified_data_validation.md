@@ -296,6 +296,16 @@ counts. The measured improvement covers these two production batches.
 Timing, raw hashes, and mask coverage are archived in
 `formal_study_v1/worker_handoff/first_parallel_publication/`.
 
+The second resumed batch also passed all 16 pack gates. The incremental Train
+manifest accounts for 112 of 341 frozen recordings. The 111 accepted sources
+contain 1,287,217 physical ticks, 1,272,171 matched action ticks, and
+80,470,272 valid reference node-axis values. The sole rejection remains 1203.
+The two four-worker batches averaged 293.44 physical decisions/s, 13.4% above
+the preceding serial batch. The second-batch publication confirms the raw
+hashes and reconstructed masks for all 32 four-worker recordings. The
+evidence is under `formal_study_v1/worker_handoff/second_parallel_publication/`.
+The corpus remains incremental until all 341 sources have been accounted for.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
