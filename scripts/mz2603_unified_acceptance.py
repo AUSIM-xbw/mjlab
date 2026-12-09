@@ -103,33 +103,48 @@ def verified_path(entry):
   return path
 
 
-def frozen_cohort(path, expected_sha):
+def frozen_cohort(path, expected_sha, *, full_bc=False):
   require(digest(path) == expected_sha, "Unexpected frozen corpus hash")
   raw = json_read(path)
+  counts = raw["source_membership"]
+  if full_bc:
+    require(
+      counts.keys() == FROZEN_COUNTS.keys()
+      and counts["train"] > FROZEN_COUNTS["train"]
+      and counts["validation"] == FROZEN_COUNTS["validation"]
+      and counts["test"] == FROZEN_COUNTS["test"]
+      and is_sha(raw["prior_unified_sha256"])
+      and is_sha(raw["inventory_sha256"]),
+      "The expanded, hash-audited Unified BC corpus is required",
+    )
+  else:
+    require(
+      counts == FROZEN_COUNTS
+      and is_sha(raw["prior_split_sha256"])
+      and is_sha(raw["prior_plan_sha256"]),
+      "The documented 341/31/31 frozen corpus is required",
+    )
   require(
-    raw["data_contract"] == DATA_CONTRACT
-    and raw["policy_contract"] == CONTRACT
-    and raw["source_membership"] == FROZEN_COUNTS
-    and is_sha(raw["prior_split_sha256"])
-    and is_sha(raw["prior_plan_sha256"]),
-    "The documented 341/31/31 frozen corpus is required",
+    raw["data_contract"] == DATA_CONTRACT and raw["policy_contract"] == CONTRACT,
+    "Unexpected frozen Unified policy or data contract",
   )
   rows = raw["episodes"]
   cohort = {r["id"]: r for r in rows}
   require(
-    len(rows) == len(cohort) == sum(FROZEN_COUNTS.values())
+    len(rows) == len(cohort) == sum(counts.values())
     and len({r["source_sha256"] for r in rows}) == len(rows)
     and all(is_sha(r["source_sha256"]) for r in rows)
     and all(
-      sum(r["split"] == split for r in rows) == count
-      for split, count in FROZEN_COUNTS.items()
+      sum(r["split"] == split for r in rows) == count for split, count in counts.items()
     ),
     "Frozen source membership is incomplete or ambiguous",
   )
   return cohort
 
 
-def inputs_for(selection, cohort, split, *, verify_contents=True):
+def inputs_for(
+  selection, cohort, split, *, verify_contents=True, external_prepared=False
+):
   expected = {k: v for k, v in cohort.items() if v["split"] == split}
   records = json_read(selection)
   names = {}
@@ -147,8 +162,9 @@ def inputs_for(selection, cohort, split, *, verify_contents=True):
     )
     path = (base / item["input"]).resolve()
     require(
-      path.is_relative_to(base / "inputs" / split)
+      (external_prepared or path.is_relative_to(base / "inputs" / split))
       and path.suffix == ".npz"
+      and (not external_prepared or path.name.startswith(f"{ident:04d}_"))
       and path.name not in names
       and is_sha(item["input_sha256"])
       and (not verify_contents or digest(path) == item["input_sha256"]),

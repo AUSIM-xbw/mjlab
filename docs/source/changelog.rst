@@ -26,6 +26,8 @@ Added
 - Added full-corpus source and receipt audits, per-epoch Kinematic history
   curricula and Reference checkpoints, matched Control reference adaptation,
   and module-selective Unified Policy joint training.
+- Added independent Validation selection for full-corpus Unified training, an
+  audit of previous applied acceleration response, and E3 stability intervals.
 - Added native host execution for the Unified Policy batch-1 export and
   discrete IK admission checks for ONNX and RKNN parity cases.
 - Added ONNX Runtime to independent Unified Policy physics evaluation and

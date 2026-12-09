@@ -233,10 +233,12 @@ class JointResponses:
       args.response_held_source,
     )
     held = self.cache.held_episode
-    self.optimizer_episodes = np.flatnonzero(np.arange(len(train)) != held)
-    low, high = self.rows.offsets[held : held + 2]
-    eligible = self.rows.eligible
-    self.rows.eligible = eligible[(eligible < low) | (eligible >= high)]
+    self.optimizer_episodes = np.arange(len(train))
+    if not args.keep_response_holdout_actions:
+      self.optimizer_episodes = self.optimizer_episodes[self.optimizer_episodes != held]
+      low, high = self.rows.offsets[held : held + 2]
+      eligible = self.rows.eligible
+      self.rows.eligible = eligible[(eligible < low) | (eligible >= high)]
     if not len(self.rows.eligible):
       raise ValueError("No action labels remain after reserving the response holdout")
 
@@ -271,7 +273,11 @@ class JointResponses:
       "calibration": calibration,
       "calibration_reference": "same_state_action_gradient_control_only",
       "held_source_sha256": self.cache.reserved_source,
-      "held_source_scope": "excluded_from_primary_and_response_optimization",
+      "held_source_scope": (
+        "excluded_from_response_optimization_only"
+        if args.keep_response_holdout_actions
+        else "excluded_from_primary_and_response_optimization"
+      ),
       "normalization_scope": "frozen_all_train_including_held_source",
       "response_decision_clock": "source_relative_integer_nanoseconds",
       "sample_indices_file": "response_training_indices.npz",
@@ -930,6 +936,11 @@ def main():
   p.add_argument(
     "--response-held-source", help="SHA-256 of a complete Train source to reserve"
   )
+  p.add_argument(
+    "--keep-response-holdout-actions",
+    action="store_true",
+    help="Reserve the held source's perturbations while retaining its primary labels",
+  )
   args = p.parse_args()
   required = (
     args.train,
@@ -973,7 +984,9 @@ def main():
   if args.response_batch_size < 2:
     p.error("Response batch size must cover both q and v")
   if not args.response_cache and (
-    args.response_gradient_ratio or args.response_held_source
+    args.response_gradient_ratio
+    or args.response_held_source
+    or args.keep_response_holdout_actions
   ):
     p.error("Response gradient ratio and held source require --response-cache")
   train, train_hashes = load_split(args.train, "train", args.storage_root)

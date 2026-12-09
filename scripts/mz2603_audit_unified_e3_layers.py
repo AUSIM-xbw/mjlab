@@ -11,8 +11,9 @@ from mz2603_evaluate_unified_nominal import command_poses
 from mz2603_teacher_acceptance import MAX_LAG_MS, pose_valid, stats
 from scipy.spatial.transform import Rotation
 
+from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 from mjlab.tasks.mz2603_distillation.stage3_losses import HandKinematics
-from mjlab.tasks.mz2603_distillation.unified.observation import REF_NODES, N
+from mjlab.tasks.mz2603_distillation.unified.observation import REF_NODES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.runtime import AXES, BODY_AXES
 
 MODES = ("tracking", "braking", "hold")
@@ -103,7 +104,40 @@ def fk_poses(fk, joints):
   return poses
 
 
-def audit_wave(wave, episode, fk):
+def intervals(flags):
+  edges = np.diff(np.r_[False, flags, False].astype(np.int8))
+  return np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)
+
+
+def stability(decision, mode, event, admitted, command, bounds):
+  over = np.maximum(bounds.lower - command, command - bounds.upper).clip(min=0)
+  violations = np.any(over > 0.001, axis=1)
+  starts, stops = intervals(violations)
+  observed = np.flatnonzero(event)
+  rejected_start, rejected_stop = intervals(~admitted[observed])
+  hold_start, hold_stop = intervals(mode == "hold")
+  return {
+    "nominal_limit_contiguous_intervals_gt_1_mrad": len(starts),
+    "nominal_limit_ticks_gt_1_mrad": int(violations.sum()),
+    "nominal_limit_total_ns": int(violations.sum()) * TICKS_NS,
+    "nominal_limit_longest_ns": int((stops - starts).max(initial=0)) * TICKS_NS,
+    "nominal_limit_max_rad": float(over.max(initial=0)),
+    "longest_contiguous_hold_ns": int((hold_stop - hold_start).max(initial=0))
+    * TICKS_NS,
+    "longest_consecutive_ik_rejected_events": int(
+      (rejected_stop - rejected_start).max(initial=0)
+    ),
+    "longest_ik_rejection_event_run_ns": int(
+      (
+        decision[observed[rejected_stop - 1]]
+        - decision[observed[rejected_start]]
+        + TICKS_NS
+      ).max(initial=0)
+    ),
+  }
+
+
+def audit_wave(wave, episode, fk, bounds):
   full_state = wave["body_state"]
   bad_state = np.flatnonzero(~np.isfinite(full_state).all(axis=1))
   count = int(bad_state[0]) if len(bad_state) else len(full_state)
@@ -135,6 +169,14 @@ def audit_wave(wave, episode, fk):
   physical_pose = observed[:, 2 * BODY_AXES :].reshape(-1, 3, 7)[:, :2]
   held = held_ik_positions(measured_q[:-1], candidate, reseed, admitted)
   command_q = np.vstack((measured_q[0], wave["body_cmd"][:ticks, :, 0]))
+  health = stability(decision, mode, event, admitted, command_q[1:], bounds)
+  recorded_health = episode["health"]
+  require(
+    health["nominal_limit_ticks_gt_1_mrad"]
+    == recorded_health["nominal_limit_gt_1_mrad_ticks"]
+    and health["nominal_limit_max_rad"] == recorded_health["nominal_limit_max_rad"],
+    "Nominal limit reconstruction disagrees with the evaluated bounds",
+  )
   layer_series = (
     (decision, fk_poses(fk, held)),
     (decision, fk_poses(fk, reference[:, 0])),
@@ -186,11 +228,12 @@ def audit_wave(wave, episode, fk):
     "target_events": int(event.sum()),
     "admitted_events": int(admitted.sum()),
     "mode_ticks": {kind: int((mode == kind).sum()) for kind in MODES},
+    "stability": health,
     "hands": hands,
   }
 
 
-def audit_run(directory, fk):
+def audit_run(directory, fk, bounds):
   evaluation = read_evaluation(directory, allow_smoke=False)
   require(evaluation.kind == "E3", f"{directory}: independent E3 required")
   episodes = {}
@@ -199,7 +242,7 @@ def audit_run(directory, fk):
     attribution = {}
     if path.is_file():
       with np.load(path, allow_pickle=False) as wave:
-        attribution = audit_wave(wave, details, fk)
+        attribution = audit_wave(wave, details, fk, bounds)
     episodes[name] = {
       "input_sha256": details["input_sha256"],
       "completed": details["completed"],
@@ -220,6 +263,7 @@ def main():
   parser.add_argument("--out", type=Path, required=True)
   args = parser.parse_args()
   fk = HandKinematics().double()
+  bounds = DetachmentRule.from_config()
   report = {
     "kind": "observational spatial attribution on independent E3",
     "clock": (
@@ -232,7 +276,9 @@ def main():
       "error, on common finite rows. They add to mean position error, "
       "without identifying the causal effect of intervening on a layer."
     ),
-    "evaluations": {str(path): audit_run(path, fk) for path in args.evaluations},
+    "evaluations": {
+      str(path): audit_run(path, fk, bounds) for path in args.evaluations
+    },
   }
   with args.out.open("x") as stream:
     json.dump(report, stream, indent=2, allow_nan=False)

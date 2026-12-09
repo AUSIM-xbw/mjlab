@@ -67,6 +67,10 @@ C1 在相同的独立物理闭环上判断。C2 从选定 C1 权重继续优化�
 实测、执行回执和 IK 输入下替换 50% Reference q/v 及有效度。对照组继续使用真实 Teacher
 参考。原生扰动监督仍在干净参考上计算。记录实际被替换的行和独立闭环结果。
 
+在导数留出会话上单独核对上一拍实际加速度响应。先验证该输入与上一拍执行回执一致，
+然后固定名义 q/v、实测反馈和 Teacher 参考，逐轴对上一拍加速度做正负扰动。报告保留
+原生重新求解的状态、约束标志、响应矩阵和各模型的同轴及跨轴误差。
+
 以下命令中 `C1` 指由 Validation E3 选出的 C1 权重。`cohort` 复用 Phase 1 记录的有序
 `--train`、`--validation` 和 `--storage-root` 参数。`response` 复用选中 C1 路线的响应参数。
 `stimulus` 是固定 Validation 的输入，`teacher` 是本轮重新执行的原始 Teacher 基线目录。
@@ -89,6 +93,13 @@ uv run --with rosbags python scripts/mz2603_evaluate_unified.py "${stimulus[@]}"
 ```
 
 ## 保护性联合训练
+
+完成 C1 配对训练及完整 Validation E3 后，可以运行下面的入口完成 C2、分模块选模、
+联合筛选、E2 诊断和推荐模型的 ONNX 检查。入口为每次调用保存展开的复现命令。
+
+```bash
+bash scripts/mz2603_compare_unified_full_bc.sh "$STUDY" "$NATIVE" "$ARM"
+```
 
 从独立 E3 冻结的最佳分模块权重分出对照。代表性 Train 会话以完整物理序列开始，所有
 候选共享冻结子集和优化顺序。使用 `mz2603_train_unified_joint.py --fit-plan` 和
@@ -115,5 +126,9 @@ uv run --with rosbags python scripts/mz2603_train_unified_joint.py \
 
 选模以完整 31 条独立 Validation E3 为准。左右手分别报告固定 50 ms 误差、拟合后误差和
 可辨识时延，同时保留模式、准入、关节限位、严重积分脱离、自碰撞和完成率。
-报告比较最佳分模块和最佳联合模型。若联合训练缺少可靠闭环收益，保留分模块方案为推荐
-权重。本轮交付固定 Batch-1 ONNX 和数值核验结果。
+报告优先比较实际物理越限和严重积分脱离，随后比较双手平均固定 50 ms 位置误差。
+联合模型进入最终推荐比较前，须改善固定 50 ms 位置误差，并维持分模块模型的物理限位、
+名义限位时长、严重脱离和自碰撞表现。对比本轮分模块基线、合格联合候选和上一轮历史
+基线后记录推荐权重。E3 分层报告保存名义越限的连续区间和最长拒绝持续时间。
+ONNX 检查使用被选权重真实 Validation 闭环中的正常、启动、缺手和历史状态样本，
+保留原始 FP32 数值容差和 IK 准入对比。

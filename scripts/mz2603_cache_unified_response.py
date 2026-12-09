@@ -165,6 +165,20 @@ def solved(row):
   return (row["status"] == 0) & np.isfinite(row["acceleration"])
 
 
+def recorded_tick(data, q_ref, v_ref, index):
+  return SimpleNamespace(
+    start_ns=data["mpc_start_ns"][index],
+    period_ns=data["mpc_period_ns"][index],
+    previous_acceleration=data["mpc_previous_a"][index],
+    position_start=data["mpc_start_q"][index],
+    velocity_start=data["mpc_start_v"][index],
+    reference_stamp_ns=data["reference_ns"][index],
+    reference_count=data["reference_count"][index],
+    reference_position=q_ref[index],
+    reference_velocity=v_ref[index],
+  )
+
+
 def response(probe, tick, base, recorded, column, delta, args):
   offset = np.zeros(N, dtype=np.float64)
   axis = column % N
@@ -182,6 +196,11 @@ def response(probe, tick, base, recorded, column, delta, args):
     )
   plus = probe.solve(tick, **{feature: positive})
   minus = probe.solve(tick, **{feature: negative})
+  return summarize_pair(base, plus, minus, recorded, column, delta, args)
+
+
+def summarize_pair(base, plus, minus, recorded, column, delta, args):
+  axis = column % N
   a, p, m = (row["acceleration"] for row in (base, plus, minus))
   parity = solved(base) & (np.abs(a - recorded) <= args.cold_warm_tolerance_rad_s2)
   flags = (
@@ -231,17 +250,7 @@ def make_cache(probe, inputs, source_sha, args):
   for i, columns in sample_coordinates(
     valid, args.ticks_per_episode, args.columns_per_tick, args.seed, source_sha
   ):
-    tick = SimpleNamespace(
-      start_ns=data["mpc_start_ns"][i],
-      period_ns=data["mpc_period_ns"][i],
-      previous_acceleration=data["mpc_previous_a"][i],
-      position_start=data["mpc_start_q"][i],
-      velocity_start=data["mpc_start_v"][i],
-      reference_stamp_ns=data["reference_ns"][i],
-      reference_count=data["reference_count"][i],
-      reference_position=q_ref[i],
-      reference_velocity=v_ref[i],
-    )
+    tick = recorded_tick(data, q_ref, v_ref, i)
     base = probe.solve(tick)
     for column in columns:
       delta = args.position_delta_rad if column < N else args.velocity_delta_rad_s

@@ -49,6 +49,7 @@ def load_completed_arm(directory):
       sum(1 for _ in stream) == state["step"],
       f"Incomplete update log at {directory}",
     )
+  response_path = directory / "response_training_indices.npz"
   return state, {
     "checkpoint": name,
     "checkpoint_sha256": checksum,
@@ -56,10 +57,30 @@ def load_completed_arm(directory):
     "training_metrics_sha256": digest(logs),
     "training_exposure_sha256": digest(directory / "training_exposure.json"),
     "training_indices_sha256": digest(directory / "training_indices.npz"),
-    "response_indices_sha256": digest(directory / "response_training_indices.npz"),
+    "response_indices_sha256": digest(response_path)
+    if response_path.is_file()
+    else None,
     "validation_sha256": digest(directory / "validation.json"),
-    "held_response": validated["held_response"],
+    "held_response": validated.get("held_response"),
   }
+
+
+def verify_control_only(state, parent):
+  weights = state["policy_state_dict"]
+  require(
+    weights.keys() == parent.keys()
+    and all(
+      torch.equal(weights[name], value)
+      for name, value in parent.items()
+      if not name.startswith("control.")
+    )
+    and any(
+      not torch.equal(weights[name], value)
+      for name, value in parent.items()
+      if name.startswith("control.")
+    ),
+    "An arm modified frozen upstream state or failed to update Control",
+  )
 
 
 def compare_pair(action, response, initial):
@@ -119,21 +140,7 @@ def compare_pair(action, response, initial):
     "policy_state_dict"
   ]
   for state in (action_state, response_state):
-    weights = state["policy_state_dict"]
-    require(
-      weights.keys() == parent.keys()
-      and all(
-        torch.equal(weights[name], value)
-        for name, value in parent.items()
-        if not name.startswith("control.")
-      )
-      and any(
-        not torch.equal(weights[name], value)
-        for name, value in parent.items()
-        if name.startswith("control.")
-      ),
-      "An arm modified frozen upstream state or failed to update Control",
-    )
+    verify_control_only(state, parent)
 
   with (
     np.load(action / "training_indices.npz", allow_pickle=False) as a_idx,
@@ -198,14 +205,114 @@ def compare_pair(action, response, initial):
     }
 
 
+def compare_reference_pair(teacher, student, initial):
+  teacher_state, teacher_proof = load_completed_arm(teacher)
+  student_state, student_proof = load_completed_arm(student)
+  configs = [
+    state["expanded_config"].copy() for state in (teacher_state, student_state)
+  ]
+  adapt = [config.pop("control_reference_adaptation").copy() for config in configs]
+  fractions = [option.pop("student_fraction") for option in adapt]
+  parent_sha = digest(initial)
+  parent = torch.load(initial, map_location="cpu", weights_only=True)
+  require(
+    fractions == [0.0, 0.5]
+    and adapt[0] == adapt[1]
+    and adapt[0]["initial_checkpoint_sha256"] == parent_sha
+    and adapt[0]["response_input_scope"] == "clean_teacher_reference_only"
+    and configs[0] == configs[1]
+    and configs[0]["initial_checkpoint_sha256"] == parent_sha
+    and configs[0]["optimizer_resumed"]
+    and parent["stage"] == "control"
+    and teacher_state["step"] == student_state["step"]
+    and teacher_state["split"] == student_state["split"] == parent["split"]
+    and teacher_state["source_hashes"] == student_state["source_hashes"],
+    "C2 arms must share the original C1 state, budget, references and optimizer recipe",
+  )
+  for state in (teacher_state, student_state):
+    verify_control_only(state, parent["policy_state_dict"])
+  for path, checksum in student_state["source_hashes"].items():
+    require(digest(Path(path)) == checksum, f"C2 source changed: {path}")
+  require(
+    teacher_proof["response_indices_sha256"]
+    == student_proof["response_indices_sha256"],
+    "C2 clean-state Response sampling differs between arms",
+  )
+
+  with (
+    np.load(teacher / "training_indices.npz", allow_pickle=False) as a_idx,
+    np.load(student / "training_indices.npz", allow_pickle=False) as s_idx,
+  ):
+    for field in ACTION_FIELDS:
+      require(np.array_equal(a_idx[field], s_idx[field]), f"C2 Action {field} differ")
+    rows, offsets, visits = a_idx["rows"], a_idx["batch_offsets"], a_idx["visits"]
+  require(
+    len(offsets) == teacher_state["step"] + 1
+    and offsets[0] == 0
+    and offsets[-1] == len(rows)
+    and np.all(np.diff(offsets) > 0)
+    and np.array_equal(np.bincount(rows, minlength=len(visits)), visits),
+    "C2 action visit counts differ from actual update rows",
+  )
+  audits = []
+  for directory, state, fraction in zip(
+    (teacher, student), (teacher_state, student_state), fractions, strict=True
+  ):
+    mask_path = directory / "student_reference_indices.npy"
+    substitute = np.load(mask_path, allow_pickle=False)
+    require(
+      substitute.dtype == np.bool_ and substitute.shape == rows.shape, "Bad C2 mask"
+    )
+    counts = np.add.reduceat(substitute, offsets[:-1], dtype=np.int64)
+    expected = (np.diff(offsets) * fraction).astype(np.int64)
+    require(np.array_equal(counts, expected), "C2 batch substitution counts differ")
+    exposure = state["training_exposure"]
+    by_context = []
+    for field, mask in (("student", substitute), ("teacher", ~substitute)):
+      group = exposure[f"{field}_reference_supervision"]
+      total = int(mask.sum())
+      unique = int(np.count_nonzero(np.bincount(rows[mask], minlength=len(visits))))
+      require(
+        len(rows) == exposure["total_optimized_decisions"]
+        and group["total_optimized_decisions"] == total
+        and group["unique_optimized_decisions"] == unique,
+        f"Invalid {field} Reference visit accounting: {directory}",
+      )
+      by_context.append({"input": field, "visits": total, "unique_rows": unique})
+    with (directory / "training_metrics.jsonl").open() as stream:
+      for line, count in zip(stream, counts, strict=True):
+        require(
+          json.loads(line)["student_reference_rows"] == count,
+          "C2 log does not reproduce its substitution mask",
+        )
+    audits.append({"substitution_sha256": digest(mask_path), "visits": by_context})
+  return {
+    "parent_sha256": parent_sha,
+    "identical_action_index_fields": ACTION_FIELDS,
+    "total_action_rows_per_arm": len(rows),
+    "non_control_tensors_unchanged": True,
+    "teacher_reference": teacher_proof | audits[0],
+    "student_reference_mix": student_proof | audits[1],
+  }
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument("--action-only", required=True, type=Path)
-  parser.add_argument("--response", required=True, type=Path)
+  parser.add_argument("--action-only", type=Path)
+  parser.add_argument("--response", type=Path)
+  parser.add_argument("--teacher-reference", type=Path)
+  parser.add_argument("--student-reference", type=Path)
   parser.add_argument("--initial-checkpoint", required=True, type=Path)
   parser.add_argument("--out", required=True, type=Path)
   args = parser.parse_args()
-  proof = compare_pair(args.action_only, args.response, args.initial_checkpoint)
+  c1 = args.action_only, args.response
+  c2 = args.teacher_reference, args.student_reference
+  if all(c1) and not any(c2):
+    proof = compare_pair(*c1, args.initial_checkpoint)
+  elif all(c2) and not any(c1):
+    proof = compare_reference_pair(*c2, args.initial_checkpoint)
+  else:
+    parser.error("Supply exactly one complete C1 or C2 pair")
   with args.out.open("x") as stream:
     json.dump(proof, stream, indent=2, allow_nan=False)
     stream.write("\n")

@@ -11,7 +11,13 @@ import torch
 from mz2603_collect import ASSET_URDF, SCENE
 from mz2603_compare_unified_eval import read_evaluation, require, target_fingerprint
 from mz2603_teacher_acceptance import CONFIG
-from mz2603_unified_acceptance import TEACHER_COMMIT, fingerprint, frozen_cohort, record
+from mz2603_unified_acceptance import (
+  TEACHER_COMMIT,
+  fingerprint,
+  frozen_cohort,
+  inputs_for,
+  record,
+)
 
 from mjlab.tasks.mz2603_distillation.dataset import read_episode
 from mjlab.tasks.mz2603_distillation.native import (
@@ -581,6 +587,7 @@ def main():
   parser.add_argument("--inputs", required=True, type=Path, nargs="+")
   parser.add_argument("--frozen", required=True, type=Path)
   parser.add_argument("--frozen-sha256", required=True)
+  parser.add_argument("--full-bc", action="store_true", help="Use the expanded corpus")
   parser.add_argument("--selection", required=True, type=Path)
   parser.add_argument("--teacher-run", required=True, type=Path)
   parser.add_argument("--teacher-native", required=True, type=Path)
@@ -649,7 +656,9 @@ def main():
     len({path.name for path in args.inputs}) == len(args.inputs), "Duplicate stimulus"
   )
 
-  cohort = frozen_cohort(args.frozen, args.frozen_sha256)
+  cohort = frozen_cohort(args.frozen, args.frozen_sha256, full_bc=args.full_bc)
+  if args.full_bc:
+    inputs_for(args.selection, cohort, "validation", external_prepared=True)
   validation = {}
   for row in json.loads(args.selection.read_text()):
     if row["split"] != "validation":
