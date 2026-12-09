@@ -19,7 +19,7 @@ def archive(path: Path):
 
 
 def verify_trajectory_clocks(student, expert):
-  """Verify joins and attest that Student—not Teacher—owned the executed state."""
+  """Verify that both observers joined the same physically executed receipts."""
   obs = student["observation_482"]
   n = len(obs)
   clock = np.arange(n, dtype=np.int64) * TICKS_NS
@@ -59,7 +59,7 @@ def verify_trajectory_clocks(student, expert):
   for key in ("genuinely_executed_teacher", "eligible_for_teacher_nominal_rollout"):
     if expert[key].shape != (n,) or expert[key].any():
       raise ValueError(
-        "Counterfactual Teacher labels cannot claim executed rollout status"
+        "These labels cannot claim consecutive executed Teacher rollout status"
       )
   end = student["command_endpoint_ns"]
   required = {
@@ -140,9 +140,13 @@ def verify_trajectory_clocks(student, expert):
     )
 
 
-def counterfactual_targets(student, expert, ik_events, *, verify_ik):
+def counterfactual_targets(
+  student, expert, ik_events, *, verify_ik, recorded_rows=None
+):
   """Verify the native tracking/grid masks before exposing supervised tensors."""
   fresh = student["feedback_fresh"]
+  if recorded_rows is None:
+    recorded_rows = np.ones_like(fresh)
   native_refs = reference_labels(
     student["decision_ns"],
     expert["teacher_reference_stamp_ns"],
@@ -161,24 +165,27 @@ def counterfactual_targets(student, expert, ik_events, *, verify_ik):
     & (ref_mask.sum(1) >= 2)
   )
   for key, actual in (
-    ("teacher_reference_supervise", ref_supervise),
-    ("teacher_reference_mask", ref_mask),
+    ("teacher_reference_supervise", ref_supervise & recorded_rows),
+    ("teacher_reference_mask", ref_mask & recorded_rows[:, None, None]),
     ("teacher_reference_q", native_refs.position),
     ("teacher_reference_v", native_refs.velocity),
-    ("teacher_counterfactual_a_mask", a_mask),
+    ("teacher_counterfactual_a_mask", a_mask & recorded_rows[:, None]),
   ):
     if not np.array_equal(expert[key], actual):
       raise ValueError(f"Native label mask or arithmetic mismatch in {key}")
+  ik_mask, elbow_mask = expert["teacher_ik_mask"], expert["teacher_elbow_mask"]
   if verify_ik:
-    verify_ik_matches(student, expert, ik_events)
+    ik_mask, elbow_mask = verify_ik_matches(
+      student, expert, ik_events, recorded_rows=recorded_rows
+    )
   return {
     "observation": student["observation_482"],
     "action": values.astype(np.float32),
     "action_mask": a_mask,
     "ik_q": expert["teacher_ik_q"],
-    "ik_mask": expert["teacher_ik_mask"],
+    "ik_mask": ik_mask,
     "ik_elbow": expert["teacher_ik_elbow"],
-    "elbow_mask": expert["teacher_elbow_mask"],
+    "elbow_mask": elbow_mask,
     "reference_q": native_refs.position,
     "reference_v": native_refs.velocity,
     "reference_valid": ref_mask,
@@ -186,12 +193,14 @@ def counterfactual_targets(student, expert, ik_events, *, verify_ik):
   }
 
 
-def verify_ik_matches(student, expert, ik_events):
+def verify_ik_matches(student, expert, ik_events, *, recorded_rows):
   clocks = ik_events.get("decision_ns", ())
   indexes = ik_events.get("event_id", ())
   lookup = {(t, k): i for i, (t, k) in enumerate(zip(clocks, indexes, strict=True))}
   if len(lookup) != len(clocks):
     raise ValueError("Repeated native IK event identity in counterfactual labels")
+  q_valid = np.zeros_like(expert["teacher_ik_mask"])
+  elbow_valid = np.zeros_like(expert["teacher_elbow_mask"])
   for i, (t, k) in enumerate(
     zip(student["decision_ns"], student["target_index"], strict=True)
   ):
@@ -212,15 +221,18 @@ def verify_ik_matches(student, expert, ik_events):
     use_elbow = sides & np.isfinite(elbow)
     theta = elbow[use_elbow]
     encoded = np.stack((np.sin(theta), np.cos(theta)), -1).ravel().astype(np.float32)
+    q_valid[i] = use_q
+    elbow_valid[i] = np.repeat(use_elbow, 2)
     if (
-      not np.array_equal(qmask, use_q)
-      or not np.array_equal(emask, np.repeat(use_elbow, 2))
+      not np.array_equal(qmask, q_valid[i] & recorded_rows[i])
+      or not np.array_equal(emask, elbow_valid[i] & recorded_rows[i])
       or not np.array_equal(
-        expert["teacher_ik_q"][i, qmask], q[qmask].astype(np.float32)
+        expert["teacher_ik_q"][i, use_q], q[use_q].astype(np.float32)
       )
-      or not np.array_equal(expert["teacher_ik_elbow"][i, emask], encoded)
+      or not np.array_equal(expert["teacher_ik_elbow"][i, elbow_valid[i]], encoded)
     ):
       raise ValueError("IK supervision differs from the matched native IK result")
+  return q_valid, elbow_valid
 
 
 @dataclass(frozen=True)

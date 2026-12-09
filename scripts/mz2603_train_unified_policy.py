@@ -27,6 +27,11 @@ from mjlab.tasks.mz2603_distillation.unified.response import (
   evaluate_response,
   response_objectives,
 )
+from mjlab.tasks.mz2603_distillation.unified.storage import (
+  MappedEpisode,
+  load_mapped_episode,
+  mapped_columns,
+)
 
 
 def sha256(path):
@@ -34,8 +39,12 @@ def sha256(path):
     return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def load_split(paths, split):
-  episodes = [load_episode(path) for path in paths]
+def load_split(paths, split, storage_root=None):
+  episodes = (
+    [load_episode(path) for path in paths]
+    if storage_root is None
+    else [load_mapped_episode(path, storage_root) for path in paths]
+  )
   hashes = {ep.source_sha256 for ep in episodes}
   if len(episodes) != len(hashes) or any(ep.split != split for ep in episodes):
     raise ValueError(f"Expected unique {split} source recordings")
@@ -100,11 +109,17 @@ def verified_normalization(
 class Rows:
   """Store complete recordings, track exposure by actual optimizer input."""
 
-  def __init__(self, episodes, stage):
+  def __init__(self, episodes, stage, storage_root=None):
     columns = ("observation", *Pretraining.INPUTS[stage])
-    self.arrays = {
-      k: np.concatenate([ep.arrays[k] for ep in episodes]) for k in columns
-    }
+    if storage_root is None:
+      self.arrays = {
+        k: np.concatenate([ep.arrays[k] for ep in episodes]) for k in columns
+      }
+    else:
+      mapped = [ep for ep in episodes if isinstance(ep, MappedEpisode)]
+      if len(mapped) != len(episodes):
+        raise ValueError("Disk-backed row storage requires mapped source episodes")
+      self.arrays = mapped_columns(mapped, columns, storage_root)
     self.offsets = np.cumsum([0, *(len(ep) for ep in episodes)])
     supervision = Pretraining.SUPERVISION[stage]
     self.row_masks = {}
@@ -205,8 +220,8 @@ def train(args):
   rng = np.random.default_rng(seed)
   response_rng = np.random.default_rng(np.random.SeedSequence([seed, 1]))
   calibration_rng = np.random.default_rng(np.random.SeedSequence([seed, 2]))
-  train_eps, train_hashes = load_split(args.train, "train")
-  val_eps, val_hashes = load_split(args.validation, "validation")
+  train_eps, train_hashes = load_split(args.train, "train", args.storage_root)
+  val_eps, val_hashes = load_split(args.validation, "validation", args.storage_root)
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation overlap by original recording SHA-256")
   sources = {
@@ -223,8 +238,8 @@ def train(args):
       ("train", "validation"), (train_eps, val_eps), strict=True
     )
   }
-  train_rows = Rows(train_eps, args.stage)
-  validation = Rows(val_eps, args.stage)
+  train_rows = Rows(train_eps, args.stage, args.storage_root)
+  validation = Rows(val_eps, args.stage, args.storage_root)
   response = None
   if args.response_cache:
     response = CachedResponses(
@@ -321,6 +336,7 @@ def train(args):
       "max_updates": args.max_updates,
       "learning_rate": lr,
       "device": args.device,
+      "storage_backend": "memory" if args.storage_root is None else "verified_mmap",
       "float32_matmul_precision": precision,
       "effective_loss_weights": weights,
       "control_response": response_settings,
@@ -477,6 +493,9 @@ def train(args):
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--stage", choices=tuple(Pretraining.INPUTS), required=True)
+  parser.add_argument(
+    "--storage-root", type=Path, help="Verified disk-backed array cache"
+  )
   parser.add_argument("--train", type=Path, nargs="+", required=True)
   parser.add_argument("--validation", type=Path, nargs="+", required=True)
   parser.add_argument("--normalization", type=Path, required=True)

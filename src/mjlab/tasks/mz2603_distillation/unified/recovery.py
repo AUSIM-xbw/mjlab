@@ -10,6 +10,8 @@ from ..native import Status, TeacherTick
 from .observation import DT, TICKS_NS, N
 from .runtime import AXES, GAP_NS, StudentStep
 
+RECOVERY_CONTRACT = "unified_teacher_assisted_recovery_v1"
+
 
 @dataclass(frozen=True)
 class RecoveryConfig:

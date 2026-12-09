@@ -2,7 +2,6 @@
 
 import argparse
 import json
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +9,7 @@ import torch
 import yaml
 from mz2603_measure_unified_history import prepare, replay_reference_inputs
 from mz2603_retrain_unified_kinematic import source_records
+from mz2603_stream_unified_history import apply_history, context_rows, streamed_history
 from mz2603_teacher_acceptance import ASSET_URDF, CONFIG, REPO
 from mz2603_train_unified_policy import (
   Rows,
@@ -23,6 +23,7 @@ from mz2603_train_unified_policy import (
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.dataset import (
   STAT_KEYS,
+  UnifiedEpisode,
   effective_bounds,
   fit_normalization,
 )
@@ -35,8 +36,10 @@ VARIANTS = ("teacher_history", "student_history")
 
 def prefixes(episodes, ticks):
   return [
-    replace(
-      ep,
+    UnifiedEpisode(
+      path=ep.path,
+      split=ep.split,
+      source_sha256=ep.source_sha256,
       arrays={
         key: value[:ticks] if value.shape[:1] == (len(ep),) else value
         for key, value in ep.arrays.items()
@@ -46,7 +49,35 @@ def prefixes(episodes, ticks):
   ]
 
 
-def student_inputs(policy, episodes, measured_elbow, device, folder, split):
+def student_inputs(
+  policy,
+  episodes,
+  measured_elbow,
+  device,
+  folder,
+  split,
+  *,
+  replay_episode_batch=None,
+  replay_block_ticks=None,
+):
+  if replay_block_ticks is not None:
+    history = folder / (split + "_student_reference_input")
+    arrays, audit = streamed_history(
+      policy,
+      episodes,
+      measured_elbow,
+      device,
+      replay_episode_batch,
+      history,
+      block_ticks=replay_block_ticks,
+      reference=True,
+    )
+    return (
+      arrays["observation_suffix"],
+      arrays["student_ik_used"],
+      arrays["student_elbow_used"],
+      arrays["current_valid"],
+    ), {"path": history.name, "sha256": sha256(history / "sha256.json"), **audit}
   batch = prepare(episodes, measured_elbow, device)
   obs, raw, admitted, (q, elbow, valid) = replay_reference_inputs(policy, batch)
   active = batch["active"]
@@ -86,8 +117,9 @@ def losses(stage, data, rows, device, context, metrics=None):
   batch = data.batch(rows, device)
   if context is None:
     return stage.losses(batch, metrics)
-  obs, q, elbow, valid = (value[rows] for value in context)
-  batch["observation"] = obs
+  history, *kinematic = context
+  apply_history(batch["observation"], rows, history)
+  q, elbow, valid = (context_rows(value, rows, device) for value in kinematic)
   return stage.losses(batch, metrics, current_ik=(q, elbow, valid))
 
 
@@ -218,6 +250,15 @@ def main():
   cli.add_argument("--seed", type=int)
   cli.add_argument("--device", default="cuda:0")
   cli.add_argument(
+    "--storage-root", type=Path, help="Disk-backed source and replay storage"
+  )
+  cli.add_argument(
+    "--replay-episode-batch",
+    type=int,
+    help="Optional lane count ablation; default keeps the original full batch width",
+  )
+  cli.add_argument("--replay-block-ticks", type=int, default=256)
+  cli.add_argument(
     "--smoke-ticks", type=int, help="Use episode prefixes and one update per variant"
   )
   args = cli.parse_args()
@@ -232,12 +273,20 @@ def main():
     cli.error(
       "An explicit normalization anchor requires the stats and original Train packs"
     )
+  if args.replay_block_ticks < 1 or (
+    args.replay_episode_batch is not None and args.replay_episode_batch < 1
+  ):
+    cli.error("Replay block length and optional episode width must be positive")
   cfg = yaml.safe_load(args.config.read_text())
   options = cfg["training"]
   seed = args.seed if args.seed is not None else int(options["seed"])
   torch.manual_seed(seed)
-  full_train, train_hashes = load_split(args.train, "train")
-  full_val, val_hashes = load_split(args.validation, "validation")
+  full_train, train_hashes = load_split(
+    args.train, "train", storage_root=args.storage_root
+  )
+  full_val, val_hashes = load_split(
+    args.validation, "validation", storage_root=args.storage_root
+  )
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation have overlapping recordings")
   frozen = load_policy(args.checkpoint, args.device)
@@ -266,16 +315,34 @@ def main():
     if args.smoke_ticks
     else (full_train, full_val)
   )
-  train, validation = (Rows(ep, "reference") for ep in (train_ep, val_ep))
+  row_storage = args.storage_root if args.smoke_ticks is None else None
+  train, validation = (
+    Rows(ep, "reference", storage_root=row_storage) for ep in (train_ep, val_ep)
+  )
+  replay_ticks = args.replay_block_ticks if args.storage_root is not None else None
   args.out.mkdir(parents=True, exist_ok=False)
   with MeasuredArmAngles(
     args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
   ) as angle:
     train_context, train_ik = student_inputs(
-      frozen, train_ep, angle, args.device, args.out, "train"
+      frozen,
+      train_ep,
+      angle,
+      args.device,
+      args.out,
+      "train",
+      replay_episode_batch=args.replay_episode_batch,
+      replay_block_ticks=replay_ticks,
     )
     val_context, validation_ik = student_inputs(
-      frozen, val_ep, angle, args.device, args.out, "validation"
+      frozen,
+      val_ep,
+      angle,
+      args.device,
+      args.out,
+      "validation",
+      replay_episode_batch=args.replay_episode_batch,
+      replay_block_ticks=replay_ticks,
     )
 
   rng = np.random.default_rng(seed)
@@ -315,6 +382,9 @@ def main():
     "batch_size": args.batch_size,
     "optimizer_update_budget": len(batches),
     "device": args.device,
+    "matmul_precision": torch.get_float32_matmul_precision(),
+    "replay_episode_batch": args.replay_episode_batch,
+    "replay_block_ticks": replay_ticks,
     "seed": seed,
     "smoke_ticks_per_recording": args.smoke_ticks,
     "shared_training_indices_sha256": sha256(index),

@@ -1,11 +1,13 @@
 """Freeze source sessions and produce independently executed 200 Hz demonstrations."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 import yaml
@@ -260,15 +262,92 @@ def collect(args):
     raise RuntimeError("Teacher artifact changed during collection")
 
 
+def published_rows(rows, metrics, frozen, split):
+  """Join the collector's separately published selection and metrics snapshots."""
+  members = [row for row in frozen["episodes"] if row["split"] == split]
+  expected = {row["id"]: row for row in members}
+  if (
+    not expected
+    or len(expected) != len(members)
+    or len({row["source_sha256"] for row in members}) != len(members)
+  ):
+    raise ValueError(f"Expected unique frozen {split} source IDs and recordings")
+  ready = {}
+  seen = set()
+  for row in rows:
+    ident = row["id"]
+    if (
+      ident in seen
+      or ident not in expected
+      or any(row.get(key) != value for key, value in expected[ident].items())
+    ):
+      raise ValueError(f"Publication contains duplicate or unfrozen {split} ID {ident}")
+    seen.add(ident)
+    # Collector writes selection.json before metrics.json. The newest selection
+    # can therefore expose rows whose raw data already exist but are not published.
+    if "input_failure" in row:
+      ready[ident] = row
+      continue
+    result = metrics.get(Path(row["input"]).name)
+    if result is not None:
+      if result["input_sha256"] != row["input_sha256"]:
+        raise ValueError(f"Published Teacher input hash differs for {split} ID {ident}")
+      ready[ident] = row
+  return expected, ready
+
+
+def write_pack(destination, fields, *, incremental):
+  if not incremental:
+    with destination.open("xb") as store:
+      np.savez_compressed(store, **fields)
+    return digest(destination)
+
+  # A stopped process may have written a pack before publishing its manifest row.
+  # Permit an identical replay, and leave conflicting evidence untouched.
+  with NamedTemporaryFile(dir=destination.parent, delete=False) as store:
+    path = Path(store.name)
+    try:
+      np.savez_compressed(store, **fields)
+      store.flush()
+      checksum = digest(path)
+      if destination.exists():
+        if digest(destination) != checksum:
+          raise FileExistsError(
+            f"Existing unpublished pack conflicts with {destination}"
+          )
+      else:
+        path.replace(destination)
+      return checksum
+    finally:
+      path.unlink(missing_ok=True)
+
+
 def pack(args):
-  rows = json.loads(args.selection.read_text())
   out = args.out.resolve()
+  if args.incremental_frozen is not None:
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / ".pack.lock").open("a") as lock:
+      fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+      pack_snapshot(args, out)
+    return
   if not args.append:
     out.mkdir(parents=True, exist_ok=False)
+  pack_snapshot(args, out)
+
+
+def pack_snapshot(args, out):
+  incremental = args.incremental_frozen is not None
+  if incremental and not args.selection.exists():
+    if args.finalize:
+      raise ValueError("No selection published for the frozen cohort")
+    print("No collection batch published yet", flush=True)
+    return
+  selection = args.selection.read_bytes()
+  rows = json.loads(selection)
   base = args.selection.resolve().parent
   provenance = origins(args.native)
   metrics = {}
-  for split in SPLITS:
+  for split in (args.split,) if args.split is not None else SPLITS:
     path = args.teacher_dir / split / "metrics.json"
     if not path.is_file():
       continue
@@ -283,24 +362,68 @@ def pack(args):
         f"Teacher evidence has incompatible native/config hashes: {path}"
       )
     metrics.update((r["input"], r) for r in report["simulated"])
+  selection_sha = hashlib.sha256(selection).hexdigest()
   manifest = {
     "data_contract": DATA_CONTRACT,
     "policy_contract": CONTRACT,
     "joint_names": JOINT_NAMES,
     "control_period_ns": TICKS_NS,
     "provenance": provenance | {"measured_arm_angles_sha256": digest(args.arm_angle)},
-    "selection_sha256": digest(args.selection),
+    "selection_sha256": selection_sha,
     "episodes": [],
   }
-  if args.append:
+  expected_rows, ready = {}, {}
+  if incremental:
+    frozen = args.incremental_frozen.read_bytes()
+    cohort = json.loads(frozen)
+    if (
+      cohort.get("data_contract") != DATA_CONTRACT
+      or cohort.get("policy_contract") != CONTRACT
+    ):
+      raise ValueError("Expected a new-contract frozen source manifest")
+    expected_rows, ready = published_rows(rows, metrics, cohort, args.split)
+    rows = list(ready.values())
+    manifest.update(
+      frozen_sha256=hashlib.sha256(frozen).hexdigest(),
+      frozen_split=args.split,
+      expected_episodes=len(expected_rows),
+      finalized=False,
+    )
+  if args.append or (incremental and (out / "manifest.json").is_file()):
     prior = json.loads((out / "manifest.json").read_text())
+    ignore = {"episodes"}
+    if incremental:
+      ignore.update(("selection_sha256", "finalized"))
     expected = json.loads(
-      json.dumps({k: v for k, v in manifest.items() if k != "episodes"})
+      json.dumps({k: v for k, v in manifest.items() if k not in ignore})
     )
     if any(prior.get(k) != v for k, v in expected.items()):
       raise ValueError("Existing packs came from different inputs or native artifacts")
     manifest["episodes"] = prior["episodes"]
+    if incremental:
+      for entry in prior["episodes"]:
+        ident = entry["id"]
+        if ident not in expected_rows or any(
+          entry[k] != expected_rows[ident][k]
+          for k in ("split", "source", "source_sha256")
+        ):
+          raise ValueError(f"Packed row {ident} differs from frozen source membership")
+        if ident in ready and (
+          entry.get("input_sha256") != ready[ident].get("input_sha256")
+          or entry.get("collection") != str(args.teacher_dir.resolve())
+        ):
+          raise ValueError(
+            f"Published source conflicts with previously packed ID {ident}"
+          )
+      if prior["finalized"] and not args.finalize:
+        print("Frozen cohort is already finalized", flush=True)
+        return
   done = {e["id"] for e in manifest["episodes"]}
+  if len(done) != len(manifest["episodes"]):
+    raise ValueError("Duplicate packed episode IDs")
+  if args.finalize and set(expected_rows) != done | set(ready):
+    missing = sorted(expected_rows.keys() - done - set(ready))
+    raise ValueError(f"Frozen cohort still has unpublished IDs: {missing}")
   train = [
     out / e["path"]
     for e in manifest["episodes"]
@@ -317,6 +440,12 @@ def pack(args):
       if split == "test" and not args.include_test:
         continue
       entry = {k: row[k] for k in ("id", "split", "source", "source_sha256")}
+      if incremental:
+        entry.update(
+          selection_sha256=selection_sha,
+          collection=str(args.teacher_dir.resolve()),
+          input_sha256=row.get("input_sha256"),
+        )
       manifest["episodes"].append(entry)
       try:
         if "input_failure" in row:
@@ -325,7 +454,10 @@ def pack(args):
         if not source.is_file():
           source = base / source
         if digest(source) != row["input_sha256"]:
-          raise ValueError("Resampled source has changed since collection")
+          failure = "Resampled source has changed since collection"
+          if incremental:
+            raise RuntimeError(failure)
+          raise ValueError(failure)
         episode = read_episode(source)
         result = metrics[source.name]
         if result["input_sha256"] != row["input_sha256"]:
@@ -338,6 +470,8 @@ def pack(args):
         with np.load(raw / "waveform.npz", allow_pickle=False) as traces:
           wave = dict(traces)
         extra = raw / "native_clock.npz"
+        if incremental and not extra.is_file():
+          raise FileNotFoundError(extra)
         if extra.is_file():
           with np.load(extra, allow_pickle=False) as traces:
             if not np.array_equal(traces["decision_ns"], wave["decision_ns"]):
@@ -360,20 +494,27 @@ def pack(args):
           )
         destination = out / split / (source.stem + ".npz")
         destination.parent.mkdir(exist_ok=True)
-        with destination.open("xb") as store:
-          np.savez_compressed(
-            store,
-            **arrays,
+        if incremental:
+          entry["raw_sha256"] = {
+            filename: digest(raw / filename)
+            for filename in ("waveform.npz", "ik.npz", "native_clock.npz")
+          }
+        checksum = write_pack(
+          destination,
+          arrays
+          | dict(
             data_contract=DATA_CONTRACT,
             teacher_commit=TEACHER_COMMIT,
             joint_names=JOINT_NAMES,
             split=split,
             source_sha256=row["source_sha256"],
-          )
+          ),
+          incremental=incremental,
+        )
         entry.update(
           status="accepted",
           path=str(destination.relative_to(out)),
-          sha256=digest(destination),
+          sha256=checksum,
           input_sha256=row["input_sha256"],
           audit=audit,
           source_input=str(source.resolve()),
@@ -383,18 +524,45 @@ def pack(args):
         if split == "train":
           train.append(destination)
       except (KeyError, OSError, RuntimeError, ValueError) as error:
+        # Published-evidence I/O and contract failures must be retried or fixed
+        # explicitly. Do not make them permanent quality rejections.
+        if incremental and not isinstance(error, ValueError):
+          raise
         entry.update(status="rejected", error=str(error))
       # Make completed episodes discoverable even when one pack fails.
       write_json(out / "manifest.json", manifest)
       print(
         f"{split}/{row['id']}: {entry['status']} {entry.get('error', '')}", flush=True
       )
-  if train:
+  if args.finalize:
+    for entry in manifest["episodes"]:
+      if entry["status"] != "accepted":
+        continue
+      fingerprints = {
+        out / entry["path"]: entry["sha256"],
+        Path(entry["source_input"]): entry["input_sha256"],
+      } | {
+        Path(entry["waveform"]) / name: checksum
+        for name, checksum in entry["raw_sha256"].items()
+      }
+      if any(digest(path) != checksum for path, checksum in fingerprints.items()):
+        raise ValueError(f"Published evidence changed for episode {entry['id']}")
+    if args.split == "train" and not train:
+      raise ValueError("Finalized Train requires accepted episodes")
+  if train and (not incremental or args.finalize):
     bounds = effective_bounds(
       CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
     )
     stats = fit_normalization((load_episode(path) for path in train), bounds)
     write_json(out / "normalization.json", {k: v.tolist() for k, v in stats.items()})
+  if incremental:
+    if provenance != origins(args.native):
+      raise RuntimeError("Native/config artifacts changed during packing")
+    if digest(args.incremental_frozen) != manifest["frozen_sha256"]:
+      raise RuntimeError("Frozen source membership changed during packing")
+    manifest["finalized"] = args.finalize
+    if args.finalize and train:
+      manifest["normalization_sha256"] = digest(out / "normalization.json")
   manifest["counts"] = dict(
     Counter(f"{e['split']}:{e['status']}" for e in manifest["episodes"])
   )
@@ -433,9 +601,26 @@ def main():
   labels.add_argument("--include-test", action="store_true")
   labels.add_argument("--split", choices=SPLITS)
   labels.add_argument("--append", action="store_true")
+  labels.add_argument(
+    "--incremental-frozen",
+    type=Path,
+    help="Pack only published rows and resume against this immutable source manifest",
+  )
+  labels.add_argument(
+    "--finalize",
+    action="store_true",
+    help="Require the entire incremental cohort, verify hashes and fit Train scales",
+  )
   args = cli.parse_args()
   if args.command == "collect" and args.batch_size < 1:
     cli.error("--batch-size must be positive")
+  if args.command == "pack":
+    if args.finalize and not args.incremental_frozen:
+      cli.error("--finalize requires --incremental-frozen")
+    if args.incremental_frozen and (
+      not args.split or args.append or (args.split == "test" and not args.include_test)
+    ):
+      cli.error("Incremental packing needs --split and manages append itself")
   {"freeze": freeze, "prepare": prepare, "collect": collect, "pack": pack}[
     args.command
   ](args)

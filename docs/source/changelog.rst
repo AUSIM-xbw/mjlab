@@ -11,6 +11,14 @@ Added
 - Added the MZ2603 200 Hz Unified Policy pilot pipeline for causal Teacher data,
   isolated module training, Student IK history diagnostics, nominal replay and
   independent physical evaluation.
+- Added resumable MZ2603 Teacher packing for published collection batches and
+  verified normalization for complete frozen cohorts.
+- Added matched Unified Policy recovery supervision and tracking-only DAgger
+  for isolating Reference and Control updates on Student-visited states.
+- Added optional verified, disk-backed Unified Policy training arrays to bound
+  host memory on the full Teacher corpus.
+- Added layered physical tracking audits and a Validation-based selection
+  record with a one-time final Test attempt for the Unified Policy.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

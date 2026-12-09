@@ -182,7 +182,7 @@ class JointResponses:
   def __init__(self, args, policy, train, sources, seed):
     self.policy, self.device = policy, args.device
     self.ratio, self.batch_size = args.response_gradient_ratio, args.response_batch_size
-    self.rows = Rows(train, "control")
+    self.rows = Rows(train, "control", storage_root=args.storage_root)
     self.cache = CachedResponses(
       args.response_cache,
       sources,
@@ -389,6 +389,7 @@ def fit(args, train, validation, arm_angle):
     else "recorded_teacher_receipts_same_state_bc",
     "epochs": args.epochs,
     "device": args.device,
+    "storage_backend": "memory" if args.storage_root is None else "verified_mmap",
     "float32_matmul_precision": torch.get_float32_matmul_precision(),
     "initial_checkpoint_sha256": sha256(args.checkpoint),
     "reference_override_sha256": reference_digest,
@@ -668,6 +669,7 @@ def fit(args, train, validation, arm_angle):
 
 def main():
   p = argparse.ArgumentParser(description=__doc__)
+  p.add_argument("--storage-root", type=Path, help="Verified disk-backed array cache")
   p.add_argument("--train", nargs="+", type=Path, required=True)
   p.add_argument("--validation", nargs="+", type=Path, required=True)
   p.add_argument("--checkpoint", type=Path, required=True)
@@ -726,8 +728,8 @@ def main():
     args.response_gradient_ratio or args.response_held_source
   ):
     p.error("Response gradient ratio and held source require --response-cache")
-  train, train_hashes = load_split(args.train, "train")
-  validation, val_hashes = load_split(args.validation, "validation")
+  train, train_hashes = load_split(args.train, "train", args.storage_root)
+  validation, val_hashes = load_split(args.validation, "validation", args.storage_root)
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation recordings overlap")
   torch.set_float32_matmul_precision("highest" if args.response_cache else "high")

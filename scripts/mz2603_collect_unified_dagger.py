@@ -391,8 +391,15 @@ def main():
   native_provenance = origins(args.native)
   arm_angle_hash = digest(args.arm_angles)
   checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-  if checkpoint.get("stage") not in ("joint_bc", "joint_rollout"):
-    parser.error("Use a checkpoint from a complete Student joint training stage")
+  stage = checkpoint.get("stage")
+  if stage not in (
+    "control",
+    "joint_bc",
+    "joint_rollout",
+    "dagger_supervised",
+    "recovery_supervised",
+  ):
+    parser.error("Use a complete Student checkpoint with a trained Control network")
   checkpoint_hash = digest(args.checkpoint)
   del checkpoint
   policy = load_policy(args.checkpoint, args.policy_device)
@@ -408,6 +415,7 @@ def main():
     "smoke_ticks": args.smoke_ticks,
     "eligible_for_teacher_nominal_rollout": False,
     "checkpoint": str(args.checkpoint.resolve()),
+    "checkpoint_stage": stage,
     "checkpoint_sha256": checkpoint_hash,
     "frozen_source_sha256": args.frozen_sha256.lower(),
     "prepared_selection_sha256": args.selection_sha256.lower(),

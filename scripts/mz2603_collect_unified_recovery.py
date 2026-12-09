@@ -31,13 +31,13 @@ from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, load_policy
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS
 from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import SameVisitedTeacher
 from mjlab.tasks.mz2603_distillation.unified.recovery import (
+  RECOVERY_CONTRACT,
   RecoveryConfig,
   RecoveryRouter,
   RecoverySupervisor,
 )
 from mjlab.tasks.mz2603_distillation.unified.runtime import ArrivalQueue, step_students
 
-RECOVERY_CONTRACT = "unified_teacher_assisted_recovery_v1"
 LABEL_MASKS = (
   "teacher_counterfactual_a_mask",
   "teacher_reference_mask",
@@ -301,8 +301,14 @@ def main():
     args.handback_ticks,
   )
   checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-  if checkpoint.get("stage") not in ("joint_bc", "joint_rollout", "dagger_supervised"):
-    parser.error("Use trained Unified Policy weights from a joint stage")
+  if checkpoint.get("stage") not in (
+    "control",
+    "joint_bc",
+    "joint_rollout",
+    "dagger_supervised",
+    "recovery_supervised",
+  ):
+    parser.error("Use a complete Student checkpoint with a trained Control network")
   del checkpoint
   policy = load_policy(args.checkpoint, args.policy_device)
   bounds = DetachmentRule.from_config()
@@ -314,6 +320,7 @@ def main():
     "engineering_smoke": args.smoke_ticks is not None,
     "smoke_ticks": args.smoke_ticks,
     "control_period_ns": TICKS_NS,
+    "joint_names": JOINT_NAMES,
     "eligible_for_pure_dagger_optimizer": False,
     "eligible_for_teacher_nominal_rollout": False,
     "recovery_config": asdict(cfg),

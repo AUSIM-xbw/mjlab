@@ -30,19 +30,25 @@ COLUMNS = (
 )
 
 
-def prepare(episodes, angle, device):
+def prepare(episodes, angle, device, *, start=0, stop=None):
   max_ticks = max(map(len, episodes))
-  active = np.arange(max_ticks)[None, :] < np.array(list(map(len, episodes)))[:, None]
+  stop = max_ticks if stop is None else stop
+  if not 0 <= start < stop <= max_ticks:
+    raise ValueError("Replay tick block must be inside the padded episode length")
+  ticks = np.arange(start, stop)
+  active = ticks[None, :] < np.array(list(map(len, episodes)))[:, None]
+  positions = [np.minimum(ticks, len(ep) - 1) for ep in episodes]
   tensor = {}
   for name in COLUMNS:
     rows = [
-      ep.arrays[name][np.minimum(np.arange(max_ticks), len(ep) - 1)] for ep in episodes
+      ep.arrays[name][indices] for ep, indices in zip(episodes, positions, strict=True)
     ]
     tensor[name] = torch.from_numpy(np.stack(rows)).to(device)
   angles = []
-  for ep in episodes:
-    measured = np.stack([angle(q) for q in ep.arrays["state_q"]])
-    angles.append(measured[np.minimum(np.arange(max_ticks), len(ep) - 1)])
+  for ep, indices in zip(episodes, positions, strict=True):
+    begin, end = int(indices[0]), int(indices[-1]) + 1
+    measured = np.stack([angle(q) for q in ep.arrays["state_q"][begin:end]])
+    angles.append(measured[indices - begin])
   tensor["measured_elbow"] = torch.from_numpy(np.stack(angles)).to(device)
   tensor["active"] = torch.from_numpy(active).to(device)
   origin = torch.tensor(
@@ -71,14 +77,18 @@ def score(fk, predicted, batch):
 
 
 @torch.no_grad()
-def _replay(policy, batch, *, keep_observations, keep_reference_inputs):
+def replay_block(
+  policy, batch, *, keep_observations, keep_reference_inputs, history=None
+):
+  """Replay a contiguous block, retaining the exact independent lane histories."""
   b, t, _ = batch["observation"].shape
-  seed = batch["observation"][:, 0, S["state_q"]].reshape(b, 4, N)[:, -1]
-  state = CausalHistory.reset(seed, batch["measured_elbow"][:, 0])
+  if history is None:
+    seed = batch["observation"][:, 0, S["state_q"]].reshape(b, 4, N)[:, -1]
+    history = CausalHistory.reset(seed, batch["measured_elbow"][:, 0])
   raw, held, admits, observations = [], [], [], []
   reference = []
   for i in range(t):
-    observation, q, elbow, admitted, state = state.step(
+    observation, q, elbow, admitted, history = history.step(
       policy,
       batch["observation"][:, i],
       now_ns=batch["decision_ns"][:, i],
@@ -91,7 +101,7 @@ def _replay(policy, batch, *, keep_observations, keep_reference_inputs):
       active=batch["active"][:, i],
     )
     raw.append(q)
-    held.append(state.state.q[:, -1])
+    held.append(history.state.q[:, -1])
     admits.append(admitted)
     if keep_observations:
       observations.append(observation)
@@ -103,12 +113,13 @@ def _replay(policy, batch, *, keep_observations, keep_reference_inputs):
     torch.stack(admits, 1),
     torch.stack(observations, 1) if observations else None,
     tuple(torch.stack(values, 1) for values in zip(*reference, strict=True)),
+    history,
   )
 
 
 def replay(policy, batch, *, keep_observations=False):
   """Replay Kinematic history with the existing four diagnostic outputs."""
-  raw, held, admitted, observations, _ = _replay(
+  raw, held, admitted, observations, _, _ = replay_block(
     policy, batch, keep_observations=keep_observations, keep_reference_inputs=False
   )
   return raw, held, admitted, observations
@@ -116,7 +127,7 @@ def replay(policy, batch, *, keep_observations=False):
 
 def replay_reference_inputs(policy, batch):
   """Return the Reference inputs selected by the same gate as the runtime."""
-  raw, _, admitted, observations, current_ik = _replay(
+  raw, _, admitted, observations, current_ik, _ = replay_block(
     policy, batch, keep_observations=True, keep_reference_inputs=True
   )
   assert observations is not None

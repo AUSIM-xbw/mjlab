@@ -1,4 +1,4 @@
-"""Audit and optionally fit matched, same-state Unified Policy DAgger arms."""
+"""Audit and fit matched Unified Policy DAgger or executed recovery arms."""
 
 import argparse
 import json
@@ -35,15 +35,20 @@ from mjlab.tasks.mz2603_distillation.unified.losses import (
   supervised_losses,
 )
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS
+from mjlab.tasks.mz2603_distillation.unified.recovery import RECOVERY_CONTRACT
+from mjlab.tasks.mz2603_distillation.unified.recovery_supervision import (
+  recovery_targets,
+)
 
 
-def load_counterfactual(root, item, source, selection, stimulus, *, verify_ik):
+def load_capture(root, item, source, selection, stimulus, *, recovery, tracking_only):
+  contract = RECOVERY_CONTRACT if recovery else COUNTERFACTUAL_CONTRACT
   if (
     item["source_sha256"] != source["source_sha256"]
     or item["input_sha256"] != selection["input_sha256"]
     or item["eligible_for_teacher_nominal_rollout"] is not False
   ):
-    raise ValueError(f"Counterfactual evidence conflicts with Train ID {source['id']}")
+    raise ValueError(f"Capture evidence conflicts with Train ID {source['id']}")
   paths = {}
   for kind, metadata in item["files"].items():
     path = (root / metadata["path"]).resolve()
@@ -54,12 +59,14 @@ def load_counterfactual(root, item, source, selection, stimulus, *, verify_ik):
     ):
       raise ValueError(f"Capture entry has an invalid path or SHA-256: {path}")
     paths[kind] = path
-  student = archive(paths["student_execution"])
-  expert = archive(paths["teacher_counterfactual"])
+  student = archive(paths["actor_execution" if recovery else "student_execution"])
+  expert = archive(
+    paths["same_state_and_recovery" if recovery else "teacher_counterfactual"]
+  )
   events = archive(paths["teacher_ik_events"]) if "teacher_ik_events" in paths else {}
   for data in (student, expert, events) if events else (student, expert):
     if (
-      data["data_contract"] != COUNTERFACTUAL_CONTRACT
+      data["data_contract"] != contract
       or data["split"] != "train"
       or tuple(data["joint_names"]) != JOINT_NAMES
       or data["source_sha256"] != source["source_sha256"]
@@ -68,7 +75,6 @@ def load_counterfactual(root, item, source, selection, stimulus, *, verify_ik):
       raise ValueError(
         "Capture archive is outside the frozen same-visited Train contract"
       )
-  verify_trajectory_clocks(student, expert)
   expected_stop = max(stimulus.available_ns[-1], stimulus.stamp_ns.max() + TAIL_NS)
   expected_ticks = (expected_stop + TICKS_NS - 1) // TICKS_NS
   if (
@@ -86,29 +92,52 @@ def load_counterfactual(root, item, source, selection, stimulus, *, verify_ik):
     raise ValueError(
       "Capture clocks, poses or committed decisions differ from the frozen stimulus"
     )
-  return counterfactual_targets(student, expert, events, verify_ik=verify_ik)
+  if recovery:
+    return recovery_targets(student, expert, events)
+  verify_trajectory_clocks(student, expert)
+  arrays = counterfactual_targets(student, expert, events, verify_ik=True)
+  if tracking_only:
+    arrays["action_mask"] &= (student["mode"] == "tracking")[:, None]
+  return arrays
 
 
 def gate_reports(args):
-  root = args.dagger.parent
-  config = confirmed_manifest(args.dagger, args.dagger_sha256)
+  root = args.capture.parent
+  config = confirmed_manifest(args.capture, args.capture_sha256)
   genuine = confirmed_manifest(args.genuine, args.genuine_sha256)
   frozen = confirmed_manifest(args.frozen, args.frozen_sha256)
+  is_recovery = args.recovery is not None
+  if is_recovery:
+    expected = {
+      "data_contract": RECOVERY_CONTRACT,
+      "assisted_recovery": True,
+      "eligible_for_pure_dagger_optimizer": False,
+      "frozen_sha256": args.frozen_sha256.lower(),
+      "selection_sha256": args.selection_sha256.lower(),
+    }
+    arm_hash = config.get("measured_arm_angles_sha256")
+  else:
+    expected = {
+      "data_contract": COUNTERFACTUAL_CONTRACT,
+      "frozen_source_sha256": args.frozen_sha256.lower(),
+      "prepared_selection_sha256": args.selection_sha256.lower(),
+      "label_provenance": "native_teacher_same_student_visited_state_counterfactual",
+      "actor_provenance": "independent_student_policy_native_executor",
+    }
+    arm_hash = config.get("arm_angles_sha256")
+  expected |= {
+    "policy_contract": CONTRACT,
+    "split": "train",
+    "control_period_ns": TICKS_NS,
+    "eligible_for_teacher_nominal_rollout": False,
+  }
+  manifest_joint_names = config.get("joint_names", JOINT_NAMES if is_recovery else ())
   if (
-    config["data_contract"] != COUNTERFACTUAL_CONTRACT
-    or config["policy_contract"] != CONTRACT
-    or config["split"] != "train"
-    or tuple(config["joint_names"]) != JOINT_NAMES
-    or config["control_period_ns"] != TICKS_NS
-    or config["eligible_for_teacher_nominal_rollout"] is not False
-    or config["frozen_source_sha256"] != args.frozen_sha256.lower()
-    or config["prepared_selection_sha256"] != args.selection_sha256.lower()
-    or config["label_provenance"]
-    != "native_teacher_same_student_visited_state_counterfactual"
-    or config["actor_provenance"] != "independent_student_policy_native_executor"
+    any(config.get(k) != v for k, v in expected.items())
+    or tuple(manifest_joint_names) != JOINT_NAMES
     or config.get("failure")
   ):
-    raise ValueError("Unsupported DAgger capture provenance")
+    raise ValueError(f"Unsupported {args.source_kind} capture provenance")
   if args.optimize and config["engineering_smoke"]:
     raise ValueError("An engineering-smoke capture cannot enter optimization")
   if (
@@ -119,8 +148,7 @@ def gate_reports(args):
     or genuine["provenance"]["teacher_commit"] != TEACHER_COMMIT
     or config["native_provenance"]["teacher_commit"] != TEACHER_COMMIT
     or genuine["provenance"]["sha256"] != config["native_provenance"]["sha256"]
-    or genuine["provenance"]["measured_arm_angles_sha256"]
-    != config["arm_angles_sha256"]
+    or genuine["provenance"]["measured_arm_angles_sha256"] != arm_hash
   ):
     raise ValueError(
       "Genuine Teacher rehearsal does not match the same-visited labeler"
@@ -133,23 +161,33 @@ def gate_reports(args):
   if not captures or len(captures) != len(config["episodes"]):
     raise ValueError("The capture requires distinct frozen Train episodes")
   args.ids = list(captures)
-  audited_dagger, dagger_rows = [], []
+  audited_capture, capture_rows = [], []
+  complete = True
   for source, selection, path in resolve_train_sources(args):
     ident = source["id"]
     item = captures[ident]
-    if args.optimize and (
-      item["eligible_for_same_state_supervision"] is not True
-      or not item["complete_stimulus"]
-      or item["executed_ticks"] != item["expected_ticks"]
-    ):
+    permitted = (
+      item["eligible_for_pure_dagger_optimizer"] is False
+      if is_recovery
+      else item["eligible_for_same_state_supervision"] is True
+      and item["complete_stimulus"]
+    )
+    complete &= bool(permitted and item["executed_ticks"] == item["expected_ticks"])
+    if args.optimize and not complete:
       raise ValueError(f"Capture Train ID {ident} cannot enter optimization")
-    arrays = load_counterfactual(
-      root, item, source, selection, read_episode(path), verify_ik=True
+    arrays = load_capture(
+      root,
+      item,
+      source,
+      selection,
+      read_episode(path),
+      recovery=is_recovery,
+      tracking_only=args.student_tracking_only,
     )
     eligible = np.flatnonzero(arrays["action_mask"].any(-1))
     if not len(eligible):
       raise ValueError(f"Train ID {ident} has no eligible same-state action label")
-    audited_dagger.append(
+    audited_capture.append(
       {
         "id": ident,
         "stimulus": str(path),
@@ -163,7 +201,7 @@ def gate_reports(args):
       }
     )
     if args.optimize:
-      dagger_rows.append(RowSource(f"dagger:{ident}", arrays, eligible))
+      capture_rows.append(RowSource(f"{args.source_kind}:{ident}", arrays, eligible))
   members = {r["id"]: r for r in frozen["episodes"]}
   stored = {r["id"]: r for r in genuine["episodes"]}
   if len(stored) != len(genuine["episodes"]):
@@ -218,26 +256,23 @@ def gate_reports(args):
       rehearsal.append((ident, ep))
   audit = {
     "capture_is_engineering_smoke": config["engineering_smoke"],
-    "optimization_permitted_by_capture": not config["engineering_smoke"]
-    and all(
-      item["eligible_for_same_state_supervision"] and item["complete_stimulus"]
-      for item in captures.values()
-    ),
+    "student_tracking_only": args.student_tracking_only,
+    "optimization_permitted_by_capture": not config["engineering_smoke"] and complete,
     "eligible_for_teacher_nominal_rollout": False,
     "completed_optimizer_updates": 0,
-    "dagger_sources": audited_dagger,
+    f"{args.source_kind}_sources": audited_capture,
     "rehearsal_sources": audited_genuine,
     "provenance": {
       "frozen_sources_sha256": args.frozen_sha256.lower(),
       "prepared_selection_sha256": args.selection_sha256.lower(),
-      "dagger_manifest_sha256": args.dagger_sha256.lower(),
+      f"{args.source_kind}_manifest_sha256": args.capture_sha256.lower(),
       "genuine_manifest_sha256": args.genuine_sha256.lower(),
       "initial_checkpoint_sha256": config["checkpoint_sha256"],
       "native_provenance": config["native_provenance"],
-      "arm_angles_sha256": config["arm_angles_sha256"],
+      "arm_angles_sha256": arm_hash,
     },
   }
-  return audit, rehearsal, dagger_rows
+  return audit, rehearsal, capture_rows
 
 
 LABEL_FIELDS = (
@@ -281,9 +316,9 @@ def batch_inputs(sources, indexes, device):
   }
 
 
-def same_state_losses(policy, data, auxiliary):
+def same_state_losses(policy, data, auxiliary, *, reference_only=False):
   output = student_output(policy, data["observation"])
-  if not auxiliary:
+  if not auxiliary and not reference_only:
     return {
       "action": masked_mean(
         output.acceleration, data["action"], data["action_mask"], policy.a_scale
@@ -302,6 +337,8 @@ def same_state_losses(policy, data, auxiliary):
     "action_mask": data["action_mask"],
   }
   terms = supervised_losses(policy, output, labels)
+  if reference_only:
+    return {name: terms[name] for name in ("ref_q", "ref_v", "validity")}
   allow = {"action"}
   for name in auxiliary:
     allow.update(
@@ -310,18 +347,25 @@ def same_state_losses(policy, data, auxiliary):
   return {k: v for k, v in terms.items() if k in allow}
 
 
-def fit_arm(args, genuine, dagger, variant, audit, config):
-  sources = genuine + dagger
+def fit_arm(args, genuine, capture, variant, audit, config):
+  sources = genuine + capture
+  mixed = variant != "rehearsal_only"
   membership = {
     f"{kind}:{row['id']}": row["source_sha256"]
     for kind, items in (
       ("genuine", audit["rehearsal_sources"]),
-      ("dagger", audit["dagger_sources"]),
+      (args.source_kind, audit[f"{args.source_kind}_sources"]),
     )
     for row in items
   }
   policy = load_policy(args.checkpoint, args.device).train()
-  parameters = list(policy.parameters())
+  if args.control_only:
+    policy.kinematic.requires_grad_(False)
+    policy.reference.requires_grad_(False)
+  if args.reference_only:
+    policy.kinematic.requires_grad_(False)
+    policy.control.requires_grad_(False)
+  parameters = [p for p in policy.parameters() if p.requires_grad]
   optimizer = torch.optim.AdamW(
     parameters, lr=config["learning_rate"], weight_decay=config["weight_decay"]
   )
@@ -337,13 +381,15 @@ def fit_arm(args, genuine, dagger, variant, audit, config):
     log_path.open("x", buffering=1) as log,
   ):
     plan = paired_indices(
-      args.seed, args.steps, args.batch_size, args.replacement, genuine, dagger
+      args.seed, args.steps, args.batch_size, args.replacement, genuine, capture
     )
     for step, pair in enumerate(plan, 1):
-      indexes = pair[variant == "dagger_mix"]
+      indexes = pair[mixed]
       data = batch_inputs(sources, indexes, args.device)
       optimizer.zero_grad(set_to_none=True)
-      terms = same_state_losses(policy, data, args.auxiliary)
+      terms = same_state_losses(
+        policy, data, args.auxiliary, reference_only=args.reference_only
+      )
       loss = torch.stack(
         tuple(config["loss_weights"][k] * v for k, v in terms.items())
       ).sum()
@@ -378,7 +424,13 @@ def fit_arm(args, genuine, dagger, variant, audit, config):
             "gradient_norm": float(gradients),
             "parameter_step_norm": float(update),
             "action_axis_samples": int(data["action_mask"].sum()),
-            "dagger_rows": int(np.sum(indexes[:, 0] >= len(genuine))),
+            "reference_knot_samples": int(
+              (
+                data["reference_valid"] & data["reference_supervise"][:, None, None]
+              ).sum()
+            ),
+            "reference_validity_decisions": int(data["reference_supervise"].sum()),
+            f"{args.source_kind}_rows": int(np.sum(indexes[:, 0] >= len(genuine))),
           },
           allow_nan=False,
         )
@@ -393,11 +445,11 @@ def fit_arm(args, genuine, dagger, variant, audit, config):
       "unique_rows": sum(j == i for j, _ in visits),
       "configured_source_probability": (
         (
-          args.replacement / args.batch_size / len(dagger)
+          args.replacement / args.batch_size / len(capture)
           if i >= len(genuine)
           else (1 - args.replacement / args.batch_size) / len(genuine)
         )
-        if variant == "dagger_mix"
+        if mixed
         else (1 / len(genuine) if i < len(genuine) else 0)
       ),
     }
@@ -414,7 +466,7 @@ def fit_arm(args, genuine, dagger, variant, audit, config):
     {
       "policy_contract": CONTRACT,
       "joint_names": JOINT_NAMES,
-      "stage": "dagger_supervised",
+      "stage": f"{args.source_kind}_supervised",
       "variant": variant,
       "step": args.steps,
       "policy_state_dict": policy.state_dict(),
@@ -432,9 +484,14 @@ def fit_arm(args, genuine, dagger, variant, audit, config):
 
 def main():
   p = argparse.ArgumentParser(description=__doc__)
-  for name in ("frozen", "selection", "dagger", "genuine"):
+  for name in ("frozen", "selection", "genuine"):
     p.add_argument(f"--{name}", type=Path, required=True)
     p.add_argument(f"--{name}-sha256", required=True)
+  capture = p.add_mutually_exclusive_group(required=True)
+  capture.add_argument("--dagger", type=Path)
+  capture.add_argument("--recovery", type=Path)
+  p.add_argument("--dagger-sha256")
+  p.add_argument("--recovery-sha256")
   p.add_argument("--rehearsal-ids", type=int, nargs="+", required=True)
   p.add_argument("--checkpoint", type=Path, required=True)
   p.add_argument("--out", type=Path, required=True)
@@ -446,12 +503,32 @@ def main():
   p.add_argument("--mix-fraction", type=float, default=0.25)
   p.add_argument("--seed", type=int, default=26031208)
   p.add_argument("--auxiliary", choices=("ik", "reference"), nargs="*", default=[])
+  module = p.add_mutually_exclusive_group()
+  module.add_argument("--control-only", action="store_true")
+  module.add_argument(
+    "--reference-only",
+    action="store_true",
+    help="Fit only Reference q/v and validity against same-state labels",
+  )
+  p.add_argument("--student-tracking-only", action="store_true")
   p.add_argument("--device", default="cuda:0")
   p.add_argument("--arm-angles", type=Path)
   p.add_argument(
     "--config", type=Path, default=Path("configs/mz2603_unified_policy.yaml")
   )
   args = p.parse_args()
+  args.source_kind = "recovery" if args.recovery is not None else "dagger"
+  args.capture = args.recovery or args.dagger
+  args.capture_sha256 = args.recovery_sha256 if args.recovery else args.dagger_sha256
+  unused_sha = args.dagger_sha256 if args.recovery else args.recovery_sha256
+  if args.capture_sha256 is None or unused_sha is not None:
+    p.error("Provide the matching capture SHA-256")
+  if args.control_only and args.auxiliary:
+    p.error("IK and Reference auxiliary objectives require trainable upstream heads")
+  if args.reference_only and args.auxiliary:
+    p.error("The Reference-only objective already specifies its complete loss")
+  if args.recovery and args.student_tracking_only:
+    p.error("Student tracking filtering applies only to independent DAgger captures")
   if len(set(args.rehearsal_ids)) != len(args.rehearsal_ids):
     p.error("Use distinct rehearsal IDs")
   if args.optimize and (args.steps < 1 or args.arm_angles is None):
@@ -461,7 +538,7 @@ def main():
   args.replacement = round(args.batch_size * args.mix_fraction)
   if args.batch_size < 2 or not 1 <= args.replacement < args.batch_size:
     p.error("Use a mixture that retains both sources in every batch")
-  audit, rehearsal, dagger = gate_reports(args)
+  audit, rehearsal, captured_rows = gate_reports(args)
   args.out.mkdir(parents=True, exist_ok=False)
   (args.out / "audit.json").write_text(
     json.dumps(audit, indent=2, allow_nan=False) + "\n"
@@ -477,9 +554,13 @@ def main():
     "seed": args.seed,
     "device": args.device,
     "auxiliary": args.auxiliary,
+    "control_only": args.control_only,
+    "reference_only": args.reference_only,
+    "student_tracking_only": args.student_tracking_only,
     "steps_per_arm": args.steps,
     "batch_size": args.batch_size,
     "replaced_rows_per_mixed_update": args.replacement,
+    "capture": args.source_kind,
     "sampling": "uniform_sources_then_uniform_action_eligible_decisions",
     "eligibility": "same-state only, no continuous Teacher rollout supervision",
     "training_config_sha256": digest(args.config),
@@ -490,8 +571,8 @@ def main():
     genuine = build_rehearsal(args, rehearsal, geometry)
   (args.out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
   result = {
-    variant: fit_arm(args, genuine, dagger, variant, audit, config)
-    for variant in ("rehearsal_only", "dagger_mix")
+    variant: fit_arm(args, genuine, captured_rows, variant, audit, config)
+    for variant in ("rehearsal_only", f"{args.source_kind}_mix")
   }
   (args.out / "result.json").write_text(
     json.dumps(result, indent=2, allow_nan=False) + "\n"

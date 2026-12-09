@@ -215,6 +215,49 @@ acceptance format for independent E3 evaluation. Test labels are excluded from
 the default pack command. Keep the Test split out of normalization and
 candidate selection.
 
+### Incremental packing of the frozen Train cohort
+
+Use a separate pack directory while the collector is running. Each batch
+publishes a cumulative selection and metrics snapshot after writing its raw
+physical waveform, native IK events and ABI clocks. Incremental packing joins
+only rows present in both publications with the same resampled input hash.
+
+```bash
+data=artifacts/mz2603_unified_200hz
+out="$data/formal_train_v1"
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py pack \
+  --selection "$out/selection.json" --teacher-dir "$out/teacher" --split train \
+  --native "$UNIFIED_NATIVE" --arm-angle "$UNIFIED_ARM_ANGLE" \
+  --incremental-frozen "$data/frozen_sources.json" --out "$out/packs_incremental"
+```
+
+Rerun after new batches publish. Each accepted pack records the raw waveform,
+IK and native clock hashes, the input hash and the original collection and
+selection identities. To resume an interrupted collector, collect only the
+missing frozen IDs in a fresh raw directory and point the same packing command
+at that directory's selection and Teacher files. Keep `--out` and
+`--incremental-frozen` fixed. The packer checks the frozen membership and
+rejects conflicting duplicate IDs.
+
+Add `--finalize` when all frozen IDs have a recorded result or a source-level
+collection failure. This gates full-cohort readiness, verifies the accepted
+pack, prepared input and raw evidence hashes, and writes Train-only
+normalization with its SHA-256. The manifest records both accepted and
+rejected episodes and marks the cohort `finalized`. Before that gate, the
+incremental packs are useful for audit and pilot diagnostics with explicit
+pilot normalization. The existing collector and its final static pack output
+can continue separately.
+
+The first actual Train batch passed the incremental audit. All 16 episodes
+were accepted with 118,511 physical ticks, 117,271 supervised acceleration
+ticks, and 7,416,144 valid reference nodes. Input, pack and raw evidence
+hashes were independently verified in
+`formal_train_v1/incremental_pack_batch01_audit.json`. An additional replay
+using native traces 664 and 1150 tested staggered publication, premature
+finalization, an interrupted write conflict, and resumption from a separate
+raw directory. The final packs and normalization were byte-identical to
+ordinary static packing.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
@@ -264,3 +307,43 @@ available in `artifacts/mz2603_unified_200hz/pilot/reference_gradient_smoke/`.
 The shared sample indices and independent parameter comparison are in
 `shared_training_indices.npz` and `gradient_audit.json`. The frozen upstream
 checkpoint was `pilot/training/kinematic/checkpoint_0000832.pt`.
+
+## Full-corpus training storage and batching
+
+Pass `--storage-root "$data/training_cache"` to Kinematic, Reference or
+Control pretraining and to Joint training to read verified NPY arrays. Cache identities
+include the original pack hashes and column order. Samples retain the same
+episode and decision offsets, and the run records its storage backend.
+
+On 20 Train and 31 Validation packs (595,515 real ticks), 128 batches per
+split of all Control inputs and labels matched bitwise between eager and
+disk-backed reads. Anonymous RSS was 5.92 GiB with eager reads and 0.47 GiB
+with the mapped path. A separate paired CPU Control smoke used the same
+normalization, seed and two optimizer steps. All 45 model state tensors,
+validation scores, sample indices and exposure totals matched exactly.
+Evidence is in `pilot/training/formal_scale_storage_profile.json` and
+`pilot/training/formal-storage-train-ab-smoke/parity.json`.
+
+Kinematic and Student-history Reference replay carry the causal state through
+256-tick blocks and retain the 128-column history suffix at each original
+decision offset. The default preserves the original episode lane width.
+`--replay-block-ticks` changes the block length. `--replay-episode-batch` also
+changes the matrix batch shape and is recorded separately because that shape
+can change borderline admissions. On five real Train prefixes, blocked replay
+preserved all 4,150 admissions, observations and clocks bitwise for each
+tested CPU and CUDA precision setting. The paired CPU CLI smoke also preserved
+the model state, sample indices and exposure across an optimizer step in
+Kinematic Student-history continuation and both Reference history arms.
+The reports are `pilot/training/formal_replay_storage_parity.json` and
+`pilot/training/formal_replay_cli_smoke.json`.
+
+The first 16 accepted formal Train recordings also supplied a bounded
+RTX 4090 Joint BC profile. Each batch started at an episode reset with
+Kinematic truncation 4, then carried the state through consecutive
+windows. The live collection and evaluation jobs were sharing the GPU.
+At BPTT 64, 8 lanes achieved a median 690 decisions/s and 16 lanes achieved
+1,388 decisions/s. At 16 lanes, peak allocated CUDA memory was 110 MiB.
+These measurements cover forward, backward and clipping on real 512-tick
+prefixes. Full-corpus timing additionally includes cold preparation,
+optimizer steps and validation. The report is retained at
+`formal_train_v1/joint_bc_bptt_profile_batch01.json`.

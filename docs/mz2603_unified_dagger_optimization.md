@@ -56,3 +56,43 @@ inference-only loss check on 12 captured rows confirmed that masked NaN
 targets do not affect the action or auxiliary objectives. The audit is
 retained under `artifacts/mz2603_unified_200hz/pilot/same-visited-zero-update-audit-v1/`.
 No optimizer update or Stage 8 study was run for this verification.
+
+## Executed recovery and tracking-only Control
+
+To supervise an assisted run, replace `--dagger` and
+`--dagger-sha256` with `--recovery` and `--recovery-sha256`. This selects
+the separate Teacher recovery archive and checks the ownership transitions,
+executed axis masks, pre-limiter proposal and applied receipt. Only
+Teacher-owned full-period tracking actions with valid reference labels
+become targets. The learner receives the archived Student observation and
+can optionally supervise its matched IK event and reference. Each accepted
+recovery row supplies single-decision supervision. Use the parent
+checkpoint SHA from the assisted collection.
+
+The Train 329 assisted run at
+`pilot/training/recovery-round1-train329/` supplied 1,068 tracking
+decisions and 17,088 pre-limiter action-axis targets. Its two arms each
+completed 128 updates. The mixture used 8,192 recovery row visits. Archive
+ownership, clock joins and output counts were audited within
+`pilot/training/recovery-round1-paired/`.
+
+In an independent DAgger capture, `--student-tracking-only` selects rows
+whose archived Student actually tracked and whose same-visited Teacher
+action is valid. `--control-only` freezes Kinematic and Reference in both
+arms, with action supervision on the same optimizer budget and matched
+rehearsal rows. These options isolate the change in tracking action from
+changes in IK admission or reference predictions. The independent E3
+comparisons still generate their own physical states and histories.
+
+Round two collected 10,953 decisions across complete frozen Train recordings
+713 and 512 under `pilot/training/dagger-round2-wide-tracking/`. The exact
+same-state audit admitted 2,256 and 6,278 tracking decisions respectively,
+covering 136,544 valid action-axis targets. The paired arms started at
+`pilot/training/control-wide-response/checkpoint_0000492.pt` and used the
+same five genuine rehearsal sources (325, 449, 697, 910, 1030) for 128
+updates of 256 rows each. The mixture replaced 8,192 rehearsal rows with
+DAgger visits covering 4,904 distinct captured decisions. In each arm,
+33 upstream tensors were bitwise equal to the parent and 12 Control
+tensors changed. Source and native asset hashes, actual sample indices,
+checkpoints and the freeze audit are under
+`pilot/training/dagger-round2-wide-tracking-paired/`.

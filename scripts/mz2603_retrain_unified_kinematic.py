@@ -2,12 +2,19 @@
 
 import argparse
 import json
+from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
 import yaml
 from mz2603_measure_unified_history import evaluate, prepare, replay
+from mz2603_stream_unified_history import (
+  apply_history,
+  grouped_validation,
+  streamed_history,
+)
 from mz2603_teacher_acceptance import CONFIG
 from mz2603_train_unified_policy import (
   Rows,
@@ -46,7 +53,7 @@ def temporal_loss(stage, data, batch, rows, student, history, device):
   adjacent = rows > data.offsets[lane]
   previous_rows = np.where(adjacent, rows - 1, rows)
   previous = data.batch(previous_rows, device)
-  previous["observation"][student] = history[previous_rows[student]]
+  apply_history(previous["observation"], previous_rows[student], history, student)
   mask = (
     previous["ik_mask"]
     & batch["ik_mask"]
@@ -78,8 +85,11 @@ def optimize(
   )
   train_eps, val_eps = episodes
   train_sources, val_sources = source_records(train_eps), source_records(val_eps)
+  use_student = variant != "teacher_forced"
   train_traces = (
-    prepare(train_eps, angle, device) if variant != "teacher_forced" else None
+    prepare(train_eps, angle, device)
+    if use_student and args.storage_root is None
+    else None
   )
   config = {
     **normalization,
@@ -95,12 +105,17 @@ def optimize(
     "learning_rate": args.learning_rate,
     "gradient_clip": training["gradient_clip"],
     "weight_decay": training["weight_decay"],
-    "student_row_fraction": 0.5 if train_traces is not None else 0.0,
+    "student_row_fraction": 0.5 if use_student else 0.0,
     "seed": args.seed,
     "batch_size": args.batch_size,
     "epochs": args.epochs,
     "updates_per_epoch": args.updates_per_epoch,
     "device": device,
+    "matmul_precision": torch.get_float32_matmul_precision(),
+    "replay_episode_batch": (args.replay_episode_batch or len(train_eps))
+    if args.storage_root
+    else None,
+    "replay_block_ticks": args.replay_block_ticks if args.storage_root else None,
   }
   source_hashes = {x["pack"]: x["pack_sha256"] for x in train_sources + val_sources}
   out = args.out / variant
@@ -112,20 +127,41 @@ def optimize(
   temporal_weight = None
   use_temporal = variant == "student_mix_temporal"
   total_temporal_elements = 0
-  with (out / "training_metrics.jsonl").open("x", buffering=1) as logs:
+  with (
+    (out / "training_metrics.jsonl").open("x", buffering=1) as logs,
+    ExitStack() as scratch,
+  ):
     for epoch in range(1, args.epochs + 1):
       history = None
+      scratch.close()
+      history_audit = None
       student_admits = None
-      if train_traces is not None:
+      if use_student:
         stage.policy.eval()
-        _, _, admitted, observations = replay(
-          stage.policy, train_traces, keep_observations=True
-        )
-        assert observations is not None
-        history = torch.cat(
-          [observations[lane, : len(ep)] for lane, ep in enumerate(train_eps)]
-        )
-        student_admits = int(admitted.sum())
+        if args.storage_root is not None:
+          directory = Path(
+            scratch.enter_context(TemporaryDirectory(dir=args.storage_root))
+          )
+          context, history_audit = streamed_history(
+            stage.policy,
+            train_eps,
+            angle,
+            device,
+            args.replay_episode_batch,
+            directory / "rows",
+            block_ticks=args.replay_block_ticks,
+          )
+          history = context["observation_suffix"]
+          student_admits = history_audit["admitted"]
+        else:
+          _, _, admitted, observations = replay(
+            stage.policy, train_traces, keep_observations=True
+          )
+          assert observations is not None
+          history = torch.cat(
+            [observations[lane, : len(ep)] for lane, ep in enumerate(train_eps)]
+          )
+          student_admits = int(admitted.sum())
       stage.policy.train()
       ordered = rng.permutation(data.eligible)
       if args.updates_per_epoch is not None:
@@ -136,7 +172,7 @@ def optimize(
         student = np.zeros(len(rows), dtype=bool)
         if history is not None:
           student[pairing.permutation(len(rows))[: len(rows) // 2]] = True
-          batch["observation"][student] = history[rows[student]]
+          apply_history(batch["observation"], rows[student], history, student)
         optimizer.zero_grad(set_to_none=True)
         terms = stage.losses(batch)
         total = weighted(terms, weights)
@@ -216,11 +252,17 @@ def optimize(
           + "\n"
         )
       stage.policy.eval()
-      report, _ = evaluate(stage.policy, val_eps, angle, device, batch=validation)
+      if args.storage_root is not None:
+        report = grouped_validation(
+          stage.policy, val_eps, angle, device, args.replay_episode_batch
+        )
+      else:
+        report, _ = evaluate(stage.policy, val_eps, angle, device, batch=validation)
       summary = {
         "epoch": epoch,
         "step": len(batches),
         "train_student_admitted": student_admits,
+        "training_replay": history_audit,
         "validation": report,
       }
       exposure = {
@@ -278,11 +320,24 @@ def main():
   p.add_argument("--temporal-gradient-ratio", type=float, default=0.15)
   p.add_argument("--seed", type=int, default=26031208)
   p.add_argument("--device", default="cuda:0")
+  p.add_argument(
+    "--storage-root", type=Path, help="Disk-backed source and replay storage"
+  )
+  p.add_argument(
+    "--replay-episode-batch",
+    type=int,
+    help="Optional lane count ablation; default keeps the original full batch width",
+  )
+  p.add_argument("--replay-block-ticks", type=int, default=256)
   p.add_argument("--normalization", type=Path)
   p.add_argument("--normalization-train", nargs="+", type=Path)
   args = p.parse_args()
   if args.epochs < 1 or args.batch_size < 2 or args.learning_rate <= 0:
     p.error("Need positive epochs and learning rate, with at least two rows per batch")
+  if args.replay_block_ticks < 1 or (
+    args.replay_episode_batch is not None and args.replay_episode_batch < 1
+  ):
+    p.error("Replay block length and optional episode width must be positive")
   if not np.isfinite(args.temporal_gradient_ratio) or args.temporal_gradient_ratio <= 0:
     p.error("Expected a positive, finite temporal calibration ratio")
   if args.updates_per_epoch is not None and args.updates_per_epoch < 1:
@@ -291,8 +346,10 @@ def main():
     p.error(
       "Continuation with an explicit normalization anchor requires both arguments"
     )
-  train, train_hashes = load_split(args.train, "train")
-  validation, val_hashes = load_split(args.validation, "validation")
+  train, train_hashes = load_split(args.train, "train", storage_root=args.storage_root)
+  validation, val_hashes = load_split(
+    args.validation, "validation", storage_root=args.storage_root
+  )
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation sources overlap")
   checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
@@ -333,7 +390,7 @@ def main():
         np.asarray(normal[key], np.float32),
       )
   torch.set_float32_matmul_precision("high")
-  data = Rows(train, "kinematic")
+  data = Rows(train, "kinematic", storage_root=args.storage_root)
   if (
     args.updates_per_epoch is not None
     and args.updates_per_epoch * args.batch_size > len(data.eligible)
@@ -343,7 +400,9 @@ def main():
   with MeasuredArmAngles(
     args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
   ) as angle:
-    val_trace = prepare(validation, angle, args.device)
+    val_trace = (
+      prepare(validation, angle, args.device) if args.storage_root is None else None
+    )
     results = {
       variant: optimize(
         args,
