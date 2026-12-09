@@ -254,6 +254,16 @@ def fit(args, train, validation, arm_angle):
   }
   training = cfg["training"]
   weights = cfg["loss"]["base"] | {"ref_consistency": cfg["loss"]["ref_consistency"]}
+  modules = {
+    name: list(getattr(policy, name).parameters())
+    for name in ("kinematic", "reference", "control")
+  }
+  learning_rates = {
+    name: training["learning_rate"]
+    * (args.kinematic_lr_scale if name == "kinematic" else 1)
+    for name in modules
+  }
+  config["learning_rate_by_module"] = learning_rates
   rollout_weights = RolloutWeights(
     {
       "rollout": cfg["loss"]["rollout_total"],
@@ -268,9 +278,10 @@ def fit(args, train, validation, arm_angle):
       "objective_gradient_ratios": rollout_weights.ratios,
       "horizon_schedule": "first_tick_of_each_contiguous_bptt_chunk",
     }
-  parameters = list(policy.parameters())
+  parameters = [parameter for group in modules.values() for parameter in group]
   optimizer = torch.optim.AdamW(
-    parameters, lr=training["learning_rate"], weight_decay=training["weight_decay"]
+    [{"params": group, "lr": learning_rates[name]} for name, group in modules.items()],
+    weight_decay=training["weight_decay"],
   )
   rng = np.random.default_rng(training["seed"])
   args.out.mkdir(parents=True, exist_ok=False)
@@ -332,22 +343,31 @@ def fit(args, train, validation, arm_angle):
           if not bool(torch.isfinite(objective)):
             raise RuntimeError("Nonfinite joint objective")
           objective.backward()
+          module_gradients = {
+            name: torch.stack(
+              [p.grad.norm() for p in group if p.grad is not None]
+            ).norm()
+            for name, group in modules.items()
+          }
           grad = torch.nn.utils.clip_grad_norm_(
             parameters, training["gradient_clip"], error_if_nonfinite=True
           )
           with torch.no_grad():
-            old_parameters = [p.detach().clone() for p in parameters]
+            old_parameters = {
+              name: [p.detach().clone() for p in group]
+              for name, group in modules.items()
+            }
             optimizer.step()
-            update = (
-              torch.stack(
+            module_updates = {
+              name: torch.stack(
                 [
-                  (p - old).square().sum()
-                  for p, old in zip(parameters, old_parameters, strict=True)
+                  (p - old).norm()
+                  for p, old in zip(group, old_parameters[name], strict=True)
                 ]
-              )
-              .sum()
-              .sqrt()
-            )
+              ).norm()
+              for name, group in modules.items()
+            }
+            update = torch.stack(list(module_updates.values())).norm()
           for key, value in masses.items():
             counts[key] += value
           for key, value in rollout_counts.items():
@@ -371,7 +391,13 @@ def fit(args, train, validation, arm_angle):
                 "student_admits": int(accepts.sum()),
                 "gradient_norm": float(grad),
                 "parameter_step_norm": float(update),
-                "learning_rate": training["learning_rate"],
+                "gradient_norm_by_module": {
+                  name: float(value) for name, value in module_gradients.items()
+                },
+                "parameter_step_norm_by_module": {
+                  name: float(value) for name, value in module_updates.items()
+                },
+                "learning_rate_by_module": learning_rates,
                 "total": float(objective.detach()),
                 "losses": {
                   name: float(value.detach()) for name, value in terms.items()
@@ -445,6 +471,7 @@ def main():
     help="Truncate the IK-history gradient, carrying its values across boundaries.",
   )
   p.add_argument("--episode-batch", type=int, default=8)
+  p.add_argument("--kinematic-lr-scale", type=float, default=1.0)
   p.add_argument("--device", default="cuda:0")
   p.add_argument("--rollout-pack-manifest", type=Path)
   p.add_argument("--command-fk-gradient-ratio", type=float, default=0.10)
@@ -452,6 +479,8 @@ def main():
   args = p.parse_args()
   if min(args.epochs, args.bptt, args.kinematic_bptt, args.episode_batch) < 1:
     p.error("Positive epoch, BPTT and batch sizes are required")
+  if not np.isfinite(args.kinematic_lr_scale) or args.kinematic_lr_scale <= 0:
+    p.error("Kinematic learning rate scale must be finite and positive")
   if args.rollout_pack_manifest and args.bptt < max(ROLLOUT_HORIZONS):
     p.error("Rollout chunks must support all four frozen horizons")
   ratios = (args.command_fk_gradient_ratio, args.delay_aware_gradient_ratio)

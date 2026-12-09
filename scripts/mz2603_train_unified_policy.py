@@ -42,6 +42,61 @@ def load_split(paths, split):
   return episodes, hashes
 
 
+def verified_normalization(
+  path, train_eps, train_sources, normalization_train=None, *, excluded_source=None
+):
+  """Reproduce a supplied statistics file from exact, already loaded Train packs."""
+  indexed = list(zip(train_eps, train_sources, strict=True))
+  if any(
+    ep.split != "train" or ep.source_sha256 != info["source_sha256"]
+    for ep, info in indexed
+  ):
+    raise ValueError("Normalization must be bound to audited optimizer Train packs")
+  selected = indexed
+  if normalization_train is not None:
+    available = {
+      info["pack_sha256"]
+      for _, info in indexed
+      if info["source_sha256"] != excluded_source
+    }
+    seen = set()
+    for candidate in normalization_train:
+      checksum = sha256(candidate)
+      if checksum not in available:
+        raise ValueError(
+          f"Normalization anchor is outside the optimizer Train pack hashes: {candidate}"
+        )
+      if checksum in seen:
+        raise ValueError(f"Duplicate normalization anchor Train pack: {candidate}")
+      seen.add(checksum)
+    selected = [(ep, info) for ep, info in indexed if info["pack_sha256"] in seen]
+    if not selected:
+      raise ValueError(
+        "Normalization anchor must contain at least one optimizer Train pack"
+      )
+  options = path.read_bytes()
+  supplied = json.loads(options)
+  bounds = effective_bounds(
+    CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
+  )
+  recomputed = fit_normalization((episode for episode, _ in selected), bounds)
+  for key in STAT_KEYS:
+    np.testing.assert_allclose(
+      supplied[key],
+      recomputed[key],
+      rtol=1e-6,
+      atol=1e-8,
+      err_msg=f"Normalization Train sources cannot reproduce {key}",
+    )
+  return supplied, {
+    "normalization_sha256": hashlib.sha256(options).hexdigest(),
+    "normalization_fit_scope": "all_train"
+    if normalization_train is None
+    else "optimizer_train_subset",
+    "normalization_train_sources": [dict(info) for _, info in selected],
+  }
+
+
 class Rows:
   """Store complete recordings, track exposure by actual optimizer input."""
 
@@ -154,21 +209,45 @@ def train(args):
   val_eps, val_hashes = load_split(args.validation, "validation")
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation overlap by original recording SHA-256")
+  sources = {
+    f"{name}_sources": [
+      {
+        "pack": str(ep.path.resolve()),
+        "source_sha256": ep.source_sha256,
+        "pack_sha256": sha256(ep.path),
+        "decisions": len(ep),
+      }
+      for ep in episodes
+    ]
+    for name, episodes in zip(
+      ("train", "validation"), (train_eps, val_eps), strict=True
+    )
+  }
   train_rows = Rows(train_eps, args.stage)
   validation = Rows(val_eps, args.stage)
-  normal = json.loads(args.normalization.read_text())
-  effective = effective_bounds(
-    CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
-  )
-  recomputed = fit_normalization(train_eps, effective)
-  for key in STAT_KEYS:
-    np.testing.assert_allclose(
-      normal[key],
-      recomputed[key],
-      rtol=1e-6,
-      atol=1e-8,
-      err_msg=f"Train cannot reproduce {key}",
+  response = None
+  if args.response_cache:
+    response = CachedResponses(
+      args.response_cache,
+      sources["train_sources"],
+      train_eps,
+      train_rows.offsets,
+      args.response_held_source,
     )
+    low, high = train_rows.offsets[response.held_episode : response.held_episode + 2]
+    eligible = train_rows.eligible
+    train_rows.eligible = eligible[(eligible < low) | (eligible >= high)]
+    if not len(train_rows.eligible):
+      raise ValueError(
+        "No action labels remain after reserving a complete Train source"
+      )
+  normal, normalization_record = verified_normalization(
+    args.normalization,
+    train_eps,
+    sources["train_sources"],
+    args.normalization_train,
+    excluded_source=response.reserved_source if response is not None else None,
+  )
   policy = UnifiedPolicy(**{key: normal[key] for key in STAT_KEYS})
   if args.initial_checkpoint:
     saved = torch.load(args.initial_checkpoint, map_location="cpu", weights_only=True)
@@ -199,36 +278,8 @@ def train(args):
   weights = cfg["loss"]["base"] | {
     "ref_consistency": float(cfg["loss"]["ref_consistency"])
   }
-  names = ("train", "validation")
-  sources = {
-    f"{name}_sources": [
-      {
-        "pack": str(ep.path.resolve()),
-        "source_sha256": ep.source_sha256,
-        "pack_sha256": sha256(ep.path),
-        "decisions": len(ep),
-      }
-      for ep in episodes
-    ]
-    for name, episodes in zip(names, (train_eps, val_eps), strict=True)
-  }
-  response = None
   response_settings = None
-  if args.response_cache:
-    response = CachedResponses(
-      args.response_cache,
-      sources["train_sources"],
-      train_eps,
-      train_rows.offsets,
-      args.response_held_source,
-    )
-    low, high = train_rows.offsets[response.held_episode : response.held_episode + 2]
-    eligible = train_rows.eligible
-    train_rows.eligible = eligible[(eligible < low) | (eligible >= high)]
-    if not len(train_rows.eligible):
-      raise ValueError(
-        "No action labels remain after reserving a complete Train source"
-      )
+  if response is not None:
     response_weights = dict.fromkeys(("response_q", "response_v"), 0.0)
     calibration = None
     if args.response_gradient_ratio:
@@ -252,13 +303,16 @@ def train(args):
       "calibration": calibration,
       "held_source_sha256": response.reserved_source,
       "held_source_scope": "excluded_from_action_and_response_optimizer_samples",
-      "normalization_scope": "frozen_all_train_including_held_source",
+      "normalization_scope": "frozen_all_train_including_held_source"
+      if args.normalization_train is None
+      else normalization_record["normalization_fit_scope"],
       "held_scoring_scope": "diagnostic_only_never_model_selection",
       "sample_indices_file": "response_training_indices.npz",
     }
   expanded = (
     cfg
     | sources
+    | normalization_record
     | {
       "effective_stage": args.stage,
       "seed": seed,
@@ -272,7 +326,6 @@ def train(args):
       "control_response": response_settings,
       "fk_position_scale_m": 0.05,
       "fk_rotation_scale_rad": 0.25,
-      "normalization_sha256": sha256(args.normalization),
       "initial_checkpoint_sha256": sha256(args.initial_checkpoint)
       if args.initial_checkpoint
       else None,
@@ -427,6 +480,12 @@ def main():
   parser.add_argument("--train", type=Path, nargs="+", required=True)
   parser.add_argument("--validation", type=Path, nargs="+", required=True)
   parser.add_argument("--normalization", type=Path, required=True)
+  parser.add_argument(
+    "--normalization-train",
+    type=Path,
+    nargs="+",
+    help="Exact optimizer Train packs used for normalization; defaults to all --train packs",
+  )
   parser.add_argument("--initial-checkpoint", type=Path)
   parser.add_argument(
     "--config", type=Path, default=REPO / "configs/mz2603_unified_policy.yaml"

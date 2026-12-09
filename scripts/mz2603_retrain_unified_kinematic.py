@@ -14,11 +14,12 @@ from mz2603_train_unified_policy import (
   load_split,
   save_checkpoint,
   sha256,
+  verified_normalization,
   weighted,
 )
 
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
-from mjlab.tasks.mz2603_distillation.unified.export import load_policy
+from mjlab.tasks.mz2603_distillation.unified.export import STAT_KEYS, load_policy
 from mjlab.tasks.mz2603_distillation.unified.losses import masked_mean
 from mjlab.tasks.mz2603_distillation.unified.observation import DT
 from mjlab.tasks.mz2603_distillation.unified.pretraining import Pretraining
@@ -59,7 +60,9 @@ def temporal_loss(stage, data, batch, rows, student, history, device):
   )
 
 
-def optimize(args, variant, data, episodes, validation, angle, seed_config):
+def optimize(
+  args, variant, data, episodes, validation, angle, seed_config, normalization
+):
   device = args.device
   rng = np.random.default_rng(args.seed)
   pairing = np.random.default_rng(args.seed + 1)
@@ -79,6 +82,7 @@ def optimize(args, variant, data, episodes, validation, angle, seed_config):
     prepare(train_eps, angle, device) if variant != "teacher_forced" else None
   )
   config = {
+    **normalization,
     "variant": variant,
     "train_sources": train_sources,
     "validation_sources": val_sources,
@@ -95,6 +99,7 @@ def optimize(args, variant, data, episodes, validation, angle, seed_config):
     "seed": args.seed,
     "batch_size": args.batch_size,
     "epochs": args.epochs,
+    "updates_per_epoch": args.updates_per_epoch,
     "device": device,
   }
   source_hashes = {x["pack"]: x["pack_sha256"] for x in train_sources + val_sources}
@@ -123,6 +128,8 @@ def optimize(args, variant, data, episodes, validation, angle, seed_config):
         student_admits = int(admitted.sum())
       stage.policy.train()
       ordered = rng.permutation(data.eligible)
+      if args.updates_per_epoch is not None:
+        ordered = ordered[: args.updates_per_epoch * args.batch_size]
       for start in range(0, len(ordered), args.batch_size):
         rows = ordered[start : start + args.batch_size]
         batch = data.batch(rows, device)
@@ -266,15 +273,24 @@ def main():
   )
   p.add_argument("--epochs", type=int, default=3)
   p.add_argument("--batch-size", type=int, default=512)
+  p.add_argument("--updates-per-epoch", type=int)
   p.add_argument("--learning-rate", type=float, default=0.00015)
   p.add_argument("--temporal-gradient-ratio", type=float, default=0.15)
   p.add_argument("--seed", type=int, default=26031208)
   p.add_argument("--device", default="cuda:0")
+  p.add_argument("--normalization", type=Path)
+  p.add_argument("--normalization-train", nargs="+", type=Path)
   args = p.parse_args()
   if args.epochs < 1 or args.batch_size < 2 or args.learning_rate <= 0:
     p.error("Need positive epochs and learning rate, with at least two rows per batch")
   if not np.isfinite(args.temporal_gradient_ratio) or args.temporal_gradient_ratio <= 0:
     p.error("Expected a positive, finite temporal calibration ratio")
+  if args.updates_per_epoch is not None and args.updates_per_epoch < 1:
+    p.error("An explicit update budget must be positive")
+  if (args.normalization is None) != (args.normalization_train is None):
+    p.error(
+      "Continuation with an explicit normalization anchor requires both arguments"
+    )
   train, train_hashes = load_split(args.train, "train")
   validation, val_hashes = load_split(args.validation, "validation")
   if train_hashes & val_hashes:
@@ -282,11 +298,48 @@ def main():
   checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
   if checkpoint["stage"] != "kinematic":
     raise ValueError("Initialize from isolated Kinematic weights")
-  if train_hashes != {x["source_sha256"] for x in checkpoint["split"]["train"]}:
-    raise ValueError("Use the same Train recordings as the initialization checkpoint")
+  initialization_sources = {x["source_sha256"] for x in checkpoint["split"]["train"]}
+  if train_hashes != initialization_sources and (
+    not initialization_sources.issubset(train_hashes) or args.normalization is None
+  ):
+    raise ValueError(
+      "Widening requires the original Train recordings and an explicit anchor"
+    )
+  normalization = {
+    key: checkpoint["expanded_config"][key]
+    for key in (
+      "normalization_sha256",
+      "normalization_fit_scope",
+      "normalization_train_sources",
+    )
+    if key in checkpoint["expanded_config"]
+  }
+  if args.normalization is not None:
+    normal, normalization = verified_normalization(
+      args.normalization, train, source_records(train), args.normalization_train
+    )
+    prior = checkpoint["expanded_config"].get(
+      "normalization_train_sources", checkpoint["split"]["train"]
+    )
+    if {x["source_sha256"] for x in prior} != {
+      x["source_sha256"] for x in normalization["normalization_train_sources"]
+    }:
+      raise ValueError(
+        "Normalization anchor must name the initialization's original fit sources"
+      )
+    for key in STAT_KEYS:
+      np.testing.assert_array_equal(
+        checkpoint["policy_state_dict"][key].cpu().numpy(),
+        np.asarray(normal[key], np.float32),
+      )
   torch.set_float32_matmul_precision("high")
-  args.out.mkdir(parents=True, exist_ok=False)
   data = Rows(train, "kinematic")
+  if (
+    args.updates_per_epoch is not None
+    and args.updates_per_epoch * args.batch_size > len(data.eligible)
+  ):
+    raise ValueError("Optimizer budget exceeds the available unique IK rows per epoch")
+  args.out.mkdir(parents=True, exist_ok=False)
   with MeasuredArmAngles(
     args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
   ) as angle:
@@ -300,6 +353,7 @@ def main():
         val_trace,
         angle,
         checkpoint["expanded_config"],
+        normalization,
       )
       for variant in (args.variant or ("teacher_forced", "student_mix"))
     }

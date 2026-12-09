@@ -84,8 +84,14 @@ Reference 每组训练 12 轮、660 次更新。两组将同一 Kinematic Checkp
 
 训练日志、Checkpoint、展开配置及实际索引在 `pilot/training/reference-paired/` 和 `pilot/training/control-paired-{baseline,response}/`。两种 Control 方案与两种 Reference 历史继续保留为独立物理闭环候选。
 
+在 Validation 0365 前 1,600 拍的物理诊断中，两组 Control 读取同拍 Teacher 提供的 IK 和参考。实际执行的上一拍回执逐位进入 Teacher 的名义积分和 Δa 基准。动作组的左右手对齐位置误差为 14.10 / 6.06 mm，响应组为 21.47 / 8.73 mm。两组都完成 1,600 拍且未发生严重积分脱离。响应导数的提升未在这段受控诊断中转化为跟踪提升。[Control 物理诊断](mz2603_unified_control_oracle.md)
+
 ## 联合反传的初步诊断
 
 首个完整 64 拍联合反传在第一次优化更新前触发了 FP32 梯度范数溢出。固定权重、数据和前向状态后，在同一批实际录制的 3 个位置扫描反传长度。64 拍 Kinematic 的逐元素梯度有限，FP64 范数为 7.29e19 至 7.34e24。Reference 和 Control 范数约为 3 至 5。Kinematic 自递推会把腰部历史速度的相邻位置差除以 5 ms，短时的候选偏差可沿递推通路放大。
 
 4 拍 Kinematic 截断的范数为 4.28 至 30.10。联合训练保持 64 拍优化区块，数值历史在每个 4 拍反传边界继续传递，经过边界时只截断 Kinematic 梯度。命令积分的计算图保留完整区块，支持 4、10、20、40 拍积分监督。验证了截断前后的前向预测和回执一致。原始扫描在 `pilot/training/joint_bc_bptt_conditioning.json`。[多步损失验收](mz2603_unified_rollout_validation.md)
+
+两组使用默认学习率的 Joint BC 各完成了 128 次更新。动作组与响应组在 Validation 的自主 IK 准入分别为 4,255 / 32,960 和 4,299 / 32,960，记录名义回执条件下的候选关节 RMSE 分别为 0.2475 和 0.2744 rad。4 拍截断解决了数值溢出，默认学习率仍显著破坏了预训练 Kinematic 的递推能力。继续用相同初值和预算单独调整 Kinematic 学习率，并保留两个预训练组作为独立物理诊断的对照。
+
+将 Kinematic 学习率从 `3e-4` 降到 `3e-5` 后，在同一动作组初值和 128 次更新的预算下，准入提高至 15,491 / 32,960，候选关节 RMSE 降至 0.1104 rad。Reference 和 Control 仍使用 `3e-4`。先验准入仍然更高，保留独立 E3 与后续更小步长的结果做比较。
