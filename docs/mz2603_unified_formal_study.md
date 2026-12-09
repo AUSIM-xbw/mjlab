@@ -353,6 +353,14 @@ evaluate_nominal "$jckpt" "$run/06-joint-e2-validation"
 evaluate_nominal "$rollout" "$run/07-rollout-e2-validation"
 ```
 
+正式多步组和 Joint BC 的 E2、E3 均完成同一批 31 条、404,007 拍。多步组 E3 拟合后
+的左右手位置 MAE 为 75.82 / 69.51 mm，姿态 MAE 为 9.99 / 11.15°，时延中位数为
+46 / 59 ms。两组实测越限均为零，名义越限从 72,955 降至 3,119 拍，严重脱离从
+33 降至 0 轴拍，自碰撞超过 1 mm 从 1,929 降至 619 拍。E2 执行加速度差异 RMSE 从
+11.22373 降至 6.225 rad/s²，关节指令位置差异 RMSE 从 0.16310 升至 0.2024 rad。
+根据独立 E3 选用多步组作为 08 的采集和配对训练父权重。
+[正式 E2/E3 结果、父权重决策和本地归档](../reports/mz2603_unified_policy/formal_rollout_validation.json)
+
 ## 定向 DAgger 与实验收尾
 
 比较完整 E3 后，记录作为采集者的 Joint 或 rollout 权重。用冻结 Train 的完整轨迹
