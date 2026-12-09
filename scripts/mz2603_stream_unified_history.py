@@ -47,8 +47,18 @@ def apply_history(observation, rows, history, selector=slice(None)):
     )
 
 
+@torch.inference_mode()
 def streamed_history(
-  policy, episodes, angle, device, size, output, *, block_ticks=256, reference=False
+  policy,
+  episodes,
+  angle,
+  device,
+  size,
+  output,
+  *,
+  block_ticks=256,
+  reference=False,
+  predicted_reference=False,
 ):
   """Replay complete ordered recordings and retain only the model-dependent suffix."""
   if block_ticks < 1:
@@ -80,7 +90,7 @@ def streamed_history(
           policy,
           batch,
           keep_observations=True,
-          keep_reference_inputs=reference,
+          keep_reference_inputs=reference or predicted_reference,
           history=history,
         )
         assert obs is not None
@@ -90,13 +100,26 @@ def streamed_history(
           raise RuntimeError("Sequential IK replay changed a physical or target input")
         counts += (admitted & active).sum(dim=1).cpu().numpy()
         rows = (group_offsets[:, None] + np.arange(start, stop))[active.cpu().numpy()]
-        labels = {"observation_suffix": obs[..., HISTORY_START:][active].cpu().numpy()}
-        if reference:
+        if reference or predicted_reference:
           q, elbow, valid = nodes
           if not torch.equal(admitted[active], valid[active].flatten().bool()):
             raise RuntimeError(
               "Reference admission disagrees with the current-node gate"
             )
+        if predicted_reference:
+          position, velocity, logits = policy.predict_reference(
+            obs[active], q[active], elbow[active], valid[active]
+          )
+          labels = {
+            "q": position.cpu().numpy(),
+            "v": velocity.cpu().numpy(),
+            "probability": logits.sigmoid().cpu().numpy(),
+          }
+        else:
+          labels = {
+            "observation_suffix": obs[..., HISTORY_START:][active].cpu().numpy()
+          }
+        if reference:
           labels.update(
             {
               "decision_ns": batch["decision_ns"][active].cpu().numpy(),

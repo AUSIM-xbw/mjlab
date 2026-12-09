@@ -7,8 +7,8 @@ from torch.nn import functional as F
 
 from ..stage3_losses import HandKinematics, rotation_distance
 from .losses import consistency_residual, masked_mean
+from .observation import DT, N
 from .observation import SLICES as S
-from .observation import N
 
 
 def oracle_ik(observation, batch):
@@ -97,6 +97,16 @@ def kinematic_objectives(policy, fk, batch, metrics=None):
   return loss
 
 
+def kinematic_increment(policy, current, previous, adjacent):
+  mask = previous["ik_mask"] & current["ik_mask"] & adjacent[:, None]
+  predicted = policy.predict_ik(current["observation"])[0]
+  preceding = policy.predict_ik(previous["observation"])[0]
+  delta = current["ik_q"] - previous["ik_q"]
+  return masked_mean(predicted - preceding, delta, mask, policy.v_max * DT), int(
+    mask.sum()
+  )
+
+
 def reference_objectives(policy, batch, metrics=None, *, current_ik=None):
   obs = batch["observation"]
   inputs = oracle_ik(obs, batch) if current_ik is None else current_ik
@@ -126,10 +136,15 @@ def reference_objectives(policy, batch, metrics=None, *, current_ik=None):
   return loss
 
 
-def control_objectives(policy, batch, metrics=None):
+def control_objectives(policy, batch, metrics=None, *, substitute_reference=None):
   obs = batch["observation"]
   ik, elbow, _ = oracle_ik(obs, batch)
-  action = policy.predict_control(obs, ik, elbow, *oracle_reference(batch, ik))
+  reference = oracle_reference(batch, ik)
+  if substitute_reference is not None:
+    rows, predicted = substitute_reference
+    for label, value in zip(reference, predicted, strict=True):
+      label[rows] = value
+  action = policy.predict_control(obs, ik, elbow, *reference)
   valid = batch["action_mask"]
   if metrics is not None:
     metrics.add("acceleration_rad_s2", action - batch["action"], valid)
@@ -193,9 +208,11 @@ class Pretraining:
     self.parameters = list(getattr(policy, stage).parameters())
     getattr(policy, stage).requires_grad_(True)
 
-  def losses(self, batch, metrics=None, *, current_ik=None):
+  def losses(self, batch, metrics=None, *, current_ik=None, substitute_reference=None):
     if self.stage == "kinematic":
       return kinematic_objectives(self.policy, self.fk, batch, metrics)
     if self.stage == "reference":
       return reference_objectives(self.policy, batch, metrics, current_ik=current_ik)
-    return control_objectives(self.policy, batch, metrics)
+    return control_objectives(
+      self.policy, batch, metrics, substitute_reference=substitute_reference
+    )

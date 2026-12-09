@@ -20,22 +20,26 @@ RESPONSE_FIELDS = (
 
 def load_completed_arm(directory):
   result = json.loads((directory / "result.json").read_text())
-  name = result["selected_pretraining_checkpoint"]
+  history = json.loads((directory / "validation.json").read_text())
+  validated = history[-1]
+  name = validated["checkpoint"]
   require(
-    result["stage"] == "control" and Path(name).name == name,
+    result["stage"] == "control"
+    and Path(name).name == name
+    and result["selected_pretraining_checkpoint"]
+    in {row.get("checkpoint") for row in history},
     f"Expected a completed Control run at {directory}",
   )
   checkpoint = directory / name
   checksum = digest(checkpoint)
   state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-  validated = json.loads((directory / "validation.json").read_text())[-1]
   require(
     state["step"] == validated["step"] == result["updates"]
     and validated["checkpoint"] == name
     and validated["checkpoint_sha256"] == checksum
     and state["stage"] == "control"
     and bool(state["optimizer_state_dict"]["state"]),
-    f"The selected weight must be the scored final update at {directory}",
+    f"The audit weight must be the scored final update at {directory}",
   )
   exposure = json.loads((directory / "training_exposure.json").read_text())
   require(exposure == state["training_exposure"], "Checkpoint exposure differs")
@@ -95,6 +99,7 @@ def compare_pair(action, response, initial):
     not left_response["response_fitting_enabled"]
     and right_response["response_fitting_enabled"]
     and left_response["batch_size_requested"] == right_response["batch_size_requested"]
+    and left_response["held_source_scope"] == right_response["held_source_scope"]
     and held == right_response["held_source_sha256"]
     and cache_sha == right_response["cache_manifest_sha256"]
     and left_response["cache_files"] == right_response["cache_files"]
@@ -145,12 +150,17 @@ def compare_pair(action, response, initial):
     rows, visits = a_idx["rows"], a_idx["visits"]
     offsets = a_idx["batch_offsets"]
     low, high = a_idx["episode_offsets"][held_index : held_index + 2]
+    held_action_visits = int(visits[low:high].sum())
+    keep_held = (
+      left_response["held_source_scope"]
+      == "excluded_from_response_optimizer_samples_only"
+    )
     require(
       len(offsets) == action_state["step"] + 1
       and offsets[-1] == len(rows)
       and np.array_equal(np.bincount(rows, minlength=len(visits)), visits)
-      and np.all(visits[low:high] == 0),
-      "Action exposure disagrees with update rows or includes the held source",
+      and (held_action_visits > 0 if keep_held else held_action_visits == 0),
+      "Action exposure disagrees with update rows or the configured holdout scope",
     )
     probe_rows = r_probe["response_rows"]
     probe_visits = r_probe["response_visits"]
@@ -175,6 +185,7 @@ def compare_pair(action, response, initial):
       "parent_sha256": initial_sha,
       "response_cache_manifest_sha256": cache_sha,
       "held_source_sha256": held,
+      "held_source_action_visits": held_action_visits,
       "identical_action_index_fields": ACTION_FIELDS,
       "unique_action_rows_per_arm": int(np.count_nonzero(visits)),
       "total_action_rows_per_arm": len(rows),

@@ -1,0 +1,191 @@
+{
+  "classification": "engineering_preflight_and_replayed_teacher_only",
+  "starting_commit": "cfbe8bdac57284e80204fdb4226225b60e107ee2",
+  "historical_checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+  "source_inventory_file": "SOURCE_INVENTORY.json",
+  "source_count": 1227,
+  "frozen_source_membership": {
+    "train": 977,
+    "validation": 31,
+    "new_sealed_test": 31
+  },
+  "teacher": {
+    "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+    "sha256": {
+      "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+      "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+      "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+      "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+      "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+      "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+      "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+    },
+    "measured_arm_angles_sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "validation_audit": {
+    "pack_manifest_sha256": "565fa37c6b3f71f31b4476e56d974d4ea7f0ef73eb21d5af3651e26483d296cc",
+    "sources": 31,
+    "totals": {
+      "accepted_physical_ticks": 404007,
+      "raw_duration_ns": 2039462091218,
+      "source_target_span_ns": 2011064229076,
+      "original_target_events": 100584,
+      "resampled_target_events": 402228,
+      "original_missing_left": 55,
+      "original_missing_right": 33,
+      "original_both_hands_missing": 0,
+      "original_gaps_gt_40ms": 0,
+      "original_gaps_gt_150ms": 0,
+      "physical_ticks": 404007,
+      "gap_recovery_count": 0,
+      "action_supervised_ticks": 400031,
+      "action_supervised_axes": 6400496,
+      "kinematic_supervised_ticks": 386180,
+      "kinematic_supervised_axes": 6176437,
+      "reference_supervised_ticks": 400031,
+      "reference_supervised_axes": 25333504,
+      "any_optimizer_label_ticks": 404007,
+      "waist_pitch_near_zero_ticks": 30731,
+      "waist_pitch_near_zero_first_500ms_ticks": 3100,
+      "waist_yaw_gt_0_25rad_ticks": 139541,
+      "waist_pitch_gt_0_25rad_ticks": 82329,
+      "arm_high_speed_gt_3rad_s_ticks": 36187,
+      "arm_low_speed_0_02_to_0_1rad_s_ticks": 786,
+      "arm_near_static_le_0_02rad_s_ticks": 2247,
+      "arm_axes_slowed_1_to_0_1rad_s_over_100ms_rows": 36530,
+      "arm_axes_reversed_ge_0_5rad_s_over_100ms_rows": 97958,
+      "legal_physical_near_boundary_lt_50mrad_ticks": 57519,
+      "legal_effective_ik_near_boundary_lt_50mrad_ticks": 64566,
+      "self_contact_gt_1mm_ticks": 337,
+      "physical_limit_axis_ticks_gt_1mrad": 0,
+      "severe_detachment_axis_ticks": 0,
+      "accepted": 31
+    },
+    "hours": {
+      "original_arrival_clock": 0.5665172475605555,
+      "physical_ticks": 0.5611208333333333,
+      "accepted_physical_ticks": 0.5611208333333333,
+      "action_supervised_ticks": 0.5555986111111111,
+      "kinematic_supervised_ticks": 0.5363611111111111,
+      "reference_supervised_ticks": 0.5555986111111111,
+      "any_optimizer_label_ticks": 0.5611208333333333
+    }
+  },
+  "validation_replay_versus_previous": {
+    "prior_metrics_sha256": "b7befc15614d9983a730fe68f8bf36fdcad93898846d4cb2745d8892b68fc293",
+    "fresh_metrics_sha256": "a7a1831591e9e270b006cc3c259a6361619399443cab81da3155b32d2c4bc217",
+    "episodes": 31,
+    "ticks": 404007,
+    "identical_including_physical_states_and_native_receipts": false,
+    "differences": [
+      {
+        "episode": "0871_202612031433_3C533C31_0_0",
+        "fields": [
+          "waveform.npz:applied_acceleration",
+          "waveform.npz:body_cmd",
+          "waveform.npz:body_state",
+          "waveform.npz:nominal_start_q",
+          "waveform.npz:nominal_start_v",
+          "waveform.npz:penetration_mm",
+          "waveform.npz:previous_acceleration",
+          "waveform.npz:raw_acceleration",
+          "waveform.npz:reference_q",
+          "waveform.npz:reference_v",
+          "waveform.npz:status",
+          "ik.npz:position",
+          "native_clock.npz:mpc_period_ns"
+        ]
+      }
+    ]
+  },
+  "validation_replay_changed_episode_fixed50_position_mae_difference_mm_L_R": [
+    5.773625067e-07,
+    2.333060725e-07
+  ],
+  "train_first_publication_audit": {
+    "pack_manifest_sha256": "829b4a3d0fbc4b3ee3d8da1275bad2717f45c83757ab29b4771ba0797819a3ea",
+    "sources": 32,
+    "totals": {
+      "accepted_physical_ticks": 141978,
+      "raw_duration_ns": 739040910844,
+      "source_target_span_ns": 701281036222,
+      "original_target_events": 35048,
+      "resampled_target_events": 140078,
+      "original_missing_left": 81,
+      "original_missing_right": 19,
+      "original_both_hands_missing": 0,
+      "original_gaps_gt_40ms": 1,
+      "original_gaps_gt_150ms": 1,
+      "physical_ticks": 141978,
+      "gap_recovery_count": 1,
+      "action_supervised_ticks": 139574,
+      "action_supervised_axes": 2233184,
+      "kinematic_supervised_ticks": 135046,
+      "kinematic_supervised_axes": 2158020,
+      "reference_supervised_ticks": 139574,
+      "reference_supervised_axes": 8863088,
+      "any_optimizer_label_ticks": 141978,
+      "waist_pitch_near_zero_ticks": 28904,
+      "waist_pitch_near_zero_first_500ms_ticks": 3200,
+      "waist_yaw_gt_0_25rad_ticks": 30410,
+      "waist_pitch_gt_0_25rad_ticks": 23684,
+      "arm_high_speed_gt_3rad_s_ticks": 14915,
+      "arm_low_speed_0_02_to_0_1rad_s_ticks": 980,
+      "arm_near_static_le_0_02rad_s_ticks": 1267,
+      "arm_axes_slowed_1_to_0_1rad_s_over_100ms_rows": 13434,
+      "arm_axes_reversed_ge_0_5rad_s_over_100ms_rows": 34384,
+      "legal_physical_near_boundary_lt_50mrad_ticks": 48644,
+      "legal_effective_ik_near_boundary_lt_50mrad_ticks": 51786,
+      "self_contact_gt_1mm_ticks": 189,
+      "physical_limit_axis_ticks_gt_1mrad": 0,
+      "severe_detachment_axis_ticks": 0,
+      "accepted": 32
+    }
+  },
+  "collection_width_check_224_ticks_with_concurrent_workloads": [
+    {
+      "lanes": 32,
+      "workers": 8,
+      "wall_s": 17.11519300425425,
+      "ticks": 7168,
+      "batch_physics_p50_ms": 36.1988115,
+      "decisions_per_s": 418.80918305848377,
+      "shared_physics_and_native_waveforms_equal": true
+    },
+    {
+      "lanes": 64,
+      "workers": 8,
+      "wall_s": 25.020926544908434,
+      "ticks": 14336,
+      "batch_physics_p50_ms": 46.0601535,
+      "decisions_per_s": 572.9603967410737,
+      "shared_physics_and_native_waveforms_equal": true
+    },
+    {
+      "lanes": 64,
+      "workers": 16,
+      "wall_s": 24.783150291070342,
+      "ticks": 14336,
+      "batch_physics_p50_ms": 46.333794,
+      "decisions_per_s": 578.4575339142993,
+      "shared_physics_and_native_waveforms_equal": true
+    },
+    {
+      "lanes": 32,
+      "workers": 8,
+      "wall_s": 15.395650256890804,
+      "ticks": 7168,
+      "batch_physics_p50_ms": 35.875514,
+      "decisions_per_s": 465.58605063087464,
+      "shared_physics_and_native_waveforms_equal": true
+    }
+  ],
+  "engineering_training_checks": {
+    "c2_student_reference_action_row_visits": 32,
+    "c2_teacher_reference_action_row_visits": 32,
+    "j2_action_gradient_norm_to_reference": 0.2834053337574005,
+    "j2_control_optimizer_update_norm": 0.0,
+    "j2_kinematic_optimizer_update_norm": 0.0
+  },
+  "cpu_full_test_summary": "1323 passed, 28 skipped, 17 warnings"
+}

@@ -70,6 +70,7 @@ LABELS = (
   "action_mask",
 )
 FORCED_HOLD = ("target_jump", "all_hands_missing", "malformed_target")
+MODULES = ("kinematic", "reference", "control")
 
 
 def prepare_group(episodes, arm_angle, device, rollout_labels=None):
@@ -134,6 +135,42 @@ def batches(episodes, indexes, args, arm_angle, rollout_labels=None):
 def split_chunks(batch, window):
   for start in range(0, batch["active"].shape[1], window):
     yield start, {key: array[:, start : start + window] for key, array in batch.items()}
+
+
+def matched_fit_indices(path, train_sources):
+  plan = json.loads(path.read_text())
+  keys = ("source_sha256", "pack_sha256", "decisions")
+  if plan["full_train"] != [{key: row[key] for key in keys} for row in train_sources]:
+    raise ValueError("Joint fit plan must bind the full ordered Train cohort")
+  included = set(plan["optimizer_source_sha256"])
+  indices = np.flatnonzero([row["source_sha256"] in included for row in train_sources])
+  if len(indices) != len(included) or not len(indices):
+    raise ValueError("Joint fit plan contains unknown or empty Train membership")
+  return indices
+
+
+def tensor_group_norm(values):
+  norms = [value.detach().norm() for value in values if value is not None]
+  return float(torch.stack(norms).norm()) if norms else 0.0
+
+
+def objective_gradients(terms, modules, parameters):
+  output = {}
+  for loss, term in terms.items():
+    if not term.requires_grad:
+      continue
+    gradients = dict(
+      zip(
+        map(id, parameters),
+        torch.autograd.grad(term, parameters, retain_graph=True, allow_unused=True),
+        strict=True,
+      )
+    )
+    output[loss] = {
+      name: tensor_group_norm(gradients.get(id(p)) for p in group)
+      for name, group in modules.items()
+    }
+  return output
 
 
 class RolloutWeights:
@@ -488,7 +525,9 @@ def fit(args, train, validation, arm_angle):
       )
     policy.reference.load_state_dict(reference.reference.state_dict())
     reference_digest = sha256(args.reference_checkpoint)
-  policy.requires_grad_(True)
+  for name in MODULES:
+    # Frozen parameters leave input gradients available for earlier modules.
+    getattr(policy, name).requires_grad_(name in args.train_modules)
   labels = (
     TeacherRolloutLabels(args.rollout_pack_manifest)
     if args.rollout_pack_manifest
@@ -532,6 +571,7 @@ def fit(args, train, validation, arm_angle):
     args.reference_checkpoint,
     args.arm_angle_library,
     args.rollout_pack_manifest,
+    args.fit_plan,
     CONFIG / "analytic_ik_service_node.yaml",
     CONFIG / "controller.yaml",
   ):
@@ -540,7 +580,10 @@ def fit(args, train, validation, arm_angle):
   training = cfg["training"]
   weights = cfg["loss"]["base"] | {"ref_consistency": cfg["loss"]["ref_consistency"]}
   response = None
-  optimizer_episodes = len(train)
+  optimizer_episodes = np.arange(len(train))
+  if args.fit_plan:
+    optimizer_episodes = matched_fit_indices(args.fit_plan, train_sources)
+    config["fit_plan_sha256"] = sha256(args.fit_plan)
   if args.response_cache:
     bounds = effective_bounds(
       CONFIG / "controller.yaml",
@@ -557,26 +600,31 @@ def fit(args, train, validation, arm_angle):
         err_msg=f"Full Train cannot reproduce checkpoint normalization for {key}",
       )
     response = JointResponses(args, policy, train, train_sources, training["seed"])
-    optimizer_episodes = response.optimizer_episodes
+    optimizer_episodes = np.intersect1d(optimizer_episodes, response.optimizer_episodes)
     config["control_response"] = response.config
     config["normalization_train_sources"] = [dict(record) for record in train_sources]
-    config["optimizer_train_sources"] = [
-      dict(train_sources[i]) for i in optimizer_episodes
-    ]
     fingerprints[str(args.response_cache.resolve())] = response.cache.manifest_sha256
     fingerprints.update({item["path"]: item["sha256"] for item in response.cache.files})
-  modules = {
-    name: list(getattr(policy, name).parameters())
-    for name in ("kinematic", "reference", "control")
+  modules = {name: list(getattr(policy, name).parameters()) for name in MODULES}
+  active_modules = {
+    name: group for name, group in modules.items() if name in args.train_modules
   }
   lr_scales = {
     "kinematic": args.kinematic_lr_scale,
-    "reference": 1.0,
+    "reference": args.reference_lr_scale,
     "control": args.control_lr_scale,
   }
   learning_rates = {
-    name: training["learning_rate"] * lr_scales[name] for name in modules
+    name: training["learning_rate"] * lr_scales[name] if name in active_modules else 0.0
+    for name in modules
   }
+  if not len(optimizer_episodes):
+    raise ValueError("No eligible Train sources for this Joint arm")
+  config["optimizer_train_sources"] = [
+    dict(train_sources[i]) for i in optimizer_episodes
+  ]
+  config["train_modules"] = list(active_modules)
+  config["gradient_audit_period_updates"] = args.gradient_audit_period
   config["learning_rate_by_module"] = learning_rates
   rollout_weights = RolloutWeights(
     {
@@ -592,9 +640,15 @@ def fit(args, train, validation, arm_angle):
       "objective_gradient_ratios": rollout_weights.ratios,
       "horizon_schedule": "first_tick_of_each_contiguous_bptt_chunk",
     }
-  parameters = [parameter for group in modules.values() for parameter in group]
+  parameters = [parameter for group in active_modules.values() for parameter in group]
+  starting_weights = {
+    name: [p.detach().clone() for p in group] for name, group in modules.items()
+  }
   optimizer = torch.optim.AdamW(
-    [{"params": group, "lr": learning_rates[name]} for name, group in modules.items()],
+    [
+      {"params": group, "lr": learning_rates[name]}
+      for name, group in active_modules.items()
+    ],
     weight_decay=training["weight_decay"],
   )
   rng = np.random.default_rng(training["seed"])
@@ -669,11 +723,15 @@ def fit(args, train, validation, arm_angle):
             terms.update(response_terms)
           if not bool(torch.isfinite(objective)):
             raise RuntimeError("Nonfinite joint objective")
+          gradient_audit = None
+          if (
+            args.gradient_audit_period
+            and len(optimizer_chunks) % args.gradient_audit_period == 0
+          ):
+            gradient_audit = objective_gradients(terms, modules, parameters)
           objective.backward()
           module_gradients = {
-            name: torch.stack(
-              [p.grad.norm() for p in group if p.grad is not None]
-            ).norm()
+            name: tensor_group_norm(p.grad for p in group)
             for name, group in modules.items()
           }
           grad = torch.nn.utils.clip_grad_norm_(
@@ -727,6 +785,7 @@ def fit(args, train, validation, arm_angle):
                 "gradient_norm_by_module": {
                   name: float(value) for name, value in module_gradients.items()
                 },
+                "gradient_norm_by_objective_and_module": gradient_audit,
                 "parameter_step_norm_by_module": {
                   name: float(value) for name, value in module_updates.items()
                 },
@@ -757,6 +816,23 @@ def fit(args, train, validation, arm_angle):
           for ep, seen in zip(train, visits, strict=True)
         ],
       }
+      with torch.no_grad():
+        parameter_changes = {
+          name: {
+            "initial_norm": tensor_group_norm(starting_weights[name]),
+            "change_norm": tensor_group_norm(
+              p - old for p, old in zip(group, starting_weights[name], strict=True)
+            ),
+          }
+          for name, group in modules.items()
+        }
+        if any(
+          parameter_changes[name]["change_norm"]
+          for name in modules
+          if name not in active_modules
+        ):
+          raise RuntimeError("Frozen Joint module parameters changed")
+        actual_exposure["parameters"] = parameter_changes
       if response is not None:
         actual_exposure["control_response"] = response.exposure()
       finished = epoch == args.epochs
@@ -833,7 +909,11 @@ def main():
     help="Truncate the IK-history gradient, carrying its values across boundaries.",
   )
   p.add_argument("--episode-batch", type=int, default=8)
+  p.add_argument("--train-modules", nargs="+", choices=MODULES, default=MODULES)
+  p.add_argument("--fit-plan", type=Path)
+  p.add_argument("--gradient-audit-period", type=int, default=0)
   p.add_argument("--kinematic-lr-scale", type=float, default=1.0)
+  p.add_argument("--reference-lr-scale", type=float, default=1.0)
   p.add_argument("--control-lr-scale", type=float, default=1.0)
   p.add_argument("--device", default="cuda:0")
   p.add_argument("--rollout-pack-manifest", type=Path)
@@ -871,9 +951,14 @@ def main():
     )
   if min(args.epochs, args.bptt, args.kinematic_bptt, args.episode_batch) < 1:
     p.error("Positive epoch, BPTT and batch sizes are required")
-  lr_scales = (args.kinematic_lr_scale, args.control_lr_scale)
+  lr_scales = (args.kinematic_lr_scale, args.reference_lr_scale, args.control_lr_scale)
   if not np.isfinite(lr_scales).all() or min(lr_scales) <= 0:
-    p.error("Kinematic and Control learning rate scales must be finite and positive")
+    p.error("All module learning rate scales must be finite and positive")
+  if (
+    len(args.train_modules) != len(set(args.train_modules))
+    or args.gradient_audit_period < 0
+  ):
+    p.error("Specify distinct trainable modules and a nonnegative audit period")
   if args.rollout_pack_manifest and args.bptt < max(ROLLOUT_HORIZONS):
     p.error("Rollout chunks must support all four frozen horizons")
   ratios = (args.command_fk_gradient_ratio, args.delay_aware_gradient_ratio)
@@ -881,6 +966,10 @@ def main():
     p.error("Rollout gradient ratios must be finite and non-negative")
   if not np.isfinite(args.response_gradient_ratio) or args.response_gradient_ratio < 0:
     p.error("Response gradient ratio must be finite and nonnegative")
+  if args.response_gradient_ratio and "control" not in args.train_modules:
+    p.error("Control Response fitting requires trainable Control parameters")
+  if args.response_gradient_ratio and args.fit_plan:
+    p.error("A scoped Joint fit supports response scoring with zero response gradient")
   if args.response_batch_size < 2:
     p.error("Response batch size must cover both q and v")
   if not args.response_cache and (

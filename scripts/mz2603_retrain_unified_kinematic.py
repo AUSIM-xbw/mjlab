@@ -27,9 +27,10 @@ from mz2603_train_unified_policy import (
 
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.export import STAT_KEYS, load_policy
-from mjlab.tasks.mz2603_distillation.unified.losses import masked_mean
-from mjlab.tasks.mz2603_distillation.unified.observation import DT
-from mjlab.tasks.mz2603_distillation.unified.pretraining import Pretraining
+from mjlab.tasks.mz2603_distillation.unified.pretraining import (
+  Pretraining,
+  kinematic_increment,
+)
 from mjlab.tasks.mz2603_distillation.unified.response import gradient_norm
 
 VARIANTS = ("teacher_forced", "student_mix", "student_mix_temporal")
@@ -49,21 +50,11 @@ def source_records(episodes):
 
 def temporal_loss(stage, data, batch, rows, student, history, device):
   """Compare actual successive IK increments with the same input history mode."""
-  lane = np.searchsorted(data.offsets[1:], rows, side="right")
-  adjacent = rows > data.offsets[lane]
-  previous_rows = np.where(adjacent, rows - 1, rows)
+  previous_rows, adjacent = data.preceding(rows)
   previous = data.batch(previous_rows, device)
   apply_history(previous["observation"], previous_rows[student], history, student)
-  mask = (
-    previous["ik_mask"]
-    & batch["ik_mask"]
-    & torch.as_tensor(adjacent, device=device)[:, None]
-  )
-  now_q = stage.policy.predict_ik(batch["observation"])[0]
-  last_q = stage.policy.predict_ik(previous["observation"])[0]
-  delta = batch["ik_q"] - previous["ik_q"]
-  return masked_mean(now_q - last_q, delta, mask, stage.policy.v_max * DT), int(
-    mask.sum()
+  return kinematic_increment(
+    stage.policy, batch, previous, torch.as_tensor(adjacent, device=device)
   )
 
 
@@ -83,9 +74,22 @@ def optimize(
   optimizer = torch.optim.AdamW(
     stage.parameters, lr=args.learning_rate, weight_decay=training["weight_decay"]
   )
+  if args.resume_optimizer:
+    optimizer.load_state_dict(
+      torch.load(args.checkpoint, map_location=device, weights_only=True)[
+        "optimizer_state_dict"
+      ]
+    )
+    for group in optimizer.param_groups:
+      group.update(lr=args.learning_rate, weight_decay=training["weight_decay"])
   train_eps, val_eps = episodes
   train_sources, val_sources = source_records(train_eps), source_records(val_eps)
   use_student = variant != "teacher_forced"
+  fractions = (
+    args.student_history_fractions or [0.5] * args.epochs
+    if use_student
+    else [0.0] * args.epochs
+  )
   train_traces = (
     prepare(train_eps, angle, device)
     if use_student and args.storage_root is None
@@ -105,7 +109,9 @@ def optimize(
     "learning_rate": args.learning_rate,
     "gradient_clip": training["gradient_clip"],
     "weight_decay": training["weight_decay"],
-    "student_row_fraction": 0.5 if use_student else 0.0,
+    "student_row_fraction": fractions[0] if len(set(fractions)) == 1 else None,
+    "student_row_fraction_by_epoch": fractions,
+    "optimizer_resumed": args.resume_optimizer,
     "seed": args.seed,
     "batch_size": args.batch_size,
     "epochs": args.epochs,
@@ -131,12 +137,12 @@ def optimize(
     (out / "training_metrics.jsonl").open("x", buffering=1) as logs,
     ExitStack() as scratch,
   ):
-    for epoch in range(1, args.epochs + 1):
+    for epoch, fraction in enumerate(fractions, 1):
       history = None
       scratch.close()
       history_audit = None
       student_admits = None
-      if use_student:
+      if fraction or use_temporal:
         stage.policy.eval()
         if args.storage_root is not None:
           directory = Path(
@@ -171,7 +177,7 @@ def optimize(
         batch = data.batch(rows, device)
         student = np.zeros(len(rows), dtype=bool)
         if history is not None:
-          student[pairing.permutation(len(rows))[: len(rows) // 2]] = True
+          student[pairing.permutation(len(rows))[: int(len(rows) * fraction)]] = True
           apply_history(batch["observation"], rows[student], history, student)
         optimizer.zero_grad(set_to_none=True)
         terms = stage.losses(batch)
@@ -261,6 +267,14 @@ def optimize(
       summary = {
         "epoch": epoch,
         "step": len(batches),
+        "student_history_fraction": fraction,
+        "history_checkpoint_sha256": (
+          summaries[-1]["checkpoint_sha256"]
+          if summaries
+          else config["initial_checkpoint_sha256"]
+        )
+        if history is not None
+        else None,
         "train_student_admitted": student_admits,
         "training_replay": history_audit,
         "validation": report,
@@ -314,6 +328,8 @@ def main():
     help="Run one continuation or both with the same initialization and row order.",
   )
   p.add_argument("--epochs", type=int, default=3)
+  p.add_argument("--student-history-fractions", type=float, nargs="+")
+  p.add_argument("--resume-optimizer", action="store_true")
   p.add_argument("--batch-size", type=int, default=512)
   p.add_argument("--updates-per-epoch", type=int)
   p.add_argument("--learning-rate", type=float, default=0.00015)
@@ -334,6 +350,11 @@ def main():
   args = p.parse_args()
   if args.epochs < 1 or args.batch_size < 2 or args.learning_rate <= 0:
     p.error("Need positive epochs and learning rate, with at least two rows per batch")
+  if args.student_history_fractions is not None and (
+    len(args.student_history_fractions) != args.epochs
+    or not all(0 <= fraction <= 1 for fraction in args.student_history_fractions)
+  ):
+    p.error("Provide one Student-history fraction in [0, 1] per epoch")
   if args.replay_block_ticks < 1 or (
     args.replay_episode_batch is not None and args.replay_episode_batch < 1
   ):

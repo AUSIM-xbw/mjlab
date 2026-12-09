@@ -23,6 +23,9 @@ Added
   Unified Policy Validation waveforms.
 - Added optional parallel native Teacher lanes for Unified Policy collection
   and Kinematic supervision at eligible Student IK rejections.
+- Added full-corpus source and receipt audits, per-epoch Kinematic history
+  curricula and Reference checkpoints, matched Control reference adaptation,
+  and module-selective Unified Policy joint training.
 - Added native host execution for the Unified Policy batch-1 export and
   discrete IK admission checks for ONNX and RKNN parity cases.
 - Added ONNX Runtime to independent Unified Policy physics evaluation and

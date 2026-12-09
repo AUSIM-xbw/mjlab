@@ -73,6 +73,9 @@ def score(fk, predicted, batch):
   delta = predicted.diff(dim=1)
   adjacent = batch["active"][:, 1:] & batch["active"][:, :-1]
   result.add("adjacent_ik_delta_rad", delta, adjacent[..., None])
+  result.add(
+    "adjacent_ik_delta_error_rad", residual.diff(dim=1), mask[:, 1:] & mask[:, :-1]
+  )
   return result.summary()
 
 

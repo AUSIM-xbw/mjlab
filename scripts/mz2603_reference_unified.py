@@ -18,6 +18,7 @@ from mz2603_train_unified_policy import (
   sha256,
   verified_normalization,
   weighted,
+  write_json,
 )
 
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
@@ -147,7 +148,9 @@ def evaluate_histories(stage, data, batch_size, device, student_context, weights
   }
 
 
-def fit(args, split_data, contexts, batches, config, variant, initial_validation):
+def fit(
+  args, split_data, contexts, batches, epoch_ends, config, variant, initial_validation
+):
   train, validation = split_data
   student_train, student_validation = contexts
   policy = load_policy(args.checkpoint, args.device)
@@ -163,6 +166,12 @@ def fit(args, split_data, contexts, batches, config, variant, initial_validation
   (out / "config.yaml").write_text(yaml.safe_dump(expanded, sort_keys=False))
 
   visits = np.zeros(train.offsets[-1], dtype=np.int32)
+  source_hashes = {
+    source["pack"]: source["pack_sha256"]
+    for split in ("train_sources", "validation_sources")
+    for source in config[split]
+  }
+  history, epoch = [], 1
   with (out / "training_metrics.jsonl").open("x", buffering=1) as log:
     for step, rows in enumerate(batches, 1):
       optimizer.zero_grad(set_to_none=True)
@@ -192,6 +201,7 @@ def fit(args, split_data, contexts, batches, config, variant, initial_validation
         json.dumps(
           {
             "step": step,
+            "epoch": epoch,
             "learning_rate": config["learning_rate"],
             "decision_rows": len(rows),
             "gradient_norm": float(gradient),
@@ -206,31 +216,45 @@ def fit(args, split_data, contexts, batches, config, variant, initial_validation
         )
         + "\n"
       )
+      if step in epoch_ends:
+        budget = train.exposure(visits)
+        after = evaluate_histories(
+          stage, validation, args.batch_size, args.device, student_validation, weight
+        )
+        name = (
+          "checkpoint_final.pt" if step == len(batches) else f"checkpoint_{step:07d}.pt"
+        )
+        checkpoint = out / name
+        save_checkpoint(
+          checkpoint, stage, optimizer, expanded, budget, after, step, source_hashes
+        )
+        row = {
+          "epoch": epoch,
+          "step": step,
+          "validation": after,
+          "checkpoint": str(checkpoint.relative_to(args.out)),
+          "checkpoint_sha256": sha256(checkpoint),
+          "epoch_completed": step % config["updates_per_full_epoch"] == 0,
+        }
+        history.append(row)
+        write_json(out / "validation.json", history)
+        write_json(out / "training_exposure.json", budget)
+        print(json.dumps({"variant": variant, **row}, allow_nan=False), flush=True)
+        epoch += 1
   if any(
     p.grad is not None
     for module in (policy.kinematic, policy.control)
     for p in module.parameters()
   ):
     raise RuntimeError("Another policy module received Reference-only gradients")
-  budget = train.exposure(visits)
-  after = evaluate_histories(
-    stage, validation, args.batch_size, args.device, student_validation, weight
-  )
-  checkpoint = out / "checkpoint_final.pt"
-  source_hashes = {
-    source["pack"]: source["pack_sha256"]
-    for split in ("train_sources", "validation_sources")
-    for source in config[split]
-  }
-  save_checkpoint(
-    checkpoint, stage, optimizer, expanded, budget, after, len(batches), source_hashes
-  )
-  (out / "training_exposure.json").write_text(json.dumps(budget, indent=2) + "\n")
+  best = min(history, key=lambda row: row["validation"]["student_history"]["objective"])
+  last = history[-1]
   return {
     "initial_validation": initial_validation,
-    "final_validation": after,
-    "final_checkpoint": str(checkpoint.relative_to(args.out)),
-    "final_checkpoint_sha256": sha256(checkpoint),
+    "final_validation": last["validation"],
+    "final_checkpoint": last["checkpoint"],
+    "final_checkpoint_sha256": last["checkpoint_sha256"],
+    "best_student_history_epoch": best,
     "updates": len(batches),
   }
 
@@ -246,6 +270,8 @@ def main():
     "--config", type=Path, default=REPO / "configs/mz2603_unified_policy.yaml"
   )
   cli.add_argument("--epochs", type=int, default=1)
+  cli.add_argument("--variant", action="append", choices=VARIANTS)
+  cli.add_argument("--consistency-weight", type=float)
   cli.add_argument("--batch-size", type=int, default=512)
   cli.add_argument("--max-updates", type=int)
   cli.add_argument("--normalization", type=Path)
@@ -272,6 +298,10 @@ def main():
     and args.max_updates < 1
   ):
     cli.error("Use positive epochs, batch size and smoke length")
+  if args.consistency_weight is not None and not (
+    np.isfinite(args.consistency_weight) and args.consistency_weight >= 0
+  ):
+    cli.error("Reference consistency weight must be finite and nonnegative")
   if (args.normalization is None) != (args.normalization_train is None):
     cli.error(
       "An explicit normalization anchor requires the stats and original Train packs"
@@ -362,12 +392,15 @@ def main():
     batches = batches[:1]
   elif args.max_updates is not None:
     batches = batches[: args.max_updates]
+  per_epoch = (len(train.eligible) + args.batch_size - 1) // args.batch_size
+  epoch_ends = set(range(per_epoch, len(batches), per_epoch)) | {len(batches)}
   index = args.out / "shared_training_indices.npz"
   np.savez_compressed(
     index,
     rows=np.concatenate(batches),
     batch_offsets=np.cumsum([0, *(len(x) for x in batches)]),
     episode_offsets=train.offsets,
+    epoch_update_ends=np.asarray(sorted(epoch_ends)),
   )
   config = {
     key: options[key] for key in ("learning_rate", "weight_decay", "gradient_clip")
@@ -381,8 +414,13 @@ def main():
     "loss_weights": {
       key: cfg["loss"]["base"][key] for key in ("ref_q", "ref_v", "validity")
     }
-    | {"ref_consistency": cfg["loss"]["ref_consistency"]},
+    | {
+      "ref_consistency": cfg["loss"]["ref_consistency"]
+      if args.consistency_weight is None
+      else args.consistency_weight
+    },
     "batch_size": args.batch_size,
+    "updates_per_full_epoch": per_epoch,
     "optimizer_update_budget": len(batches),
     "device": args.device,
     "matmul_precision": torch.get_float32_matmul_precision(),
@@ -408,11 +446,12 @@ def main():
       (train, validation),
       (train_context, val_context),
       batches,
+      epoch_ends,
       config,
       name,
       initial_validation,
     )
-    for name in VARIANTS
+    for name in (args.variant or VARIANTS)
   }
   (args.out / "result.json").write_text(
     json.dumps(

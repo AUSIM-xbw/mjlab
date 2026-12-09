@@ -1,0 +1,119 @@
+# MZ2603 全量分模块蒸馏与保护性联合训练
+
+实验从 `cfbe8bdac57284e80204fdb4226225b60e107ee2` 开始，使用独立分支
+`experiment/unified-full-bc-20261209`。冻结 Teacher `55af492`、机器人、执行器和
+200 Hz Student 契约沿用 [上一轮实验](../reports/mz2603_unified_policy/FINAL_REPORT.md)。
+上一轮最佳 Action-only 权重指纹为
+`df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37`。
+
+## 数据生产
+
+数据源是 `/home/admins/data/TEST-044_20261202-20261204_six_topics`。
+完整盘点包含 1,231 个 MCAP 文件、1,227 个会话、21.661 小时录制到达时钟跨度。
+原生产会话划分保留 977 条 Train 和 31 条固定 Validation，分别约 17.396 和 0.567 小时。
+原 31 条 Test 作为历史回归。新 Test 从原来保留的 Test 范围内分日期抽取 31 条，约
+0.575 小时。抽取使用历史冻结清单、训练计划、录制索引及原始文件哈希检查已知曝光。
+其余历史保留会话、`env_test` 会话及历史无效会话不进入本轮优化。
+[各会话及原始文件 SHA-256](../reports/mz2603_unified_full_bc/SOURCE_INVENTORY.json)
+
+先用 `mz2603_freeze_unified_full_corpus.py` 核对生产 Session 计划和全部原始文件。
+用现有采集器合成 5 ms 网格的目标事件，重新运行原生 Teacher、执行器及独立物理世界。
+目标记录保留原始时间戳、到达时间、手部有效位和合成后的事件。
+`pack --incremental-frozen` 接续已发布的完整波形，`--finalize` 验证完整成员与哈希，并
+从全部合格 Train 拟合归一化。新 Test 在本轮保留原始来源清单，留待后续验收。
+
+```bash
+uv run --with rosbags python scripts/mz2603_freeze_unified_full_corpus.py \
+  --raw-root "$RAW" --session-plan "$HISTORICAL_SESSION_PLAN" \
+  --frozen "$PREVIOUS_UNIFIED_SOURCES" --historical-run-plan "$HISTORICAL_RUN_PLAN" \
+  --historical-trace-root "$HISTORICAL_TRACE_ROOT" --out "$STUDY/sources"
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py collect \
+  --frozen "$STUDY/sources/frozen_sources.json" --split train \
+  --native "$NATIVE" --batch-size 64 --teacher-workers 8 --device cuda:0 \
+  --out "$STUDY/replay-train"
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py pack \
+  --selection "$STUDY/replay-train/selection.json" --teacher-dir "$STUDY/replay-train/teacher" \
+  --split train --native "$NATIVE" --arm-angle "$ARM" \
+  --incremental-frozen "$STUDY/sources/frozen_sources.json" --out "$STUDY/packs-train" --finalize
+uv run --with rosbags python scripts/mz2603_audit_unified_full_corpus.py \
+  --frozen "$STUDY/sources/frozen_sources.json" --packs "$STUDY/packs-train/manifest.json" \
+  --out "$STUDY/audit/phase0-train.json"
+```
+
+按相同命令用 `validation` 生产独立 Validation 教师波形和训练包。已有固定 Validation
+输入可以通过 `--prepared` 复用重采样后的原始目标文件。收集器核对其源身份和文件哈希。
+并行采集时各批次可用 `--ids` 指定不相交的 Train 会话，完成的原始目录依次写入同一份
+增量包清单，最后一次才使用 `--finalize`。
+
+质检报告独立复算目标插值、原生时钟、执行回执和动作监督有效位。报告按录制时长、
+物理执行时长、合格执行时长及各类实际监督时长计数。覆盖统计包括腰部启动和大范围运动、
+双臂臂型角、速度、加速度、急停和反向、近边界样本、缺手、断流及恢复。
+物理结果中的困难状态独立计数，原始波形随正式证据保留。
+
+## 分模块 BC
+
+```bash
+bash scripts/mz2603_pretrain_unified_full_bc.sh "$STUDY" "$NATIVE" "$ARM"
+```
+
+该入口运行 K1 三轮 Teacher 历史、K2 两轮 50% Student 历史、K3 两轮 75% 和 K4 两轮
+100%。每轮按实际监督行遍历，K2–K4 在轮首用该轮起始权重从每条轨迹的实测初态重新递推。
+Kinematic 通过自主接纳或保持的双手 FK 误差和准入数选择供 Reference 使用的权重。
+Reference 冻结 Kinematic 与 Control，使用 Student 自主历史运行五轮并保留逐轮 E1。
+
+C1 两组共享初始化、样本顺序和三轮优化预算。Action-only 只拟合动作，Response 组额外
+拟合同状态的原生 q/v 扰动。响应留出会话保留其普通动作监督，扰动标签只用于响应评分。
+C1 在相同的独立物理闭环上判断。C2 从选定 C1 权重继续优化两轮，处理组在同一 Teacher
+实测、执行回执和 IK 输入下替换 50% Reference q/v 及有效度。对照组继续使用真实 Teacher
+参考。原生扰动监督仍在干净参考上计算。记录实际被替换的行和独立闭环结果。
+
+以下命令中 `C1` 指由 Validation E3 选出的 C1 权重。`cohort` 复用 Phase 1 记录的有序
+`--train`、`--validation` 和 `--storage-root` 参数。`response` 复用选中 C1 路线的响应参数。
+`stimulus` 是固定 Validation 的输入，`teacher` 是本轮重新执行的原始 Teacher 基线目录。
+
+```bash
+uv run --with rosbags python scripts/mz2603_prepare_unified_control_reference.py \
+  "${cohort[@]}" --checkpoint "$C1" --arm-angle-library "$ARM" --out "$STUDY/c2-inputs"
+for fraction in 0 0.5; do
+  uv run --with rosbags python scripts/mz2603_train_unified_policy.py \
+    "${cohort[@]}" "${response[@]}" --stage control --epochs 2 --batch-size 1024 \
+    --seed 26031220 --learning-rate 0.00015 --resume-optimizer --initial-checkpoint "$C1" \
+    --normalization "$STUDY/packs-train/normalization.json" \
+    --student-reference-cache "$STUDY/c2-inputs" --student-reference-fraction "$fraction" \
+    --out "$STUDY/c2-$fraction"
+done
+uv run --with rosbags python scripts/mz2603_evaluate_unified.py "${stimulus[@]}" \
+  --teacher-run "$teacher" --executor "$NATIVE/libmz2603_acceleration_executor.so" \
+  --arm-angles "$ARM" --device cuda:0 --policy-device cuda:0 \
+  --checkpoint "$CANDIDATE" --out "$EVALUATION"
+```
+
+## 保护性联合训练
+
+从独立 E3 冻结的最佳分模块权重分出对照。代表性 Train 会话以完整物理序列开始，所有
+候选共享冻结子集和优化顺序。使用 `mz2603_train_unified_joint.py --fit-plan` 和
+`--train-modules` 指定每个对照。对冻结 Control 的候选，动作梯度仍可回到 Kinematic 或
+Reference。已有 4 拍 IK 梯度截断和 64 拍 BPTT 保留前向历史。逐更新保存整体和分模块
+梯度、参数更新、模型来源和样本窗口。用 `--gradient-audit-period` 归档各损失的分模块梯度。
+
+```bash
+uv run --with rosbags python scripts/mz2603_select_unified_joint_fit.py \
+  --packs "$STUDY/packs-train/manifest.json" --coverage "$STUDY/audit/phase0-train.json" \
+  --frozen "$STUDY/sources/frozen_sources.json" --inventory "$STUDY/sources/raw_inventory.json" \
+  --fraction 0.15 --out "$STUDY/joint-fit-plan.json"
+uv run --with rosbags python scripts/mz2603_train_unified_joint.py \
+  "${cohort[@]}" --checkpoint "$BEST_MODULE_BC" --arm-angle-library "$ARM" \
+  --fit-plan "$STUDY/joint-fit-plan.json" --train-modules reference \
+  --kinematic-lr-scale 0.01 --reference-lr-scale 0.03 --control-lr-scale 0.01 \
+  --kinematic-bptt 4 --bptt 64 --episode-batch 64 --gradient-audit-period 128 \
+  --epochs 1 --out "$STUDY/j2"
+```
+
+其余候选共用同一父权重、子集和学习率设置。J1 训练 `control`，J3 训练
+`kinematic reference`，J4 训练 `kinematic reference control`。J5 只在稳定候选支持
+继续研究时进入。在初始筛选报告里单独列出实际梯度、参数改变量、上游精度和闭环结果。
+
+选模以完整 31 条独立 Validation E3 为准。左右手分别报告固定 50 ms 误差、拟合后误差和
+可辨识时延，同时保留模式、准入、关节限位、严重积分脱离、自碰撞和完成率。
+报告比较最佳分模块和最佳联合模型。若联合训练缺少可靠闭环收益，保留分模块方案为推荐
+权重。本轮交付固定 Batch-1 ONNX 和数值核验结果。

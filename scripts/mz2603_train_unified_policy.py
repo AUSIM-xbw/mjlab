@@ -21,13 +21,22 @@ from mjlab.tasks.mz2603_distillation.unified.dataset import (
   load_episode,
 )
 from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, STAT_KEYS
-from mjlab.tasks.mz2603_distillation.unified.model import PARAMETER_COUNT, UnifiedPolicy
+from mjlab.tasks.mz2603_distillation.unified.model import (
+  PARAMETER_COUNT,
+  REF_NODES,
+  UnifiedPolicy,
+)
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES
-from mjlab.tasks.mz2603_distillation.unified.pretraining import Metrics, Pretraining
+from mjlab.tasks.mz2603_distillation.unified.pretraining import (
+  Metrics,
+  Pretraining,
+  kinematic_increment,
+)
 from mjlab.tasks.mz2603_distillation.unified.response import (
   CachedResponses,
   calibrate_response,
   evaluate_response,
+  gradient_norm,
   response_objectives,
 )
 from mjlab.tasks.mz2603_distillation.unified.storage import (
@@ -144,6 +153,11 @@ class Rows:
       k: torch.from_numpy(value[rows]).to(device) for k, value in self.arrays.items()
     }
 
+  def preceding(self, rows):
+    lane = np.searchsorted(self.offsets[1:], rows, side="right")
+    adjacent = rows > self.offsets[lane]
+    return np.where(adjacent, rows - 1, rows), adjacent
+
   def exposure(self, visits):
     eligible_counts = np.diff(np.searchsorted(self.eligible, self.offsets))
     return {
@@ -174,14 +188,52 @@ def weighted(terms, weights):
   return sum(terms[k] * weights[k] for k in terms)
 
 
+def open_student_reference(root, split, evidence, sources):
+  keys = ("source_sha256", "pack_sha256", "decisions")
+  if evidence["sources"] != [{key: row[key] for key in keys} for row in sources]:
+    raise ValueError(f"Student Reference rows differ from the {split} pack order")
+  field_hashes = evidence["replay"]["field_sha256"]
+  if set(field_hashes) != {"q", "v", "probability", "episode_offsets"}:
+    raise ValueError(f"Incomplete Student Reference cache fingerprints for {split}")
+  files = {
+    str((root / split / (key + ".npy")).resolve()): checksum
+    for key, checksum in field_hashes.items()
+  }
+  for path, checksum in files.items():
+    if sha256(Path(path)) != checksum:
+      raise ValueError(f"Student Reference cache hash changed at {path}")
+  offsets = np.cumsum([0, *(row["decisions"] for row in sources)])
+  np.testing.assert_array_equal(np.load(root / split / "episode_offsets.npy"), offsets)
+  values = tuple(
+    np.load(root / split / (key + ".npy"), mmap_mode="r", allow_pickle=False)
+    for key in ("q", "v", "probability")
+  )
+  shape = (offsets[-1], REF_NODES, len(JOINT_NAMES))
+  if any(x.shape != shape or x.dtype != np.float32 for x in values):
+    raise ValueError(f"Malformed Student Reference tensor in {split} cache")
+  return values, files
+
+
+def reference_substitution(values, rows, index, device):
+  reference = tuple(torch.from_numpy(field[rows[index]]).to(device) for field in values)
+  return index, reference
+
+
 @torch.inference_mode()
-def evaluate(stage, data, weights, batch_size, device):
+def evaluate(stage, data, weights, batch_size, device, *, student_reference=None):
   scores = Metrics()
   sums = {}
   for rows in np.array_split(
     data.eligible, (len(data.eligible) + batch_size - 1) // batch_size
   ):
-    terms = stage.losses(data.batch(rows, device), scores)
+    substitute = (
+      None
+      if student_reference is None
+      else reference_substitution(student_reference, rows, slice(None), device)
+    )
+    terms = stage.losses(
+      data.batch(rows, device), scores, substitute_reference=substitute
+    )
     for k, v in terms.items():
       sums[k] = sums.get(k, 0.0) + float(v.cpu()) * len(rows)
   means = {k: v / len(data.eligible) for k, v in sums.items()}
@@ -251,7 +303,9 @@ def validation_lock(out):
     yield
 
 
-def score_epoch(stage, train_rows, validation, response, config, step, epoch):
+def score_epoch(
+  stage, train_rows, validation, response, config, step, epoch, student_reference=None
+):
   batch_size, device = config["batch_size"], config["device"]
   report = {
     "step": step,
@@ -261,6 +315,15 @@ def score_epoch(stage, train_rows, validation, response, config, step, epoch):
   if response is not None:
     report["held_response"] = evaluate_response(
       stage, train_rows, response, batch_size, device
+    )
+  if student_reference is not None:
+    report["student_reference_e1"] = evaluate(
+      stage,
+      validation,
+      config["effective_loss_weights"],
+      batch_size,
+      device,
+      student_reference=student_reference,
     )
   return report
 
@@ -345,9 +408,24 @@ def retry_validation(out, storage_root):
     policy = UnifiedPolicy(**{key: params[key] for key in STAT_KEYS})
     policy.load_state_dict(params)
     stage = Pretraining(stage_name, policy.to(device), device)
+    student_reference = None
+    if adaptation := config.get("control_reference_adaptation"):
+      student_reference, _ = open_student_reference(
+        Path(adaptation["root"]),
+        "validation",
+        adaptation["splits"]["validation"],
+        config["validation_sources"],
+      )
     started = perf_counter() - pending["elapsed_s"]
     report = score_epoch(
-      stage, train_rows, validation, response, config, pending["step"], pending["epoch"]
+      stage,
+      train_rows,
+      validation,
+      response,
+      config,
+      pending["step"],
+      pending["epoch"],
+      student_reference,
     )
     publish_epoch(
       out,
@@ -369,6 +447,7 @@ def train(args):
   rng = np.random.default_rng(seed)
   response_rng = np.random.default_rng(np.random.SeedSequence([seed, 1]))
   calibration_rng = np.random.default_rng(np.random.SeedSequence([seed, 2]))
+  adaptation_rng = np.random.default_rng(np.random.SeedSequence([seed, 3]))
   train_eps, train_hashes = load_split(args.train, "train", args.storage_root)
   val_eps, val_hashes = load_split(args.validation, "validation", args.storage_root)
   if train_hashes & val_hashes:
@@ -398,13 +477,14 @@ def train(args):
       train_rows.offsets,
       args.response_held_source,
     )
-    low, high = train_rows.offsets[response.held_episode : response.held_episode + 2]
-    eligible = train_rows.eligible
-    train_rows.eligible = eligible[(eligible < low) | (eligible >= high)]
-    if not len(train_rows.eligible):
-      raise ValueError(
-        "No action labels remain after reserving a complete Train source"
-      )
+    if not args.keep_response_holdout_actions:
+      low, high = train_rows.offsets[response.held_episode : response.held_episode + 2]
+      eligible = train_rows.eligible
+      train_rows.eligible = eligible[(eligible < low) | (eligible >= high)]
+      if not len(train_rows.eligible):
+        raise ValueError(
+          "No action labels remain after reserving a complete Train source"
+        )
   normal, normalization_record = verified_normalization(
     args.normalization,
     train_eps,
@@ -413,6 +493,7 @@ def train(args):
     excluded_source=response.reserved_source if response is not None else None,
   )
   policy = UnifiedPolicy(**{key: normal[key] for key in STAT_KEYS})
+  saved = None
   if args.initial_checkpoint:
     saved = torch.load(args.initial_checkpoint, map_location="cpu", weights_only=True)
     if (
@@ -439,9 +520,48 @@ def train(args):
   optimizer = torch.optim.AdamW(
     stage.parameters, lr=lr, weight_decay=options["weight_decay"]
   )
+  if args.resume_optimizer:
+    if saved is None or saved["stage"] != args.stage:
+      raise ValueError("Optimizer continuation requires the same isolated module")
+    optimizer.load_state_dict(saved["optimizer_state_dict"])
+    for group in optimizer.param_groups:
+      group.update(lr=lr, weight_decay=options["weight_decay"])
   weights = cfg["loss"]["base"] | {
     "ref_consistency": float(cfg["loss"]["ref_consistency"])
   }
+  adaptation = train_reference = validation_reference = None
+  reference_files = {}
+  if args.student_reference_cache:
+    if args.initial_checkpoint is None:
+      raise ValueError("Reference adaptation must originate from a C1 checkpoint")
+    root = args.student_reference_cache.resolve()
+    evidence_path = root / "manifest.json"
+    evidence = json.loads(evidence_path.read_text())
+    if evidence[
+      "control_reference_contract"
+    ] != "unified_student_reference_v1" or evidence[
+      "initial_checkpoint_sha256"
+    ] != sha256(args.initial_checkpoint):
+      raise ValueError("C2 cache must originate from this run's C1 checkpoint")
+    train_reference, train_files = open_student_reference(
+      root, "train", evidence["splits"]["train"], sources["train_sources"]
+    )
+    validation_reference, validation_files = open_student_reference(
+      root,
+      "validation",
+      evidence["splits"]["validation"],
+      sources["validation_sources"],
+    )
+    reference_files = (
+      {str(evidence_path): sha256(evidence_path)} | train_files | validation_files
+    )
+    adaptation = evidence | {
+      "root": str(root),
+      "student_fraction": args.student_reference_fraction,
+      "supervision": "same_teacher_state_action_with_only_reference_substituted",
+      "response_input_scope": "clean_teacher_reference_only",
+      "row_mask_in": "student_reference_indices.npy",
+    }
   response_settings = None
   if response is not None:
     response_weights = dict.fromkeys(("response_q", "response_v"), 0.0)
@@ -466,7 +586,11 @@ def train(args):
       "weights": response_weights,
       "calibration": calibration,
       "held_source_sha256": response.reserved_source,
-      "held_source_scope": "excluded_from_action_and_response_optimizer_samples",
+      "held_source_scope": (
+        "excluded_from_response_optimizer_samples_only"
+        if args.keep_response_holdout_actions
+        else "excluded_from_action_and_response_optimizer_samples"
+      ),
       "normalization_scope": "frozen_all_train_including_held_source"
       if args.normalization_train is None
       else normalization_record["normalization_fit_scope"],
@@ -484,11 +608,13 @@ def train(args):
       "epochs": args.epochs,
       "max_updates": args.max_updates,
       "learning_rate": lr,
+      "optimizer_resumed": args.resume_optimizer,
       "device": args.device,
       "storage_backend": "memory" if args.storage_root is None else "verified_mmap",
       "float32_matmul_precision": precision,
       "effective_loss_weights": weights,
       "control_response": response_settings,
+      "control_reference_adaptation": adaptation,
       "fk_position_scale_m": 0.05,
       "fk_rotation_scale_rad": 0.25,
       "initial_checkpoint_sha256": sha256(args.initial_checkpoint)
@@ -505,8 +631,21 @@ def train(args):
     history[0]["held_response"] = evaluate_response(
       stage, train_rows, response, args.batch_size, args.device
     )
+  if validation_reference is not None:
+    history[0]["student_reference_e1"] = evaluate(
+      stage,
+      validation,
+      weights,
+      args.batch_size,
+      args.device,
+      student_reference=validation_reference,
+    )
   exposure = np.zeros(int(train_rows.offsets[-1]), dtype=np.int32)
   selections, step = [], 0
+  temporal_weight = None
+  total_temporal_elements = 0
+  adaptation_selections = []
+  adaptation_visits = np.zeros_like(exposure) if adaptation else None
   response_selections = []
   response_exposure = np.zeros(
     len(response.data_rows) if response is not None else 0, dtype=np.int32
@@ -515,6 +654,7 @@ def train(args):
     x["pack"]: x["pack_sha256"]
     for x in sources["train_sources"] + sources["validation_sources"]
   }
+  source_hashes.update(reference_files)
   if response is not None:
     source_hashes[str(args.response_cache.resolve())] = response.manifest_sha256
     source_hashes.update({item["path"]: item["sha256"] for item in response.files})
@@ -529,7 +669,16 @@ def train(args):
         rows = order[begin : begin + args.batch_size]
         batch = train_rows.batch(rows, args.device)
         optimizer.zero_grad(set_to_none=True)
-        terms = stage.losses(batch)
+        substitute, reference_rows = None, None
+        if train_reference is not None:
+          reference_rows = np.zeros(len(rows), dtype=bool)
+          count = int(len(rows) * args.student_reference_fraction)
+          reference_rows[adaptation_rng.permutation(len(rows))[:count]] = True
+          if count:
+            substitute = reference_substitution(
+              train_reference, rows, reference_rows, args.device
+            )
+        terms = stage.losses(batch, substitute_reference=substitute)
         response_indices = np.empty(0, dtype=np.int64)
         if response is not None and args.response_gradient_ratio:
           response_indices = response.sample(args.response_batch_size, response_rng)
@@ -537,6 +686,38 @@ def train(args):
           derivative_terms, _ = response_objectives(stage.policy, response_batch)
           terms.update(derivative_terms)
         total = weighted(terms, weights)
+        temporal_elements = 0
+        if args.kinematic_temporal_gradient_ratio:
+          previous_rows, adjacent = train_rows.preceding(rows)
+          previous = train_rows.batch(previous_rows, args.device)
+          temporal, temporal_elements = kinematic_increment(
+            policy, batch, previous, torch.as_tensor(adjacent, device=args.device)
+          )
+          if temporal_elements and temporal_weight is None:
+            base_norm = gradient_norm(total, stage.parameters)
+            temporal_norm = gradient_norm(temporal, stage.parameters)
+            if (
+              not np.isfinite([base_norm, temporal_norm]).all()
+              or min(base_norm, temporal_norm) <= 0
+            ):
+              raise RuntimeError("Invalid IK increment gradients at calibration")
+            temporal_weight = (
+              args.kinematic_temporal_gradient_ratio * base_norm / temporal_norm
+            )
+            expanded["temporal"] = {
+              "weight": temporal_weight,
+              "gradient_ratio": args.kinematic_temporal_gradient_ratio,
+              "base_norm": base_norm,
+              "temporal_norm": temporal_norm,
+              "normalized_by": "v_max * 5 ms",
+            }
+            (args.out / "config.yaml").write_text(
+              yaml.safe_dump(expanded, sort_keys=False)
+            )
+          if temporal_weight is not None:
+            terms["temporal"] = temporal
+            total = total + temporal_weight * temporal
+            total_temporal_elements += temporal_elements
         if not bool(torch.isfinite(total)):
           raise RuntimeError(f"Nonfinite loss before optimizer step {step + 1}")
         total.backward()
@@ -553,6 +734,9 @@ def train(args):
         step += 1
         exposure[rows] += 1
         selections.append(rows.copy())
+        if reference_rows is not None and adaptation_visits is not None:
+          adaptation_visits[rows[reference_rows]] += 1
+          adaptation_selections.append(reference_rows)
         response_record = None
         if response is not None:
           response_selections.append(response_indices)
@@ -573,6 +757,15 @@ def train(args):
                 k: int(m[rows].sum()) for k, m in train_rows.row_masks.items()
               },
               "response_samples": response_record,
+              "temporal_pair_elements": temporal_elements,
+              "student_reference_rows": int(reference_rows.sum())
+              if reference_rows is not None
+              else 0,
+              "student_reference_action_axis_elements": (
+                int(train_rows.row_masks["action_mask"][rows[reference_rows]].sum())
+                if reference_rows is not None
+                else 0
+              ),
             },
             allow_nan=False,
           )
@@ -581,6 +774,13 @@ def train(args):
         if args.max_updates is not None and step >= args.max_updates:
           break
       budget = train_rows.exposure(exposure)
+      if args.kinematic_temporal_gradient_ratio:
+        budget["total_temporal_pair_elements"] = total_temporal_elements
+      if adaptation_visits is not None:
+        budget["student_reference_supervision"] = train_rows.exposure(adaptation_visits)
+        budget["teacher_reference_supervision"] = train_rows.exposure(
+          exposure - adaptation_visits
+        )
       files = [
         PENDING_CHECKPOINT,
         "config.yaml",
@@ -588,6 +788,14 @@ def train(args):
         "training_indices.npz",
         "training_exposure.json",
       ]
+      if adaptation_visits is not None:
+        files.append("student_reference_indices.npy")
+        atomic_write(
+          args.out / files[-1],
+          lambda path: np.save(
+            path, np.concatenate(adaptation_selections), allow_pickle=False
+          ),
+        )
       atomic_write(
         args.out / "training_indices.npz",
         lambda path: np.savez_compressed(
@@ -642,7 +850,14 @@ def train(args):
         },
       )
       report = score_epoch(
-        stage, train_rows, validation, response, expanded, step, epoch
+        stage,
+        train_rows,
+        validation,
+        response,
+        expanded,
+        step,
+        epoch,
+        validation_reference,
       )
       history = publish_epoch(
         args.out, state, history, report, finished=finished, started=started
@@ -667,6 +882,10 @@ def main():
     help="Exact optimizer Train packs used for normalization; defaults to all --train packs",
   )
   parser.add_argument("--initial-checkpoint", type=Path)
+  parser.add_argument("--resume-optimizer", action="store_true")
+  parser.add_argument("--kinematic-temporal-gradient-ratio", default=0.0, type=float)
+  parser.add_argument("--student-reference-cache", type=Path)
+  parser.add_argument("--student-reference-fraction", default=0.5, type=float)
   parser.add_argument(
     "--config", type=Path, default=REPO / "configs/mz2603_unified_policy.yaml"
   )
@@ -698,6 +917,11 @@ def main():
     "--response-held-source",
     help="SHA-256 of the Train source reserved for held scoring",
   )
+  parser.add_argument(
+    "--keep-response-holdout-actions",
+    action="store_true",
+    help="Hold out perturbation labels while retaining the source's ordinary action rows",
+  )
   args = parser.parse_args()
   training_inputs = (
     args.stage,
@@ -719,6 +943,22 @@ def main():
     parser.error("Positive epoch and batch counts are required")
   if args.max_updates is not None and args.max_updates < 1:
     parser.error("Require a positive update budget")
+  if not np.isfinite(args.kinematic_temporal_gradient_ratio) or (
+    args.kinematic_temporal_gradient_ratio < 0
+    or args.kinematic_temporal_gradient_ratio
+    and args.stage != "kinematic"
+  ):
+    parser.error("IK increment supervision requires Kinematic and a finite ratio >= 0")
+  if args.resume_optimizer and not args.initial_checkpoint:
+    parser.error("Optimizer continuation requires --initial-checkpoint")
+  if args.student_reference_cache and (
+    args.stage != "control"
+    or not args.initial_checkpoint
+    or not (0 <= args.student_reference_fraction <= 1)
+  ):
+    parser.error(
+      "Reference adaptation requires a Control checkpoint and fraction in [0, 1]"
+    )
   if not np.isfinite(args.response_gradient_ratio) or args.response_gradient_ratio < 0:
     parser.error("Response gradient ratio must be finite and nonnegative")
   if args.response_batch_size < 2:
@@ -726,7 +966,9 @@ def main():
   if args.response_cache and args.stage != "control":
     parser.error("Response cache is only supported in Control pretraining")
   if not args.response_cache and (
-    args.response_gradient_ratio or args.response_held_source
+    args.response_gradient_ratio
+    or args.response_held_source
+    or args.keep_response_holdout_actions
   ):
     parser.error("Response gradient ratio and held source require --response-cache")
   train(args)
