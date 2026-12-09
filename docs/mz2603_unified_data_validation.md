@@ -355,6 +355,13 @@ of the 271 accepted packs without a seed error. The preflight verified every
 pack SHA, warmed the shared episode cache, and recorded the four-component
 angle hashes per source in `worker_handoff/train-272-arm-seed-and-cache-review.json`.
 
+The 288-source publication resolved 287 accepted recordings and the original
+one rejection. All 208 resumed sources had passed. Accepted data contained
+3,561,526 physical ticks, 3,529,566 matched action ticks, and 223,489,360
+valid Reference node-axis values. Source identities and 5 ms physical/ABI
+clocks for positions 209–288 were independently checked. The scope and
+action-mask audit are under `formal_study_v1/worker_handoff/publication_0288/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording

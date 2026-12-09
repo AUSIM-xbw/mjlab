@@ -484,3 +484,53 @@ The comparison and per-window audit are under
 `pilot/training/e3-waist2-startup-row-comparison-v1*`, with JSON SHA-256s
 `8fccc3b3dd49d1233932823a1ef1e60b85ea1eced2bdbc962bd92fcfbfc7ac82` and
 `13671f4069015ff8029a0b36af4e3858c0eda7fa9c405882967792d7b3b0c863`.
+
+## Larm4 lower-limit training coverage
+
+The first 271 accepted genuine Train packs contained no measured Larm4
+within 30 mrad of its physical lower limit, `−2.1817 rad`. The effective IK
+lower bound is `−2.1293016874 rad`. At a 50 mrad physical margin the corpus
+had 23 outward-motion decisions with positive executed Teacher correction.
+Only six had both measured and nominal outward velocity, and they were in
+779, 993 and 590. The ranked source and clock audit is in
+`formal_study_v1/train-larm4-lower-coverage/` at result SHA-256
+`422c0fad71961ddf36bb108ba76dbc5adfca717085d8003e5490ea7a81c87c9c`.
+
+Three independent Student captures on those frozen Train inputs used the
+same Control-wide parent as the 31-source E3 baseline. They executed and
+committed all 37,764 decisions. Their matched native Teacher produces only
+counterfactual labels. The loader verifies each frozen stimulus, exact
+receipt join, native action/Reference masks, and IK event match. Only the
+student native execution receipt advances the independent physical state.
+
+| Train | Min measured Larm4 margin (mrad) | Measured within 30 mrad correction rows | Nominal near-or-below-limit correction rows | Unique rows across both conditions |
+| --- | ---: | ---: | ---: | ---: |
+| 779 | 88.76 | 0 | 0 | 0 |
+| 993 | 0.00 | 87 | 20 | 104 |
+| 590 | 0.00 | 62 | 205 | 253 |
+
+The scored conditions use axis-wise valid native tracking, the Student in
+tracking, positive native acceleration of at least `0.5 rad/s²` and outward
+velocity of at least `0.05 rad/s` in the measured or nominal coordinate for
+that condition. The nominal band ends 1 mrad above the physical bound. Of
+149 measured-near-limit tracking rows with a positive native correction,
+the learner proposed the wrong sign on 42 and less than half the native
+amplitude with the right sign on 42 more. The broader union has 357 actual
+row indices, recorded without resampling.
+
+In 590 the archived post-step detachment rule reports 36 consecutive Larm4
+axis-ticks in `[13.090, 13.270)` s. The nominal position reached `0.2293 rad`
+below the physical lower bound. All 36 steps had matched positive native
+tracking labels. Mean native counterfactual, Student raw and executed
+acceleration were `10.77`, `2.44` and `2.44 rad/s²` on the same decisions.
+The two execution paths are evaluated at the same preceding q/v/a, and the
+Student remains the actor throughout. The records provide positive and
+negative Train examples for a subsequent matched supervision study.
+
+The full physical receipts and labels are in
+`formal_study_v1/train-student-larm4-lower-dagger-v1/`. The joined capture
+manifest SHA-256 is
+`1c0d6b745b556b72531198c35d164108f8a5405c8bf5f3b3f481a2b2b32cd19a`.
+`actual_student_coverage.json` contains separate visited, outward, label-valid
+and positive-correction populations. `larm4_candidate_rows.json` preserves
+the row indices and exact severe interval evidence.
