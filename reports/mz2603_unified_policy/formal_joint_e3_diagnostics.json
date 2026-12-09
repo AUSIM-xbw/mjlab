@@ -1,0 +1,1382 @@
+{
+  "scope": "Formal unassisted 31-source Validation E3, Joint BC compared with its Action initializer",
+  "physical_results": {
+    "action": {
+      "completed": 31,
+      "failed": 0,
+      "executed_ticks": 404007,
+      "expected_ticks": 404007,
+      "health_all_available_episodes": {
+        "physical_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 0
+        },
+        "nominal_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 1316
+        },
+        "self_collision_gt_1_mm_ticks": {
+          "episodes": 31,
+          "count": 1092
+        },
+        "physical_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.0
+        },
+        "nominal_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.10186356337626079
+        },
+        "nominal_measured_max_gap_rad": {
+          "episodes": 31,
+          "peak": 0.19623427791267145
+        },
+        "self_collision_peak_mm": {
+          "episodes": 31,
+          "peak": 5.311563491821289
+        },
+        "severe_detachment_axis_ticks": {
+          "episodes": 31,
+          "total": 0,
+          "by_joint": {
+            "Waist1_Joint": 0,
+            "Waist2_Joint": 0,
+            "Larm1_Joint": 0,
+            "Larm2_Joint": 0,
+            "Larm3_Joint": 0,
+            "Larm4_Joint": 0,
+            "Larm5_Joint": 0,
+            "Larm6_Joint": 0,
+            "Larm7_Joint": 0,
+            "Rarm1_Joint": 0,
+            "Rarm2_Joint": 0,
+            "Rarm3_Joint": 0,
+            "Rarm4_Joint": 0,
+            "Rarm5_Joint": 0,
+            "Rarm6_Joint": 0,
+            "Rarm7_Joint": 0
+          }
+        }
+      },
+      "modes": {
+        "tracking": 359801,
+        "braking": 3190,
+        "hold": 41016
+      },
+      "endpoint": {
+        "left": {
+          "paired_interior_delay": {
+            "episodes": 31,
+            "mean_ms": 56.41935483870968,
+            "median_ms": 53
+          },
+          "fit_status_counts": {
+            "interior": 31
+          },
+          "errors": {
+            "source_clock": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 50.95028011844613,
+                "rmse": 82.88435194695285,
+                "peak": 572.584395596631
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 7.469701563221265,
+                "rmse": 11.260397365882937,
+                "peak": 95.46308334701776
+              }
+            },
+            "fixed_50_ms": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 43.297637758058094,
+                "rmse": 79.01163296413313,
+                "peak": 572.5777693552795
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 6.564341139288818,
+                "rmse": 10.67692447765629,
+                "peak": 95.46280711235225
+              }
+            },
+            "fitted": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 43.38876829080936,
+                "rmse": 78.9474830893664,
+                "peak": 572.5758785604505
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 6.587366760980058,
+                "rmse": 10.68229477413024,
+                "peak": 95.46282087908592
+              }
+            },
+            "fitted_interior": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 43.38876829080936,
+                "rmse": 78.9474830893664,
+                "peak": 572.5758785604505
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 6.587366760980058,
+                "rmse": 10.68229477413024,
+                "peak": 95.46282087908592
+              }
+            }
+          }
+        },
+        "right": {
+          "paired_interior_delay": {
+            "episodes": 31,
+            "mean_ms": 55.96774193548387,
+            "median_ms": 55
+          },
+          "fit_status_counts": {
+            "interior": 31
+          },
+          "errors": {
+            "source_clock": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 50.21352741540084,
+                "rmse": 68.73170519794733,
+                "peak": 411.203947935664
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 7.0155462998919385,
+                "rmse": 11.373247820246558,
+                "peak": 107.49207069097041
+              }
+            },
+            "fixed_50_ms": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 43.20379457331492,
+                "rmse": 63.16285715843178,
+                "peak": 411.2039679243189
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 5.844658169640837,
+                "rmse": 10.723037009861464,
+                "peak": 107.49207074165697
+              }
+            },
+            "fitted": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 43.21422486107904,
+                "rmse": 63.077611216326325,
+                "peak": 411.20395030101423
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 5.836164671424987,
+                "rmse": 10.711621784065509,
+                "peak": 107.49207074165697
+              }
+            },
+            "fitted_interior": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 43.21422486107904,
+                "rmse": 63.077611216326325,
+                "peak": 411.20395030101423
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 5.836164671424987,
+                "rmse": 10.711621784065509,
+                "peak": 107.49207074165697
+              }
+            }
+          }
+        }
+      }
+    },
+    "joint": {
+      "completed": 31,
+      "failed": 0,
+      "executed_ticks": 404007,
+      "expected_ticks": 404007,
+      "health_all_available_episodes": {
+        "physical_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 0
+        },
+        "nominal_limit_gt_1_mrad_ticks": {
+          "episodes": 31,
+          "count": 72955
+        },
+        "self_collision_gt_1_mm_ticks": {
+          "episodes": 31,
+          "count": 1929
+        },
+        "physical_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.0
+        },
+        "nominal_limit_max_rad": {
+          "episodes": 31,
+          "peak": 0.20246414399229673
+        },
+        "nominal_measured_max_gap_rad": {
+          "episodes": 31,
+          "peak": 0.3062460636996046
+        },
+        "self_collision_peak_mm": {
+          "episodes": 31,
+          "peak": 8.474811553955078
+        },
+        "severe_detachment_axis_ticks": {
+          "episodes": 31,
+          "total": 33,
+          "by_joint": {
+            "Waist1_Joint": 0,
+            "Waist2_Joint": 0,
+            "Larm1_Joint": 0,
+            "Larm2_Joint": 0,
+            "Larm3_Joint": 0,
+            "Larm4_Joint": 33,
+            "Larm5_Joint": 0,
+            "Larm6_Joint": 0,
+            "Larm7_Joint": 0,
+            "Rarm1_Joint": 0,
+            "Rarm2_Joint": 0,
+            "Rarm3_Joint": 0,
+            "Rarm4_Joint": 0,
+            "Rarm5_Joint": 0,
+            "Rarm6_Joint": 0,
+            "Rarm7_Joint": 0
+          }
+        }
+      },
+      "modes": {
+        "tracking": 332940,
+        "braking": 6956,
+        "hold": 64111
+      },
+      "endpoint": {
+        "left": {
+          "paired_interior_delay": {
+            "episodes": 31,
+            "mean_ms": 69.61290322580645,
+            "median_ms": 68
+          },
+          "fit_status_counts": {
+            "interior": 31
+          },
+          "errors": {
+            "source_clock": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 143.97274177268065,
+                "rmse": 156.60714047227148,
+                "peak": 657.0963486688489
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 24.27558050952105,
+                "rmse": 26.213484588628845,
+                "peak": 89.77777984719965
+              }
+            },
+            "fixed_50_ms": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 142.67015370343984,
+                "rmse": 154.37605174486993,
+                "peak": 657.0963454145442
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 24.100450327726627,
+                "rmse": 25.929628915155636,
+                "peak": 89.77783626186898
+              }
+            },
+            "fitted": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 142.5572857548877,
+                "rmse": 154.10218410215978,
+                "peak": 657.096334633907
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 24.10761482616547,
+                "rmse": 25.918209182044606,
+                "peak": 89.77783507285473
+              }
+            },
+            "fitted_interior": {
+              "position_mm": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 142.5572857548877,
+                "rmse": 154.10218410215978,
+                "peak": 657.096334633907
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "episodes": 31,
+                "mean": 24.10761482616547,
+                "rmse": 25.918209182044606,
+                "peak": 89.77783507285473
+              }
+            }
+          }
+        },
+        "right": {
+          "paired_interior_delay": {
+            "episodes": 31,
+            "mean_ms": 56.12903225806452,
+            "median_ms": 54
+          },
+          "fit_status_counts": {
+            "interior": 31
+          },
+          "errors": {
+            "source_clock": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 119.38192153584369,
+                "rmse": 132.54640312445136,
+                "peak": 561.3363715438468
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 14.886294132679064,
+                "rmse": 17.382046333969033,
+                "peak": 98.58208801440442
+              }
+            },
+            "fixed_50_ms": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 117.33534457574707,
+                "rmse": 130.1863143366164,
+                "peak": 538.1156293720002
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 14.681931608480834,
+                "rmse": 17.184684977649983,
+                "peak": 98.58207463155873
+              }
+            },
+            "fitted": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 117.30493048472168,
+                "rmse": 130.08676577570702,
+                "peak": 532.9696902866883
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 14.688279328767548,
+                "rmse": 17.192893163821534,
+                "peak": 98.58208801440442
+              }
+            },
+            "fitted_interior": {
+              "position_mm": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 117.30493048472168,
+                "rmse": 130.08676577570702,
+                "peak": 532.9696902866883
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "episodes": 31,
+                "mean": 14.688279328767548,
+                "rmse": 17.192893163821534,
+                "peak": 98.58208801440442
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "teacher_interior_delay_ms": {
+    "left": {
+      "mean": 47.193548387096776,
+      "median": 47
+    },
+    "right": {
+      "mean": 48.58064516129032,
+      "median": 48
+    }
+  },
+  "shared_target_event_admission": {
+    "True / True": 294140,
+    "False / True": 25735,
+    "True / False": 52261,
+    "False / False": 14049
+  },
+  "same_tick_mode_comparison": {
+    "tracking / tracking": 306029,
+    "braking / tracking": 1784,
+    "hold / tracking": 25127,
+    "tracking / braking": 5938,
+    "tracking / hold": 47834,
+    "hold / braking": 733,
+    "hold / hold": 15156,
+    "braking / braking": 285,
+    "braking / hold": 1121
+  },
+  "weighted_layer_projection": {
+    "action": {
+      "left": {
+        "fixed_50_ms": {
+          "body_position_mm": {
+            "samples": 100491,
+            "mean": 43.297637758058094
+          },
+          "signed_mm": {
+            "target_to_held_ik": 27.839121924226166,
+            "held_ik_to_first_reference_knot": -10.351640300044975,
+            "first_reference_knot_to_command": 25.347538289668556,
+            "command_to_measured": 0.4626178442083437
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 40.38197313352909,
+            "held_ik_to_first_reference_knot": 24.063932274244006,
+            "first_reference_knot_to_command": 30.51018510498729,
+            "command_to_measured": 5.190050947066425
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 40.38197313352909
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 5.41625888159233
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 26.261146661630644
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 3.714175274656687
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 43.51803104806882
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 6.62067146350756
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 43.297637758058094
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 6.564341139288818
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 89857,
+                "mean": 26.641883364368486
+              },
+              "orientation_deg": {
+                "samples": 89857,
+                "mean": 4.449020955776496
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 767,
+                "mean": 68.12967241633321
+              },
+              "orientation_deg": {
+                "samples": 767,
+                "mean": 9.269465655124618
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 9867,
+                "mean": 193.04831698891547
+              },
+              "orientation_deg": {
+                "samples": 9867,
+                "mean": 25.617903035125515
+              }
+            }
+          }
+        },
+        "body_fitted": {
+          "body_position_mm": {
+            "samples": 100491,
+            "mean": 43.38876829080936
+          },
+          "signed_mm": {
+            "target_to_held_ik": 29.118169405258115,
+            "held_ik_to_first_reference_knot": -10.722780419516562,
+            "first_reference_knot_to_command": 24.86450659930322,
+            "command_to_measured": 0.12887270576459492
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 41.5750936439249,
+            "held_ik_to_first_reference_knot": 24.061968836096845,
+            "first_reference_knot_to_command": 30.508386426439248,
+            "command_to_measured": 5.1899101713700455
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 41.5750936439249
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 5.616402027204448
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 27.45108242966155
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 3.917645431044085
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 43.930687683963434
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 6.695627071751356
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 43.38876829080936
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 6.587366760980056
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 89844,
+                "mean": 26.83803649121116
+              },
+              "orientation_deg": {
+                "samples": 89844,
+                "mean": 4.483317553537821
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 774,
+                "mean": 64.37911848964954
+              },
+              "orientation_deg": {
+                "samples": 774,
+                "mean": 8.905783380195604
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 9873,
+                "mean": 192.35437314740807
+              },
+              "orientation_deg": {
+                "samples": 9873,
+                "mean": 25.5523968967207
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "fixed_50_ms": {
+          "body_position_mm": {
+            "samples": 100528,
+            "mean": 43.20379457331492
+          },
+          "signed_mm": {
+            "target_to_held_ik": 27.13998022556189,
+            "held_ik_to_first_reference_knot": -9.903393223678298,
+            "first_reference_knot_to_command": 25.1889618843075,
+            "command_to_measured": 0.7782456871238276
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 37.63614422853095,
+            "held_ik_to_first_reference_knot": 20.974737893286292,
+            "first_reference_knot_to_command": 29.761257579500565,
+            "command_to_measured": 5.407052359133409
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 37.63614422853095
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.442077822823681
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 25.265849124590357
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 3.676886590652029
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 43.04656936552042
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.837878714385868
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 43.20379457331492
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.844658169640836
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 89881,
+                "mean": 32.624348772240786
+              },
+              "orientation_deg": {
+                "samples": 89881,
+                "mean": 3.60559896191692
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 779,
+                "mean": 56.2173171100469
+              },
+              "orientation_deg": {
+                "samples": 779,
+                "mean": 7.41824392634984
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 9868,
+                "mean": 138.537563725142
+              },
+              "orientation_deg": {
+                "samples": 9868,
+                "mean": 26.114526161630817
+              }
+            }
+          }
+        },
+        "body_fitted": {
+          "body_position_mm": {
+            "samples": 100528,
+            "mean": 43.21422486107904
+          },
+          "signed_mm": {
+            "target_to_held_ik": 28.60619812719476,
+            "held_ik_to_first_reference_knot": -10.470092155542908,
+            "first_reference_knot_to_command": 24.69662222419618,
+            "command_to_measured": 0.3814966652310105
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 39.13117330061246,
+            "held_ik_to_first_reference_knot": 20.94190942934816,
+            "first_reference_knot_to_command": 29.764186982909557,
+            "command_to_measured": 5.406901030645342
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 39.13117330061246
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.652552454533677
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 26.613554663875735
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 3.861891463110927
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 43.45680976551072
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.905631379002753
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 43.21422486107904
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 5.836164671424987
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 89853,
+                "mean": 32.71468824569376
+              },
+              "orientation_deg": {
+                "samples": 89853,
+                "mean": 3.6070591043395637
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 794,
+                "mean": 54.5005270630809
+              },
+              "orientation_deg": {
+                "samples": 794,
+                "mean": 7.331964229352394
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 9881,
+                "mean": 137.7849706918476
+              },
+              "orientation_deg": {
+                "samples": 9881,
+                "mean": 25.986367856358925
+              }
+            }
+          }
+        }
+      }
+    },
+    "joint": {
+      "left": {
+        "fixed_50_ms": {
+          "body_position_mm": {
+            "samples": 100491,
+            "mean": 142.67015370343984
+          },
+          "signed_mm": {
+            "target_to_held_ik": 48.61782846699896,
+            "held_ik_to_first_reference_knot": -17.16077743466508,
+            "first_reference_knot_to_command": 112.40263026325528,
+            "command_to_measured": -1.189527592149306
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 60.65120167098299,
+            "held_ik_to_first_reference_knot": 34.25145526690592,
+            "first_reference_knot_to_command": 120.6407790570977,
+            "command_to_measured": 12.519327030628606
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 60.65120167098299
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 9.146350990051905
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 47.353559466200515
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 7.8140262089257435
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 145.43658457855747
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 24.281714569192573
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 142.67015370343984
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 24.100450327726627
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 83214,
+                "mean": 136.4620774059594
+              },
+              "orientation_deg": {
+                "samples": 83214,
+                "mean": 22.993131473638005
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 1672,
+                "mean": 159.45995186681898
+              },
+              "orientation_deg": {
+                "samples": 1672,
+                "mean": 25.89401590092422
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 15605,
+                "mean": 173.97590945412023
+              },
+              "orientation_deg": {
+                "samples": 15605,
+                "mean": 29.813080221077737
+              }
+            }
+          }
+        },
+        "body_fitted": {
+          "body_position_mm": {
+            "samples": 100491,
+            "mean": 142.55728575488766
+          },
+          "signed_mm": {
+            "target_to_held_ik": 49.122263597300055,
+            "held_ik_to_first_reference_knot": -17.467448662932203,
+            "first_reference_knot_to_command": 112.29725819207741,
+            "command_to_measured": -1.3947873715575818
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 63.026221900301394,
+            "held_ik_to_first_reference_knot": 34.24512266708327,
+            "first_reference_knot_to_command": 120.74318486658456,
+            "command_to_measured": 12.521492158455464
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 63.026221900301394
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 9.55348003137553
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 48.9849789125433
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 8.103268536859636
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 145.52364843953643
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 24.31979973508951
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100491,
+                "mean": 142.5572857548877
+              },
+              "orientation_deg": {
+                "samples": 100491,
+                "mean": 24.10761482616547
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 83113,
+                "mean": 136.59305221672656
+              },
+              "orientation_deg": {
+                "samples": 83113,
+                "mean": 23.031950472771143
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 1703,
+                "mean": 156.1111958432055
+              },
+              "orientation_deg": {
+                "samples": 1703,
+                "mean": 25.394464072290617
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 15675,
+                "mean": 172.7086754312372
+              },
+              "orientation_deg": {
+                "samples": 15675,
+                "mean": 29.67126312839906
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "fixed_50_ms": {
+          "body_position_mm": {
+            "samples": 100528,
+            "mean": 117.33534457574707
+          },
+          "signed_mm": {
+            "target_to_held_ik": 53.69914883250886,
+            "held_ik_to_first_reference_knot": -13.143699406071006,
+            "first_reference_knot_to_command": 76.662644519955,
+            "command_to_measured": 0.11725062935423196
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 63.191915104707675,
+            "held_ik_to_first_reference_knot": 32.28681442959943,
+            "first_reference_knot_to_command": 82.79941998358748,
+            "command_to_measured": 5.72067122935017
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 63.191915104707675
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 7.895079928352523
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 50.80523627135451
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 6.183918325548099
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 117.45659850145847
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 14.720918784717846
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 117.33534457574707
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 14.681931608480834
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 83226,
+                "mean": 106.19322888427003
+              },
+              "orientation_deg": {
+                "samples": 83226,
+                "mean": 12.931836278827662
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 1679,
+                "mean": 137.42725727422743
+              },
+              "orientation_deg": {
+                "samples": 1679,
+                "mean": 17.48719320687469
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 15623,
+                "mean": 174.53174725885012
+              },
+              "orientation_deg": {
+                "samples": 15623,
+                "mean": 23.703463944268563
+              }
+            }
+          }
+        },
+        "body_fitted": {
+          "body_position_mm": {
+            "samples": 100528,
+            "mean": 117.30493048472168
+          },
+          "signed_mm": {
+            "target_to_held_ik": 54.103632351537875,
+            "held_ik_to_first_reference_knot": -13.296401919541143,
+            "first_reference_knot_to_command": 76.48011649489999,
+            "command_to_measured": 0.017583557824974592
+          },
+          "unsigned_mm": {
+            "target_to_held_ik": 64.04701403175498,
+            "held_ik_to_first_reference_knot": 32.27708189982259,
+            "first_reference_knot_to_command": 82.78337227938658,
+            "command_to_measured": 5.720878905706395
+          },
+          "target_pose_error_by_layer": {
+            "held_ik": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 64.04701403175498
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 8.031555802317385
+              }
+            },
+            "first_reference_knot": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 51.42235054362396
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 6.2848373069663115
+              }
+            },
+            "command": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 117.52429386539282
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 14.74223663642453
+              }
+            },
+            "measured": {
+              "position_mm": {
+                "samples": 100528,
+                "mean": 117.30493048472168
+              },
+              "orientation_deg": {
+                "samples": 100528,
+                "mean": 14.688279328767548
+              }
+            }
+          },
+          "target_pose_error_by_mode": {
+            "tracking": {
+              "position_mm": {
+                "samples": 83141,
+                "mean": 106.26570758529529
+              },
+              "orientation_deg": {
+                "samples": 83141,
+                "mean": 12.957082390708155
+              }
+            },
+            "braking": {
+              "position_mm": {
+                "samples": 1725,
+                "mean": 135.632507817099
+              },
+              "orientation_deg": {
+                "samples": 1725,
+                "mean": 17.247630727792423
+              }
+            },
+            "hold": {
+              "position_mm": {
+                "samples": 15662,
+                "mean": 173.88754829744417
+              },
+              "orientation_deg": {
+                "samples": 15662,
+                "mean": 23.596373024584054
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "parameter_drift": {
+    "kinematic": {
+      "parameters": 1110036,
+      "initial_l2": 31.518378211594737,
+      "absolute_change_l2": 0.17595397703734864,
+      "relative_l2": 0.005582583464672686
+    },
+    "reference": {
+      "parameters": 1303232,
+      "initial_l2": 39.83476300944983,
+      "absolute_change_l2": 10.966369147838604,
+      "relative_l2": 0.27529645765024635
+    },
+    "control": {
+      "parameters": 1529360,
+      "initial_l2": 32.56111719380223,
+      "absolute_change_l2": 0.8020012315944431,
+      "relative_l2": 0.02463064233395217
+    }
+  },
+  "same_state_control_probes": {
+    "same_state_control_0006": {
+      "source": "0006_202612011842_32EA76BB_0_0.npz",
+      "score_window_ns": [
+        40000000000,
+        45000000000
+      ],
+      "common_tracking_valid_axis_samples": 4640,
+      "student_raw_a_rmse_rad_s2": 8.79954593628782,
+      "same_control_with_teacher_reference_rmse_rad_s2": 9.059366588053946,
+      "same_control_with_teacher_ik_and_reference_rmse_rad_s2": 9.002810344536298,
+      "student_reconstructed_raw_a_max_abs_error_rad_s2": 6.103515625e-05
+    },
+    "same_state_control_0726": {
+      "source": "0726_202612030329_39F3650A_0_0.npz",
+      "score_window_ns": [
+        55000000000,
+        60000000000
+      ],
+      "common_tracking_valid_axis_samples": 7248,
+      "student_raw_a_rmse_rad_s2": 10.43198719524497,
+      "same_control_with_teacher_reference_rmse_rad_s2": 3.232137527042788,
+      "same_control_with_teacher_ik_and_reference_rmse_rad_s2": 3.102617008632644,
+      "student_reconstructed_raw_a_max_abs_error_rad_s2": 6.866455078125e-05
+    }
+  },
+  "evidence": {
+    "action_e3_metrics": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/05-control-action-only-e3/metrics.json",
+      "bytes": 306141,
+      "sha256": "aa0b6b80f91b605e1695521e3fab392febb703c6515a9b8f9d26ab9f523b2aa6"
+    },
+    "joint_e3_metrics": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-e3-validation/metrics.json",
+      "bytes": 306995,
+      "sha256": "f66a5dcb1a05ada46a7827edf91acf9b04389ee0060a08fadc520d9d43ba04db"
+    },
+    "common_complete_e3": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-diagnostic/formal-joint-control-e3-comparison.json",
+      "bytes": 349124,
+      "sha256": "ae4b2e2d13218fd6ea3ab03ecd0ecd1561d37bd590111743c0b9c61ef0dfb299"
+    },
+    "all_window_analysis": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-diagnostic/formal-joint-control-e3-all-windows.json",
+      "bytes": 33681,
+      "sha256": "ee20f460b37ba7d3ffba541705da8f798829a3ddb3f0d90ca410df5ca4801e71"
+    },
+    "paired_target_and_ik_events": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-diagnostic/formal-joint-e3-guard-pair-evidence.json",
+      "bytes": 5269,
+      "sha256": "524eb14192e171f26846f7e57c54405a744a0f433cef78bcfde6cc87d055f745"
+    },
+    "all_episode_layer_comparison": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-vs-action.layer-summary.json",
+      "bytes": 56768,
+      "sha256": "1d475ca9dc9479aacf7fec738f342c71668a89009b9a263297535c621c24ad77"
+    },
+    "paired_ik_admission_recomputation": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-vs-action.gates.json",
+      "bytes": 255581,
+      "sha256": "fa4401e2a422349a159f683d6786449509ed59a7b069ced08f57556ebd9e4165"
+    },
+    "joint_parameter_drift": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-module-parameter-drift.json",
+      "bytes": 1291,
+      "sha256": "58dbf8ef46e2a99890eec4f4c49738f85312b0cda87c5e1e39fc5b2df9773289"
+    },
+    "same_state_control_0006": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-control-input-wave-0006.json",
+      "bytes": 18668,
+      "sha256": "15ac22fd02a51adfb6654cf9c0983ae017f343c09dd5108d0fbab897484fcdff"
+    },
+    "same_state_control_0726": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-control-input-wave-0726.json",
+      "bytes": 18671,
+      "sha256": "6c69271e34a685affeb4cf552b3be3d45b9163a72f2e81071471f858e21c3a19"
+    },
+    "layer_tracking_windows": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-vs-action.layer-windows.json",
+      "bytes": 173040,
+      "sha256": "26a564664490c716903989b08ccdc7d723f126738c398893b9f02d082e32aaf7"
+    },
+    "matched_cpu_e1": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint-and-action-matched-e1.json",
+      "bytes": 13994,
+      "sha256": "1c4c617df7aea4db79e5c74734e81c0b53ba02c33c9287edbcbfce090b7cb01e"
+    }
+  },
+  "matched_cpu_e1": {
+    "scoring": {
+      "episode_batch": 31,
+      "bptt": 64,
+      "device": "cpu",
+      "float32_matmul_precision": "highest"
+    },
+    "runs": {
+      "action": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 356348,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.020308150036624544
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.09612441322394757
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.3379385389203263
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 2.8470440495825873
+          }
+        },
+        "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/05-control-action-only/checkpoint_0004182.pt",
+        "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37"
+      },
+      "joint": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 359215,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.01935791771132045
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.09740395956963607
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.5190495446565324
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 3.162710970232371
+          }
+        },
+        "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/checkpoint_0002628.pt",
+        "checkpoint_sha256": "4c0076b718bcf59bcc700c20c53aaf7885b211c1dcc2c415ba3ea1bf538ed2a3"
+      }
+    }
+  }
+}
