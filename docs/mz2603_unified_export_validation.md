@@ -147,6 +147,17 @@ mode, hand validity, reseeding, and IK admission. The NPZ preserves source,
 decision time, and E3 metric/checkpoint hashes. The export verifier checks
 the checkpoint hash and records the archive hash and case names in its report.
 
+For the final export, compare the graph's source against the frozen
+Validation selection and keep the result with the other export evidence.
+
+```bash
+jq -e --slurpfile selection "$state/selection.json" '
+  .test_only == false and
+  .checkpoint_sha256 == $selection[0].checkpoint.sha256 and
+  .observation_evidence.e3_metrics_sha256 == $selection[0].validation_e3.metrics.sha256
+' "$ONNX_EVIDENCE/onnx_metrics.json"
+```
+
 The Pilot replay collected 33 cases from 2,400 recorded decisions. On the
 519 decisions with a present target and rejected candidate, the raw-presence
 graph differed from the host-gated model acceleration by up to 4.07 rad/s².

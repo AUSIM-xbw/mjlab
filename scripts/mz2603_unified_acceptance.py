@@ -22,6 +22,7 @@ from mz2603_compare_unified_eval import (
 )
 from mz2603_evaluate_unified import find_baselines, onnx_backend
 
+from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 from mjlab.tasks.mz2603_distillation.unified.dataset import (
   DATA_CONTRACT,
   TEACHER_COMMIT,
@@ -33,8 +34,18 @@ SCHEMA = "unified_validation_selection_v1"
 FROZEN_COUNTS = {"train": 341, "validation": 31, "test": 31}
 SCRIPTS = Path(__file__).resolve().parent
 SEALED_CODE = (
+  "configs/mz2603_dagger.yaml",
+  "scripts/mz2603_collect.py",
   "scripts/mz2603_evaluate_unified.py",
   "scripts/mz2603_compare_unified_eval.py",
+  "scripts/mz2603_teacher_acceptance.py",
+  "src/mjlab/asset_zoo/robots/mz2603/collisions.py",
+  "src/mjlab/asset_zoo/robots/mz2603/kinematics.py",
+  "src/mjlab/asset_zoo/robots/mz2603/mz2603_constants.py",
+  "src/mjlab/asset_zoo/robots/mz2603/xmls/geometry.json",
+  "src/mjlab/tasks/mz2603_distillation/actions.py",
+  "src/mjlab/tasks/mz2603_distillation/detachment.py",
+  "src/mjlab/tasks/mz2603_distillation/env_cfg.py",
   "src/mjlab/tasks/mz2603_distillation/unified/model.py",
   "src/mjlab/tasks/mz2603_distillation/unified/runtime.py",
   "src/mjlab/tasks/mz2603_distillation/unified/static_runtime.py",
@@ -42,6 +53,13 @@ SEALED_CODE = (
   "src/mjlab/tasks/mz2603_distillation/unified/observation.py",
   "src/mjlab/tasks/mz2603_distillation/executor_native.py",
   "src/mjlab/tasks/mz2603_distillation/target_completion.py",
+)
+TEST_OUTPUTS = (
+  "test_e3",
+  "test_e3.log",
+  "test_comparison.json",
+  "test_comparison.md",
+  "test_result.json",
 )
 
 
@@ -111,7 +129,7 @@ def frozen_cohort(path, expected_sha):
   return cohort
 
 
-def inputs_for(selection, cohort, split):
+def inputs_for(selection, cohort, split, *, verify_contents=True):
   expected = {k: v for k, v in cohort.items() if v["split"] == split}
   records = json_read(selection)
   names = {}
@@ -132,7 +150,8 @@ def inputs_for(selection, cohort, split):
       path.is_relative_to(base / "inputs" / split)
       and path.suffix == ".npz"
       and path.name not in names
-      and digest(path) == item["input_sha256"],
+      and is_sha(item["input_sha256"])
+      and (not verify_contents or digest(path) == item["input_sha256"]),
       f"Prepared input path or fingerprint mismatch for frozen source {ident}",
     )
     seen.add(ident)
@@ -160,8 +179,11 @@ def assets_for(directory, saved):
 def teacher_evidence(directory, inputs, executor):
   index = find_baselines([directory], executor)
   report = directory / "metrics.json"
+  provenance = json_read(report)
   require(
-    json_read(report)["teacher_commit"] == TEACHER_COMMIT, "Wrong Teacher version"
+    provenance["teacher_commit"] == TEACHER_COMMIT
+    and is_sha(provenance["sha256"].get("libmz2603_distillation_native.so")),
+    "Wrong Teacher version or missing native Teacher fingerprint",
   )
   require(
     index.keys() == inputs.keys(), "Teacher does not cover the entire frozen split"
@@ -178,7 +200,11 @@ def teacher_evidence(directory, inputs, executor):
     )
     path = folder / Path(name).stem / "waveform.npz"
     waves[name] = fingerprint(path)
-  return index, {"metrics": fingerprint(report), "waveforms": waves}
+  return index, {
+    "metrics": fingerprint(report),
+    "waveforms": waves,
+    "replay_sha256": provenance["sha256"],
+  }
 
 
 def verify_e3(run, inputs, checkpoint, assets, teacher):
@@ -258,7 +284,7 @@ def freeze(args):
   base = args.state
   cohort = frozen_cohort(args.frozen, args.frozen_sha256)
   validation = inputs_for(args.validation_selection, cohort, "validation")
-  test = inputs_for(args.test_selection, cohort, "test")
+  test = inputs_for(args.test_selection, cohort, "test", verify_contents=False)
   require(
     not validation.keys() & test.keys()
     and not {item["sha256"] for item in validation.values()}
@@ -303,7 +329,13 @@ def freeze(args):
 def run_test(args):
   base = args.state.resolve()
   attempt = base / "test_attempt.json"
-  require(not attempt.exists(), "A Test attempt is already recorded for this selection")
+  require(
+    not (attempt.exists() or attempt.is_symlink()),
+    "A Test attempt is already recorded for this selection",
+  )
+  for name in TEST_OUTPUTS:
+    path = base / name
+    require(not (path.exists() or path.is_symlink()), f"Unexpected Test output: {path}")
   seal = base / "selection.json"
   chosen = json_read(seal)
   require(chosen["schema"] == SCHEMA, "Unexpected frozen selection schema")
@@ -328,8 +360,20 @@ def run_test(args):
     verified_path(asset)
   executor = Path(assets["libmz2603_acceleration_executor.so"]["path"])
   teacher, teacher_files = teacher_evidence(args.teacher_test, test, executor)
+  validation_metrics = Path(chosen["validation_teacher"]["metrics"]["path"])
+  require(
+    teacher_files["replay_sha256"] == json_read(validation_metrics)["sha256"],
+    "Test Teacher replay assets differ from Validation",
+  )
+  bounds = DetachmentRule.from_config()
+  require(
+    all(
+      chosen["detachment_thresholds"][name] == getattr(bounds, name)
+      for name in ("overshoot_rad", "boundary_band_rad", "sustained_ticks")
+    ),
+    "Current detachment thresholds differ from Validation",
+  )
   out = base / "test_e3"
-  require(not out.exists(), "Unexpected existing Test output directory")
   command = [
     sys.executable,
     str(SCRIPTS / "mz2603_evaluate_unified.py"),

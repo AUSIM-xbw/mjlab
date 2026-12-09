@@ -47,6 +47,8 @@ Added
   epoch, with the optimizer state and actual exposure saved before scoring.
 - Added a Unified rollout preflight for causal Teacher label coverage at
   the planned BPTT window boundaries.
+- Hardened the one-time Unified Test preflight against stale outputs, scoring
+  changes, and a mismatched native Teacher build.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

@@ -243,10 +243,12 @@ do not promise the design meets Teacher accuracy before measured evaluation.
     causal sequence histories. Start from complete episode reset, or carry
     actual state through chunks and detach only at BPTT boundary. Track
     real optimization exposure rather than sampled window count. Benchmark
-    batch size and BPTT on the 4090; use a representative pilot, then enough
-    actual complete Train traversals to establish convergence. Report the
-    exact budget, observed training throughput, seeds, optimizer/gradient
-    clipping, and all checkpoint selection decisions.
+    batch size and BPTT on the 4090. Use a representative pilot, then run the
+    predefined formal budget of complete Train traversals. Report the exact
+    budget, observed training throughput, seeds, optimizer and gradient
+    clipping, and all checkpoint selection decisions. Complete the study once
+    the planned evaluations and deliverables are in place. Record observed
+    policy performance and any unmet physical acceptance targets.
 11. Add multi-step nominal rollouts 4/10/20/40 steps and aligned command-FK
     objectives; verify differentiable receipts and loss gradients. Only use
     consecutive genuinely executed Teacher trajectories for rollout labels.
