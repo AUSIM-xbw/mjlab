@@ -164,6 +164,12 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 
 按相同 660 次预算扩大 Reference 训练范围后，Student 历史训练组在 Student 历史 Validation 上的参考 q/v RMSE 为 0.0401 rad / 0.5424 rad/s。扩大 Control 训练范围后，动作组和响应组使用 492 次更新，动作 RMSE 分别为 0.930 和 1.296 rad/s²。此轮用扩展 Train 的 1150 做响应留出，固定原始 5 条 Train 算出的归一化。两种模型各自的指标、优化器曝光和索引在 `pilot/training/reference-paired-wide/` 与 `pilot/training/control-wide-{baseline,response}/`。
 
+20 条 Train 的两个预训练模型均完成三条独立 E3。动作组跟踪模式 31,624 拍，按拟合时延对齐的位置误差为 54–104 mm，时延 77–109 ms，严重脱离为 0。响应组跟踪模式 31,663 拍，对齐位置误差为 57–90 mm，时延 68–94 ms，记录了 10 个严重脱离轴拍。原始结果在 `pilot/training/e3-pretrained-wide-{baseline,response}/`。复用同一 Teacher 和同一评分窗口后，可以将数据扩大前后的结果逐条比较。
+
+共同样本加权后，动作组左右手位置为 69.05 / 86.04 mm，姿态为 10.98 / 9.99°，拟合时延中位数为 89 / 91 ms。响应组位置为 72.61 / 79.34 mm，姿态为 11.81 / 9.25°，时延中位数为 79 / 82 ms。六个手侧轨迹的时延拟合均有内部最小值。可在 `pilot/training/e3-pretrained-wide-comparison.{json,md}` 核对每手、每条录制以及固定 50 ms 的指标。
+
+已启动冻结的 341 条 Train 的 Teacher 重放，输出到 `formal_train_v1/`。采集固定 5 ms 物理决策步长，每批并行 16 个环境，录完后按已核对的原生回执打包。源输入采用 `formal_inputs/train/` 下的冻结选择。当前达到的 Pilot 指标支持继续数据生产，最终 Student 仍需独立验收。
+
 ## 保留 Control 响应的联合验证
 
 联合入口可在相同优化窗口上读入真实 MPC 响应。两组用相同采样序列和留出轨迹，比例为 0 的组记录同批响应损失，正比例组增加 Control 响应梯度。监督输入的 IK、参考和实测状态保持冻结，梯度只进入 Control。RTX 4090 用实际录制验证了 BC 和 40 拍 Rollout 的双组向前及反向传播，优化器更新为 0。核对了参数逐位一致、名义窗口和扰动索引哈希一致，证据在 `pilot/training/joint-response-retention-gradient-audit/`。
@@ -171,3 +177,11 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 从相同预训练 Response 权重出发，在相同的 128 个训练窗口比较两档 Control 学习率。默认学习率使名义速度增益从 −6.86 变成 +0.37 s⁻¹，256 个同轴样本中有 127 个与 Teacher 方向相反。Control 学习率取 0.01 倍时，速度增益为 −6.70 s⁻¹，符号相反样本数为 0。同状态加速度 RMSE 分别为 8.26 和 2.34 rad/s²。证据在 `pilot/training/control_conditioning_rate_only_held1197.json`，这组模型仍由独立 E2、E3 诊断。
 
 两档 Control 学习率的完整 E2 对照中，名义越限拍数从 33,358 降至 6,326，最大越限从 7.67 降至 0.67 rad。命令位置相对录制反馈的关节 RMSE 从 1.92–2.31 降至 0.40–0.52 rad。另一个等预算对照保留了真实 Control Response 监督，同轴 q/v 导数 RMSE 从 12.75 / 7.23 降到 2.88 / 2.48。对应回执和逐更证据位于 `pilot/training/e2-joint-bc-response-control-lr-*/` 与 `pilot/training/joint-response-retain-*/`。
+
+从带响应监督的 Joint BC 权重启动下一次多步 Pilot，保留响应损失并降低 Control 学习率。128 次更新后的三条完整 E2 合计 464 拍名义越限，最大名义越限 0.1513 rad；与录制反馈的关节位置 RMSE 为 0.273–0.398 rad。初次多步组的最大越限为 409.00 rad。由于这次同时使用了不同初始权重、响应损失和 Control 学习率，报表记录整个配置的行为。原始模式和回执在 `pilot/training/e2-joint-rollout-response-retained-low_lr/`，同一权重的独立 E3 已启动。
+
+## 同状态 DAgger 和恢复采集
+
+首轮纯 DAgger 在 Train 36、1129 的 25,785 拍 Student 独立执行中，生成 25,541 拍有效 Teacher 同状态动作，计 408,656 轴加速度监督。实测状态、Student 原始观测、实际动作及 Teacher 标签分开存档，原生积分只提交实际执行回执。两组各做 128 次、每次 256 行的监督更新。混合组用 8,192 行真实反事实样本替换相同位置的复习行，其中 7,024 行来自不同决策时刻。优化器、实际索引、哈希审计和权重位于 `pilot/training/dagger-round1-paired/`。对应独立 E3 使用原来的三条 Validation。[DAgger 监督说明](mz2603_unified_dagger_optimization.md)
+
+Train 329 的独立恢复采集完成 3,811 拍和同数的实际回执提交。Teacher 实际接管了 1,126 拍，完成 26 次接管和 25 次交还，末尾仍处在最后一次恢复。保存了 17,167 个实际执行的恢复加速度轴样本，和纯 DAgger 的反事实标签分别归档。[恢复采集说明](mz2603_unified_recovery_collection.md)
