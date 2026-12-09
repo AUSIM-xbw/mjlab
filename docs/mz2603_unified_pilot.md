@@ -138,6 +138,8 @@ E3 独立推进 Student 仿真世界，使用当前实测状态、Student 自身
 
 Joint BC 的独立 E3 走完三条轨迹，跟踪模式占 4,224 / 33,943 拍，保持模式占 28,006 拍。独立真实反馈下仅 3,940 / 32,960 个目标事件通过 Student IK 检查，低于使用录制反馈时的 29,760 / 32,960。物理越限、名义越限和严重脱离均为 0；左右手按拟合时延对齐的位置误差在 230–417 mm。由此优先检查 Student 自己产生的实测构型与历史进入模型后，如何触发 IK 拒绝和保持模式。原始 E3 波形位于 `pilot/training/e3-joint-bc-baseline_lr001/`。
 
+用 E3 原始预测、实际反馈和接纳历史逐拍复算，三组已有准入记录全部可复现。Joint BC 有 23,246 个事件只触发位置越界，5,316 个只触发连续性，458 个同时触发。右臂第 6 轴是最多位置超限的轴。0467 在 5.685 s 开始持续保持 31.36 s。归因在 `pilot/training/e3_ik_gate_attribution.json`。
+
 多步模型同样完成三条 E3，跟踪模式为 9,940 / 33,943 拍，名义越限 29,993 拍。物理越限和严重脱离均为 0。左右手对齐位置均值在 225–375 mm。原始结果位于 `pilot/training/e3-joint-rollout-baseline_lr001/`。
 
 用 256 个相同 Teacher 状态、参考和 IK 计算同轴反馈响应。审计只比较一个条件变化下的动作导数，固定其余输入。1197 对 Control 预训练属于留出 Train，对后续 Joint 或 Rollout 属于可见 Train；因此该审计用于定位响应变化。
@@ -152,6 +154,8 @@ Joint BC 的独立 E3 走完三条轨迹，跟踪模式占 4,224 / 33,943 拍，
 
 Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向相反。多步组的三项增益都衰减，同状态加速度 RMS 从 Teacher 的 12.30 rad/s² 降至 2.33 rad/s²。复核 200 拍实际 Student 启动波形时，Teacher 与多步组的上一拍实际加速度增益分别为 0.820 和 0.018。审计记录在 `pilot/training/control_conditioning_held1197.json` 和 `pilot/training/control_conditioning_student_visited_smoke329.json`。
 
+把同拍 Teacher IK 和参考直接提供给联合模型的 Control，0365 前 800 拍的实际同状态加速度 RMSE 仍为 67.29 rad/s²（Joint BC）和 44.04 rad/s²（多步）。两组均完成 792 拍 Control 跟踪，并把实际执行回执逐拍回传 Teacher。该诊断单独记录于 `pilot/training/oracle-joint-*/`，用于确定上游 IK 和参考改善后的 Control 反馈仍需修复。
+
 ## 数据覆盖对照
 
 新增的 15 条独立 Train 轨迹全部完成物理重放并通过质检，提供 163,615 拍中的 162,299 个有效动作标签。完整 Validation 的 31 条 Teacher 已独立跑完，左、右手中位时延 47 和 48 ms，对齐后加权平均位置误差 7.66 和 6.72 mm。[数据覆盖与复现](mz2603_unified_data_validation.md)
@@ -165,3 +169,5 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 联合入口可在相同优化窗口上读入真实 MPC 响应。两组用相同采样序列和留出轨迹，比例为 0 的组记录同批响应损失，正比例组增加 Control 响应梯度。监督输入的 IK、参考和实测状态保持冻结，梯度只进入 Control。RTX 4090 用实际录制验证了 BC 和 40 拍 Rollout 的双组向前及反向传播，优化器更新为 0。核对了参数逐位一致、名义窗口和扰动索引哈希一致，证据在 `pilot/training/joint-response-retention-gradient-audit/`。
 
 从相同预训练 Response 权重出发，在相同的 128 个训练窗口比较两档 Control 学习率。默认学习率使名义速度增益从 −6.86 变成 +0.37 s⁻¹，256 个同轴样本中有 127 个与 Teacher 方向相反。Control 学习率取 0.01 倍时，速度增益为 −6.70 s⁻¹，符号相反样本数为 0。同状态加速度 RMSE 分别为 8.26 和 2.34 rad/s²。证据在 `pilot/training/control_conditioning_rate_only_held1197.json`，这组模型仍由独立 E2、E3 诊断。
+
+两档 Control 学习率的完整 E2 对照中，名义越限拍数从 33,358 降至 6,326，最大越限从 7.67 降至 0.67 rad。命令位置相对录制反馈的关节 RMSE 从 1.92–2.31 降至 0.40–0.52 rad。另一个等预算对照保留了真实 Control Response 监督，同轴 q/v 导数 RMSE 从 12.75 / 7.23 降到 2.88 / 2.48。对应回执和逐更证据位于 `pilot/training/e2-joint-bc-response-control-lr-*/` 与 `pilot/training/joint-response-retain-*/`。
