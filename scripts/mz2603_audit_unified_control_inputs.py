@@ -25,6 +25,7 @@ from mjlab.tasks.mz2603_distillation.unified.labels import reference_labels
 from mjlab.tasks.mz2603_distillation.unified.observation import (
   IK_FRAMES,
   JOINT_NAMES,
+  REF_NODES,
   SLICES,
   TICKS_NS,
   N,
@@ -119,6 +120,9 @@ def replay_context(path, row, source, origin_ns, ticks):
     "raw_acceleration": (N,),
     "predicted_ik": (N,),
     "predicted_elbow": (4,),
+    "reference_q": (REF_NODES, N),
+    "reference_v": (REF_NODES, N),
+    "reference_logits": (REF_NODES, N),
     "decision_ns": (),
     "mode": (),
     "reseed": (),
@@ -148,6 +152,9 @@ def replay_context(path, row, source, origin_ns, ticks):
         "raw_acceleration",
         "predicted_ik",
         "predicted_elbow",
+        "reference_q",
+        "reference_v",
+        "reference_logits",
       )
     ),
     f"{path}: invalid archived Student decision or native execution receipt",
@@ -263,6 +270,92 @@ def boundary_audit(policy, obs, data, raw_ik, raw_elbow, native_axis, window):
   }
 
 
+def control_scores(data, variants, native, reference, score_rows):
+  """Use identical aligned Student/native tracking samples for all substitutions."""
+  common = native & (data["mode"] == "tracking")[:, None] & score_rows[:, None]
+  require(common.any(), "No common valid tracking axes in the scoring window")
+  expected, native_position, native_velocity, native_valid = reference
+  use_ref = native_valid & common[:, None]
+  squared_actions = {
+    name: np.where(common, np.square(value - expected, dtype=np.float64), 0)
+    .sum(0)
+    .tolist()
+    for name, value in variants.items()
+  }
+  mode_counts = {}
+  for name in ("tracking", "braking", "hold"):
+    rows = score_rows & (data["mode"] == name)
+    mode_counts[name] = {
+      "decision_rows": int(rows.sum()),
+      "native_tracking_rows": int(native[rows].any(1).sum()),
+      "native_tracking_axis_samples": int(native[rows].sum()),
+    }
+  return {
+    "action_axis_samples": common.sum(0).tolist(),
+    "action_squared_error_by_axis": squared_actions,
+    "action_rmse_rad_s2": {
+      name: float(np.sqrt(np.sum(values) / common.sum()))
+      for name, values in squared_actions.items()
+    },
+    "available_native_tracking_by_student_mode": mode_counts,
+    "native_reference_node_samples_by_axis": use_ref.sum((0, 1)).tolist(),
+    "reference_squared_error_by_axis": {
+      name: np.where(use_ref, np.square(student - target, dtype=np.float64), 0)
+      .sum((0, 1))
+      .tolist()
+      for name, student, target in (
+        ("q_rad", data["reference_q"], native_position),
+        ("v_rad_s", data["reference_v"], native_velocity),
+      )
+    },
+  }
+
+
+def pool_control_scores(episodes):
+  """Combine squared errors by exact sample exposure, without averaging RMSEs."""
+  scores = [episode["control_scores"] for episode in episodes]
+  action_counts = np.sum([row["action_axis_samples"] for row in scores], axis=0)
+  node_counts = np.sum(
+    [row["native_reference_node_samples_by_axis"] for row in scores], axis=0
+  )
+
+  def pooled(field, counts):
+    totals = {
+      name: np.sum([row[field][name] for row in scores], axis=0)
+      for name in scores[0][field]
+    }
+    return {
+      name: {
+        "all_axes": float(np.sqrt(values.sum() / counts.sum())),
+        "by_joint": {
+          joint: float(np.sqrt(value / count)) if count else None
+          for joint, value, count in zip(JOINT_NAMES, values, counts, strict=True)
+        },
+      }
+      for name, values in totals.items()
+    }
+
+  modes = scores[0]["available_native_tracking_by_student_mode"]
+  return {
+    "action_axis_samples": int(action_counts.sum()),
+    "action_axis_samples_by_joint": dict(
+      zip(JOINT_NAMES, action_counts.tolist(), strict=True)
+    ),
+    "action_rmse_rad_s2": pooled("action_squared_error_by_axis", action_counts),
+    "reference_node_samples": int(node_counts.sum()),
+    "reference_rmse": pooled("reference_squared_error_by_axis", node_counts),
+    "available_native_tracking_by_student_mode": {
+      mode: {
+        key: sum(
+          row["available_native_tracking_by_student_mode"][mode][key] for row in scores
+        )
+        for key in values
+      }
+      for mode, values in modes.items()
+    },
+  }
+
+
 @torch.inference_mode()
 def audit_episode(policy, args, source, path, row):
   episode = read_episode(source)
@@ -281,6 +374,7 @@ def audit_episode(policy, args, source, path, row):
   )
   boundary_window = getattr(args, "ik_boundary_window", None)
   native_axis = []
+  native_ik_available = []
   with (
     NativeController(
       args.teacher_native,
@@ -319,7 +413,16 @@ def audit_episode(policy, args, source, path, row):
       label = labeler.observe(now, feedback[tick], events, initial_q)
       if boundary_window is not None:
         native_axis.append(matched_native_axis(frame, label, boundary_window[0]))
-      teacher_ik, teacher_elbow, _ = admitted_ik(frame, label, runner.history)
+      admitted = bool(data["ik_admitted"][tick])
+      fallback = (
+        (data["predicted_ik"][tick], data["predicted_elbow"][tick])
+        if admitted
+        else None
+      )
+      teacher_ik, teacher_elbow, ik_present = admitted_ik(
+        frame, label, runner.history, fallback=fallback
+      )
+      native_ik_available.append(ik_present)
       reference = reference_labels(
         [now],
         label.reference_stamp_ns[None],
@@ -331,16 +434,11 @@ def audit_episode(policy, args, source, path, row):
       observations.append(observation.numpy()[0])
       ik.append(teacher_ik)
       elbow.append(teacher_elbow)
-      q_ref.append(np.where(valid, reference.position[0], teacher_ik[None]))
-      v_ref.append(np.where(valid, reference.velocity[0], 0))
+      q_ref.append(reference.position[0])
+      v_ref.append(reference.velocity[0])
       validity.append(valid)
-      tracking.append(
-        (label.status == Status.TRACKING)
-        & (valid.sum(0) >= 2)
-        & (data["mode"][tick] == "tracking")
-      )
+      tracking.append((label.status == Status.TRACKING) & (valid.sum(0) >= 2))
       teacher_a.append(label.acceleration)
-      admitted = bool(data["ik_admitted"][tick])
       if admitted:
         if event is None:
           raise ValueError(f"{path}: archived IK admitted without an event at {now} ns")
@@ -377,38 +475,80 @@ def audit_episode(policy, args, source, path, row):
     torch.from_numpy(data[name])
     for name in ("predicted_ik", "predicted_elbow", "ik_admitted")
   )
-  replay = policy.from_ik(
-    obs, raw_ik, raw_elbow, admitted=admitted
-  ).acceleration.numpy()
+  replay = policy.from_ik(obs, raw_ik, raw_elbow, admitted=admitted)
   original = data["raw_acceleration"]
-  replay_error = float(np.max(np.abs(replay - original)))
+  replay_error = float(np.max(np.abs(replay.acceleration.numpy() - original)))
   require(
     replay_error < REPLAY_ATOL,
     f"{path}: raw acceleration replay differs by {replay_error}",
   )
-  own_q, own_elbow, _ = policy.current_node(obs, raw_ik, raw_elbow, admitted)
-  with_reference = policy.predict_control(
-    obs, own_q, own_elbow, ref_q, ref_v, ref_valid
-  )
-  with_both = policy.predict_control(
-    obs, teacher_ik, teacher_elbow, ref_q, ref_v, ref_valid
-  )
-  valid_axes, expected = np.stack(tracking), np.stack(teacher_a)
+  reference_replay_gap = {
+    name: float(np.max(np.abs(value.numpy() - data[name])))
+    for name, value in (
+      ("reference_q", replay.reference_position),
+      ("reference_v", replay.reference_velocity),
+      ("reference_logits", replay.reference_logits),
+    )
+  }
   require(
-    valid_axes.any(), f"{path}: no common valid tracking axes in the replay window"
+    max(reference_replay_gap.values()) < REPLAY_ATOL,
+    f"{path}: archived reference failed FP32 replay: {reference_replay_gap}",
   )
-
-  def rmse(action):
-    return float(np.sqrt(np.mean((action[valid_axes] - expected[valid_axes]) ** 2)))
+  own_q, own_elbow, _ = policy.current_node(obs, raw_ik, raw_elbow, admitted)
+  student_q, student_v, student_logits = (
+    torch.from_numpy(data[name])
+    for name in ("reference_q", "reference_v", "reference_logits")
+  )
+  native_q = torch.where(ref_valid.bool(), ref_q, student_q)
+  native_v = torch.where(ref_valid.bool(), ref_v, student_v)
+  student_probability = student_logits.sigmoid()
+  clock = data["decision_ns"]
+  first, last = getattr(args, "score_window_ns", None) or (0, args.ticks * TICKS_NS)
+  score_rows = (first <= clock) & (clock < last)
+  require(score_rows.any() and last <= args.ticks * TICKS_NS, "Invalid score window")
+  actions = {
+    "student": original,
+    "native_reference_qv_only": policy.predict_control(
+      obs, own_q, own_elbow, native_q, native_v, student_probability
+    ).numpy(),
+    "native_reference_validity_only": policy.predict_control(
+      obs, own_q, own_elbow, student_q, student_v, ref_valid
+    ).numpy(),
+    "native_reference": policy.predict_control(
+      obs, own_q, own_elbow, native_q, native_v, ref_valid
+    ).numpy(),
+    "native_current_ik_only": policy.predict_control(
+      obs, teacher_ik, teacher_elbow, student_q, student_v, student_probability
+    ).numpy(),
+    "native_current_ik_and_reference": policy.predict_control(
+      obs, teacher_ik, teacher_elbow, native_q, native_v, ref_valid
+    ).numpy(),
+  }
+  scores = control_scores(
+    data,
+    actions,
+    np.stack(tracking),
+    (np.stack(teacher_a), ref_q.numpy(), ref_v.numpy(), ref_valid.bool().numpy()),
+    score_rows,
+  )
+  errors = scores["action_rmse_rad_s2"]
 
   result = {
     "source": source.name,
     "ticks": args.ticks,
-    "common_tracking_valid_axis_samples": int(valid_axes.sum()),
-    "student_raw_a_rmse_rad_s2": rmse(original),
-    "same_control_with_teacher_reference_rmse_rad_s2": rmse(with_reference.numpy()),
-    "same_control_with_teacher_ik_and_reference_rmse_rad_s2": rmse(with_both.numpy()),
+    "score_window_ns": [first, last],
+    "native_current_ik_match_rows": int(
+      (np.asarray(native_ik_available) & score_rows).sum()
+    ),
+    "common_tracking_valid_axis_samples": sum(scores["action_axis_samples"]),
+    "student_raw_a_rmse_rad_s2": errors["student"],
+    "same_control_with_teacher_reference_rmse_rad_s2": errors["native_reference"],
+    "same_control_with_teacher_ik_and_reference_rmse_rad_s2": errors[
+      "native_current_ik_and_reference"
+    ],
     "student_reconstructed_raw_a_max_abs_error_rad_s2": replay_error,
+    "student_reconstructed_reference_max_abs_error": reference_replay_gap,
+    "control_scores": scores,
   }
   if boundary_window is not None:
     result["ik_boundary_audit"] = boundary_audit(
@@ -417,7 +557,7 @@ def audit_episode(policy, args, source, path, row):
   cases = None
   if args.graph_inputs_out is not None:
     static = policy.from_ik(obs, raw_ik, raw_elbow).acceleration.numpy()
-    difference = np.max(np.abs(static - replay), axis=1)
+    difference = np.max(np.abs(static - replay.acceleration.numpy()), axis=1)
     rejected = obs[:, SLICES["targets"]][:, -2:].bool().any(-1) & ~admitted
     require(
       np.isfinite(difference).all() and not np.any(difference[~rejected.numpy()]),
@@ -452,7 +592,20 @@ def main():
     "--controller-config", type=Path, default=CONFIG / "controller.yaml"
   )
   parser.add_argument("--urdf", type=Path, default=ASSET_URDF)
-  parser.add_argument("--ticks", type=int, default=800)
+  replay_length = parser.add_mutually_exclusive_group()
+  replay_length.add_argument("--ticks", type=int, default=800)
+  replay_length.add_argument(
+    "--all-executed-ticks",
+    action="store_true",
+    help="Replay each full E3 waveform",
+  )
+  parser.add_argument(
+    "--score-window-ns",
+    type=int,
+    nargs=2,
+    metavar=("START_NS", "STOP_NS"),
+    help="Score a half-open decision window after replaying from the initial receipt",
+  )
   parser.add_argument(
     "--ik-boundary-window",
     nargs=3,
@@ -466,13 +619,21 @@ def main():
   parser.add_argument("--cases-per-group", type=int, default=2)
   args = parser.parse_args()
   require(args.ticks > 0, "Replay ticks must be positive")
+  if args.score_window_ns is not None:
+    start, stop = args.score_window_ns
+    if not 0 <= start < stop or (
+      not args.all_executed_ticks and stop > args.ticks * TICKS_NS
+    ):
+      parser.error("Control score window must be within the replayed decision ticks")
   if args.ik_boundary_window is not None:
     name, first, last = args.ik_boundary_window
     try:
       axis, start, stop = JOINT_NAMES.index(name), int(first), int(last)
     except ValueError:
       parser.error("Boundary audit requires a valid joint name and integer clocks")
-    if not 0 <= start < stop <= args.ticks * TICKS_NS:
+    if not 0 <= start < stop or (
+      not args.all_executed_ticks and stop > args.ticks * TICKS_NS
+    ):
       parser.error("Boundary audit window must be within the replayed decision ticks")
     args.ik_boundary_window = (axis, start, stop)
   require(not args.out.exists(), f"Output already exists at {args.out}")
@@ -575,6 +736,7 @@ def main():
     )
     item = fingerprint(source)
     row, baseline = evaluation.episodes[name], teacher_rows[name]
+    ticks = row["executed_ticks"] if args.all_executed_ticks else args.ticks
     require(
       item["sha256"]
       == row["input_sha256"]
@@ -582,19 +744,28 @@ def main():
       == validation[name]["input_sha256"]
       and row["completed"]
       and row["teacher_completed"]
-      and row["executed_ticks"] >= args.ticks
+      and row["executed_ticks"] >= ticks > 0
       and baseline["failure"] is None
       and baseline["ticks"] == baseline["expected_ticks"],
       f"{source}: input fingerprint, completion or replay length mismatch",
     )
-    sources.append((source, row, item))
+    require(
+      (args.score_window_ns is None or args.score_window_ns[1] <= ticks * TICKS_NS)
+      and (
+        args.ik_boundary_window is None
+        or args.ik_boundary_window[2] <= ticks * TICKS_NS
+      ),
+      f"{source}: requested diagnostic window exceeds the replay length",
+    )
+    sources.append((source, row, item, ticks))
 
   torch.set_num_threads(1)
   policy = load_policy(args.checkpoint, "cpu")
   results, cases = [], []
-  for source, row, item in sources:
+  for source, row, item, ticks in sources:
     waveform = args.run / source.stem / "waveform.npz"
-    result, episode_cases = audit_episode(policy, args, source, waveform, row)
+    source_args = argparse.Namespace(**(vars(args) | {"ticks": ticks}))
+    result, episode_cases = audit_episode(policy, source_args, source, waveform, row)
     if episode_cases is not None:
       cases.append(episode_cases)
     result.update(
@@ -604,6 +775,10 @@ def main():
       original_target_sha256=row["waveform_evidence"]["original_target_sha256"],
     )
     results.append(result)
+    print(
+      f"{source.name}: matched {result['common_tracking_valid_axis_samples']} tracking axis samples",
+      flush=True,
+    )
   graph_inputs = (
     write_graph_inputs(
       args.graph_inputs_out, cases, checkpoint["sha256"], evaluation.metrics_sha256
@@ -616,6 +791,7 @@ def main():
     args.out,
     {
       "scope": "Validation-only same-state replay of measured feedback and applied receipts",
+      "substitution_scope": "Native reference q/v replaces only matched knots. Other q/v stay Student. Native current IK changes only matched current events. Original history, states and receipts stay fixed.",
       "checkpoint": checkpoint,
       "checkpoint_sha256": checkpoint["sha256"],
       "e3_metrics": {
@@ -630,6 +806,7 @@ def main():
       "native_library": native,
       "assets": asset_proofs,
       "episodes": results,
+      "pooled_control_scores": pool_control_scores(results),
       "graph_inputs": graph_inputs,
     },
     exclusive=True,

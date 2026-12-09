@@ -343,6 +343,18 @@ overlapped the 31-lane Student Validation run. Its observed throughput was
 The source lengths and overlap differed between the two batches. Evidence is
 under `formal_study_v1/worker_handoff/seventh_parallel_publication/`.
 
+At the 272-source boundary, 271 Train recordings passed and 1203 remained
+the only rejected source. All 192 resumed sources had passed. Accepted data
+contained 3,345,597 physical ticks, 3,315,011 matched action ticks, and
+209,865,760 valid Reference node-axis values. The latest 16 native decision
+and measurement clocks remained at 5 ms. The 500 ms target gap in source
+727 preserves the original recorded arrival gap. The publication and
+ordered source checks are under `formal_study_v1/worker_handoff/`.
+The measured arm-angle library also processed all 3,345,597 feedback rows
+of the 271 accepted packs without a seed error. The preflight verified every
+pack SHA, warmed the shared episode cache, and recorded the four-component
+angle hashes per source in `worker_handoff/train-272-arm-seed-and-cache-review.json`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording

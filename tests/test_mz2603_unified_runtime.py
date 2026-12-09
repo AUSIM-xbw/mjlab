@@ -1,5 +1,7 @@
 """Causal input and independent receipt regression tests for the 200 Hz host."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 import torch
@@ -13,6 +15,7 @@ from mjlab.tasks.mz2603_distillation.unified.observation import (
   TICKS_NS,
   N,
 )
+from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import admitted_ik
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
   BODY_AXES,
   ArrivedTarget,
@@ -33,6 +36,40 @@ def measured():
 
 def event(i, source, receive, pose):
   return ArrivedTarget(i, source * TICKS_NS, receive * TICKS_NS, pose)
+
+
+def test_native_ik_substitution_keeps_unmatched_student_values():
+  current_q = np.arange(N, dtype=np.float32)
+  current_elbow = np.array([0.1, 0.9, 0.3, 0.7], dtype=np.float32)
+  event = SimpleNamespace(
+    index=11, stamp_ns=5_000_000, raw_valid=np.array([True, False])
+  )
+  frame = SimpleNamespace(event=event)
+  proposal = SimpleNamespace(
+    event_id=11,
+    stamp_ns=event.stamp_ns,
+    admitted=True,
+    result=1,
+    position=np.full(N, 20.0, dtype=np.float32),
+    elbow_angle=np.array([0.0, 0.0], dtype=np.float32),
+  )
+  proposal.position[3] = np.nan
+  fallback = (current_q, current_elbow)
+  q, elbow, matched = admitted_ik(
+    frame, SimpleNamespace(ik_events=[proposal]), None, fallback=fallback
+  )
+  assert matched
+  expected = current_q.copy()
+  expected[[0, 1, 2, 4, 5, 6, 7, 8]] = 20
+  np.testing.assert_array_equal(q, expected)
+  np.testing.assert_array_equal(elbow, [0.0, 1.0, *current_elbow[2:]])
+  np.testing.assert_array_equal(current_q, np.arange(N, dtype=np.float32))
+
+  old_event = SimpleNamespace(ik_events=[SimpleNamespace(event_id=10)])
+  q, elbow, matched = admitted_ik(frame, old_event, None, fallback=fallback)
+  assert not matched
+  np.testing.assert_array_equal(q, current_q)
+  np.testing.assert_array_equal(elbow, current_elbow)
 
 
 def test_latest_admissible_packet_uses_one_slot_and_original_bits():

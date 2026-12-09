@@ -104,3 +104,87 @@ Raw evidence is retained in `artifacts/mz2603_unified_200hz/pilot/training/`
 under `control-oracle-baseline/` and `control-oracle-response/`.
 `control-oracle-comparison.json` records their hashes and the same-window
 physical health of the independent Teacher baseline.
+
+## Same-state Control inputs on frozen Validation
+
+The whole-trace diagnostic replays the parent Student's archived independent
+E3 feedback and native execution receipts on all 31 frozen Validation
+recordings. The native Teacher receives the original released target events
+and the actual preceding nominal q/v/a. Substitutions are evaluated on the
+archived observations after replay. They preserve the original history and
+execution. With `--score-window-ns`, replay still starts at tick zero and
+only the scoring domain is restricted to the half-open decision interval.
+
+```bash
+uv run --with rosbags python scripts/mz2603_audit_unified_control_inputs.py \
+  --run "$E3_RUN" --checkpoint "$CHECKPOINT" --inputs "${stimulus[@]}" \
+  --frozen "$base/frozen_sources.json" --frozen-sha256 "$FROZEN_SHA256" \
+  --selection "$base/formal_inputs/validation/selection.json" \
+  --teacher-run "$base/formal_validation/teacher/validation" \
+  --teacher-native "$UNIFIED_NATIVE/libmz2603_distillation_native.so" \
+  --arm-angles "$UNIFIED_ARM_ANGLE" --all-executed-ticks --out "$NEW_AUDIT_JSON"
+```
+
+The diagnostic verified the original Student Reference outputs and raw
+acceleration before substitution. The maximum raw-action replay error was
+`5.34e-5 rad/s²`. A q/v substitution replaces only valid native knots at the
+matched integer clocks. The q/v-only contrast keeps Student validity and
+current IK. An IK substitution replaces only finite native results on the
+matched current event and observed hands. Unmatched axes and elbow components
+retain the Student's actual current-node values.
+
+Across 404,007 replayed receipts, 370,781 decisions supplied Student and
+native Teacher tracking, or 5,932,496 common action-axis samples. Scores pool
+these exact samples. During the Student's 7,039 braking and 25,137 hold ticks,
+the native Teacher had valid tracking actions on 6,933 and 22,317 decisions,
+respectively. Those decisions stay outside the tracking RMSE.
+
+| Learned Control inputs | Pooled raw acceleration RMSE (rad/s²) |
+| --- | ---: |
+| Student | 7.8910 |
+| Native Reference q/v only | 4.7049 |
+| Native Reference validity only | 7.8901 |
+| Native Reference q/v and validity | 4.7044 |
+| Native current IK and elbow only | 7.7252 |
+| Native current IK, elbow, and Reference | 4.6671 |
+
+The q/v-only substitution reduced action RMSE in every recording. Student
+Reference q/v errors on the matched native tracking knots were 0.255 rad
+and 1.041 rad/s. Three high-error clean windows (0716 left, 0673 right,
+0726 left) had 100 common tracking ticks apiece and no preceding or in-window
+IK rejection. Their arm-only q/v contrasts were 5.65→3.28, 6.60→4.26, and
+7.93→4.14 rad/s². The moving low-error 0250 comparison went 2.09→1.67 rad/s².
+The same-state acceleration contrast measures a change in one-step error;
+independent physical E3 measures end-effector tracking over the trajectory.
+
+The complete report is
+`formal_study_v1/validation-parent-same-state-control-full-v2/report.json`
+(SHA-256 `e85cd3c901733661c2dd50759be2c8e37d8cfa7eb95ee45c327801ccc4e71f8a`).
+The scored windows and original prefix lengths are in
+`formal_study_v1/validation-parent-same-state-clean-windows-v1/`.
+
+## Train-only controller and Reference factorial
+
+The separate Train 713/512 capture retained the same parent and actual
+receipts. Compare Native MPC and learned Control using either the Student or
+Teacher Reference on the same four integer-clock knots. The learned cells
+hold the Student's current IK and validity probability fixed. Native MPC
+uses the same exact q/v/a start and the four-knot counts. The cold solver
+reproduced warm native labels within `0.01 rad/s²` on 964 of 965 sampled
+receipts; one complete decision was excluded. All four cells score the
+remaining 15,424 common action-axis samples.
+
+| Controller | Student Reference RMSE (rad/s²) | Native Reference RMSE (rad/s²) |
+| --- | ---: | ---: |
+| Learned Control | 6.938 | 4.810 |
+| Native MPC | 5.907 | 0.000328 |
+
+Setting the learned validity input to one changed these RMSEs by less than
+0.001 rad/s². The result isolates two observed effects. The learned q/v
+degrades the original MPC too, and the learned Control has residual error
+even on matched native q/v. This Train capture lacks Student arm states
+within 0.03 rad of a physical joint boundary. Near-limit corrective
+supervision needs its own covered states and independent closure check.
+The frozen script and detailed result are under
+`pilot/training/train-control-reference-factorial-v1/`, with result SHA-256
+`6aa7eb585fc02cc72ba394a2b680fb35195875f72003adba32edc189ebdce0e5`.

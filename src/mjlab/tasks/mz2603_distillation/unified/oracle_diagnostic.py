@@ -90,10 +90,11 @@ class OracleDecision:
   oracle_nodes_nonfinite: int
 
 
-def admitted_ik(frame, tick, history):
+def admitted_ik(frame, tick, history, *, fallback=None):
   """Select the current event by source ID and original stamp, as pretraining does."""
-  q = history.q[0, -1].numpy().copy()
-  elbow = history.elbow[0].numpy().copy()
+  if fallback is None:
+    fallback = (history.q[0, -1].numpy(), history.elbow[0].numpy())
+  q, elbow = (value.copy() for value in fallback)
   event = frame.event
   if event is None:
     return q, elbow, False

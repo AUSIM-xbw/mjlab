@@ -33,6 +33,8 @@ Added
   and an optional target-time joint increment objective.
 - Added same-state IK boundary diagnostics and verified merging of independently
   generated Unified Policy Control Response caches.
+- Added complete-waveform and windowed Control input comparisons with separate
+  Reference q/v, knot validity and current IK substitutions.
 - Added a matched Waist2 startup Pilot that compares lower-bound supervision
   while preserving the other Unified Policy output weights.
 - Added a validation-only retry for completed Unified Policy pretraining
