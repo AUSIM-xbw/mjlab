@@ -31,6 +31,17 @@ arm=(--arm-angle-library "$UNIFIED_ARM_ANGLE")
 scales=(--normalization "$train_packs/normalization.json")
 ```
 
+基础预训练脚本在每轮优化结束时保存权重、AdamW 状态、实际采样索引和曝光统计，然后开始
+Validation。若验证中断且输出目录内已有 `validation_pending.json`，可按保存的配置重试该轮验证。
+
+```bash
+run_python scripts/mz2603_train_unified_policy.py --retry-validation --out "$run/03-kinematic"
+```
+
+重试会检查源文件和训练证据的哈希，并使用已保存的权重生成评分和正式 checkpoint。如果原计划
+还有后续训练轮次，重试只完成待验证轮次的评分，整次训练仍视为未完成。
+在 Pilot 录制上的短流程注入验证中断后，恢复的权重、优化器、采样、曝光和评分与原流程一致。
+
 ## Kinematic 和 Reference
 
 Kinematic 先学 Teacher 关节、臂角和 FK，再比较 Teacher 历史与 Student 自主历史。

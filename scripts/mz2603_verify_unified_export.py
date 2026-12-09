@@ -15,7 +15,9 @@ from onnx import TensorProto
 from mjlab.tasks.mz2603_distillation.unified.export import (
   CONTRACT,
   OUTPUT_NAMES,
+  OUTPUT_SHAPES,
   export_onnx,
+  host_profile,
   load_policy,
 )
 from mjlab.tasks.mz2603_distillation.unified.model import PARAMETER_COUNT, UnifiedPolicy
@@ -23,13 +25,14 @@ from mjlab.tasks.mz2603_distillation.unified.observation import (
   DT,
   JOINT_NAMES,
   OBS_DIM,
-  REF_NODES,
   IKHistory,
   N,
   pack_observation,
 )
-
-OUTPUT_SHAPES = ((1, N), (1, N), (1, 4), *((1, REF_NODES, N),) * 3)
+from mjlab.tasks.mz2603_distillation.unified.static_runtime import (
+  load_host_bounds,
+  static_admission,
+)
 
 
 def sha256(path):
@@ -168,9 +171,19 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
     raise ValueError("Nonfinite PyTorch outputs on parity cases")
   tolerance = {"atol": 1e-5, "rtol": 1e-4}
   metrics = compare(observed, expected, **tolerance)
+  profile = host_profile(policy)
+  bounds = load_host_bounds(profile)
+  admission = {}
   payload = dict(observations=observations, names=names)
   for prefix, arrays in (("torch", expected), ("onnx", observed)):
     payload.update({f"{prefix}_{name}": value for name, value in arrays.items()})
+    admission[prefix] = static_admission(
+      torch.from_numpy(observations),
+      *(torch.from_numpy(arrays[name]) for name in OUTPUT_NAMES[:3]),
+      bounds,
+    ).numpy()
+    payload[f"{prefix}_ik_admitted"] = admission[prefix]
+  mismatches = admission["torch"] != admission["onnx"]
   summary = {
     "test_only": test_only,
     "policy_contract": CONTRACT,
@@ -186,6 +199,13 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
     "operator_counts": operators,
     "tolerance": tolerance,
     "onnx_cpu": metrics,
+    "host_profile": profile,
+    "host_ik_admission": {
+      "tested_cases": len(names),
+      "torch_admitted": int(admission["torch"].sum()),
+      "onnx_admitted": int(admission["onnx"].sum()),
+      "mismatched_cases": names[mismatches].tolist(),
+    },
   }
   if evidence is not None:
     summary["observation_evidence"] = evidence
@@ -199,8 +219,11 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
   np.savez_compressed(parity_path, **payload)
   summary["parity_sha256"] = sha256(parity_path)
   (output / "onnx_metrics.json").write_text(json.dumps(summary, indent=2) + "\n")
-  if any(
-    not info["passed"] for suite in (metrics, cuda_metrics) for info in suite.values()
+  if (
+    any(
+      not info["passed"] for suite in (metrics, cuda_metrics) for info in suite.values()
+    )
+    or mismatches.any()
   ):
     raise SystemExit("Export parity failed. See onnx_metrics.json.")
 

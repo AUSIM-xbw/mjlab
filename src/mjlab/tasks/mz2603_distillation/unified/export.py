@@ -6,25 +6,48 @@ import torch
 from torch import nn
 
 from .model import PARAMETER_COUNT, UnifiedPolicy
-from .observation import JOINT_NAMES, OBS_DIM
+from .observation import JOINT_NAMES, OBS_DIM, REF_NODES, TICKS_NS, N
 
 CONTRACT = "unified_markov_200hz_v1"
 STAT_KEYS = (
-  "pose_mean", "pose_scale", "q_mean", "q_scale", "v_scale", "a_scale",
-  "q_min", "q_max", "v_max",
+  "pose_mean",
+  "pose_scale",
+  "q_mean",
+  "q_scale",
+  "v_scale",
+  "a_scale",
+  "q_min",
+  "q_max",
+  "v_max",
 )
 OUTPUT_NAMES = (
-  "acceleration", "ik_position", "elbow", "reference_position",
-  "reference_velocity", "reference_logits",
+  "acceleration",
+  "ik_position",
+  "elbow",
+  "reference_position",
+  "reference_velocity",
+  "reference_logits",
 )
+OUTPUT_SHAPES = ((1, N), (1, N), (1, 4), *((1, REF_NODES, N),) * 3)
+HOST_BOUND_KEYS = ("q_min", "q_max", "v_max")
+
+
+def host_profile(policy):
+  """Export the checkpoint bounds used by the independent host IK gate."""
+  return {
+    "policy_contract": CONTRACT,
+    "joint_names": JOINT_NAMES,
+    "control_period_ns": TICKS_NS,
+    "ik_bounds": {name: getattr(policy, name).tolist() for name in HOST_BOUND_KEYS},
+  }
 
 
 def load_policy(path: Path, device="cpu"):
   """Require an explicit new-contract checkpoint; reject legacy/R8 weights."""
   checkpoint = torch.load(path, map_location="cpu", weights_only=True)
   if (
-    checkpoint.get("policy_contract") != CONTRACT or
-    tuple(checkpoint.get("joint_names", ())) != JOINT_NAMES
+    checkpoint.get("policy_contract") != CONTRACT
+    or tuple(checkpoint.get("joint_names", ())) != JOINT_NAMES
   ):
     raise ValueError("Expected new 200 Hz Unified Policy checkpoint and joint order")
   state = checkpoint["policy_state_dict"]
@@ -55,7 +78,12 @@ def export_onnx(policy, path: Path, *, opset=17):
   path.parent.mkdir(parents=True, exist_ok=True)
   with torch.no_grad():
     torch.onnx.export(
-      wrapper, (example,), str(path), input_names=["observation"],
-      output_names=list(OUTPUT_NAMES), opset_version=opset,
-      dynamo=False, do_constant_folding=True,
+      wrapper,
+      (example,),
+      str(path),
+      input_names=["observation"],
+      output_names=list(OUTPUT_NAMES),
+      opset_version=opset,
+      dynamo=False,
+      do_constant_folding=True,
     )

@@ -1,9 +1,12 @@
 """Supervised module pretraining on audited 200 Hz Teacher data."""
 
 import argparse
+import fcntl
 import hashlib
 import json
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
@@ -186,28 +189,171 @@ def evaluate(stage, data, weights, batch_size, device):
   }
 
 
+def checkpoint_state(
+  stage, optimizer, config, exposure, validation, step, source_hashes
+):
+  return {
+    "policy_contract": CONTRACT,
+    "joint_names": JOINT_NAMES,
+    "policy_state_dict": stage.policy.state_dict(),
+    "optimizer_state_dict": optimizer.state_dict(),
+    "stage": stage.stage,
+    "step": step,
+    "expanded_config": config,
+    "source_hashes": source_hashes,
+    "split": {
+      "train": config["train_sources"],
+      "validation": config["validation_sources"],
+    },
+    "training_exposure": exposure,
+    "validation_e1": validation,
+  }
+
+
 def save_checkpoint(
   path, stage, optimizer, config, exposure, validation, step, source_hashes
 ):
   torch.save(
-    {
-      "policy_contract": CONTRACT,
-      "joint_names": JOINT_NAMES,
-      "policy_state_dict": stage.policy.state_dict(),
-      "optimizer_state_dict": optimizer.state_dict(),
-      "stage": stage.stage,
-      "step": step,
-      "expanded_config": config,
-      "source_hashes": source_hashes,
-      "split": {
-        "train": config["train_sources"],
-        "validation": config["validation_sources"],
-      },
-      "training_exposure": exposure,
-      "validation_e1": validation,
-    },
+    checkpoint_state(
+      stage, optimizer, config, exposure, validation, step, source_hashes
+    ),
     path,
   )
+
+
+PENDING_CHECKPOINT = ".validation_pending.pt"
+PENDING_VALIDATION = "validation_pending.json"
+
+
+def atomic_write(path, write):
+  with TemporaryDirectory(prefix=f".{path.name}-", dir=path.parent) as folder:
+    temporary = Path(folder) / path.name
+    write(temporary)
+    temporary.replace(path)
+
+
+def write_json(path, payload):
+  atomic_write(
+    path,
+    lambda temporary: temporary.write_text(
+      json.dumps(payload, indent=2, allow_nan=False) + "\n"
+    ),
+  )
+
+
+@contextmanager
+def validation_lock(out):
+  with (out / ".validation.lock").open("a") as file:
+    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    yield
+
+
+def score_epoch(stage, train_rows, validation, response, config, step, epoch):
+  batch_size, device = config["batch_size"], config["device"]
+  report = {
+    "step": step,
+    "epoch": epoch,
+    **evaluate(stage, validation, config["effective_loss_weights"], batch_size, device),
+  }
+  if response is not None:
+    report["held_response"] = evaluate_response(
+      stage, train_rows, response, batch_size, device
+    )
+  return report
+
+
+def publish_epoch(out, state, history, report, *, finished, started):
+  step = report["step"]
+  path = out / f"checkpoint_{step:07d}.pt"
+  atomic_write(
+    path, lambda temporary: torch.save(state | {"validation_e1": report}, temporary)
+  )
+  report = report | {"checkpoint": path.name, "checkpoint_sha256": sha256(path)}
+  history = [*history, report]
+  write_json(out / "validation.json", history)
+  if finished:
+    selected = min(history[1:], key=lambda row: row["teacher_forced_objective"])
+    write_json(
+      out / "result.json",
+      {
+        "stage": state["stage"],
+        "updates": step,
+        "selected_pretraining_checkpoint": selected["checkpoint"],
+        "selection_scope": "teacher_forced_validation_e1",
+        "elapsed_s": perf_counter() - started,
+      },
+    )
+  (out / PENDING_VALIDATION).unlink()
+  (out / PENDING_CHECKPOINT).unlink()
+  print(json.dumps({"stage": state["stage"], **report}, allow_nan=False), flush=True)
+  return history
+
+
+def retry_validation(out, storage_root):
+  with validation_lock(out):
+    if (out / "result.json").exists():
+      raise ValueError("This run already has a final result")
+    pending = json.loads((out / PENDING_VALIDATION).read_text())
+    prior_history = pending["prior_validation"]
+    history_path = out / "validation.json"
+    if history_path.exists():
+      previous = json.loads(history_path.read_text())
+      if [
+        row for row in previous if row["step"] < pending["step"]
+      ] != prior_history or any(row["step"] > pending["step"] for row in previous):
+        raise ValueError("Pending validation history changed")
+    elif pending["epoch"] != 1:
+      raise ValueError("Previous validation report is missing")
+    for name, digest in pending["files"].items():
+      if sha256(out / name) != digest:
+        raise ValueError(f"Pending validation evidence changed: {name}")
+    state = torch.load(out / PENDING_CHECKPOINT, map_location="cpu", weights_only=True)
+    if state["step"] != pending["step"] or state["validation_e1"] is not None:
+      raise ValueError("Pending validation checkpoint does not match its receipt")
+    for filename, digest in state["source_hashes"].items():
+      if sha256(Path(filename)) != digest:
+        raise ValueError(f"Pending validation source changed: {filename}")
+    config, stage_name = state["expanded_config"], state["stage"]
+    device = config["device"]
+    if storage_root is None and pending["storage_root"] is not None:
+      storage_root = Path(pending["storage_root"])
+    torch.set_float32_matmul_precision(config["float32_matmul_precision"])
+    eps, _ = load_split(
+      [Path(row["pack"]) for row in config["validation_sources"]],
+      "validation",
+      storage_root,
+    )
+    validation = Rows(eps, stage_name, storage_root)
+    response, train_rows = None, None
+    if settings := config["control_response"]:
+      sources = config["train_sources"]
+      train_eps, _ = load_split(
+        [Path(row["pack"]) for row in sources], "train", storage_root
+      )
+      train_rows = Rows(train_eps, stage_name, storage_root)
+      response = CachedResponses(
+        Path(settings["cache_manifest"]),
+        sources,
+        train_eps,
+        train_rows.offsets,
+        settings["held_source_sha256"],
+      )
+    params = state["policy_state_dict"]
+    policy = UnifiedPolicy(**{key: params[key] for key in STAT_KEYS})
+    policy.load_state_dict(params)
+    stage = Pretraining(stage_name, policy.to(device), device)
+    started = perf_counter() - pending["elapsed_s"]
+    report = score_epoch(
+      stage, train_rows, validation, response, config, pending["step"], pending["epoch"]
+    )
+    publish_epoch(
+      out,
+      state,
+      prior_history,
+      report,
+      finished=pending["finished"],
+      started=started,
+    )
 
 
 def train(args):
@@ -357,7 +503,7 @@ def train(args):
       stage, train_rows, response, args.batch_size, args.device
     )
   exposure = np.zeros(int(train_rows.offsets[-1]), dtype=np.int32)
-  selections, step, best = [], 0, float("inf")
+  selections, step = [], 0
   response_selections = []
   response_exposure = np.zeros(
     len(response.data_rows) if response is not None else 0, dtype=np.int32
@@ -370,7 +516,10 @@ def train(args):
     source_hashes[str(args.response_cache.resolve())] = response.manifest_sha256
     source_hashes.update({item["path"]: item["sha256"] for item in response.files})
   started = perf_counter()
-  with (args.out / "training_metrics.jsonl").open("x", buffering=1) as log:
+  with (
+    validation_lock(args.out),
+    (args.out / "training_metrics.jsonl").open("x", buffering=1) as log,
+  ):
     for epoch in range(1, args.epochs + 1):
       order = rng.permutation(train_rows.eligible)
       for begin in range(0, len(order), args.batch_size):
@@ -428,77 +577,86 @@ def train(args):
         )
         if args.max_updates is not None and step >= args.max_updates:
           break
-      report = {
-        "step": step,
-        "epoch": epoch,
-        **evaluate(stage, validation, weights, args.batch_size, args.device),
-      }
-      if response is not None:
-        report["held_response"] = evaluate_response(
-          stage, train_rows, response, args.batch_size, args.device
-        )
-      history.append(report)
       budget = train_rows.exposure(exposure)
+      files = [
+        PENDING_CHECKPOINT,
+        "config.yaml",
+        "training_metrics.jsonl",
+        "training_indices.npz",
+        "training_exposure.json",
+      ]
+      atomic_write(
+        args.out / "training_indices.npz",
+        lambda path: np.savez_compressed(
+          path,
+          rows=np.concatenate(selections),
+          batch_offsets=np.cumsum([0, *(len(x) for x in selections)]),
+          episode_offsets=train_rows.offsets,
+          visits=exposure,
+        ),
+      )
       if response is not None:
         budget["control_response"] = response.exposure(response_exposure)
-      path = args.out / f"checkpoint_{step:07d}.pt"
-      save_checkpoint(
-        path, stage, optimizer, expanded, budget, report, step, source_hashes
+        files.append("response_training_indices.npz")
+        atomic_write(
+          args.out / "response_training_indices.npz",
+          lambda path: np.savez_compressed(
+            path,
+            response_rows=np.concatenate(response_selections),
+            response_batch_offsets=np.cumsum(
+              [0, *(len(x) for x in response_selections)]
+            ),
+            response_visits=response_exposure,
+            response_episode_rows=response.episode_rows,
+            response_cache_rows=response.cache_rows,
+            response_data_rows=response.data_rows,
+            response_held_rows=response.held,
+          ),
+        )
+      write_json(args.out / "training_exposure.json", budget)
+      state = checkpoint_state(
+        stage, optimizer, expanded, budget, None, step, source_hashes
       )
-      report["checkpoint"] = path.name
-      report["checkpoint_sha256"] = sha256(path)
-      if report["teacher_forced_objective"] < best:
-        best = report["teacher_forced_objective"]
-        selected = path.name
-      (args.out / "validation.json").write_text(
-        json.dumps(history, indent=2, allow_nan=False) + "\n"
+      atomic_write(
+        args.out / PENDING_CHECKPOINT, lambda path, state=state: torch.save(state, path)
       )
-      print(json.dumps({"stage": args.stage, **report}, allow_nan=False), flush=True)
-      if args.max_updates is not None and step >= args.max_updates:
+      log.flush()
+      finished = epoch == args.epochs or (
+        args.max_updates is not None and step >= args.max_updates
+      )
+      write_json(
+        args.out / PENDING_VALIDATION,
+        {
+          "step": step,
+          "epoch": epoch,
+          "finished": finished,
+          "elapsed_s": perf_counter() - started,
+          "prior_validation": history,
+          "storage_root": str(args.storage_root.resolve())
+          if args.storage_root is not None
+          else None,
+          "files": {name: sha256(args.out / name) for name in files},
+        },
+      )
+      report = score_epoch(
+        stage, train_rows, validation, response, expanded, step, epoch
+      )
+      history = publish_epoch(
+        args.out, state, history, report, finished=finished, started=started
+      )
+      if finished:
         break
-  if response is not None:
-    np.savez_compressed(
-      args.out / "response_training_indices.npz",
-      response_rows=np.concatenate(response_selections),
-      response_batch_offsets=np.cumsum([0, *(len(x) for x in response_selections)]),
-      response_visits=response_exposure,
-      response_episode_rows=response.episode_rows,
-      response_cache_rows=response.cache_rows,
-      response_data_rows=response.data_rows,
-      response_held_rows=response.held,
-    )
-  np.savez_compressed(
-    args.out / "training_indices.npz",
-    rows=np.concatenate(selections),
-    batch_offsets=np.cumsum([0, *(len(x) for x in selections)]),
-    episode_offsets=train_rows.offsets,
-    visits=exposure,
-  )
-  (args.out / "training_exposure.json").write_text(json.dumps(budget, indent=2) + "\n")
-  (args.out / "result.json").write_text(
-    json.dumps(
-      {
-        "stage": args.stage,
-        "updates": step,
-        "selected_pretraining_checkpoint": selected,
-        "selection_scope": "teacher_forced_validation_e1",
-        "elapsed_s": perf_counter() - started,
-      },
-      indent=2,
-    )
-    + "\n"
-  )
 
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument("--stage", choices=tuple(Pretraining.INPUTS), required=True)
+  parser.add_argument("--stage", choices=tuple(Pretraining.INPUTS))
   parser.add_argument(
     "--storage-root", type=Path, help="Verified disk-backed array cache"
   )
-  parser.add_argument("--train", type=Path, nargs="+", required=True)
-  parser.add_argument("--validation", type=Path, nargs="+", required=True)
-  parser.add_argument("--normalization", type=Path, required=True)
+  parser.add_argument("--train", type=Path, nargs="+")
+  parser.add_argument("--validation", type=Path, nargs="+")
+  parser.add_argument("--normalization", type=Path)
   parser.add_argument(
     "--normalization-train",
     type=Path,
@@ -510,8 +668,13 @@ def main():
     "--config", type=Path, default=REPO / "configs/mz2603_unified_policy.yaml"
   )
   parser.add_argument("--out", type=Path, required=True)
+  parser.add_argument(
+    "--retry-validation",
+    action="store_true",
+    help="Score the pending epoch in --out without optimizer updates",
+  )
   parser.add_argument("--batch-size", type=int, default=1024)
-  parser.add_argument("--epochs", type=int, required=True)
+  parser.add_argument("--epochs", type=int)
   parser.add_argument(
     "--max-updates", type=int, help="Limit the nominal optimizer update budget"
   )
@@ -533,6 +696,22 @@ def main():
     help="SHA-256 of the Train source reserved for held scoring",
   )
   args = parser.parse_args()
+  training_inputs = (
+    args.stage,
+    args.train,
+    args.validation,
+    args.normalization,
+    args.epochs,
+  )
+  if args.retry_validation:
+    if any(value is not None for value in training_inputs):
+      parser.error("Retry uses the saved stage, packs, normalization and epoch")
+    retry_validation(args.out, args.storage_root)
+    return
+  if any(value is None for value in training_inputs):
+    parser.error(
+      "Training requires --stage, --train, --validation, --normalization and --epochs"
+    )
   if args.epochs < 1 or args.batch_size < 1:
     parser.error("Positive epoch and batch counts are required")
   if args.max_updates is not None and args.max_updates < 1:

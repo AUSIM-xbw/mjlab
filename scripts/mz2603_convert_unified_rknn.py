@@ -50,6 +50,10 @@ def convert(evidence, output, *, atol, rtol):
   }
   if "observation_evidence" in previous:
     config["observation_evidence"] = previous["observation_evidence"]
+  if "host_profile" in previous:
+    if previous["host_ik_admission"]["mismatched_cases"]:
+      raise ValueError("The source ONNX differs in host IK admission")
+    config["host_profile"] = previous["host_profile"]
   rknn = toolkit.RKNN(verbose=True, verbose_file=str(output / "toolkit_verbose.log"))
   try:
     check("config", rknn.config(target_platform="rk3588"))
@@ -84,8 +88,9 @@ def convert(evidence, output, *, atol, rtol):
           "rmse": float(np.sqrt(np.mean(np.square(differences)))),
           "passed": bool(np.allclose(actual, expected, atol=atol, rtol=rtol)),
         }
+      predictions_path = output / "rknn_outputs.npz"
       np.savez_compressed(
-        output / "rknn_outputs.npz",
+        predictions_path,
         acceleration=predictions["acceleration"],
         ik_position=predictions["ik_position"],
         elbow=predictions["elbow"],
@@ -93,6 +98,7 @@ def convert(evidence, output, *, atol, rtol):
         reference_velocity=predictions["reference_velocity"],
         reference_logits=predictions["reference_logits"],
       )
+      config["rknn_outputs_sha256"] = sha256(predictions_path)
       config["case_names"] = data["names"].tolist()
       config["rknn_simulator"] = metrics
       config["passed"] = all(item["passed"] for item in metrics.values())

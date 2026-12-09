@@ -362,6 +362,17 @@ class StudentRunner:
     self.sequence = receipt.sequence
     return StudentStep(receipt, mode, frame, accepted, raw, selected)
 
+  def commit_step(self, now, frame, raw, dt, admitted):
+    """Apply the host-selected action and advance only accepted IK history."""
+    step = self.execute(now, frame, raw, raw[0], bool(admitted))
+    self.history = self.history.advance(
+      torch.from_numpy(raw[1])[None],
+      torch.from_numpy(raw[2])[None],
+      torch.tensor([step.ik_admitted]),
+      torch.tensor([[dt]]),
+    )
+    return step
+
 
 @dataclass(frozen=True)
 class StudentStep:
@@ -412,12 +423,5 @@ def step_students(runners, now, feedback, events):
   results = []
   for i, (runner, (frame, _, dt)) in enumerate(zip(runners, prepared, strict=True)):
     raw = tuple(value[i] for value in arrays)
-    step = runner.execute(now, frame, raw, raw[0], bool(admitted[i]))
-    runner.history = runner.history.advance(
-      torch.from_numpy(raw[1])[None],
-      torch.from_numpy(raw[2])[None],
-      torch.tensor([step.ik_admitted]),
-      torch.tensor([[dt]]),
-    )
-    results.append(step)
+    results.append(runner.commit_step(now, frame, raw, dt, admitted[i]))
   return results

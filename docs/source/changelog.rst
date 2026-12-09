@@ -23,6 +23,10 @@ Added
   Unified Policy Validation waveforms.
 - Added optional parallel native Teacher lanes for Unified Policy collection
   and Kinematic supervision at eligible Student IK rejections.
+- Added native host execution for the Unified Policy batch-1 export and
+  discrete IK admission checks for ONNX and RKNN parity cases.
+- Added a validation-only retry for completed Unified Policy pretraining
+  epochs with preserved optimizer and sampling evidence.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

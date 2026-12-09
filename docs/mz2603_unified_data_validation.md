@@ -258,12 +258,12 @@ finalization, an interrupted write conflict, and resumption from a separate
 raw directory. The final packs and normalization were byte-identical to
 ordinary static packing.
 
-After four formal batches, 63 of 64 published Train recordings passed. The
-accepted recordings contain 690,520 physical ticks, 684,892 matched action
-ticks, and 43,321,904 valid reference nodes. Source 1203 completed all 12,262
+After five formal batches, 79 of 80 published Train recordings passed. The
+accepted recordings contain 888,457 physical ticks, 876,442 matched action
+ticks, and 55,456,672 valid reference nodes. Source 1203 completed all 12,262
 physical ticks in hold and had no matched tracking labels. Its input and raw
 traces are retained with the rejection reason. The independent pack, input
-and raw hash audit is `formal_train_v1/incremental_pack_batch04_audit.json`.
+and raw hash audit is `formal_study_v1/worker_handoff/packed_boundary_audit.json`.
 
 New collection runs can pass `--teacher-workers 4` to dispatch independent
 native Teacher lanes before each shared physics step. Keep each lane's
@@ -276,6 +276,13 @@ shared RTX 4090, mean batch step time fell from 47.44 to 42.39 ms, and from
 covers a short prefix; its output-stage timing and throughput need separate
 full-cohort measurement. The local benchmark and reproducer are in
 `formal_train_v1/native_worker_parity/`.
+
+The formal collector switched at the completed 80-source publication. The
+four-worker process receives the disjoint remaining 261 frozen IDs in their
+original duration and ID order. Its raw root is
+`formal_train_v1_workers4_after0080/`. The incremental pack manifest retains
+per-episode source roots and appends the new records after the first 80. The
+workflow fits the Train normalization once after accounting for all 341 IDs.
 
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint

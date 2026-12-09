@@ -4,7 +4,15 @@ import numpy as np
 import pytest
 import torch
 
-from mjlab.tasks.mz2603_distillation.unified.observation import DT, SLICES, TICKS_NS
+from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt
+from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, OUTPUT_SHAPES
+from mjlab.tasks.mz2603_distillation.unified.observation import (
+  DT,
+  JOINT_NAMES,
+  SLICES,
+  TICKS_NS,
+  N,
+)
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
   BODY_AXES,
   ArrivedTarget,
@@ -12,6 +20,7 @@ from mjlab.tasks.mz2603_distillation.unified.runtime import (
   StudentRunner,
   candidate_admissible,
 )
+from mjlab.tasks.mz2603_distillation.unified.static_runtime import StaticStudentRunner
 
 
 def measured():
@@ -125,3 +134,64 @@ def test_empty_slot_keeps_previous_accepted_interval_separate():
   frame, obs, dt = runner.prepare(5 * TICKS_NS, feedback, [])
   assert frame.event is None and dt == DT
   assert obs[0, SLICES["ik_dt"]].tolist() == pytest.approx([DT, 0.020])
+
+
+def test_static_graph_uses_the_host_guard_and_actual_receipt():
+  class Executor:
+    def integrate(self, action, q, v, now, *, sequence):
+      applied = np.clip(action, -2.0, 2.0)
+      return ExecutionReceipt(
+        sequence,
+        q + DT * v + 0.5 * DT**2 * applied,
+        v + DT * applied,
+        np.zeros(N),
+        applied,
+        np.full(N, now + TICKS_NS),
+      )
+
+  observation_rows = []
+
+  def infer(observation):
+    observation_rows.append(observation.copy())
+    output = [np.zeros(shape, dtype=np.float32) for shape in OUTPUT_SHAPES]
+    output[2][0] = [0, 1, 0, 1]
+    tick = len(observation_rows) - 1
+    output[0].fill(5.0 if tick < 2 else 0.25)
+    if tick == 1:
+      output[1][0, 0] = 2.0
+    if tick == 3:
+      output[0][0, 0] = np.nan
+    return output
+
+  profile = {
+    "policy_contract": CONTRACT,
+    "joint_names": JOINT_NAMES,
+    "control_period_ns": TICKS_NS,
+    "ik_bounds": {"q_min": [-1.0] * N, "q_max": [1.0] * N, "v_max": [4.0] * N},
+  }
+  feedback, hands = measured()
+  runner = StaticStudentRunner(
+    infer, profile, Executor(), lambda _: np.array([0, 1, 0, 1], np.float32), feedback
+  )
+  results = [
+    runner.step(i * TICKS_NS, feedback, [] if i == 2 else [event(i, i, i, hands)])
+    for i in range(4)
+  ]
+  assert [step.ik_admitted for step in results] == [True, False, False, False]
+  assert [step.mode for step in results] == [
+    "tracking",
+    "braking",
+    "tracking",
+    "braking",
+  ]
+  assert runner.last_accepted_stamp == 0
+  assert len(observation_rows) == 4
+  assert all(obs.shape == (1, 482) for obs in observation_rows)
+  np.testing.assert_array_equal(results[1].raw[0], np.full(N, 5.0))
+  np.testing.assert_array_equal(
+    results[1].selected_acceleration, -results[0].receipt.velocity / DT
+  )
+  np.testing.assert_array_equal(
+    observation_rows[1][0, SLICES["previous_a"]], np.full(N, 2.0)
+  )
+  np.testing.assert_array_equal(runner.history.q, np.zeros((1, 7, N)))

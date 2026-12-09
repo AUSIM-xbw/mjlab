@@ -174,3 +174,20 @@ visits and covered all 803 eligible rejected decisions. Each arm changed 12
 Kinematic tensors, with 33 remaining state tensors bitwise equal to the
 parent. The module and exposure audit is under
 `pilot/training/dagger-round2-kinematic-rejections-paired/`.
+
+The three independent E3 runs all completed. Rehearsal admitted 11,767
+targets and the rejection mix admitted 22,106. Fitted left/right position
+MAE improved from 191.59/190.83 mm to 152.16/158.36 mm. The parent was
+72.61/79.34 mm. Relative to rehearsal, the mix increased nominal limit
+ticks from 204 to 1,784 and self-collision ticks above 1 mm from 73 to 160.
+The mix and rehearsal had zero physical limit excursions or severe
+detachment. Some fitted delays reached the search boundary.
+
+In Validation 0467 from 0.15 to 0.55 s, the mix admitted 10 of 80 events.
+The parent and rehearsal each admitted zero. In Validation 1029 from 15.4
+to 21.5 s, the parent admitted 1,186 of 1,190 events. The mix admitted 471
+and rehearsal admitted 109 in that window. These results retain the startup
+evidence and show a substantial loss of mid-trajectory coverage. The two
+fits remain diagnostic. The comparison and time-window audit are at
+`pilot/training/e3-dagger-round2-kinematic-rejections-comparison.{json,md}`
+and `pilot/training/e3-kinematic-rejections-window-audit.json`.

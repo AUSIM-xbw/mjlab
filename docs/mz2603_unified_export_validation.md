@@ -33,6 +33,33 @@ Validation-selected checkpoint with representative recorded observations.
 The host simulation establishes conversion feasibility. RK3588 board runtime,
 operator placement and 5 ms latency require separate measurements.
 
+## Graph output and host execution
+
+The export verification report includes the checkpoint's 16-axis limits,
+joint order, and control period as `host_profile`. `StaticStudentRunner`
+consumes that profile and a batch-1 callable that returns the six graph
+outputs in manifest order. The host builds the 482-column observation,
+calls the graph once, and checks the returned candidate with the same
+joint, elbow, and continuity rules as the PyTorch runner. It then selects
+tracking, hold, or braking and advances the native execution and IK history.
+
+The ungated graph acceleration is kept as a diagnostic on a rejected event.
+The actual command for that event comes from the host's hold or braking
+rule. A short gap with no target event already uses the previous IK node
+inside the graph. The host determines whether tracking may continue during
+that gap.
+
+In a replay of 2,400 real Validation feedback rows, the eager static graph
+host and the original PyTorch host, both running on CPU with separate native
+executors, produced bitwise-identical modes, admits, selected actions,
+receipts, and carried IK states. Raw accelerations differed on 646 rejected
+ticks. Relative to the original batched GPU trace, the CPU feedback replays
+matched 2,156 modes and 2,177 admissions. This evidence verifies host logic
+on identical inputs and demonstrates why an eventual target-backend
+physical run must still measure admission, modes, and latency. The replay
+inputs, report, and reproducer are under
+`export_qualification/static_graph_host_v1/`.
+
 ## Commands
 
 Run from the experiment worktree with a CUDA-capable mjlab environment.
@@ -60,7 +87,22 @@ env -u PYTHONPATH -u UV_PROJECT_ENVIRONMENT \
   uv run --no-project --python "$RKNN_ENV/bin/python" python \
   scripts/mz2603_convert_unified_rknn.py "$export_root/onnx_test_only" \
   --out "$export_root/rknn_test_only" > "$export_root/rknn_console.log" 2>&1
+uv run python scripts/mz2603_check_unified_rknn_admission.py \
+  --onnx-evidence "$export_root/onnx_test_only" \
+  --rknn-evidence "$export_root/rknn_test_only" \
+  --out "$export_root/rknn_host_admission.json"
 ```
+
+The last command runs in the mjlab environment. It checks the compiled graph
+and output archive hashes, then compares the host IK decisions on the
+actual converted outputs with the numerical ONNX reference. A changed gate
+decision is reported distinctly from the numerical tensor errors.
+
+The random fixture's five decisions agreed across CPU PyTorch, ONNX, and the
+RKNN simulator. All five were rejected or had no event. The recorded native
+replay supplies accepted event and physical hold/brake coverage for the host
+implementation. The selected checkpoint still needs discrete gate parity
+on its own Validation cases.
 
 For a selected training checkpoint, use `--checkpoint "$CHECKPOINT"
 --observations "$OBSERVATIONS"` in place of `--test-only`. The latter file
