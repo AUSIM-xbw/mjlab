@@ -259,6 +259,9 @@ E3 evaluates both checkpoints independently with the unchanged gate and native
 executor, on the same three Pilot Validation stimuli as the parent.
 
 ```bash
+base=artifacts/mz2603_unified_200hz
+pilot="$base/pilot"
+native="${UNIFIED_NATIVE:?Directory containing the frozen native executor}"
 trial="$pilot/training/dagger-kinematic-chronological-v1"
 uv run --with rosbags python scripts/mz2603_train_unified_kinematic_temporal.py \
   --plan "$pilot/training/kinematic-temporal-feasibility/train_713_512_window_plan.json" \
@@ -281,6 +284,13 @@ for variant in pointwise temporal; do
     --executor "$native/libmz2603_acceleration_executor.so" --policy-device cuda:0 \
     --out "$pilot/training/e3-dagger-kinematic-chronological-$variant-v1"
 done
+
+compare="$pilot/training/e3-dagger-kinematic-chronological-comparison-v1"
+uv run --with rosbags python scripts/mz2603_compare_unified_eval.py \
+  --run "parent=$pilot/training/e3-pretrained-wide-response" \
+  --run "pointwise=$pilot/training/e3-dagger-kinematic-chronological-pointwise-v1" \
+  --run "temporal=$pilot/training/e3-dagger-kinematic-chronological-temporal-v1" \
+  --out "$compare.json" --markdown "$compare.md"
 ```
 
 The indices, per-window training logs, input hashes, realized exposure,
@@ -296,3 +306,44 @@ Use the adjacent `training_inputs.json` and `training_indices.npz` to identify
 its actual seven Train lanes. The trainer now stores both split records.
 This is a Pilot with seven Train source lanes. Final selection requires
 complete frozen Validation and a separate held-out Test attempt.
+
+#### Independent physical results
+
+The parent and both fits completed all three Pilot Validation episodes using
+their own IK predictions, the native executor, and measured simulated feedback.
+All fitted hand delays were interior optima. Position and orientation are
+sample-weighted means on the same original target times. Delay is the median
+of the three fitted delays per hand.
+
+| Controller | 50 ms position L/R (mm) | Fitted position L/R (mm) | Fitted orientation L/R (°) | Delay L/R (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Native Teacher | 8.32 / 6.96 | 8.00 / 6.80 | 0.95 / 0.81 | 46 / 48 |
+| Parent | 73.68 / 80.30 | 72.61 / 79.34 | 11.81 / 9.25 | 79 / 82 |
+| Chronological pointwise | 77.90 / 81.65 | 76.82 / 80.49 | 11.87 / 9.26 | 81 / 85 |
+| Chronological temporal | 74.88 / 80.53 | 73.76 / 79.22 | 11.52 / 9.06 | 84 / 88 |
+
+| Student | IK admits | Measured limit ticks | Nominal limit ticks / peak (rad) | Self-collision ticks / peak (mm) | Severe detachment axis-ticks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Parent | 30,852 | 0 | 283 / 0.1612 | 7 / 1.332 | 10 |
+| Chronological pointwise | 30,757 | 0 | 348 / 0.0885 | 17 / 1.726 | 0 |
+| Chronological temporal | 30,525 | 0 | 403 / 0.0404 | 10 / 1.560 | 0 |
+
+Limit and contact counts use the fixed 1 mrad and 1 mm thresholds. In the
+1029 continuation window, the temporal arm admitted 1,189 of 1,190 events.
+The parent admitted 1,186 and the pointwise arm admitted 1,182. All rejects
+there were continuity-only. In the 1029 startup window, admissions fell from
+128 of 149 for the parent to 37 for pointwise and 25 for temporal. The 124
+temporal startup rejects failed the Waist2 position bound, and the controller
+spent 111 of 150 ticks in hold. All three arms rejected all 80 events in the
+0467 startup window at the same position bound.
+
+The incremental loss improved tracking relative to the matched pointwise
+arm. At fixed 50 ms, both hands still had higher mean position error than the
+parent. The temporal arm also had the longest fitted delays, fewer total IK
+admissions and more nominal limit ticks than the parent. The 1029 startup
+position-bound failure is distinct from the late continuity problem. This
+pair remains diagnostic and neither fit advanced to full Validation or Test.
+The primary JSON and fixed-window audit SHA-256s are
+`b4e80e5491cfec962d375a587854c42c09b7f3286afbbabee38a33bbab2be277` and
+`83580cc4d4724adc794e0195ba42700a7f2397d9e31ea1e7b10c350372e30a7d` under
+`pilot/training/e3-dagger-kinematic-chronological-comparison-v1*`.

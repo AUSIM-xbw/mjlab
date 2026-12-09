@@ -306,6 +306,13 @@ hashes and reconstructed masks for all 32 four-worker recordings. The
 evidence is under `formal_study_v1/worker_handoff/second_parallel_publication/`.
 The corpus remains incremental until all 341 sources have been accounted for.
 
+The third resumed batch completed at 291.59 physical decisions/s. The raw
+and packed records match the next 16 frozen source identities and their
+5 ms clocks. All 16 passed. The cumulative cohort is 127 accepted and 1
+rejected out of 128, with 1,487,944 accepted physical ticks, 1,471,257 matched
+action ticks, and 93,025,648 valid reference node-axis values. Evidence is
+under `formal_study_v1/worker_handoff/third_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
