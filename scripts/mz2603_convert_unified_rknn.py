@@ -22,14 +22,15 @@ def check(label, result):
     raise RuntimeError(f"RKNN {label} returned {result}")
 
 
-def convert(evidence, output, *, atol, rtol):
+def convert(evidence, output, *, atol, rtol, diagnose_source_parity=False):
   toolkit = import_module("rknn.api")
   previous = json.loads((evidence / "onnx_metrics.json").read_text())
   name = "test_only_policy" if previous["test_only"] else "policy"
   src = evidence / f"{name}.onnx"
   compiled = output / f"{name}.rknn"
   parity_path = evidence / "parity.npz"
-  if not all(item["passed"] for item in previous["onnx_cpu"].values()):
+  source_cpu_parity = all(item["passed"] for item in previous["onnx_cpu"].values())
+  if not source_cpu_parity and not diagnose_source_parity:
     raise ValueError("The source ONNX failed its PyTorch parity check")
   if sha256(src) != previous["onnx_sha256"]:
     raise ValueError("The source ONNX differs from the parity-tested graph")
@@ -46,6 +47,7 @@ def convert(evidence, output, *, atol, rtol):
     "target_platform": "rk3588",
     "runtime": "host_simulator",
     "quantized": False,
+    "source_onnx_cpu_parity_passed": source_cpu_parity,
     "tolerance": {"atol": atol, "rtol": rtol},
   }
   if "observation_evidence" in previous:
@@ -108,9 +110,14 @@ def convert(evidence, output, *, atol, rtol):
     raise
   finally:
     rknn.release()
+    config["export_qualification_passed"] = source_cpu_parity and config.get(
+      "passed", False
+    )
     (output / "rknn_metrics.json").write_text(json.dumps(config, indent=2) + "\n")
   if not config["passed"]:
     raise SystemExit("RKNN parity failed. See rknn_metrics.json.")
+  if not source_cpu_parity:
+    raise SystemExit("RKNN diagnosis complete. The source ONNX failed CPU parity.")
 
 
 def main():
@@ -119,12 +126,23 @@ def main():
   parser.add_argument("--out", type=Path, required=True)
   parser.add_argument("--atol", type=float, default=0.003)
   parser.add_argument("--rtol", type=float, default=0.015)
+  parser.add_argument(
+    "--diagnose-source-parity",
+    action="store_true",
+    help="Measure host compilation and outputs even when source ONNX CPU parity failed",
+  )
   args = parser.parse_args()
   evidence, output = args.onnx_evidence.resolve(), args.out.resolve()
   output.mkdir(parents=True)
   # Verbose Toolkit2 creates intermediate graphs in the process directory.
   with chdir(output):
-    convert(evidence, output, atol=args.atol, rtol=args.rtol)
+    convert(
+      evidence,
+      output,
+      atol=args.atol,
+      rtol=args.rtol,
+      diagnose_source_parity=args.diagnose_source_parity,
+    )
 
 
 if __name__ == "__main__":

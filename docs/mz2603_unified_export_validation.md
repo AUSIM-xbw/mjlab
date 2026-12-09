@@ -126,6 +126,13 @@ converter saved compiled outputs but reported a numerical failure, run the
 admission check separately. It writes both verdicts and returns a nonzero
 status if either check fails.
 
+When the source ONNX misses CPU tensor parity, use `--diagnose-source-parity`
+with a fresh RKNN output directory to measure conversion on that exact hashed
+graph and case archive. The report preserves both the source result and the
+RKNN host simulator's measured result. Export qualification stays failed and
+the command exits nonzero. The existing CPU and admission checks still apply
+to the normal invocation.
+
 The random fixture's five decisions agreed across CPU PyTorch, ONNX, and the
 RKNN simulator. All five were rejected or had no event. The recorded native
 replay supplies accepted event and physical hold/brake coverage for the host
@@ -201,3 +208,21 @@ The local `export_qualification/` evidence contains
 `33c1ee702d1709ff139de57311cb8b81e37dbd74d21f8f023657af2fd814d4fe` and
 `8e34bf8979b0b69679ff5725952cbfe39eb7fe28f6de1a6a9c56986cf6d0d290`,
 respectively. The evidence also includes the numerical outputs and graphs.
+
+## Frozen experimental checkpoint
+
+The final `df80c9d10824` Action-only checkpoint supplied 30 observations
+from frozen Validation recordings 0365, 0467 and 1029. ONNX Runtime and
+PyTorch made the same IK admission decision in all 30 cases. The maximum
+acceleration difference was 2.77e-5 rad/s². One of the 480 CPU acceleration
+values exceeded its tolerance. Its difference was 2.45e-5 rad/s² against a
+2.29e-5 rad/s² allowance. The remaining five output tensors and the CUDA
+comparison passed.
+
+Toolkit2 2.3.2 compiled the same hashed graph and ran all 30 cases in the
+RK3588 host simulator. Acceleration, reference velocity and validity logits
+exceeded the RKNN tensor tolerances. The maximum acceleration difference
+against ONNX Runtime was 0.23458 rad/s². The host admitted 8 cases using
+ONNX and 9 with RKNN. The changed case was Validation 0467 at 3.780 s.
+The export qualification failed. The evidence covers the host simulator.
+[Final export evidence and original graph archive](../reports/mz2603_unified_policy/final_export_evidence.json)

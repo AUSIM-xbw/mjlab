@@ -53,6 +53,8 @@ Added
   Joint Validation inputs.
 - Added a Unified DAgger audit for natural recovery triggers and actual
   optimizer exposure on difficult Train states.
+- Added an RKNN host diagnostic for a hashed ONNX graph that missed the
+  source CPU parity tolerance.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

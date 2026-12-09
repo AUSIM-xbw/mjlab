@@ -1,0 +1,215 @@
+{
+  "scope": "Same Validation-selected checkpoint and exact representative observations, static ONNX and RK3588 host diagnostic",
+  "classification": "experimental",
+  "frozen_selection": {
+    "path": "artifacts/mz2603_unified_200hz/formal_acceptance/selection.json",
+    "bytes": 40669,
+    "sha256": "bc7ff4c4ac8ca7bb612515d5e731945f5bf36c76ecba623caed0be6b6f602d74"
+  },
+  "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+  "validation_e3_metrics_sha256": "aa0b6b80f91b605e1695521e3fab392febb703c6515a9b8f9d26ab9f523b2aa6",
+  "validation_observations": 30,
+  "frozen_onnx": {
+    "onnx_sha256": "8f0fc60a50172542f2c47d1f9bad580e76f9ad952375664ff8a2dc884a8e9354",
+    "onnx_version": "1.22.0",
+    "onnxruntime_version": "1.30.0",
+    "tolerance": {
+      "atol": 1e-05,
+      "rtol": 0.0001
+    },
+    "onnx_cpu": {
+      "acceleration": {
+        "max_abs": 2.765655517578125e-05,
+        "rmse": 6.0178449530212674e-06,
+        "passed": false
+      },
+      "ik_position": {
+        "max_abs": 2.980232238769531e-07,
+        "rmse": 6.284213327489852e-08,
+        "passed": true
+      },
+      "elbow": {
+        "max_abs": 4.172325134277344e-07,
+        "rmse": 1.168874774748474e-07,
+        "passed": true
+      },
+      "reference_position": {
+        "max_abs": 4.76837158203125e-07,
+        "rmse": 1.0557929641663577e-07,
+        "passed": true
+      },
+      "reference_velocity": {
+        "max_abs": 3.337860107421875e-06,
+        "rmse": 5.946792498434661e-07,
+        "passed": true
+      },
+      "reference_logits": {
+        "max_abs": 6.67572021484375e-06,
+        "rmse": 1.5503259191973484e-06,
+        "passed": true
+      }
+    },
+    "torch_cuda": {
+      "acceleration": {
+        "max_abs": 3.0517578125e-05,
+        "rmse": 7.678611837036442e-06,
+        "passed": true
+      },
+      "ik_position": {
+        "max_abs": 6.556510925292969e-07,
+        "rmse": 1.022958358021242e-07,
+        "passed": true
+      },
+      "elbow": {
+        "max_abs": 1.0132789611816406e-06,
+        "rmse": 1.869326240466762e-07,
+        "passed": true
+      },
+      "reference_position": {
+        "max_abs": 3.725290298461914e-07,
+        "rmse": 1.0739560707406781e-07,
+        "passed": true
+      },
+      "reference_velocity": {
+        "max_abs": 4.172325134277344e-06,
+        "rmse": 8.474501100863563e-07,
+        "passed": true
+      },
+      "reference_logits": {
+        "max_abs": 7.62939453125e-06,
+        "rmse": 1.6323779163940344e-06,
+        "passed": true
+      }
+    },
+    "host_ik_admission": {
+      "tested_cases": 30,
+      "torch_admitted": 8,
+      "onnx_admitted": 8,
+      "mismatched_cases": []
+    },
+    "observation_evidence": {
+      "path": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/export_qualification/final-selected-v1/graph_inputs.npz",
+      "sha256": "0305d4347422ef43871b559abda568cce73ac1a4362cb7e9c35d48172a02d71b",
+      "e3_metrics_sha256": "aa0b6b80f91b605e1695521e3fab392febb703c6515a9b8f9d26ab9f523b2aa6"
+    }
+  },
+  "src_cpu_acceleration_failures": {
+    "all_elements": 480,
+    "violations": [
+      {
+        "case": "0467_202612021655_37AE8421_0_0:3995000000:tracking-L1R1-reseed0-accepted1",
+        "axis_index0": 8,
+        "torch_rad_s2": -0.12889614701271057,
+        "onnx_rad_s2": -0.12892068922519684,
+        "absolute_error": 2.454221248626709e-05,
+        "threshold": 2.288961470127106e-05
+      }
+    ],
+    "max_abs_error": 2.765655517578125e-05
+  },
+  "rknn_host_diagnostic": {
+    "toolkit_version": "2.3.2",
+    "target_platform": "rk3588",
+    "runtime": "host_simulator",
+    "compile_passed": true,
+    "source_onnx_cpu_parity_passed": false,
+    "export_qualification_passed": false,
+    "rknn_sha256": "37c492dc60723cfc581b19a13518279d2ff5fd79a4dc66776240a60f1864ec75",
+    "rknn_outputs_sha256": "70ad1ff1e779ddc1db2da230713265dca8a4471eff149ba6884fdfd7c04ed63a",
+    "tolerance": {
+      "atol": 0.003,
+      "rtol": 0.015
+    },
+    "rknn_simulator": {
+      "acceleration": {
+        "shape": [
+          30,
+          16
+        ],
+        "max_abs": 0.234580397605896,
+        "rmse": 0.03799176961183548,
+        "passed": false
+      },
+      "ik_position": {
+        "shape": [
+          30,
+          16
+        ],
+        "max_abs": 0.0011429786682128906,
+        "rmse": 0.0002610931114759296,
+        "passed": true
+      },
+      "elbow": {
+        "shape": [
+          30,
+          4
+        ],
+        "max_abs": 0.0005913972854614258,
+        "rmse": 0.0001873339933808893,
+        "passed": true
+      },
+      "reference_position": {
+        "shape": [
+          30,
+          4,
+          16
+        ],
+        "max_abs": 0.0016636848449707031,
+        "rmse": 0.000380282144760713,
+        "passed": true
+      },
+      "reference_velocity": {
+        "shape": [
+          30,
+          4,
+          16
+        ],
+        "max_abs": 0.031657129526138306,
+        "rmse": 0.0050434209406375885,
+        "passed": false
+      },
+      "reference_logits": {
+        "shape": [
+          30,
+          4,
+          16
+        ],
+        "max_abs": 0.013211250305175781,
+        "rmse": 0.0038104853592813015,
+        "passed": false
+      }
+    }
+  },
+  "rknn_host_admission": {
+    "scope": "Host IK admission on compiled RKNN simulator outputs",
+    "test_only": false,
+    "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+    "rknn_sha256": "37c492dc60723cfc581b19a13518279d2ff5fd79a4dc66776240a60f1864ec75",
+    "rknn_outputs_sha256": "70ad1ff1e779ddc1db2da230713265dca8a4471eff149ba6884fdfd7c04ed63a",
+    "tested_cases": 30,
+    "onnx_admitted": 8,
+    "rknn_admitted": 9,
+    "mismatched_cases": [
+      "0467_202612021655_37AE8421_0_0:3780000000:hold-L1R1-reseed0-accepted0"
+    ],
+    "tensor_parity_passed": false,
+    "admission_parity_passed": false
+  },
+  "local_review_volume": {
+    "unified-frozen-export-v1.tar.zst": {
+      "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/unified-frozen-export-v1.tar.zst",
+      "bytes": 22074527,
+      "sha256": "a6f6a4350a74831c92051eb53771d2fce09b1a207d228df19eaeb4ae2ab08fa2"
+    },
+    "ARTIFACT_MANIFEST.json": {
+      "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/ARTIFACT_MANIFEST.json",
+      "bytes": 4934,
+      "sha256": "ed2559f11b88c859852210f9c532dab2587d2ae42f8d2dd6ccae4f3730d4530b"
+    },
+    "SHA256SUMS": {
+      "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/SHA256SUMS",
+      "bytes": 188,
+      "sha256": "5f074827c07321f62008b146a7f50e2e9d261385f1e44933f7ffc181312fb3d6"
+    }
+  }
+}
