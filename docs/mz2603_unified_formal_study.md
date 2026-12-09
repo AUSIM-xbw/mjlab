@@ -236,6 +236,23 @@ evaluate_validation "$jckpt" "$run/06-joint-e3-validation"
 名义积分和命令 FK，再独立跑 E3。根据同轨迹的固定 50 ms/实际时延误差、完成率、
 自碰撞和脱离情况判断哪组进入 [DAgger 对照](mz2603_unified_dagger_optimization.md)。
 
+按正式配方的 31 路并行和 64 拍 BPTT 窗口，预检核对了封存的 340 条真实 Teacher
+录制，预计优化使用留出源以外的 339 条及 2,628 个更新块。4、10、20、40 拍的
+有效回执前缀分别有 66,502、66,111、65,263、63,812 个，另有 4,281,544 拍
+命令 FK 回执和 7,281,584 个时延对齐手部标签。预检与正式训练一致，将决策时间加上
+录制起点后再与绝对标签时钟比较。在 0664 上已用实际积分损失函数逐项核对计数。
+实际优化曝光仍以训练结束后的采样统计为准。
+[全量标签预检](../reports/mz2603_unified_policy/formal_rollout_label_preflight.json)
+
+```bash
+run_python scripts/mz2603_audit_unified_rollout_coverage.py \
+  --joint-config "$run/06-joint/config.yaml" --sealed-train "$train_packs/manifest.json" \
+  --storage-root "$cache" --out "$run/07-rollout-coverage-preflight.json"
+```
+
+多步组在窗口内携带 Student 名义积分状态，同时加入多步和 FK 目标。对照记录这套配方
+带来的整体变化。逐状态 Teacher 加速度监督在随后独立采集的 DAgger 阶段获取。
+
 ```bash
 run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
   --checkpoint "$jckpt" --rollout-pack-manifest "$train_packs/manifest.json" \
@@ -411,3 +428,14 @@ Control 输入中对时的 Reference q/v，原始加速度相对同状态 Teache
 动作组的双手位置和姿态误差更低，超阈值接触也更少，作为 Joint BC 初始化。联合阶段
 按预定配比保留响应监督，用独立 E3 评测联合权重。
 [Joint BC 初始化记录](../reports/mz2603_unified_policy/formal_control_joint_initialization.json)
+
+## 已归档的预训练与 Validation 证据
+
+`artifacts/mz2603_unified_200hz/delivery/` 下现有六个压缩卷，共 680 个原始文件。
+包含 7 个正式预训练 checkpoint、训练配置、逐更新日志、采样和曝光、Response 标签、
+两组 Control 的原始 E3 波形，以及冻结 Teacher 的 Validation 波形、IK、时钟和输入。
+逐卷解压校验了成员的相对路径、大小及 SHA-256。
+
+在对应的卷目录运行 `sha256sum -c SHA256SUMS` 核对实际压缩文件。用
+`tar --zstd -xf <文件名>` 解包到新的复核目录。索引记录了每卷及成员清单的位置和哈希。
+[本地归档索引](../reports/mz2603_unified_policy/formal_pretraining_validation_delivery.json)

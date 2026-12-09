@@ -1,0 +1,83 @@
+{
+  "scope": "Verified local archives through formal Control pretraining and frozen Validation. Paths are relative to the Unified artifact root.",
+  "member_verification": "Every member was independently decompressed and verified by relative path, byte length and SHA-256. Archive SHA-256 was rechecked for this index.",
+  "volume_count": 6,
+  "original_members": 680,
+  "compressed_bytes": 2451457454,
+  "groups": {
+    "pretraining-v1": {
+      "purpose": "Original weights, optimizer states, configurations, exposure logs and label-cache evidence through formal Control stage 05.",
+      "catalog": {
+        "artifact_path": "delivery/pretraining-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 156741,
+        "sha256": "c42a1e964f0a1e741626908335d8e0aa07e0837009a1447b08fe4ddc6960584f"
+      },
+      "original_members": 453,
+      "volumes": [
+        {
+          "artifact_path": "delivery/pretraining-v1/unified-pretraining-through-05-v1.tar.zst",
+          "bytes": 323318880,
+          "sha256": "3cdd3a7fd2e16a0cb8b710cbeb176686b4f0a7ed91f480658d54c50c1ce88bf0",
+          "members": 453
+        }
+      ],
+      "verification_report": {
+        "artifact_path": "delivery/pretraining-v1/VERIFICATION.json",
+        "bytes": 399,
+        "sha256": "d559c66b20af036f532faad5ee30467e2c672f2d436aba5a6cb5afcc7a81f773"
+      }
+    },
+    "teacher-validation-v1": {
+      "purpose": "31 frozen prepared Validation stimuli and independently executed Teacher physical waves, IK and native clocks.",
+      "catalog": {
+        "artifact_path": "delivery/teacher-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 64230,
+        "sha256": "f8d499cbd03e873340c36f40b3bdb84f07036b0556af20e21d2de2fec5cec1f8"
+      },
+      "original_members": 159,
+      "volumes": [
+        {
+          "artifact_path": "delivery/teacher-validation-v1/teacher-waveforms-v1.tar.zst",
+          "bytes": 826765651,
+          "sha256": "2e98dc061052569c039160c8653947f4ed4fb6f89f887d15dcac129ed8e9b765",
+          "members": 96
+        },
+        {
+          "artifact_path": "delivery/teacher-validation-v1/teacher-prepared-stimuli-v1.tar.zst",
+          "bytes": 57782372,
+          "sha256": "4355abb0773dec8b458ccba5e92c16d0d9946ff40299ae5e5756c36d8f0bb99c",
+          "members": 63
+        }
+      ]
+    },
+    "control-validation-v1": {
+      "purpose": "Original Action-only and Response E3 waveforms, metrics, launch logs and paired Validation comparison.",
+      "catalog": {
+        "artifact_path": "delivery/control-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 32655,
+        "sha256": "9f9cd862f58dd81b5422a5f62b0e7b8af673f14a0759aa3f4e0c99d09b7570ee"
+      },
+      "original_members": 68,
+      "volumes": [
+        {
+          "artifact_path": "delivery/control-validation-v1/control-action-only-waveforms-v1.tar.zst",
+          "bytes": 624512524,
+          "sha256": "1d8e8403e436f54c3883a6639324a73842cb220d27b8fb8ca8febf0a561865f4",
+          "members": 33
+        },
+        {
+          "artifact_path": "delivery/control-validation-v1/control-response-waveforms-v1.tar.zst",
+          "bytes": 619017984,
+          "sha256": "c37b4fe72a3b24e605860e72f4a51a6d51f3f137f913ec0aa95102b81547b094",
+          "members": 33
+        },
+        {
+          "artifact_path": "delivery/control-validation-v1/control-comparison-v1.tar.zst",
+          "bytes": 60043,
+          "sha256": "5b7845dbaeb9864377f4d542159f5838b77894cc74cb7eb91847ecfcc5e75928",
+          "members": 2
+        }
+      ]
+    }
+  }
+}

@@ -45,6 +45,8 @@ Added
   exclusion, and frozen upstream parameters.
 - Added a validation-only retry for the final Unified Joint BC or rollout
   epoch, with the optimizer state and actual exposure saved before scoring.
+- Added a Unified rollout preflight for causal Teacher label coverage at
+  the planned BPTT window boundaries.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.
