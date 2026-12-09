@@ -1,0 +1,223 @@
+{
+  "scope": "Formal one-epoch rollout and E1 paired with Joint BC",
+  "epochs": 1,
+  "optimizer_updates": 2628,
+  "actual_genuine_rollout_and_fk_coverage": {
+    "rollout_windows_4": 66502,
+    "rollout_windows_10": 66111,
+    "rollout_windows_20": 65263,
+    "rollout_windows_40": 63812,
+    "command_fk_receipts": 4281544,
+    "delay_aware_hands": 7281584
+  },
+  "exposure": {
+    "decisions": 4318291,
+    "directly_supervised_decisions": 4318291,
+    "history_context_decisions": 0,
+    "action_elements": 68504704,
+    "kinematic_elements": 66118081,
+    "elbow_elements": 16528530,
+    "valid_reference_elements": 271006736,
+    "reference_validity_elements": 276370624,
+    "rollout_windows_4": 66502,
+    "rollout_windows_10": 66111,
+    "rollout_windows_20": 65263,
+    "rollout_windows_40": 63812,
+    "command_fk_receipts": 4281544,
+    "delay_aware_hands": 7281584
+  },
+  "actual_response_samples": {
+    "vectors": 168192,
+    "q_channels": 1343566,
+    "v_channels": 1343645
+  },
+  "shared_schedule": {
+    "primary_source_windows_sha256": "d3cd878924fc0b06b1a6318af4ece337366a1d992dc0512cdff84fe393c2541e",
+    "primary_indices_file_sha256": "31883e4095ea3117e513dafafd03a6a28a05f061a86a3e0f5a58439aafb5192b",
+    "response_sampled_decisions_sha256": "1d49aaeb5a3837dd2f6d7a2b3278abe8d574b5d39d704bfe4304837228b49e2e"
+  },
+  "joint_e1": {
+    "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+    "student_admitted": 359376,
+    "physical_units": {
+      "ik_rad": {
+        "count": 6176437,
+        "rmse": 0.019355450512523995
+      },
+      "ref_q_rad": {
+        "count": 25333504,
+        "rmse": 0.09714849922515285
+      },
+      "ref_v_rad_s": {
+        "count": 25333504,
+        "rmse": 0.5189612271398778
+      },
+      "action_rad_s2": {
+        "count": 6400496,
+        "rmse": 3.1615289370090514
+      }
+    },
+    "step": 2628,
+    "epoch": 1,
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 1.9829899748607336,
+        "target_rms": 6.1450370801065155
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 2.427126562091014,
+        "target_rms": 24.52607973854176
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 1.9496293695359435,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.4834350813595479,
+        "target_rms": 1.7861209800006654
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.633761336274116,
+        "target_rms": 7.142739448258918
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.47170688711644126,
+        "target_rms": 0.0
+      }
+    },
+    "checkpoint": "checkpoint_0002628.pt",
+    "checkpoint_sha256": "4c0076b718bcf59bcc700c20c53aaf7885b211c1dcc2c415ba3ea1bf538ed2a3"
+  },
+  "rollout_e1": {
+    "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+    "student_admitted": 356966,
+    "physical_units": {
+      "ik_rad": {
+        "count": 6176437,
+        "rmse": 0.019819059517232198
+      },
+      "ref_q_rad": {
+        "count": 25333504,
+        "rmse": 0.10133802857618993
+      },
+      "ref_v_rad_s": {
+        "count": 25333504,
+        "rmse": 0.5402074705062275
+      },
+      "action_rad_s2": {
+        "count": 6400496,
+        "rmse": 4.706714327206016
+      }
+    },
+    "step": 2628,
+    "epoch": 1,
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 1.737464211302172,
+        "target_rms": 6.1450370801065155
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 2.095915457429176,
+        "target_rms": 24.52607973854176
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 1.7107732371345852,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.3950743086924423,
+        "target_rms": 1.7861209800006654
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.6678381368306501,
+        "target_rms": 7.142739448258918
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.3697909699268561,
+        "target_rms": 0.0
+      }
+    },
+    "checkpoint": "checkpoint_0002628.pt",
+    "checkpoint_sha256": "0b9010ba3d150df2a002fd2277b9daf51abf2a3bc6eb2d8f1bc5fbebe73a5622"
+  },
+  "coverage_preflight": {
+    "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout-coverage-preflight.json",
+    "bytes": 215276,
+    "sha256": "1ef13b2727ca9601a9ee77e9b8d0a9f266bb9b9f259cc963390ac89fd6139012"
+  },
+  "published_training_evidence": {
+    "config.yaml": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/config.yaml",
+      "bytes": 438330,
+      "sha256": "209120a848f8ca28f84e7fefc96de64da7859e0b4e92b8393a993d1ea6d7b2be"
+    },
+    "validation_e1.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/validation_e1.json",
+      "bytes": 1445,
+      "sha256": "014428ea2c95904342e11dc1984d39897fc3b8785890582688b252d45d652fdb"
+    },
+    "checkpoint_0002628.pt": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/checkpoint_0002628.pt",
+      "bytes": 47624610,
+      "sha256": "0b9010ba3d150df2a002fd2277b9daf51abf2a3bc6eb2d8f1bc5fbebe73a5622"
+    },
+    "training_indices.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/training_indices.json",
+      "bytes": 1290461,
+      "sha256": "31883e4095ea3117e513dafafd03a6a28a05f061a86a3e0f5a58439aafb5192b"
+    },
+    "response_training_indices.npz": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/response_training_indices.npz",
+      "bytes": 1275263,
+      "sha256": "868b0da9da64377975f7534b0b4d4829796fd029ad9b569d453101114aec52da"
+    },
+    "training_metrics.jsonl": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/training_metrics.jsonl",
+      "bytes": 6673618,
+      "sha256": "0c88823bd2eb44dc2496f674b81ca41765296df22c55c0ab09df8107b5437853"
+    },
+    "training_exposure.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/training_exposure.json",
+      "bytes": 71151,
+      "sha256": "80a8b7c9c5652c01e07d1ee6f9b8ec741b867f3e87bca6cb6da0ac7c72792079"
+    },
+    "held_response.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/07-rollout/held_response.json",
+      "bytes": 1595,
+      "sha256": "feec7dc678eb0cb9ad2c304ac5a19f20a80861f03148bda979fd6fd4a6c55d7d"
+    }
+  },
+  "independent_score_audit_sha256": "b0115ef63f55ab570857740fd516cb33db21781d7705cbe11cfa1e036de28e49",
+  "local_review_volume": {
+    "file_count": 23,
+    "files": {
+      "unified-07-rollout-fit-v1.tar.zst": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/unified-07-rollout-fit-v1.tar.zst",
+        "sha256": "2b19ebbe00fcc54d03f4ffcf6532f7ca9c4bea12c267b62d2181239a7bcfc1d4",
+        "bytes": 45145184
+      },
+      "ARTIFACT_MANIFEST.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/ARTIFACT_MANIFEST.json",
+        "sha256": "09504b24c34a8f50d0ad64a1238d917deaba972663aa46fce0a078d90494159d",
+        "bytes": 8121
+      },
+      "VERIFICATION.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/VERIFICATION.json",
+        "sha256": "efcba83c5b52d68f2247c96341b73f42343052a27c932d233293d34eab3ca857",
+        "bytes": 3096
+      }
+    }
+  }
+}

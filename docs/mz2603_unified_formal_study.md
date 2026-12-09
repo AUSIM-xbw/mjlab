@@ -307,6 +307,14 @@ run_python scripts/mz2603_audit_unified_rollout_coverage.py \
 多步组在窗口内携带 Student 名义积分状态，同时加入多步和 FK 目标。对照记录这套配方
 带来的整体变化。逐状态 Teacher 加速度监督在随后独立采集的 DAgger 阶段获取。
 
+正式多步组完成了预定的 2,628 次更新。实际 4、10、20、40 拍及两项 FK 计数和预检
+逐项一致，训练窗口和 Response 采样索引与 Joint BC 逐字节一致。根据首个有效更新
+校准后，多步积分、命令 FK、时延对齐 FK 的正式 Loss 系数分别为 0.389108、0.086867、
+0.040110。相同的 31 条 Validation E1 中，Reference 速度 RMSE 从 0.51896 增至
+0.54021 rad/s，动作 RMSE 从 3.16153 增至 4.70671 rad/s²。留出响应的 q/v 对角
+RMSE 为 2.09592 s⁻² 和 0.66784 s⁻¹。
+[多步训练计数、权重和 E1 原始证据索引](../reports/mz2603_unified_policy/formal_rollout_e1.json)
+
 ```bash
 run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
   --checkpoint "$jckpt" --rollout-pack-manifest "$train_packs/manifest.json" \
