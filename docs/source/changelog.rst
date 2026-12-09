@@ -251,6 +251,8 @@ Changed
 Fixed
 ^^^^^
 
+- Corrected recorded hours for partial MZ2603 corpus audits and kept the frozen
+  cohort duration as a separate field.
 - Fixed Unified Policy response-cache loading for Train episodes with audited
   zero response coverage while preserving their regular training data.
 

@@ -293,7 +293,10 @@ def audit(args):
     "rejections": reasons,
     "per_source": per_source,
     "hours": {
-      "original_arrival_clock": sum(e["source_duration_ns"] for e in expected.values())
+      "original_arrival_clock": totals["raw_duration_ns"] / 3.6e12,
+      "frozen_source_arrival_clock": sum(
+        e["source_duration_ns"] for e in expected.values()
+      )
       / 3.6e12,
       **{
         key: totals[key] * TICKS_NS / 3.6e12
