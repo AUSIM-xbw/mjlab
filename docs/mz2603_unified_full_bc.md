@@ -59,6 +59,7 @@ uv run --with rosbags python scripts/mz2603_audit_unified_full_corpus.py \
 双臂臂型角、速度、加速度、急停和反向、近边界样本、缺手、断流及恢复。
 物理结果中的困难状态独立计数，原始波形随正式证据保留。
 部分审计分别报告已核对的原始录制时长和冻结清单的录制总时长。
+[全量数据生产与质检结果](../reports/mz2603_unified_full_bc/PHASE0_REPORT.md)
 
 ## 分模块 BC
 
