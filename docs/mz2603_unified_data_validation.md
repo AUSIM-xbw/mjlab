@@ -373,6 +373,21 @@ The pack snapshot and source-clock audit are in
 `ecfc7b30e2eb0ecb6e8be83fc41e74726040b7b0a1a28035150ca35f53eee429`.
 This is an incremental publication at 320 of 341 frozen Train sources.
 
+The full cohort was sealed at 16:13:48 China time on 2026-12-09. All 341
+raw recordings match their frozen source identities and exact 5 ms physical
+and native ABI clocks. Of 4,336,160 recorded physical ticks, 4,323,898
+belong to the 340 accepted recordings. Source 1203 has no matched tracking
+label for at least one axis. Each of the 16 axes has 4,286,980 action labels,
+and there are 271,353,696 valid Reference node-axis values.
+
+The sealed `formal_train_v1/packs_incremental/manifest.json` has SHA-256
+`50a4c2b59758fa8b01a7bc29be8ac53a45319195f83f628d5831988c941b7f4d`.
+The [independent seal audit](../reports/mz2603_unified_policy/formal_train_seal.json)
+binds the exact [Train normalization](../reports/mz2603_unified_policy/formal_train_normalization.json).
+Sealing released the formal Kinematic trainer with 340 Train packs and 31
+Validation packs and released the Control Response workers for the 213
+accepted Train sources outside the already verified cache.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
