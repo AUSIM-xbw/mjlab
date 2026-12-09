@@ -4,8 +4,11 @@ import argparse
 import fcntl
 import hashlib
 import json
+import multiprocessing
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
+from functools import partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -331,6 +334,99 @@ def write_pack(destination, fields, *, incremental):
       path.unlink(missing_ok=True)
 
 
+def pack_row(row, result, *, args, out, base, selection_sha):
+  split = row["split"]
+  incremental = args.incremental_frozen is not None
+  entry = {k: row[k] for k in ("id", "split", "source", "source_sha256")}
+  if incremental:
+    entry.update(
+      selection_sha256=selection_sha,
+      collection=str(args.teacher_dir.resolve()),
+      input_sha256=row.get("input_sha256"),
+    )
+  angle = MeasuredArmAngles(args.arm_angle, CONFIG / "analytic_ik_service_node.yaml")
+  try:
+    if "input_failure" in row:
+      raise ValueError(row["input_failure"])
+    source = Path(row["input"])
+    if not source.is_file():
+      source = base / source
+    if digest(source) != row["input_sha256"]:
+      failure = "Resampled source has changed since collection"
+      if incremental:
+        raise RuntimeError(failure)
+      raise ValueError(failure)
+    episode = read_episode(source)
+    if result is None:
+      raise KeyError(source.name)
+    if result["input_sha256"] != row["input_sha256"]:
+      raise ValueError("Teacher output was executed on another resampled input")
+    if result.get("failure") or result["ticks"] != result["expected_ticks"]:
+      raise ValueError(f"Incomplete physical Teacher episode: {result.get('failure')}")
+    raw = args.teacher_dir / split / source.stem
+    with np.load(raw / "waveform.npz", allow_pickle=False) as traces:
+      wave = dict(traces)
+    extra = raw / "native_clock.npz"
+    if incremental and not extra.is_file():
+      raise FileNotFoundError(extra)
+    if extra.is_file():
+      with np.load(extra, allow_pickle=False) as traces:
+        if not np.array_equal(traces["decision_ns"], wave["decision_ns"]):
+          raise ValueError("Native clock sidecar does not match the waveform")
+        wave.update(dict(traces))
+    with np.load(raw / "ik.npz", allow_pickle=False) as traces:
+      arrays, audit = pack_episode(
+        episode, wave, dict(traces), ObservationHistory, angle
+      )
+    with np.load(source, allow_pickle=False) as stamps:
+      audit.update(
+        original_target_events=len(stamps["original_target_stamp_ns"]),
+        original_valid_by_pose=stamps["original_target_valid"].sum(0).tolist(),
+        replay_target_events=len(stamps["target_stamp_ns"]),
+        replay_valid_by_pose=stamps["target_valid"].sum(0).tolist(),
+      )
+    if not all(audit["action_samples_per_axis"]):
+      raise ValueError("Episode has no matched tracking labels for one or more axes")
+    destination = out / split / (source.stem + ".npz")
+    destination.parent.mkdir(exist_ok=True)
+    if incremental:
+      entry["raw_sha256"] = {
+        filename: digest(raw / filename)
+        for filename in ("waveform.npz", "ik.npz", "native_clock.npz")
+      }
+    checksum = write_pack(
+      destination,
+      arrays
+      | dict(
+        data_contract=DATA_CONTRACT,
+        teacher_commit=TEACHER_COMMIT,
+        joint_names=JOINT_NAMES,
+        split=split,
+        source_sha256=row["source_sha256"],
+      ),
+      incremental=incremental,
+    )
+    entry.update(
+      status="accepted",
+      path=str(destination.relative_to(out)),
+      sha256=checksum,
+      input_sha256=row["input_sha256"],
+      audit=audit,
+      source_input=str(source.resolve()),
+      waveform=str(raw.resolve()),
+      teacher_metrics=result,
+    )
+  except (KeyError, OSError, RuntimeError, ValueError) as error:
+    # Published-evidence I/O and contract failures must be retried or fixed
+    # explicitly. Do not make them permanent quality rejections.
+    if incremental and not isinstance(error, ValueError):
+      raise
+    entry.update(status="rejected", error=str(error))
+  finally:
+    angle.close()
+  return entry
+
+
 def pack(args):
   out = args.out.resolve()
   if args.incremental_frozen is not None:
@@ -438,110 +534,47 @@ def pack_snapshot(args, out):
     for e in manifest["episodes"]
     if e["split"] == "train" and e["status"] == "accepted"
   ]
-  with MeasuredArmAngles(
-    args.arm_angle, CONFIG / "analytic_ik_service_node.yaml"
-  ) as angle:
-    for row in rows:
-      split = row["split"]
-      if row["id"] in done or (args.split and split != args.split):
-        continue
-      # Do not use accepted Test labels from an exploratory run by default.
-      if split == "test" and not args.include_test:
-        continue
-      entry = {k: row[k] for k in ("id", "split", "source", "source_sha256")}
-      if incremental:
-        entry.update(
-          selection_sha256=selection_sha,
-          collection=str(args.teacher_dir.resolve()),
-          input_sha256=row.get("input_sha256"),
+  pending = [
+    row
+    for row in rows
+    if row["id"] not in done
+    and (args.split is None or row["split"] == args.split)
+    and (row["split"] != "test" or args.include_test)
+  ]
+  with ExitStack() as stack:
+    worker = partial(
+      pack_row, args=args, out=out, base=base, selection_sha=selection_sha
+    )
+    run = partial(map, worker)
+    count = min(args.pack_workers, len(pending))
+    if count > 1:
+      files = [
+        (row["split"], Path(row["input"]).stem)
+        for row in pending
+        if "input_failure" not in row
+      ]
+      if len(set(files)) != len(files):
+        raise ValueError("Multiple episodes have the same destination pack")
+      pool = stack.enter_context(
+        ProcessPoolExecutor(
+          max_workers=count, mp_context=multiprocessing.get_context("spawn")
         )
+      )
+      run = partial(pool.map, worker)
+      print(
+        f"Packing {len(pending)} published episodes with {count} workers", flush=True
+      )
+    results = (metrics.get(Path(row.get("input", "")).name) for row in pending)
+    # A single writer preserves source order and publishes complete rows atomically.
+    for entry in run(pending, results):
       manifest["episodes"].append(entry)
-      try:
-        if "input_failure" in row:
-          raise ValueError(row["input_failure"])
-        source = Path(row["input"])
-        if not source.is_file():
-          source = base / source
-        if digest(source) != row["input_sha256"]:
-          failure = "Resampled source has changed since collection"
-          if incremental:
-            raise RuntimeError(failure)
-          raise ValueError(failure)
-        episode = read_episode(source)
-        result = metrics[source.name]
-        if result["input_sha256"] != row["input_sha256"]:
-          raise ValueError("Teacher output was executed on another resampled input")
-        if result.get("failure") or result["ticks"] != result["expected_ticks"]:
-          raise ValueError(
-            f"Incomplete physical Teacher episode: {result.get('failure')}"
-          )
-        raw = args.teacher_dir / split / source.stem
-        with np.load(raw / "waveform.npz", allow_pickle=False) as traces:
-          wave = dict(traces)
-        extra = raw / "native_clock.npz"
-        if incremental and not extra.is_file():
-          raise FileNotFoundError(extra)
-        if extra.is_file():
-          with np.load(extra, allow_pickle=False) as traces:
-            if not np.array_equal(traces["decision_ns"], wave["decision_ns"]):
-              raise ValueError("Native clock sidecar does not match the waveform")
-            wave.update(dict(traces))
-        with np.load(raw / "ik.npz", allow_pickle=False) as traces:
-          arrays, audit = pack_episode(
-            episode, wave, dict(traces), ObservationHistory, angle
-          )
-        with np.load(source, allow_pickle=False) as stamps:
-          audit.update(
-            original_target_events=len(stamps["original_target_stamp_ns"]),
-            original_valid_by_pose=stamps["original_target_valid"].sum(0).tolist(),
-            replay_target_events=len(stamps["target_stamp_ns"]),
-            replay_valid_by_pose=stamps["target_valid"].sum(0).tolist(),
-          )
-        if not all(audit["action_samples_per_axis"]):
-          raise ValueError(
-            "Episode has no matched tracking labels for one or more axes"
-          )
-        destination = out / split / (source.stem + ".npz")
-        destination.parent.mkdir(exist_ok=True)
-        if incremental:
-          entry["raw_sha256"] = {
-            filename: digest(raw / filename)
-            for filename in ("waveform.npz", "ik.npz", "native_clock.npz")
-          }
-        checksum = write_pack(
-          destination,
-          arrays
-          | dict(
-            data_contract=DATA_CONTRACT,
-            teacher_commit=TEACHER_COMMIT,
-            joint_names=JOINT_NAMES,
-            split=split,
-            source_sha256=row["source_sha256"],
-          ),
-          incremental=incremental,
-        )
-        entry.update(
-          status="accepted",
-          path=str(destination.relative_to(out)),
-          sha256=checksum,
-          input_sha256=row["input_sha256"],
-          audit=audit,
-          source_input=str(source.resolve()),
-          waveform=str(raw.resolve()),
-          teacher_metrics=result,
-        )
-        if split == "train":
-          train.append(destination)
-      except (KeyError, OSError, RuntimeError, ValueError) as error:
-        # Published-evidence I/O and contract failures must be retried or fixed
-        # explicitly. Do not make them permanent quality rejections.
-        if incremental and not isinstance(error, ValueError):
-          raise
-        entry.update(status="rejected", error=str(error))
+      if entry["split"] == "train" and entry["status"] == "accepted":
+        train.append(out / entry["path"])
       # Make completed episodes discoverable even when one pack fails.
       write_json(out / "manifest.json", manifest)
       print(
-        f"{split}/{row['id']}: {entry['status']} {entry.get('error', '')}", flush=True
+        f"{entry['split']}/{entry['id']}: {entry['status']} {entry.get('error', '')}",
+        flush=True,
       )
   if args.finalize:
     for entry in manifest["episodes"]:
@@ -626,11 +659,20 @@ def main():
     action="store_true",
     help="Require the entire incremental cohort, verify hashes and fit Train scales",
   )
+  labels.add_argument(
+    "--pack-workers",
+    type=int,
+    help="Independent CPU packers (default: 3 for incremental Train, 1 otherwise)",
+  )
   args = cli.parse_args()
   if args.command == "collect":
     if args.batch_size < 1 or args.teacher_workers < 1:
       cli.error("--batch-size and --teacher-workers must be positive")
   if args.command == "pack":
+    if args.pack_workers is None:
+      args.pack_workers = 3 if args.incremental_frozen and args.split == "train" else 1
+    if args.pack_workers < 1:
+      cli.error("--pack-workers must be positive")
     if args.finalize and not args.incremental_frozen:
       cli.error("--finalize requires --incremental-frozen")
     if args.incremental_frozen and (

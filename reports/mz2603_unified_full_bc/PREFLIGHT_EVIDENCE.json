@@ -187,5 +187,16 @@
     "j2_control_optimizer_update_norm": 0.0,
     "j2_kinematic_optimizer_update_norm": 0.0
   },
+  "train_pack_concurrency_check": {
+    "benchmark_ids": [865, 437, 1092],
+    "one_worker_wall_seconds": 57.84516075020656,
+    "three_independent_workers_wall_seconds": 27.373012121766806,
+    "speedup": 2.1132186875484025,
+    "packed_sha256_and_quality_match": true,
+    "integration_ids_in_publication_order": [865, 437, 1092, 1203],
+    "recovered_identical_unpublished_pack_id": 865,
+    "rejected_id": 1203,
+    "normalization_matches_serial_pack_payloads": true
+  },
   "cpu_full_test_summary": "1323 passed, 28 skipped, 17 warnings"
 }

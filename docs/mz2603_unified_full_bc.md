@@ -43,7 +43,8 @@ uv run --with rosbags python scripts/mz2603_audit_unified_full_corpus.py \
 按相同命令用 `validation` 生产独立 Validation 教师波形和训练包。已有固定 Validation
 输入可以通过 `--prepared` 复用重采样后的原始目标文件。收集器核对其源身份和文件哈希。
 并行采集时各批次可用 `--ids` 指定不相交的 Train 会话，完成的原始目录依次写入同一份
-增量包清单，最后一次才使用 `--finalize`。
+增量包清单，最后一次才使用 `--finalize`。Train 增量打包默认并行处理三个已发布会话，
+清单仍按会话顺序写入。用 `--pack-workers` 调整打包进程数。
 
 质检报告独立复算目标插值、原生时钟、执行回执和动作监督有效位。报告按录制时长、
 物理执行时长、合格执行时长及各类实际监督时长计数。覆盖统计包括腰部启动和大范围运动、

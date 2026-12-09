@@ -13,6 +13,7 @@ Added
   independent physical evaluation.
 - Added resumable MZ2603 Teacher packing for published collection batches and
   verified normalization for complete frozen cohorts.
+- Parallelized incremental MZ2603 Train packing with ordered manifest writes.
 - Added matched Unified Policy recovery supervision and tracking-only DAgger
   for isolating Reference and Control updates on Student-visited states.
 - Added optional verified, disk-backed Unified Policy training arrays to bound
