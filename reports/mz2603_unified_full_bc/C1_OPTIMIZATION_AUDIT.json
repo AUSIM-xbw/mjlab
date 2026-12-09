@@ -1,0 +1,102 @@
+{
+  "parent_sha256": "8c10af2ef23c956a4320286d6f1dde31901c91d0f1fa5a5aa4dbe9bd387ef403",
+  "response_cache_manifest_sha256": "e73b9ce7c0591f50e2f712a1ec343316fc054221f7466eac0aa6b58b050b00ea",
+  "held_source_sha256": "fff15d0fe29e9ca4b966096d6231d3b58691d7c0a741be2c07454eb3ff84339a",
+  "held_source_action_visits": 39111,
+  "identical_action_index_fields": [
+    "rows",
+    "batch_offsets",
+    "episode_offsets",
+    "visits"
+  ],
+  "unique_action_rows_per_arm": 12229657,
+  "total_action_rows_per_arm": 36688971,
+  "response_label_visits": 2293248,
+  "unique_response_labels": 248520,
+  "held_optimizer_visits": 0,
+  "non_control_tensors_unchanged": true,
+  "action_only": {
+    "checkpoint": "checkpoint_0035832.pt",
+    "checkpoint_sha256": "640585e6cf61327ea0db4bd248a139d0d6407f335f7c13a8f8d2f7dcc8edc517",
+    "updates": 35832,
+    "training_metrics_sha256": "c96fa1dfb110572a410c3ade95a8138d256b8c0a4e3e89f7d4698ea5ed68f5ac",
+    "training_exposure_sha256": "1ffeef37a9f6024488bd765a9a0a284655672f4a3f5ce225eada15e6928e643d",
+    "training_indices_sha256": "ed55a70c1457d0c9a857342eb315de64c8a9f707423c87172203727ac2721b40",
+    "response_indices_sha256": "cbb40c859deefc266269aef4d737b7a25f3695144ef33d8fe5146f348bd414c7",
+    "validation_sha256": "77586320dde5123030996478443f638bcdf89b82cb27a1a12f53e6676303c2e8",
+    "held_response": {
+      "q_all": {
+        "count": 2047,
+        "rmse": 0.9265946776185625,
+        "target_rms": 6.133246942934798
+      },
+      "q_diagonal": {
+        "count": 128,
+        "rmse": 0.8340870706905995,
+        "target_rms": 24.526997541452918
+      },
+      "q_cross": {
+        "count": 1919,
+        "rmse": 0.9324386782405584,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 2047,
+        "rmse": 0.10641080248242464,
+        "target_rms": 1.786217725438582
+      },
+      "v_diagonal": {
+        "count": 128,
+        "rmse": 0.09710409470777635,
+        "target_rms": 7.143126335521083
+      },
+      "v_cross": {
+        "count": 1919,
+        "rmse": 0.10700278117190053,
+        "target_rms": 0.0
+      }
+    }
+  },
+  "response": {
+    "checkpoint": "checkpoint_0035832.pt",
+    "checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+    "updates": 35832,
+    "training_metrics_sha256": "6020b4cc49612280c5dc5b4fe5d05b879a84f5997abb70f228a0a20dcbcfa77d",
+    "training_exposure_sha256": "642240929935437e6b0a6478b3fd1a0bb88294a325cdd7a70c85c3e31addc15f",
+    "training_indices_sha256": "ed55a70c1457d0c9a857342eb315de64c8a9f707423c87172203727ac2721b40",
+    "response_indices_sha256": "8c4f3af9c11b9cad2d464c687b5606f26d5d115d75f269ab87b08592201180c8",
+    "validation_sha256": "d59d00ab9f7c7df2486167d4bed4a496fa1eff1a837a883c3766226819cdfd95",
+    "held_response": {
+      "q_all": {
+        "count": 2047,
+        "rmse": 0.06326118160272265,
+        "target_rms": 6.133246942934798
+      },
+      "q_diagonal": {
+        "count": 128,
+        "rmse": 0.05557404735434453,
+        "target_rms": 24.526997541452918
+      },
+      "q_cross": {
+        "count": 1919,
+        "rmse": 0.06374095051801618,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 2047,
+        "rmse": 0.09182688490938559,
+        "target_rms": 1.786217725438582
+      },
+      "v_diagonal": {
+        "count": 128,
+        "rmse": 0.03565073285957142,
+        "target_rms": 7.143126335521083
+      },
+      "v_cross": {
+        "count": 1919,
+        "rmse": 0.094391942016788,
+        "target_rms": 0.0
+      }
+    }
+  }
+}
