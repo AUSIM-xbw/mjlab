@@ -1,0 +1,312 @@
+"""Compare equal-update Teacher-forced and Student-history IK pretraining."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+from mz2603_measure_unified_history import evaluate, prepare, replay
+from mz2603_teacher_acceptance import CONFIG
+from mz2603_train_unified_policy import (
+  Rows,
+  load_split,
+  save_checkpoint,
+  sha256,
+  weighted,
+)
+
+from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
+from mjlab.tasks.mz2603_distillation.unified.export import load_policy
+from mjlab.tasks.mz2603_distillation.unified.losses import masked_mean
+from mjlab.tasks.mz2603_distillation.unified.observation import DT
+from mjlab.tasks.mz2603_distillation.unified.pretraining import Pretraining
+from mjlab.tasks.mz2603_distillation.unified.response import gradient_norm
+
+VARIANTS = ("teacher_forced", "student_mix", "student_mix_temporal")
+
+
+def source_records(episodes):
+  return [
+    {
+      "pack": str(ep.path.resolve()),
+      "source_sha256": ep.source_sha256,
+      "pack_sha256": sha256(ep.path),
+      "decisions": len(ep),
+    }
+    for ep in episodes
+  ]
+
+
+def temporal_loss(stage, data, batch, rows, student, history, device):
+  """Compare actual successive IK increments with the same input history mode."""
+  lane = np.searchsorted(data.offsets[1:], rows, side="right")
+  adjacent = rows > data.offsets[lane]
+  previous_rows = np.where(adjacent, rows - 1, rows)
+  previous = data.batch(previous_rows, device)
+  previous["observation"][student] = history[previous_rows[student]]
+  mask = (
+    previous["ik_mask"]
+    & batch["ik_mask"]
+    & torch.as_tensor(adjacent, device=device)[:, None]
+  )
+  now_q = stage.policy.predict_ik(batch["observation"])[0]
+  last_q = stage.policy.predict_ik(previous["observation"])[0]
+  delta = batch["ik_q"] - previous["ik_q"]
+  return masked_mean(now_q - last_q, delta, mask, stage.policy.v_max * DT), int(
+    mask.sum()
+  )
+
+
+def optimize(args, variant, data, episodes, validation, angle, seed_config):
+  device = args.device
+  rng = np.random.default_rng(args.seed)
+  pairing = np.random.default_rng(args.seed + 1)
+  stage = Pretraining("kinematic", load_policy(args.checkpoint, device), device)
+  training = seed_config.get("training", seed_config)
+  weights = (
+    seed_config["loss"]["base"]
+    if "loss" in seed_config
+    else seed_config["loss_weights"]
+  )
+  optimizer = torch.optim.AdamW(
+    stage.parameters, lr=args.learning_rate, weight_decay=training["weight_decay"]
+  )
+  train_eps, val_eps = episodes
+  train_sources, val_sources = source_records(train_eps), source_records(val_eps)
+  train_traces = (
+    prepare(train_eps, angle, device) if variant != "teacher_forced" else None
+  )
+  config = {
+    "variant": variant,
+    "train_sources": train_sources,
+    "validation_sources": val_sources,
+    "initial_checkpoint_sha256": sha256(args.checkpoint),
+    "arm_angle_library_sha256": sha256(args.arm_angle_library),
+    "loss_weights": {
+      key: weights[key]
+      for key in ("ik", "elbow", "elbow_unit", "fk_position", "fk_rotation")
+    },
+    "learning_rate": args.learning_rate,
+    "gradient_clip": training["gradient_clip"],
+    "weight_decay": training["weight_decay"],
+    "student_row_fraction": 0.5 if train_traces is not None else 0.0,
+    "seed": args.seed,
+    "batch_size": args.batch_size,
+    "epochs": args.epochs,
+    "device": device,
+  }
+  source_hashes = {x["pack"]: x["pack_sha256"] for x in train_sources + val_sources}
+  out = args.out / variant
+  out.mkdir()
+  (out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+  exposures = np.zeros(int(data.offsets[-1]), dtype=np.int32)
+  student_exposures = exposures.copy()
+  batches, masks, summaries = [], [], []
+  temporal_weight = None
+  use_temporal = variant == "student_mix_temporal"
+  total_temporal_elements = 0
+  with (out / "training_metrics.jsonl").open("x", buffering=1) as logs:
+    for epoch in range(1, args.epochs + 1):
+      history = None
+      student_admits = None
+      if train_traces is not None:
+        stage.policy.eval()
+        _, _, admitted, observations = replay(
+          stage.policy, train_traces, keep_observations=True
+        )
+        assert observations is not None
+        history = torch.cat(
+          [observations[lane, : len(ep)] for lane, ep in enumerate(train_eps)]
+        )
+        student_admits = int(admitted.sum())
+      stage.policy.train()
+      ordered = rng.permutation(data.eligible)
+      for start in range(0, len(ordered), args.batch_size):
+        rows = ordered[start : start + args.batch_size]
+        batch = data.batch(rows, device)
+        student = np.zeros(len(rows), dtype=bool)
+        if history is not None:
+          student[pairing.permutation(len(rows))[: len(rows) // 2]] = True
+          batch["observation"][student] = history[rows[student]]
+        optimizer.zero_grad(set_to_none=True)
+        terms = stage.losses(batch)
+        total = weighted(terms, weights)
+        temporal_elements = 0
+        if use_temporal:
+          assert history is not None
+          derivative, temporal_elements = temporal_loss(
+            stage, data, batch, rows, student, history, device
+          )
+          if temporal_elements:
+            if temporal_weight is None:
+              main_norm = gradient_norm(total, stage.parameters)
+              derivative_norm = gradient_norm(derivative, stage.parameters)
+              if (
+                not np.isfinite([main_norm, derivative_norm]).all()
+                or min(main_norm, derivative_norm) <= 0
+              ):
+                raise RuntimeError(
+                  "Nonfinite or zero gradients during IK continuity calibration"
+                )
+              temporal_weight = (
+                args.temporal_gradient_ratio * main_norm / derivative_norm
+              )
+              config["temporal"] = {
+                "gradient_ratio": args.temporal_gradient_ratio,
+                "weight": temporal_weight,
+                "base_norm": main_norm,
+                "temporal_norm": derivative_norm,
+                "normalized_by": "v_max * 5 ms",
+              }
+              (out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+            terms["temporal"] = derivative
+            total = total + temporal_weight * derivative
+            total_temporal_elements += temporal_elements
+        if not bool(torch.isfinite(total)):
+          raise RuntimeError("Kinematic continuation produced a nonfinite loss")
+        total.backward()
+        gradient = torch.nn.utils.clip_grad_norm_(
+          stage.parameters, config["gradient_clip"], error_if_nonfinite=True
+        )
+        with torch.no_grad():
+          before = [weight.detach().clone() for weight in stage.parameters]
+          optimizer.step()
+          delta = (
+            torch.stack(
+              [
+                (weight - old).square().sum()
+                for weight, old in zip(stage.parameters, before, strict=True)
+              ]
+            )
+            .sum()
+            .sqrt()
+          )
+        exposures[rows] += 1
+        student_exposures[rows[student]] += 1
+        batches.append(rows)
+        masks.append(student)
+        logs.write(
+          json.dumps(
+            {
+              "step": len(batches),
+              "epoch": epoch,
+              "rows": len(rows),
+              "student_history_rows": int(student.sum()),
+              "temporal_pair_elements": temporal_elements,
+              "supervised_elements": {
+                key: int(mask[rows].sum()) for key, mask in data.row_masks.items()
+              },
+              "total": float(total.detach()),
+              "losses": {k: float(v.detach()) for k, v in terms.items()},
+              "learning_rate": args.learning_rate,
+              "gradient_norm": float(gradient),
+              "parameter_step_norm": float(delta),
+            },
+            allow_nan=False,
+          )
+          + "\n"
+        )
+      stage.policy.eval()
+      report, _ = evaluate(stage.policy, val_eps, angle, device, batch=validation)
+      summary = {
+        "epoch": epoch,
+        "step": len(batches),
+        "train_student_admitted": student_admits,
+        "validation": report,
+      }
+      exposure = {
+        "all": data.exposure(exposures),
+        "student_history": data.exposure(student_exposures),
+        "total_temporal_pair_elements": total_temporal_elements,
+      }
+      checkpoint = out / f"checkpoint_{len(batches):07d}.pt"
+      save_checkpoint(
+        checkpoint,
+        stage,
+        optimizer,
+        config,
+        exposure,
+        report,
+        len(batches),
+        source_hashes,
+      )
+      summary.update(checkpoint=checkpoint.name, checkpoint_sha256=sha256(checkpoint))
+      summaries.append(summary)
+      (out / "validation.json").write_text(
+        json.dumps(summaries, indent=2, allow_nan=False) + "\n"
+      )
+      print(json.dumps({"variant": variant, **summary}, allow_nan=False), flush=True)
+  np.savez_compressed(
+    out / "training_indices.npz",
+    rows=np.concatenate(batches),
+    use_student_history=np.concatenate(masks),
+    batch_offsets=np.cumsum([0, *(len(rows) for rows in batches)]),
+    episode_offsets=data.offsets,
+    visits=exposures,
+    student_visits=student_exposures,
+  )
+  (out / "training_exposure.json").write_text(json.dumps(exposure, indent=2) + "\n")
+  return summaries[-1]
+
+
+def main():
+  p = argparse.ArgumentParser(description=__doc__)
+  p.add_argument("--train", nargs="+", type=Path, required=True)
+  p.add_argument("--validation", nargs="+", type=Path, required=True)
+  p.add_argument("--checkpoint", type=Path, required=True)
+  p.add_argument("--arm-angle-library", type=Path, required=True)
+  p.add_argument("--out", type=Path, required=True)
+  p.add_argument(
+    "--variant",
+    action="append",
+    choices=VARIANTS,
+    help="Run one continuation or both with the same initialization and row order.",
+  )
+  p.add_argument("--epochs", type=int, default=3)
+  p.add_argument("--batch-size", type=int, default=512)
+  p.add_argument("--learning-rate", type=float, default=0.00015)
+  p.add_argument("--temporal-gradient-ratio", type=float, default=0.15)
+  p.add_argument("--seed", type=int, default=26031208)
+  p.add_argument("--device", default="cuda:0")
+  args = p.parse_args()
+  if args.epochs < 1 or args.batch_size < 2 or args.learning_rate <= 0:
+    p.error("Need positive epochs and learning rate, with at least two rows per batch")
+  if not np.isfinite(args.temporal_gradient_ratio) or args.temporal_gradient_ratio <= 0:
+    p.error("Expected a positive, finite temporal calibration ratio")
+  train, train_hashes = load_split(args.train, "train")
+  validation, val_hashes = load_split(args.validation, "validation")
+  if train_hashes & val_hashes:
+    raise ValueError("Train and Validation sources overlap")
+  checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+  if checkpoint["stage"] != "kinematic":
+    raise ValueError("Initialize from isolated Kinematic weights")
+  if train_hashes != {x["source_sha256"] for x in checkpoint["split"]["train"]}:
+    raise ValueError("Use the same Train recordings as the initialization checkpoint")
+  torch.set_float32_matmul_precision("high")
+  args.out.mkdir(parents=True, exist_ok=False)
+  data = Rows(train, "kinematic")
+  with MeasuredArmAngles(
+    args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
+  ) as angle:
+    val_trace = prepare(validation, angle, args.device)
+    results = {
+      variant: optimize(
+        args,
+        variant,
+        data,
+        (train, validation),
+        val_trace,
+        angle,
+        checkpoint["expanded_config"],
+      )
+      for variant in (args.variant or ("teacher_forced", "student_mix"))
+    }
+  (args.out / "result.json").write_text(
+    json.dumps(results, indent=2, allow_nan=False) + "\n"
+  )
+
+
+if __name__ == "__main__":
+  main()

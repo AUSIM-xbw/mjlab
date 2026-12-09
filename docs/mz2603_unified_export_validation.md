@@ -1,0 +1,75 @@
+# MZ2603 Unified Policy export validation
+
+The graph qualification used a seed-2603 random checkpoint under
+`unified_markov_200hz_v1` with 3,942,628 trainable parameters. Its filename
+and manifest mark it as test-only. No training checkpoint entered this run.
+The five inputs cover initialization, dual-hand tracking, each hand missing
+in turn, and a held two-hand target. Held poses remain finite in every case.
+
+The static ONNX graph has a float32 `[1,482]` input. Its six outputs retain the
+acceleration, candidate IK position, elbow components, continuous reference
+q/v and validity logits. ONNX Checker and ONNX Runtime's CPU execution provider
+accepted the graph without an operator rewrite. The same PyTorch weights also
+ran on CUDA. Toolkit2 2.3.2 then compiled the graph for RK3588 with
+`do_quantization=False` and ran the in-memory build in the host simulator.
+The Toolkit2 compiler selected FP16 and logged default FP16 tensor-type
+warnings. Conversion completed without an unsupported-operator error.
+
+| Output | ONNX Runtime vs CPU, maximum absolute error | CUDA vs CPU, maximum absolute error | RKNN simulator vs ONNX Runtime, maximum absolute error |
+| --- | ---: | ---: | ---: |
+| Acceleration (rad/s²) | 7.63e-6 | 8.11e-6 | 0.01828 |
+| IK position (rad) | 1.86e-7 | 1.64e-7 | 0.000387 |
+| Elbow sine/cosine | 7.45e-8 | 1.12e-7 | 0.000173 |
+| Reference position (rad) | 2.98e-7 | 2.38e-7 | 0.000547 |
+| Reference velocity (rad/s) | 2.15e-6 | 1.91e-6 | 0.00484 |
+| Reference validity logits | 3.13e-7 | 2.09e-7 | 0.000554 |
+
+The CPU/ONNX and CUDA comparisons passed with absolute tolerance 1e-5 and
+relative tolerance 1e-4. The host RKNN comparison passed with absolute
+tolerance 0.003 and relative tolerance 0.015. Acceleration RMSE for the RKNN
+comparison was 0.00542 rad/s². These tolerances qualify the random export
+fixture. Conversion and accuracy validation must be repeated for the final
+Validation-selected checkpoint with representative recorded observations.
+The host simulation establishes conversion feasibility. RK3588 board runtime,
+operator placement and 5 ms latency require separate measurements.
+
+## Commands
+
+Run from the experiment worktree with a CUDA-capable mjlab environment.
+The verified host used PyTorch 2.14.0+cu130, ONNX 1.22.0, and ONNX Runtime
+1.30.0.
+
+```bash
+export_root=artifacts/mz2603_unified_200hz/export_qualification
+uv run --extra cu130 --group dev python scripts/mz2603_verify_unified_export.py \
+  --test-only --cuda --out "$export_root/onnx_test_only"
+```
+
+The RKNN converter runs in a separate CPython 3.12 environment because the
+Toolkit2 2.3.2 wheel requires a PyTorch version at most 2.4 and NumPy at most
+1.26.4. Set `RKNN_WHEEL` to the vendor's Toolkit2 2.3.2 CP312 x86_64 wheel
+and `RKNN_ENV` to a new environment path.
+
+```bash
+uv venv --python 3.12 "$RKNN_ENV"
+uv pip install --python "$RKNN_ENV/bin/python" \
+  --index https://download.pytorch.org/whl/cpu 'torch==2.4.0+cpu'
+uv pip install --python "$RKNN_ENV/bin/python" "$RKNN_WHEEL" \
+  'numpy==1.26.4' 'onnx==1.16.2' 'onnxruntime==1.18.1' 'opencv-python==4.11.0.86'
+env -u PYTHONPATH -u UV_PROJECT_ENVIRONMENT \
+  uv run --no-project --python "$RKNN_ENV/bin/python" python \
+  scripts/mz2603_convert_unified_rknn.py "$export_root/onnx_test_only" \
+  --out "$export_root/rknn_test_only" > "$export_root/rknn_console.log" 2>&1
+```
+
+For a selected training checkpoint, use `--checkpoint "$CHECKPOINT"
+--observations "$OBSERVATIONS"` in place of `--test-only`. The latter file
+is an NPZ with a non-empty finite float32 matrix named `observations` with 482
+columns. Run the same RKNN command with the new ONNX evidence directory.
+The scripts require fresh output directories and reject an ONNX graph or
+parity archive whose SHA-256 differs from the validation manifest.
+
+Evidence in the local export directory includes `onnx_metrics.json`,
+`parity.npz`, `rknn_metrics.json`, `rknn_outputs.npz`, the toolkit log and
+the test-only models. The report separates FP32 tensor agreement from actual
+controller performance. No board was contacted.

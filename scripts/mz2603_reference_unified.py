@@ -1,0 +1,319 @@
+"""Compare Reference-only training with Teacher and frozen Student IK inputs."""
+
+import argparse
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+from mz2603_measure_unified_history import prepare, replay_reference_inputs
+from mz2603_retrain_unified_kinematic import source_records
+from mz2603_teacher_acceptance import ASSET_URDF, CONFIG, REPO
+from mz2603_train_unified_policy import (
+  Rows,
+  load_split,
+  save_checkpoint,
+  sha256,
+  weighted,
+)
+
+from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
+from mjlab.tasks.mz2603_distillation.unified.dataset import (
+  STAT_KEYS,
+  effective_bounds,
+  fit_normalization,
+)
+from mjlab.tasks.mz2603_distillation.unified.export import load_policy
+from mjlab.tasks.mz2603_distillation.unified.observation import SLICES
+from mjlab.tasks.mz2603_distillation.unified.pretraining import Metrics, Pretraining
+
+VARIANTS = ("teacher_history", "student_history")
+
+
+def prefixes(episodes, ticks):
+  return [
+    replace(
+      ep,
+      arrays={
+        key: value[:ticks] if value.shape[:1] == (len(ep),) else value
+        for key, value in ep.arrays.items()
+      },
+    )
+    for ep in episodes
+  ]
+
+
+def student_inputs(policy, episodes, measured_elbow, device, folder, split):
+  batch = prepare(episodes, measured_elbow, device)
+  obs, raw, admitted, (q, elbow, valid) = replay_reference_inputs(policy, batch)
+  active = batch["active"]
+  start = SLICES["ik_q"].start
+  if not torch.equal(obs[..., :start], batch["observation"][..., :start]):
+    raise RuntimeError(
+      "Sequential IK replay unexpectedly changed physical or target input"
+    )
+  if not torch.equal(admitted[active], valid[active].flatten().bool()):
+    raise RuntimeError(
+      "Reference admission disagrees with the runtime current-node gate"
+    )
+  history = folder / (split + "_student_reference_input.npz")
+  with history.open("xb") as store:
+    np.savez_compressed(
+      store,
+      decision_ns=batch["decision_ns"][active].cpu().numpy(),
+      source_ns=batch["source_ns"][active].cpu().numpy(),
+      student_ik_candidate=raw[active].cpu().numpy(),
+      student_ik_used=q[active].cpu().numpy(),
+      student_elbow_used=elbow[active].cpu().numpy(),
+      student_admitted=admitted[active].cpu().numpy(),
+      observation=obs[active].cpu().numpy(),
+      episode_offsets=np.cumsum([0, *(len(ep) for ep in episodes)]),
+    )
+  return (obs[active], q[active], elbow[active], valid[active]), {
+    "path": history.name,
+    "sha256": sha256(history),
+    "decisions": int(active.sum()),
+    "admitted": int(admitted[active].sum()),
+    "held": int(active.sum()) - int(admitted[active].sum()),
+    "per_recording": [int(n) for n in (admitted & active).sum(dim=1).cpu()],
+  }
+
+
+def losses(stage, data, rows, device, context, metrics=None):
+  batch = data.batch(rows, device)
+  if context is None:
+    return stage.losses(batch, metrics)
+  obs, q, elbow, valid = (value[rows] for value in context)
+  batch["observation"] = obs
+  return stage.losses(batch, metrics, current_ik=(q, elbow, valid))
+
+
+@torch.no_grad()
+def evaluate(stage, data, batch_size, device, context, weights):
+  score = Metrics()
+  sums = dict.fromkeys(weights, 0.0)
+  for start in range(0, len(data.eligible), batch_size):
+    rows = data.eligible[start : start + batch_size]
+    terms = losses(stage, data, rows, device, context, score)
+    for key, value in terms.items():
+      sums[key] += float(value) * len(rows)
+  means = {key: v / len(data.eligible) for key, v in sums.items()}
+  return {
+    "objective": weighted(means, weights),
+    "losses": means,
+    "physical_units": score.summary(),
+  }
+
+
+def fit(args, split_data, contexts, batches, config, variant):
+  train, validation = split_data
+  student_train, student_validation = contexts
+  policy = load_policy(args.checkpoint, args.device)
+  stage = Pretraining("reference", policy, args.device)
+  train_context = student_train if variant == "student_history" else None
+  weight = config["loss_weights"]
+  optimizer = torch.optim.AdamW(
+    stage.parameters, lr=config["learning_rate"], weight_decay=config["weight_decay"]
+  )
+  out = args.out / variant
+  out.mkdir()
+  expanded = config | {"variant": variant}
+  (out / "config.yaml").write_text(yaml.safe_dump(expanded, sort_keys=False))
+
+  def score():
+    return {
+      name: evaluate(stage, validation, args.batch_size, args.device, history, weight)
+      for name, history in zip(VARIANTS, (None, student_validation), strict=True)
+    }
+
+  before, visits = score(), np.zeros(train.offsets[-1], dtype=np.int32)
+  with (out / "training_metrics.jsonl").open("x", buffering=1) as log:
+    for step, rows in enumerate(batches, 1):
+      optimizer.zero_grad(set_to_none=True)
+      terms = losses(stage, train, rows, args.device, train_context)
+      total = weighted(terms, weight)
+      if not torch.isfinite(total):
+        raise RuntimeError("Reference-only objective is nonfinite")
+      total.backward()
+      gradient = torch.nn.utils.clip_grad_norm_(
+        stage.parameters, config["gradient_clip"], error_if_nonfinite=True
+      )
+      with torch.no_grad():
+        prior_weights = [p.detach().clone() for p in stage.parameters]
+        optimizer.step()
+        delta = (
+          torch.stack(
+            [
+              (p - old).square().sum()
+              for p, old in zip(stage.parameters, prior_weights, strict=True)
+            ]
+          )
+          .sum()
+          .sqrt()
+        )
+      visits[rows] += 1
+      log.write(
+        json.dumps(
+          {
+            "step": step,
+            "learning_rate": config["learning_rate"],
+            "decision_rows": len(rows),
+            "gradient_norm": float(gradient),
+            "parameter_step_norm": float(delta),
+            "loss": float(total.detach()),
+            "losses": {key: float(value.detach()) for key, value in terms.items()},
+            "supervised_elements": {
+              key: int(mask[rows].sum()) for key, mask in train.row_masks.items()
+            },
+          },
+          allow_nan=False,
+        )
+        + "\n"
+      )
+  if any(
+    p.grad is not None
+    for module in (policy.kinematic, policy.control)
+    for p in module.parameters()
+  ):
+    raise RuntimeError("Another policy module received Reference-only gradients")
+  budget = train.exposure(visits)
+  after = score()
+  checkpoint = out / "checkpoint_final.pt"
+  source_hashes = {
+    source["pack"]: source["pack_sha256"]
+    for split in ("train_sources", "validation_sources")
+    for source in config[split]
+  }
+  save_checkpoint(
+    checkpoint, stage, optimizer, expanded, budget, after, len(batches), source_hashes
+  )
+  (out / "training_exposure.json").write_text(json.dumps(budget, indent=2) + "\n")
+  return {
+    "initial_validation": before,
+    "final_validation": after,
+    "final_checkpoint": str(checkpoint.relative_to(args.out)),
+    "final_checkpoint_sha256": sha256(checkpoint),
+    "updates": len(batches),
+  }
+
+
+def main():
+  cli = argparse.ArgumentParser(description=__doc__)
+  cli.add_argument("--train", nargs="+", type=Path, required=True)
+  cli.add_argument("--validation", nargs="+", type=Path, required=True)
+  cli.add_argument("--checkpoint", type=Path, required=True)
+  cli.add_argument("--arm-angle-library", type=Path, required=True)
+  cli.add_argument("--out", type=Path, required=True)
+  cli.add_argument(
+    "--config", type=Path, default=REPO / "configs/mz2603_unified_policy.yaml"
+  )
+  cli.add_argument("--epochs", type=int, default=1)
+  cli.add_argument("--batch-size", type=int, default=512)
+  cli.add_argument("--seed", type=int)
+  cli.add_argument("--device", default="cuda:0")
+  cli.add_argument(
+    "--smoke-ticks", type=int, help="Use episode prefixes and one update per variant"
+  )
+  args = cli.parse_args()
+  if (
+    min(args.epochs, args.batch_size, args.smoke_ticks or 1) < 1
+    or args.smoke_ticks == 0
+  ):
+    cli.error("Use positive epochs, batch size and smoke length")
+  cfg = yaml.safe_load(args.config.read_text())
+  options = cfg["training"]
+  seed = args.seed if args.seed is not None else int(options["seed"])
+  torch.manual_seed(seed)
+  full_train, train_hashes = load_split(args.train, "train")
+  full_val, val_hashes = load_split(args.validation, "validation")
+  if train_hashes & val_hashes:
+    raise ValueError("Train and Validation have overlapping recordings")
+  frozen = load_policy(args.checkpoint, args.device)
+  bounds = effective_bounds(
+    CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
+  )
+  stats = fit_normalization(full_train, bounds)
+  for key in STAT_KEYS:
+    np.testing.assert_allclose(
+      getattr(frozen, key).cpu(), stats[key], rtol=1e-6, atol=1e-8
+    )
+  train_ep, val_ep = (
+    (prefixes(full_train, args.smoke_ticks), prefixes(full_val, args.smoke_ticks))
+    if args.smoke_ticks
+    else (full_train, full_val)
+  )
+  train, validation = (Rows(ep, "reference") for ep in (train_ep, val_ep))
+  args.out.mkdir(parents=True, exist_ok=False)
+  with MeasuredArmAngles(
+    args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
+  ) as angle:
+    train_context, train_ik = student_inputs(
+      frozen, train_ep, angle, args.device, args.out, "train"
+    )
+    val_context, validation_ik = student_inputs(
+      frozen, val_ep, angle, args.device, args.out, "validation"
+    )
+
+  rng = np.random.default_rng(seed)
+  orders = [
+    rng.permutation(train.eligible)
+    for _ in range(1 if args.smoke_ticks else args.epochs)
+  ]
+  batches = [
+    order[start : start + args.batch_size]
+    for order in orders
+    for start in range(0, len(order), args.batch_size)
+  ]
+  if args.smoke_ticks:
+    batches = batches[:1]
+  index = args.out / "shared_training_indices.npz"
+  np.savez_compressed(
+    index,
+    rows=np.concatenate(batches),
+    batch_offsets=np.cumsum([0, *(len(x) for x in batches)]),
+    episode_offsets=train.offsets,
+  )
+  config = {
+    key: options[key] for key in ("learning_rate", "weight_decay", "gradient_clip")
+  } | {
+    "train_sources": source_records(train_ep),
+    "validation_sources": source_records(val_ep),
+    "initial_checkpoint_sha256": sha256(args.checkpoint),
+    "arm_angle_library_sha256": sha256(args.arm_angle_library),
+    "data_config_sha256": sha256(args.config),
+    "loss_weights": {
+      key: cfg["loss"]["base"][key] for key in ("ref_q", "ref_v", "validity")
+    }
+    | {"ref_consistency": cfg["loss"]["ref_consistency"]},
+    "batch_size": args.batch_size,
+    "device": args.device,
+    "seed": seed,
+    "smoke_ticks_per_recording": args.smoke_ticks,
+    "shared_training_indices_sha256": sha256(index),
+    "train_student_inputs": train_ik,
+    "validation_student_inputs": validation_ik,
+  }
+  result = {
+    name: fit(
+      args, (train, validation), (train_context, val_context), batches, config, name
+    )
+    for name in VARIANTS
+  }
+  (args.out / "result.json").write_text(
+    json.dumps(
+      {
+        "engineering_smoke_only": args.smoke_ticks is not None,
+        "training_indices": index.name,
+        "outcomes": result,
+      },
+      indent=2,
+      allow_nan=False,
+    )
+    + "\n"
+  )
+
+
+if __name__ == "__main__":
+  main()

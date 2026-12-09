@@ -1,0 +1,445 @@
+"""Freeze source sessions and produce independently executed 200 Hz demonstrations."""
+
+import argparse
+import hashlib
+import json
+from collections import Counter
+from contextlib import ExitStack
+from pathlib import Path
+
+import numpy as np
+import yaml
+from mz2603_collect import ASSET_URDF, SCENE, digest
+from mz2603_prepare_corpus import write_json
+from mz2603_resample_200hz import convert
+from mz2603_teacher_acceptance import CONFIG, World, simulate, summarize
+
+from mjlab.tasks.mz2603_distillation.dataset import read_episode
+from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
+from mjlab.tasks.mz2603_distillation.native import NativeController
+from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
+from mjlab.tasks.mz2603_distillation.unified.dataset import (
+  CONTRACT,
+  DATA_CONTRACT,
+  TEACHER_COMMIT,
+  effective_bounds,
+  fit_normalization,
+  load_episode,
+  pack_episode,
+)
+from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS
+from mjlab.tasks.mz2603_distillation.unified.runtime import ObservationHistory
+
+SPLITS = ("train", "validation", "test")
+
+
+def tree_digest(path):
+  if path.is_file():
+    return digest(path)
+  files = sorted(p for p in path.rglob("*") if p.is_file())
+  if not files:
+    raise ValueError(f"Missing source recording at {path}")
+  content = [[str(p.relative_to(path)), digest(p)] for p in files]
+  return hashlib.sha256(json.dumps(content).encode()).hexdigest()
+
+
+def freeze(args):
+  prior = json.loads(args.prior_split.read_text())
+  plan = json.loads(args.prior_plan.read_text())
+  sessions = {s["id"]: s for s in plan["sessions"]}
+  records, seen = [], {}
+  for split in SPLITS:
+    for ident, trace in zip(prior["groups"][split], prior[split], strict=True):
+      trace = Path(trace)
+      if not trace.is_absolute():
+        trace = args.prior_split.parent / trace
+      source = Path(json.loads((trace / "meta.json").read_text())["source"])
+      session = sessions[ident]
+      if session["split"] != split:
+        raise ValueError(f"Historically assigned session {ident} changed split")
+      parts = []
+      for piece in session["sources"]:
+        raw = Path(piece)
+        checksum = digest(raw)
+        if checksum in seen:
+          raise ValueError(f"Source recording appears in multiple frozen rows: {raw}")
+        seen[checksum] = split
+        parts.append({"path": str(raw), "sha256": checksum})
+      records.append(
+        {
+          "id": ident,
+          "split": split,
+          "source": str(source),
+          "source_sha256": tree_digest(source),
+          "source_parts": parts,
+          "source_duration_ns": session["duration_ns"],
+        }
+      )
+  args.out.parent.mkdir(parents=True, exist_ok=True)
+  if args.out.exists():
+    raise FileExistsError(args.out)
+  write_json(
+    args.out,
+    {
+      "data_contract": DATA_CONTRACT,
+      "policy_contract": CONTRACT,
+      "source_membership": dict(Counter(row["split"] for row in records)),
+      "prior_split_sha256": digest(args.prior_split),
+      "prior_plan_sha256": digest(args.prior_plan),
+      "episodes": records,
+    },
+  )
+
+
+class RecordingTeacher(NativeController):
+  """Capture ABI fields absent from the validation waveform's older schema."""
+
+  def __init__(self, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.abi_frames = []
+
+  def teacher_tick(self, decision_ns, *args, **kwargs):
+    tick = super().teacher_tick(decision_ns, *args, **kwargs)
+    self.abi_frames.append(
+      (decision_ns, tick.start_ns.copy(), tick.period_ns.copy(), tick.command_valid)
+    )
+    return tick
+
+
+def library_paths(native):
+  return (
+    native / "libmz2603_distillation_native.so",
+    native / "libmz2603_acceleration_executor.so",
+  )
+
+
+def origins(native):
+  return {
+    "teacher_commit": TEACHER_COMMIT,
+    "sha256": {
+      p.name: digest(p)
+      for p in (
+        *library_paths(native),
+        CONFIG / "analytic_ik_service_node.yaml",
+        CONFIG / "controller.yaml",
+        ASSET_URDF,
+        SCENE,
+        SCENE.with_name("geometry.json"),
+      )
+    },
+  }
+
+
+def frozen_rows(args):
+  cohort = json.loads(args.frozen.read_text())
+  if cohort.get("data_contract") != DATA_CONTRACT:
+    raise ValueError("Expected a new-contract frozen source manifest")
+  picked = [r for r in cohort["episodes"] if r["split"] == args.split]
+  if args.ids:
+    picked = [r for r in picked if r["id"] in args.ids]
+    if {r["id"] for r in picked} != set(args.ids):
+      raise ValueError("Requested ID is missing or belongs to another split")
+  return sorted(picked, key=lambda r: (r["source_duration_ns"], r["id"]))
+
+
+def prepare_input(record, out, input_dir):
+  source = Path(record["source"])
+  if tree_digest(source) != record["source_sha256"]:
+    raise ValueError("Source hash changed after split freeze")
+  target = input_dir / f"{record['id']:04d}_{source.stem}.npz"
+  convert(source, target)
+  return {
+    **record,
+    "input": str(target.relative_to(out)),
+    "input_sha256": digest(target),
+  }
+
+
+def prepare(args):
+  """Resample offline separately from the GPU simulation process."""
+  out = args.out.resolve()
+  input_dir = out / "inputs" / args.split
+  input_dir.mkdir(parents=True)
+  rows = []
+  for record in frozen_rows(args):
+    try:
+      rows.append(prepare_input(record, out, input_dir))
+    except (OSError, RuntimeError, ValueError) as error:
+      rows.append(record | {"input_failure": str(error)})
+    write_json(out / "selection.json", rows)
+  print(
+    f"{args.split}: prepared {sum('input' in row for row in rows)} of {len(rows)}",
+    flush=True,
+  )
+
+
+def collect(args):
+  picked = frozen_rows(args)
+  prepared = (
+    {r["id"]: r for r in json.loads((args.prepared / "selection.json").read_text())}
+    if args.prepared
+    else {}
+  )
+  out = args.out.resolve()
+  out.mkdir(parents=True)
+  input_dir = out / "inputs" / args.split
+  input_dir.mkdir(parents=True)
+  teacher_dir = out / "teacher" / args.split
+  teacher_dir.mkdir(parents=True)
+  ik_config, controller = (
+    CONFIG / "analytic_ik_service_node.yaml",
+    CONFIG / "controller.yaml",
+  )
+  params = yaml.safe_load(controller.read_text())["/**"]["ros__parameters"]
+  native, exec_so = library_paths(args.native)
+  provenance = origins(args.native)
+  write_json(out / "provenance.json", provenance)
+  rows = []
+  summaries = []
+  # Length buckets keep physics alive only as long as the longest active lane.
+  for begin in range(0, len(picked), args.batch_size):
+    with ExitStack() as stack:
+      worlds = []
+      recordings = []
+      for record in picked[begin : begin + args.batch_size]:
+        row = record.copy()
+        rows.append(row)
+        try:
+          if args.prepared:
+            cached = prepared.get(record["id"], {})
+            if any(cached.get(key) != value for key, value in record.items()):
+              raise ValueError("Prepared input does not match frozen source provenance")
+            if "input_failure" in cached:
+              raise ValueError(cached["input_failure"])
+            target = (args.prepared / cached["input"]).resolve()
+            if digest(target) != cached["input_sha256"]:
+              raise ValueError("Prepared input changed before native collection")
+            row.update(input=str(target), input_sha256=cached["input_sha256"])
+          else:
+            row.update(prepare_input(record, out, input_dir))
+            target = out / row["input"]
+          episode = read_episode(target)
+          teacher = stack.enter_context(
+            RecordingTeacher(
+              native, ik_config, controller, ASSET_URDF, origin_ns=episode.origin_ns
+            )
+          )
+          executor = stack.enter_context(
+            NativeAccelerationExecutor(exec_so, controller, ASSET_URDF)
+          )
+          worlds.append(World(target, episode, teacher, executor))
+          recordings.append(teacher)
+        except (KeyError, OSError, RuntimeError, ValueError) as error:
+          row["input_failure"] = str(error)
+      if worlds:
+        limits = simulate(stack, worlds, args.device)
+        for world, recording in zip(worlds, recordings, strict=True):
+          summary = summarize(world, teacher_dir, limits, params)
+          summaries.append(summary)
+          if world.rows:
+            evidence = recording.abi_frames[: len(world.rows)]
+            clocks, start, period, valid = zip(*evidence, strict=True)
+            if not np.array_equal(clocks, [r["decision_ns"] for r in world.rows]):
+              raise ValueError(
+                "Recorded native ABI frames are not aligned to waveforms"
+              )
+            np.savez_compressed(
+              teacher_dir / world.path.stem / "native_clock.npz",
+              decision_ns=clocks,
+              mpc_start_ns=start,
+              mpc_period_ns=period,
+              native_command_valid=valid,
+            )
+    write_json(out / "selection.json", rows)
+    write_json(teacher_dir / "metrics.json", {**provenance, "simulated": summaries})
+    print(
+      f"{args.split}: produced {len(summaries)} of {len(picked)} trajectories",
+      flush=True,
+    )
+  if provenance != origins(args.native):
+    raise RuntimeError("Teacher artifact changed during collection")
+
+
+def pack(args):
+  rows = json.loads(args.selection.read_text())
+  out = args.out.resolve()
+  if not args.append:
+    out.mkdir(parents=True, exist_ok=False)
+  base = args.selection.resolve().parent
+  provenance = origins(args.native)
+  metrics = {}
+  for split in SPLITS:
+    path = args.teacher_dir / split / "metrics.json"
+    if not path.is_file():
+      continue
+    report = json.loads(path.read_text())
+    recorded_hashes = report.get("sha256", {})
+    if report.get("teacher_commit", TEACHER_COMMIT) != TEACHER_COMMIT or any(
+      recorded_hashes.get(name) != checksum
+      for name, checksum in provenance["sha256"].items()
+      if name in recorded_hashes or name not in ("scene.xml", "geometry.json")
+    ):
+      raise ValueError(
+        f"Teacher evidence has incompatible native/config hashes: {path}"
+      )
+    metrics.update((r["input"], r) for r in report["simulated"])
+  manifest = {
+    "data_contract": DATA_CONTRACT,
+    "policy_contract": CONTRACT,
+    "joint_names": JOINT_NAMES,
+    "control_period_ns": TICKS_NS,
+    "provenance": provenance | {"measured_arm_angles_sha256": digest(args.arm_angle)},
+    "selection_sha256": digest(args.selection),
+    "episodes": [],
+  }
+  if args.append:
+    prior = json.loads((out / "manifest.json").read_text())
+    expected = json.loads(
+      json.dumps({k: v for k, v in manifest.items() if k != "episodes"})
+    )
+    if any(prior.get(k) != v for k, v in expected.items()):
+      raise ValueError("Existing packs came from different inputs or native artifacts")
+    manifest["episodes"] = prior["episodes"]
+  done = {e["id"] for e in manifest["episodes"]}
+  train = [
+    out / e["path"]
+    for e in manifest["episodes"]
+    if e["split"] == "train" and e["status"] == "accepted"
+  ]
+  with MeasuredArmAngles(
+    args.arm_angle, CONFIG / "analytic_ik_service_node.yaml"
+  ) as angle:
+    for row in rows:
+      split = row["split"]
+      if row["id"] in done or (args.split and split != args.split):
+        continue
+      # Do not use accepted Test labels from an exploratory run by default.
+      if split == "test" and not args.include_test:
+        continue
+      entry = {k: row[k] for k in ("id", "split", "source", "source_sha256")}
+      manifest["episodes"].append(entry)
+      try:
+        if "input_failure" in row:
+          raise ValueError(row["input_failure"])
+        source = Path(row["input"])
+        if not source.is_file():
+          source = base / source
+        if digest(source) != row["input_sha256"]:
+          raise ValueError("Resampled source has changed since collection")
+        episode = read_episode(source)
+        result = metrics[source.name]
+        if result["input_sha256"] != row["input_sha256"]:
+          raise ValueError("Teacher output was executed on another resampled input")
+        if result.get("failure") or result["ticks"] != result["expected_ticks"]:
+          raise ValueError(
+            f"Incomplete physical Teacher episode: {result.get('failure')}"
+          )
+        raw = args.teacher_dir / split / source.stem
+        with np.load(raw / "waveform.npz", allow_pickle=False) as traces:
+          wave = dict(traces)
+        extra = raw / "native_clock.npz"
+        if extra.is_file():
+          with np.load(extra, allow_pickle=False) as traces:
+            if not np.array_equal(traces["decision_ns"], wave["decision_ns"]):
+              raise ValueError("Native clock sidecar does not match the waveform")
+            wave.update(dict(traces))
+        with np.load(raw / "ik.npz", allow_pickle=False) as traces:
+          arrays, audit = pack_episode(
+            episode, wave, dict(traces), ObservationHistory, angle
+          )
+        with np.load(source, allow_pickle=False) as stamps:
+          audit.update(
+            original_target_events=len(stamps["original_target_stamp_ns"]),
+            original_valid_by_pose=stamps["original_target_valid"].sum(0).tolist(),
+            replay_target_events=len(stamps["target_stamp_ns"]),
+            replay_valid_by_pose=stamps["target_valid"].sum(0).tolist(),
+          )
+        if not all(audit["action_samples_per_axis"]):
+          raise ValueError(
+            "Episode has no matched tracking labels for one or more axes"
+          )
+        destination = out / split / (source.stem + ".npz")
+        destination.parent.mkdir(exist_ok=True)
+        with destination.open("xb") as store:
+          np.savez_compressed(
+            store,
+            **arrays,
+            data_contract=DATA_CONTRACT,
+            teacher_commit=TEACHER_COMMIT,
+            joint_names=JOINT_NAMES,
+            split=split,
+            source_sha256=row["source_sha256"],
+          )
+        entry.update(
+          status="accepted",
+          path=str(destination.relative_to(out)),
+          sha256=digest(destination),
+          input_sha256=row["input_sha256"],
+          audit=audit,
+          source_input=str(source.resolve()),
+          waveform=str(raw.resolve()),
+          teacher_metrics=result,
+        )
+        if split == "train":
+          train.append(destination)
+      except (KeyError, OSError, RuntimeError, ValueError) as error:
+        entry.update(status="rejected", error=str(error))
+      # Make completed episodes discoverable even when one pack fails.
+      write_json(out / "manifest.json", manifest)
+      print(
+        f"{split}/{row['id']}: {entry['status']} {entry.get('error', '')}", flush=True
+      )
+  if train:
+    bounds = effective_bounds(
+      CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
+    )
+    stats = fit_normalization((load_episode(path) for path in train), bounds)
+    write_json(out / "normalization.json", {k: v.tolist() for k, v in stats.items()})
+  manifest["counts"] = dict(
+    Counter(f"{e['split']}:{e['status']}" for e in manifest["episodes"])
+  )
+  manifest["train_action_ticks"] = sum(
+    e.get("audit", {}).get("action_ticks", 0)
+    for e in manifest["episodes"]
+    if e["split"] == "train"
+  )
+  write_json(out / "manifest.json", manifest)
+
+
+def main():
+  cli = argparse.ArgumentParser(description=__doc__)
+  commands = cli.add_subparsers(dest="command", required=True)
+  split = commands.add_parser("freeze")
+  split.add_argument("--prior-split", type=Path, required=True)
+  split.add_argument("--prior-plan", type=Path, required=True)
+  split.add_argument("--out", type=Path, required=True)
+  presample = commands.add_parser("prepare")
+  generate = commands.add_parser("collect")
+  for source_cmd in (presample, generate):
+    source_cmd.add_argument("--frozen", type=Path, required=True)
+    source_cmd.add_argument("--split", choices=SPLITS, required=True)
+    source_cmd.add_argument("--ids", type=int, nargs="+")
+    source_cmd.add_argument("--out", type=Path, required=True)
+  generate.add_argument("--prepared", type=Path)
+  generate.add_argument("--native", type=Path, required=True)
+  generate.add_argument("--batch-size", type=int, default=8)
+  generate.add_argument("--device", default="cuda:0")
+  labels = commands.add_parser("pack")
+  labels.add_argument("--selection", type=Path, required=True)
+  labels.add_argument("--teacher-dir", type=Path, required=True)
+  labels.add_argument("--native", type=Path, required=True)
+  labels.add_argument("--arm-angle", type=Path, required=True)
+  labels.add_argument("--out", type=Path, required=True)
+  labels.add_argument("--include-test", action="store_true")
+  labels.add_argument("--split", choices=SPLITS)
+  labels.add_argument("--append", action="store_true")
+  args = cli.parse_args()
+  if args.command == "collect" and args.batch_size < 1:
+    cli.error("--batch-size must be positive")
+  {"freeze": freeze, "prepare": prepare, "collect": collect, "pack": pack}[
+    args.command
+  ](args)
+
+
+if __name__ == "__main__":
+  main()

@@ -1,0 +1,56 @@
+# MZ2603 Unified Policy 200 Hz 本地 Pilot
+
+实验从 `a825d01d08403792045b890fadeece628799fb38` 开始。Teacher 使用 `55af492238ad869ba2a7c7b573818cea8287bcab` 的 IK、MPC、执行器和物理资产。网络固定为 482 维输入、3,942,628 个参数和 16 维绝对加速度输出。
+
+## 工程验收
+
+- 完整仓库的 10 项网络契约测试通过。在 RTX 4090 上核对了 6 个输出张量的形状及 CPU/CUDA 数值。随机输入的加速度最大绝对差为 5.01e−6 rad/s²。
+- 对 256 组 16 轴命令复测了 5 ms 可微积分，包括 2,163 个发生裁剪的轴更新。可微执行器与 Native Executor 的速度和加速度一致，位置最大差为 2.78e−17 rad。各拍回执时间完全一致，前馈力矩均有限。
+- 先用已留存的 Teacher 验收波形验证 C1 参数化。2,165,696 个声明参考节点均可按原始整数时间对齐。完整节点组经 FP32 编码解码后的最大 q/v 偏差为 2.39e−7 rad 和 3.82e−6 rad/s。此测试只用于验证表示与时序，未进入训练或模型选择。
+- 同一状态、参考和上一拍加速度下，新 Teacher 的冷启动单轴诊断求解与录制的 Batch QP 结果相比，各条轨迹的绝对误差 P95 均小于 0.00084 rad/s²，峰值为 0.0117 rad/s²。响应训练还需针对每个采样点检查基准动作和正负扰动。
+- ONNX 固定 Batch-1 图和 RK3588 RKNN 构建已用随机权重通过主机数值测试。部署速度和最终选中模型仍需独立验证。[导出验收](mz2603_unified_export_validation.md)
+
+## 数据与训练进度
+
+冻结划分沿用已归档的 341 条 Train、31 条 Validation 和 31 条 Test 源录制。Pilot 的 5 条 Train 由新版 Teacher 在仿真独立执行，产生 25,983 个有效动作监督时刻。对应的 Kinematic、Reference 和 Control 监督路径已用真实标签完成 GPU 梯度检查。Pilot 评估采用固定的 3 条 Validation。Test 不参与 Pilot 的优化或选模。
+
+本地记录从 `artifacts/mz2603_unified_200hz/` 开始。可在 `preflight/training_contract.json` 核对上面的数值，在 `pilot/packs/manifest.json` 核对源文件、实际执行回执和监督覆盖率。模型只有在独立物理闭环达到目标后才能作为交付候选。
+
+## Kinematic 自主历史对照
+
+5 条 Train 轨迹提供 26,413 个有 IK 监督的时刻。首轮训练每轮遍历全部有效样本，共 16 轮、832 次更新。3 条完整 Validation 轨迹提供 32,960 个可评估目标事件。历史对照始终使用录制的真实反馈。Teacher-forced 路径读取冻结的 Teacher IK 历史，Student 路径从实测构型初始化，后续只接纳自身预测。
+
+首轮使用 Teacher 历史时，Validation 关节 RMSE 为 0.06036 rad。Student 自主候选的 RMSE 为 0.28724 rad，候选准入率为 9.34%。教师真实标签相对其上一有效 IK 变化的 P95 为 0.01808 rad，32,960 个事件全部满足当前门限。首轮 Student 在 Teacher 历史下已有 7,534 次连续性越界。转入自主历史后，有 17,633 次仅连续性越界、6,399 次仅位置越界、5,848 次两者同时越界。Pitch 是最常触发位置越界的轴。
+
+从同一首轮权重继续训练两组，每组 156 次更新。两组共享样本顺序及 IK、elbow、FK 标签。混合组在每轮训练前重放完整 Train 轨迹，再用自身实际产生的历史替换每批约一半输入。两组使用相同门限、网络、物理反馈和目标，不回写 Teacher 历史到 Student 重放状态。
+
+| 组别 | Teacher-forced IK RMSE (rad) | Student 候选 IK RMSE (rad) | Student 准入 | Student 已接纳或保持的 IK 左手 FK RMSE (mm) | 右手 FK RMSE (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 首轮 | 0.06036 | 0.28724 | 3,080 / 32,960 | 115.64 | 98.46 |
+| 继续使用 Teacher 历史 | 0.05965 | 0.29589 | 3,069 / 32,960 | 112.52 | 96.59 |
+| 混合 Student 历史 | 0.06534 | 0.10283 | 14,473 / 32,960 | 60.38 | 51.70 |
+
+这组 FK 衡量 IK 输出与 Teacher 的末端差异。按同一物理世界独立执行才能得到端到端跟踪误差。混合训练降低了自主历史带来的误差，仍有 56.1% 的目标事件被拒绝，当前权重用于阶段试验。原始历史波形、准入归因和训练证据分别保存在 `pilot/training/kinematic-history/`、`pilot/training/kinematic-history/admission_audit.json` 和 `pilot/training/kinematic-history-ablation/`。
+
+从混合组的末轮权重继续更新 156 次，准入达到 21,086 / 32,960（64.0%），自主候选关节 RMSE 为 0.09268 rad。左右手的已接纳或保持 IK 的 FK RMSE 为 55.63 / 46.47 mm。结果在 `pilot/training/kinematic-history-continuation/`。独立的同预算试验加入相邻帧 IK 增量监督，梯度权重从实际 Train 梯度定标，仍使用相同物理和准入配置。
+
+首轮保存的 pack 第 0 拍名义速度使用了实测速度。执行器这一拍真实名义速度为零。复查发现只影响每条轨迹的首拍输入，首拍没有有效动作标签。对照试验使用 `pilot/packs_exact_start/`，保留了原始 pack，修正前后标签、掩码和归一化参数逐项一致。[数据验收](mz2603_unified_data_validation.md)
+
+以下命令重跑等预算对照，输出到新目录。其前置产物来自数据验收、运行时编译与首轮预训练。
+
+```bash
+base=artifacts/mz2603_unified_200hz
+uv run python scripts/mz2603_retrain_unified_kinematic.py \
+  --train "$base"/pilot/packs_exact_start/train/*.npz \
+  --validation "$base"/pilot/packs_exact_start/validation/*.npz \
+  --checkpoint "$base"/pilot/training/kinematic/checkpoint_0000832.pt \
+  --arm-angle-library "$base"/arm-angle-build/libmz2603_measured_arm_angles.so \
+  --out "$base"/pilot/training/kinematic-history-ablation-repeat
+```
+
+## 后续阶段的工程验证
+
+- Reference 两个隔离输入路径分别验证了一次使用实际标签的更新。两组使用相同的 64 行 Train 时刻和 3,408 个有效参考节点，只有 Reference 权重变化。这组结果用于确认样本和梯度接入。
+- Control Response 在 CPU 和 RTX 4090 上分别比较了同预算的 4 次更新。两组均从优化中排除同一条 Train 轨迹，使用其真实 MPC 导数做留出评分。[响应验证](mz2603_unified_response_validation.md)
+- Joint 反向传播用两条 Train 的前三个连续 64 拍区块核对了监督掩码与三模块梯度。已确认同一段连续运行与分块延续产生一致的历史和积分回执，未据此或 E1 选择最终模型。
+- E2 在同一录制的物理反馈上独立推进 Student 名义积分，可与后续 E3 区分积分和物理跟踪误差。两条真实录制前缀通过时钟、状态和原生回执核对。E3 工具已用随机权重完成仿真烟测。[运行与诊断](mz2603_unified_runtime.md)

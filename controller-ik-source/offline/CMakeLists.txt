@@ -41,6 +41,8 @@ endif()
 option(MZ2603_BUILD_DISTILLATION "Build the offline distillation runtime" OFF)
 option(MZ2603_VALIDATE_ROS_TRANSPORT "Build the replay runtime with ROS message types" OFF)
 if(MZ2603_BUILD_DISTILLATION)
+  add_library(mz2603_measured_arm_angles SHARED measured_arm_angles.cpp)
+  target_link_libraries(mz2603_measured_arm_angles PRIVATE mz2603_express_core)
   find_package(pinocchio CONFIG REQUIRED)
   set(CONTROLLER_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../controller")
   add_library(mz2603_target_feedforward STATIC

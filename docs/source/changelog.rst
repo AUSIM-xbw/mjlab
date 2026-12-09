@@ -8,6 +8,10 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added the MZ2603 200 Hz Unified Policy pilot pipeline for causal Teacher data,
+  isolated module training, Student IK history diagnostics, nominal replay and
+  independent physical evaluation.
+
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.
   Stage 3 also adds recovery supervision and matched physical evaluation.
