@@ -108,6 +108,31 @@ The three repeated pilot sources had bitwise-equal measured state, commands,
 raw and applied acceleration, native reference nodes, status and clock data
 in CUDA batches of three and eight. See `formal_validation/batch_replay_audit.json`.
 
+### Full frozen Validation Teacher baseline
+
+All 31 fixed Validation recordings completed independently, totaling
+404,007 physical control ticks. The full raw baseline is in
+`artifacts/mz2603_unified_200hz/formal_validation/teacher/validation/`.
+Each episode contains the original execution waveform, IK results and ABI
+clocks. The Teacher took 40 min 57 s across four CUDA batches, for 164.44
+completed control ticks per wall-clock second across lanes.
+
+| Alignment | Left position | Right position | Left orientation | Right orientation |
+| --- | ---: | ---: | ---: | ---: |
+| Original source clock | 22.615 mm | 22.353 mm | 3.262° | 3.044° |
+| Fixed 50 ms | 7.852 mm | 6.813 mm | 1.054° | 1.010° |
+| Per-trajectory fitted delay | 7.664 mm | 6.720 mm | 1.056° | 1.004° |
+
+These are sample-weighted mean errors over original valid hand targets on
+the recorded score windows. All 31 delays were identifiable. Left median
+and range were 47 ms and 44–49 ms. Right median and range were 48 ms and
+46–52 ms. There were zero physical position-limit excursions above 1 mrad
+and zero severe outward detachment ticks. Self-contact exceeded 1 mm for
+337 control ticks, with a 4.04 mm peak. The sample-weighted aggregate and
+per-condition counts are in `formal_validation/episode_aggregate.json`.
+
+### Widened Train selection
+
 The additional 15-source Train selection is frozen in
 `formal_inputs/train_widening_15_workspace.json`. It covers 15 distinct
 combinations of duration, recorded arm speed and bilateral target direction
@@ -122,6 +147,35 @@ midpoint to the recorded wrist midpoint as a spatial proxy. Selection never
 uses model error, native Teacher output or held-out sources. Actual
 simulation-induced waist motion requires separate measurement in the new
 Teacher waveform.
+
+### Completed 15-source Train replay
+
+The finalized training files are in
+`artifacts/mz2603_unified_200hz/train_widening_15_v1/packs/train/*.npz`.
+Sibling files `packs/manifest.json` and `packs/normalization.json` describe
+the accepted files and that cohort's Train-only normalizers. The raw Teacher
+waveforms, IK events and ABI clocks remain in `teacher/train/`. Per-source
+file hashes, measured q/v coverage and acceleration coverage are preserved
+in `audit_full.json`.
+
+All 15 trajectories completed and passed packing. They contain 163,615
+physical ticks and 162,299 unique acceleration-supervised ticks. All
+10,288,384 declared reference knots were finite and matched exactly.
+Physical waist yaw ranged from −0.500 to 0.366 rad and pitch from 0 to
+0.587 rad. Peak absolute measured joint speed was 8.227 rad/s. The eligible
+pre-executor acceleration reached 80 rad/s². There were no physical
+position-limit excursions above 1 mrad or severe-detachment ticks.
+Contact exceeded 1 mm on 177 ticks and peaked at 4.43 mm. All such events
+remain in the native traces and physical-health report.
+
+The pack manifest SHA-256 is
+`472e1d5798852bc72f05a6916e68ced5a1eb4fbd6f8610bb5850b4debc1dcfe9`.
+The widened Train replay took 20 min 23 s on the shared RTX, averaging
+133.78 finished control ticks per second across lanes. Each lane has a
+200 Hz control grid and 1 ms physics steps. Across 80 device-level samples,
+median GPU utilization was 98% and peak total residency was 9,971 MiB out
+of 49,140 MiB. Sampling includes concurrent Validation replay and training.
+The monitor is `artifacts/mz2603_unified_200hz/teacher_replay_gpu_monitor.jsonl`.
 
 ## Reproduce
 
@@ -150,6 +204,31 @@ commands take the entire split. Validation or Test raw baselines keep the same
 acceptance format for independent E3 evaluation. Test labels are excluded from
 the default pack command. Keep the Test split out of normalization and
 candidate selection.
+
+Reproduce the widened Train source choice from the prepared Train index
+with the following command. Its priority first prefers unrepresented joint
+strata, then balances each feature's three categories and the recording
+days. A SHA-256 tie-break with seed `26031208` fixes ordering. The replay
+command consumes the already frozen original selection. Use a fresh output
+directory to replay it.
+
+```bash
+data=artifacts/mz2603_unified_200hz
+uv run --with rosbags python scripts/mz2603_select_unified_train_cohort.py \
+  --prepared-train "$data/formal_inputs/train" \
+  --out "$data/formal_inputs/train_widening_15_reproduced.json"
+
+mapfile -t widening_ids < <(jq -r '.selected[].id' \
+  "$data/formal_inputs/train_widening_15_workspace.json")
+out="$data/train_widening_15_replay"
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py collect \
+  --frozen "$data/frozen_sources.json" --split train --ids "${widening_ids[@]}" \
+  --prepared "$data/formal_inputs/train" --out "$out" \
+  --native "$UNIFIED_NATIVE" --batch-size 8 --device cuda:0
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py pack \
+  --selection "$out/selection.json" --teacher-dir "$out/teacher" --split train \
+  --native "$UNIFIED_NATIVE" --arm-angle "$UNIFIED_ARM_ANGLE" --out "$out/packs"
+```
 
 ## Reference-only paired gradient check
 

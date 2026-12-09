@@ -16,6 +16,7 @@ from mz2603_train_unified_policy import (
   load_split,
   save_checkpoint,
   sha256,
+  verified_normalization,
   weighted,
 )
 
@@ -211,6 +212,9 @@ def main():
   )
   cli.add_argument("--epochs", type=int, default=1)
   cli.add_argument("--batch-size", type=int, default=512)
+  cli.add_argument("--max-updates", type=int)
+  cli.add_argument("--normalization", type=Path)
+  cli.add_argument("--normalization-train", nargs="+", type=Path)
   cli.add_argument("--seed", type=int)
   cli.add_argument("--device", default="cuda:0")
   cli.add_argument(
@@ -220,8 +224,14 @@ def main():
   if (
     min(args.epochs, args.batch_size, args.smoke_ticks or 1) < 1
     or args.smoke_ticks == 0
+    or args.max_updates is not None
+    and args.max_updates < 1
   ):
     cli.error("Use positive epochs, batch size and smoke length")
+  if (args.normalization is None) != (args.normalization_train is None):
+    cli.error(
+      "An explicit normalization anchor requires the stats and original Train packs"
+    )
   cfg = yaml.safe_load(args.config.read_text())
   options = cfg["training"]
   seed = args.seed if args.seed is not None else int(options["seed"])
@@ -231,10 +241,22 @@ def main():
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation have overlapping recordings")
   frozen = load_policy(args.checkpoint, args.device)
-  bounds = effective_bounds(
-    CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
-  )
-  stats = fit_normalization(full_train, bounds)
+  normalization = {
+    "normalization_fit_scope": "all_train",
+    "normalization_train_sources": source_records(full_train),
+  }
+  if args.normalization is not None:
+    stats, normalization = verified_normalization(
+      args.normalization,
+      full_train,
+      normalization["normalization_train_sources"],
+      args.normalization_train,
+    )
+  else:
+    bounds = effective_bounds(
+      CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml", ASSET_URDF
+    )
+    stats = fit_normalization(full_train, bounds)
   for key in STAT_KEYS:
     np.testing.assert_allclose(
       getattr(frozen, key).cpu(), stats[key], rtol=1e-6, atol=1e-8
@@ -268,6 +290,8 @@ def main():
   ]
   if args.smoke_ticks:
     batches = batches[:1]
+  elif args.max_updates is not None:
+    batches = batches[: args.max_updates]
   index = args.out / "shared_training_indices.npz"
   np.savez_compressed(
     index,
@@ -278,6 +302,7 @@ def main():
   config = {
     key: options[key] for key in ("learning_rate", "weight_decay", "gradient_clip")
   } | {
+    **normalization,
     "train_sources": source_records(train_ep),
     "validation_sources": source_records(val_ep),
     "initial_checkpoint_sha256": sha256(args.checkpoint),
@@ -288,6 +313,7 @@ def main():
     }
     | {"ref_consistency": cfg["loss"]["ref_consistency"]},
     "batch_size": args.batch_size,
+    "optimizer_update_budget": len(batches),
     "device": args.device,
     "seed": seed,
     "smoke_ticks_per_recording": args.smoke_ticks,
