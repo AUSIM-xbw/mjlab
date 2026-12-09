@@ -1,6 +1,7 @@
 """Train joint supervised BC over complete, causally replayed recordings."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -9,14 +10,24 @@ import torch
 import yaml
 from mz2603_measure_unified_history import prepare
 from mz2603_retrain_unified_kinematic import source_records
-from mz2603_teacher_acceptance import CONFIG
-from mz2603_train_unified_policy import load_split, save_checkpoint, sha256, weighted
+from mz2603_teacher_acceptance import ASSET_URDF, CONFIG
+from mz2603_train_unified_policy import (
+  Rows,
+  load_split,
+  save_checkpoint,
+  sha256,
+  weighted,
+)
 
 from mjlab.tasks.mz2603_distillation.differentiable_executor import (
   DifferentiableExecutor,
 )
 from mjlab.tasks.mz2603_distillation.stage3_losses import HandKinematics
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
+from mjlab.tasks.mz2603_distillation.unified.dataset import (
+  effective_bounds,
+  fit_normalization,
+)
 from mjlab.tasks.mz2603_distillation.unified.export import STAT_KEYS, load_policy
 from mjlab.tasks.mz2603_distillation.unified.joint import (
   NominalState,
@@ -25,8 +36,17 @@ from mjlab.tasks.mz2603_distillation.unified.joint import (
 )
 from mjlab.tasks.mz2603_distillation.unified.observation import SLICES as S
 from mjlab.tasks.mz2603_distillation.unified.observation import N
-from mjlab.tasks.mz2603_distillation.unified.pretraining import Metrics
-from mjlab.tasks.mz2603_distillation.unified.response import gradient_norm
+from mjlab.tasks.mz2603_distillation.unified.pretraining import (
+  Metrics,
+  control_objectives,
+)
+from mjlab.tasks.mz2603_distillation.unified.response import (
+  CachedResponses,
+  calibrate_response,
+  evaluate_response,
+  gradient_norm,
+  response_objectives,
+)
 from mjlab.tasks.mz2603_distillation.unified.rollout_objectives import (
   ROLLOUT_HORIZONS,
   TeacherRolloutLabels,
@@ -156,6 +176,130 @@ class RolloutWeights:
     return combined
 
 
+class JointResponses:
+  """Retain Control derivatives on the audited Train receipts in both paired arms."""
+
+  def __init__(self, args, policy, train, sources, seed):
+    self.policy, self.device = policy, args.device
+    self.ratio, self.batch_size = args.response_gradient_ratio, args.response_batch_size
+    self.rows = Rows(train, "control")
+    self.cache = CachedResponses(
+      args.response_cache,
+      sources,
+      train,
+      self.rows.offsets,
+      args.response_held_source,
+    )
+    held = self.cache.held_episode
+    self.optimizer_episodes = np.flatnonzero(np.arange(len(train)) != held)
+    low, high = self.rows.offsets[held : held + 2]
+    eligible = self.rows.eligible
+    self.rows.eligible = eligible[(eligible < low) | (eligible >= high)]
+    if not len(self.rows.eligible):
+      raise ValueError("No action labels remain after reserving the response holdout")
+
+    # Calibrate against supervised same-state Control gradients without freezing
+    # Kinematic/Reference or depending on the primary BPTT model trajectory.
+    self.stage = argparse.Namespace(
+      policy=policy,
+      parameters=list(policy.control.parameters()),
+      losses=lambda batch: control_objectives(policy, batch),
+    )
+    self.rng = np.random.default_rng(np.random.SeedSequence([seed, 1]))
+    self.weights = dict.fromkeys(("response_q", "response_v"), 0.0)
+    calibration = None
+    if self.ratio:
+      calibration_rng = np.random.default_rng(np.random.SeedSequence([seed, 2]))
+      self.weights, calibration = calibrate_response(
+        self.stage,
+        self.rows,
+        self.cache,
+        calibration_rng,
+        self.device,
+        self.ratio,
+      )
+    self.config = {
+      "cache_manifest": str(args.response_cache.resolve()),
+      "cache_manifest_sha256": self.cache.manifest_sha256,
+      "cache_files": self.cache.files,
+      "response_fitting_enabled": bool(self.ratio),
+      "target_gradient_ratio_per_mode": self.ratio,
+      "batch_size_requested": self.batch_size,
+      "weights": self.weights,
+      "calibration": calibration,
+      "calibration_reference": "same_state_action_gradient_control_only",
+      "held_source_sha256": self.cache.reserved_source,
+      "held_source_scope": "excluded_from_primary_and_response_optimization",
+      "normalization_scope": "frozen_all_train_including_held_source",
+      "response_decision_clock": "source_relative_integer_nanoseconds",
+      "sample_indices_file": "response_training_indices.npz",
+    }
+    self.visits = np.zeros(len(self.cache.data_rows), dtype=np.int64)
+    self.optimized_visits = np.zeros_like(self.visits)
+    self.batches = []
+    relative_clock = np.concatenate([ep.arrays["decision_ns"] for ep in train])
+    self.decision_ns = relative_clock[self.cache.data_rows]
+
+  def add(self, objective):
+    indices = self.cache.sample(self.batch_size, self.rng)
+    batch = self.cache.batch(self.rows, indices, self.device)
+    with torch.set_grad_enabled(bool(self.ratio)):
+      terms, _ = response_objectives(self.policy, batch)
+    if not all(bool(torch.isfinite(term)) for term in terms.values()):
+      raise RuntimeError("Nonfinite Control Response supervision")
+    self.visits[indices] += 1
+    self.batches.append(indices)
+    if self.ratio:
+      objective = objective + weighted(terms, self.weights)
+    return objective, terms, indices
+
+  def record_update(self, indices):
+    scored = self.cache.coverage(indices)
+    if self.ratio:
+      self.optimized_visits[indices] += 1
+    return {
+      "scored": scored,
+      "optimized": scored if self.ratio else dict.fromkeys(scored, 0),
+    }
+
+  def held_metrics(self, batch_size):
+    return evaluate_response(self.stage, self.rows, self.cache, batch_size, self.device)
+
+  def exposure(self):
+    return self.cache.exposure(self.optimized_visits) | {
+      "unique_scored": self.cache.coverage(np.flatnonzero(self.visits)),
+      "scored_samples": self.cache.coverage(
+        np.repeat(np.arange(len(self.visits)), self.visits)
+      ),
+    }
+
+  def save_indices(self, out):
+    indices = np.concatenate(self.batches)
+    offsets = np.cumsum([0, *(len(batch) for batch in self.batches)])
+    schedule = hashlib.sha256(self.cache.manifest_sha256.encode())
+    for array in (
+      offsets,
+      self.cache.episode_rows[indices],
+      self.cache.cache_rows[indices],
+      self.decision_ns[indices],
+    ):
+      schedule.update(np.asarray(array, dtype="<i8").tobytes())
+    np.savez_compressed(
+      out / "response_training_indices.npz",
+      response_rows=indices,
+      response_batch_offsets=offsets,
+      response_scored_visits=self.visits,
+      response_optimized_visits=self.optimized_visits,
+      response_episode_rows=self.cache.episode_rows,
+      response_cache_rows=self.cache.cache_rows,
+      response_data_rows=self.cache.data_rows,
+      response_decision_ns=self.decision_ns,
+      response_joint_columns=self.cache.arrays["column"],
+      response_held_rows=self.cache.held,
+    )
+    return schedule.hexdigest()
+
+
 @torch.no_grad()
 def validate(policy, episodes, args, arm_angle):
   metrics = Metrics()
@@ -245,6 +389,7 @@ def fit(args, train, validation, arm_angle):
     else "recorded_teacher_receipts_same_state_bc",
     "epochs": args.epochs,
     "device": args.device,
+    "float32_matmul_precision": torch.get_float32_matmul_precision(),
     "initial_checkpoint_sha256": sha256(args.checkpoint),
     "reference_override_sha256": reference_digest,
     "arm_angle_library_sha256": sha256(args.arm_angle_library),
@@ -254,14 +399,43 @@ def fit(args, train, validation, arm_angle):
   }
   training = cfg["training"]
   weights = cfg["loss"]["base"] | {"ref_consistency": cfg["loss"]["ref_consistency"]}
+  response = None
+  optimizer_episodes = len(train)
+  if args.response_cache:
+    bounds = effective_bounds(
+      CONFIG / "controller.yaml",
+      CONFIG / "analytic_ik_service_node.yaml",
+      ASSET_URDF,
+    )
+    normal = fit_normalization(train, bounds)
+    for key in STAT_KEYS:
+      np.testing.assert_allclose(
+        getattr(policy, key).detach().cpu().numpy(),
+        normal[key],
+        rtol=1e-6,
+        atol=1e-8,
+        err_msg=f"Full Train cannot reproduce checkpoint normalization for {key}",
+      )
+    response = JointResponses(args, policy, train, train_sources, training["seed"])
+    optimizer_episodes = response.optimizer_episodes
+    config["control_response"] = response.config
+    config["normalization_train_sources"] = [dict(record) for record in train_sources]
+    config["optimizer_train_sources"] = [
+      dict(train_sources[i]) for i in optimizer_episodes
+    ]
+    fingerprints[str(args.response_cache.resolve())] = response.cache.manifest_sha256
+    fingerprints.update({item["path"]: item["sha256"] for item in response.cache.files})
   modules = {
     name: list(getattr(policy, name).parameters())
     for name in ("kinematic", "reference", "control")
   }
+  lr_scales = {
+    "kinematic": args.kinematic_lr_scale,
+    "reference": 1.0,
+    "control": args.control_lr_scale,
+  }
   learning_rates = {
-    name: training["learning_rate"]
-    * (args.kinematic_lr_scale if name == "kinematic" else 1)
-    for name in modules
+    name: training["learning_rate"] * lr_scales[name] for name in modules
   }
   config["learning_rate_by_module"] = learning_rates
   rollout_weights = RolloutWeights(
@@ -287,6 +461,12 @@ def fit(args, train, validation, arm_angle):
   args.out.mkdir(parents=True, exist_ok=False)
   (args.out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
   optimizer_chunks, epochs = [], []
+  response_history = []
+  if response is not None:
+    policy.eval()
+    response_history.append(
+      {"step": 0, "held_response": response.held_metrics(args.response_batch_size)}
+    )
   counts = {
     name: 0
     for name in (
@@ -305,7 +485,7 @@ def fit(args, train, validation, arm_angle):
     for epoch in range(1, args.epochs + 1):
       policy.train()
       for group, batch, state in batches(
-        train, rng.permutation(len(train)), args, arm_angle, labels
+        train, rng.permutation(optimizer_episodes), args, arm_angle, labels
       ):
         nominal = None
         if executor is not None:
@@ -340,6 +520,10 @@ def fit(args, train, validation, arm_angle):
               len(optimizer_chunks) + 1,
             )
             terms.update(auxiliary)
+          response_indices = None
+          if response is not None:
+            objective, response_terms, response_indices = response.add(objective)
+            terms.update(response_terms)
           if not bool(torch.isfinite(objective)):
             raise RuntimeError("Nonfinite joint objective")
           objective.backward()
@@ -368,6 +552,11 @@ def fit(args, train, validation, arm_angle):
               for name, group in modules.items()
             }
             update = torch.stack(list(module_updates.values())).norm()
+          response_samples = (
+            response.record_update(response_indices)
+            if response is not None and response_indices is not None
+            else None
+          )
           for key, value in masses.items():
             counts[key] += value
           for key, value in rollout_counts.items():
@@ -388,6 +577,7 @@ def fit(args, train, validation, arm_angle):
                 "source_windows": windows,
                 "supervised": masses,
                 "rollout_labels": rollout_counts,
+                "response_samples": response_samples,
                 "student_admits": int(accepts.sum()),
                 "gradient_norm": float(grad),
                 "parameter_step_norm": float(update),
@@ -413,6 +603,18 @@ def fit(args, train, validation, arm_angle):
         config["rollout_calibration"] = rollout_weights.calibrated
         (args.out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
       scores.update(step=len(optimizer_chunks), epoch=epoch)
+      if response is not None:
+        scores["held_response"] = response.held_metrics(args.response_batch_size)
+        response_history.append(
+          {
+            "step": len(optimizer_chunks),
+            "epoch": epoch,
+            "held_response": scores["held_response"],
+          }
+        )
+        (args.out / "held_response.json").write_text(
+          json.dumps(response_history, indent=2, allow_nan=False) + "\n"
+        )
       checkpoint = args.out / f"checkpoint_{len(optimizer_chunks):07d}.pt"
       actual_exposure = {
         "total": counts,
@@ -425,6 +627,8 @@ def fit(args, train, validation, arm_angle):
           for ep, seen in zip(train, visits, strict=True)
         ],
       }
+      if response is not None:
+        actual_exposure["control_response"] = response.exposure()
       save_checkpoint(
         checkpoint,
         stage,
@@ -442,6 +646,21 @@ def fit(args, train, validation, arm_angle):
       )
       print(json.dumps(scores, allow_nan=False), flush=True)
   (args.out / "training_indices.json").write_text(json.dumps(optimizer_chunks) + "\n")
+  if response is not None:
+    decisions = hashlib.sha256(
+      json.dumps(
+        [
+          [item["pack_sha256"] for item in train_sources],
+          optimizer_chunks,
+        ],
+        separators=(",", ":"),
+      ).encode()
+    ).hexdigest()
+    actual_exposure["paired_schedule"] = {
+      "primary_source_windows_sha256": decisions,
+      "primary_indices_file_sha256": sha256(args.out / "training_indices.json"),
+      "response_sampled_decisions_sha256": response.save_indices(args.out),
+    }
   (args.out / "training_exposure.json").write_text(
     json.dumps(actual_exposure, indent=2) + "\n"
   )
@@ -472,25 +691,46 @@ def main():
   )
   p.add_argument("--episode-batch", type=int, default=8)
   p.add_argument("--kinematic-lr-scale", type=float, default=1.0)
+  p.add_argument("--control-lr-scale", type=float, default=1.0)
   p.add_argument("--device", default="cuda:0")
   p.add_argument("--rollout-pack-manifest", type=Path)
   p.add_argument("--command-fk-gradient-ratio", type=float, default=0.10)
   p.add_argument("--delay-aware-gradient-ratio", type=float, default=0.05)
+  p.add_argument("--response-cache", type=Path, help="Audited Train response manifest")
+  p.add_argument(
+    "--response-gradient-ratio",
+    type=float,
+    default=0.0,
+    help="Control gradient ratio per q/v mode. Zero enables paired scoring only.",
+  )
+  p.add_argument("--response-batch-size", type=int, default=128)
+  p.add_argument(
+    "--response-held-source", help="SHA-256 of a complete Train source to reserve"
+  )
   args = p.parse_args()
   if min(args.epochs, args.bptt, args.kinematic_bptt, args.episode_batch) < 1:
     p.error("Positive epoch, BPTT and batch sizes are required")
-  if not np.isfinite(args.kinematic_lr_scale) or args.kinematic_lr_scale <= 0:
-    p.error("Kinematic learning rate scale must be finite and positive")
+  lr_scales = (args.kinematic_lr_scale, args.control_lr_scale)
+  if not np.isfinite(lr_scales).all() or min(lr_scales) <= 0:
+    p.error("Kinematic and Control learning rate scales must be finite and positive")
   if args.rollout_pack_manifest and args.bptt < max(ROLLOUT_HORIZONS):
     p.error("Rollout chunks must support all four frozen horizons")
   ratios = (args.command_fk_gradient_ratio, args.delay_aware_gradient_ratio)
   if not np.isfinite(ratios).all() or min(ratios) < 0:
     p.error("Rollout gradient ratios must be finite and non-negative")
+  if not np.isfinite(args.response_gradient_ratio) or args.response_gradient_ratio < 0:
+    p.error("Response gradient ratio must be finite and nonnegative")
+  if args.response_batch_size < 2:
+    p.error("Response batch size must cover both q and v")
+  if not args.response_cache and (
+    args.response_gradient_ratio or args.response_held_source
+  ):
+    p.error("Response gradient ratio and held source require --response-cache")
   train, train_hashes = load_split(args.train, "train")
   validation, val_hashes = load_split(args.validation, "validation")
   if train_hashes & val_hashes:
     raise ValueError("Train and Validation recordings overlap")
-  torch.set_float32_matmul_precision("high")
+  torch.set_float32_matmul_precision("highest" if args.response_cache else "high")
   with MeasuredArmAngles(
     args.arm_angle_library, CONFIG / "analytic_ik_service_node.yaml"
   ) as angle:

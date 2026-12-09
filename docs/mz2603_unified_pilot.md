@@ -157,3 +157,11 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 新增的 15 条独立 Train 轨迹全部完成物理重放并通过质检，提供 163,615 拍中的 162,299 个有效动作标签。完整 Validation 的 31 条 Teacher 已独立跑完，左、右手中位时延 47 和 48 ms，对齐后加权平均位置误差 7.66 和 6.72 mm。[数据覆盖与复现](mz2603_unified_data_validation.md)
 
 5 条原始 Train 与 20 条扩展 Train 各做同样的 150 次 Kinematic 更新。两组使用同一初始权重、同一个来自原始 5 条 Train 的归一化参数、相同的采样预算与增量监督梯度比例。扩展组的准入从 89.1% 提高至 94.8%，候选关节 RMSE 从 0.07792 降到 0.06291 rad，左右手的接受或保持 IK 的 FK RMSE 从 43.97 / 40.08 mm 降到 33.86 / 29.57 mm。有效采样索引和逐更日志保存在 `pilot/training/kinematic-width-{narrow,wide}/`。
+
+按相同 660 次预算扩大 Reference 训练范围后，Student 历史训练组在 Student 历史 Validation 上的参考 q/v RMSE 为 0.0401 rad / 0.5424 rad/s。扩大 Control 训练范围后，动作组和响应组使用 492 次更新，动作 RMSE 分别为 0.930 和 1.296 rad/s²。此轮用扩展 Train 的 1150 做响应留出，固定原始 5 条 Train 算出的归一化。两种模型各自的指标、优化器曝光和索引在 `pilot/training/reference-paired-wide/` 与 `pilot/training/control-wide-{baseline,response}/`。
+
+## 保留 Control 响应的联合验证
+
+联合入口可在相同优化窗口上读入真实 MPC 响应。两组用相同采样序列和留出轨迹，比例为 0 的组记录同批响应损失，正比例组增加 Control 响应梯度。监督输入的 IK、参考和实测状态保持冻结，梯度只进入 Control。RTX 4090 用实际录制验证了 BC 和 40 拍 Rollout 的双组向前及反向传播，优化器更新为 0。核对了参数逐位一致、名义窗口和扰动索引哈希一致，证据在 `pilot/training/joint-response-retention-gradient-audit/`。
+
+从相同预训练 Response 权重出发，在相同的 128 个训练窗口比较两档 Control 学习率。默认学习率使名义速度增益从 −6.86 变成 +0.37 s⁻¹，256 个同轴样本中有 127 个与 Teacher 方向相反。Control 学习率取 0.01 倍时，速度增益为 −6.70 s⁻¹，符号相反样本数为 0。同状态加速度 RMSE 分别为 8.26 和 2.34 rad/s²。证据在 `pilot/training/control_conditioning_rate_only_held1197.json`，这组模型仍由独立 E2、E3 诊断。
