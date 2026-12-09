@@ -72,6 +72,7 @@ bash scripts/mz2603_pretrain_unified_full_bc.sh "$STUDY" "$NATIVE" "$ARM"
 Kinematic 在已评价的 K1 与 Student 历史候选中，按自主接纳或保持的双手 FK 误差和准入数
 选择供 Reference 使用的权重。
 Reference 冻结 Kinematic 与 Control，使用 Student 自主历史运行五轮并保留逐轮 E1。
+[本轮 Reference 逐轮结果、分状态误差与 C1 父权重](../reports/mz2603_unified_full_bc/REFERENCE_E1.json)
 
 如果配对 Validation 显示 Kinematic 自主递推明显退化，可以保留已完成的实验产物和最佳权重，
 从交接记录进入 Reference。交接文件中的 `checkpoint` 与 `history` 相对 `$STUDY`，分别指向
