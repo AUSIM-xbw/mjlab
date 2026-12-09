@@ -4,6 +4,23 @@
 31 条 Teacher 基线和同源输入。Test 保留到 [Validation 选型冻结](mz2603_unified_acceptance.md) 后。
 以下命令给出首轮完整遍历的预算。每阶段根据实际曝光、误差和自主闭环检查决定是否继续。
 
+## 工程回归验证
+
+仓库的 `tests/` 在 CPU 环境完成两组标记测试，共 1,323 项通过、28 项跳过。
+快测含 1,319 项通过，慢测含 4 项通过。起点 `a825d01` 与本分支原先的快测均出现同样
+9 个执行器随机化测试失败，原因是测试夹具提供了控制输入地址字段，运行代码读取的是
+执行器模型索引。夹具改用实际读取的 `global_actuator_ids` 后复测通过。
+
+```bash
+FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m 'not slow'
+FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m slow
+```
+
+两个 CPU 结果位于 `preflight/python_suite_cpu_fast_formal_v2.log` 和
+`preflight/python_suite_cpu_slow_formal_v1.log`。基线与当前分支的全仓 `make check`
+仍有相同文件和诊断类型分布的 74 条 Ruff 和 60 条类型诊断。本次修改的 Python 文件
+分别通过 Ruff 和 `ty` 检查。
+
 ## 准备训练输入
 
 在仓库根目录运行。`UNIFIED_NATIVE` 指向技术方案冻结的两份原生库目录，
@@ -72,6 +89,34 @@ run_python scripts/mz2603_reference_unified.py "${cohort[@]}" "${arm[@]}" \
 ref="$run/04-reference/$(jq -er .outcomes.student_history.final_checkpoint "$run/04-reference/result.json")"
 ```
 
+正式 Kinematic 预训练完成 4,043 次更新。历史对照从同一份预训练权重出发，
+每组完成 8,085 次更新，实际行索引、批次边界及曝光逐项一致，每组覆盖
+4,139,378 个唯一优化时刻。混合组使用 2,069,689 个 Student 历史输入，
+并监督 63,662,803 个相邻关节增量元素。
+
+| 训练历史 | Validation 自主准入（共 386,185 个目标事件） | 自主接纳或保持的 IK RMSE（rad） | 自主接纳或保持的 FK 位置 RMSE L/R（mm） | 相邻关节增量 RMSE（rad） | Teacher 历史下 IK RMSE（rad） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Teacher 历史 | 101,768 | 0.16106 | 79.61 / 98.22 | 0.03884 | 0.00710 |
+| 混合 Student 历史与相邻监督 | 356,835 | 0.14100 | 73.35 / 54.10 | 0.01004 | 0.01429 |
+
+两组在 31 条 Validation 上各回放完整的 404,007 拍，使用相同录制反馈，
+由 Student 自己累积 IK 历史。Reference 阶段沿用混合组权重。这里的 FK 是
+接纳或保持的 IK 与 Teacher IK 之间的差异，实际末端跟踪由后续独立 E3 打分。
+[正式 Kinematic 结果与产物哈希](../reports/mz2603_unified_policy/formal_kinematic_history.json)
+
+正式 Reference 两组从同一份权重出发，每组完成 8,446 次更新，访问相同的
+4,323,898 个优化时刻。非 Reference 权重与归一化逐张量保持一致。下面两组均在
+31 条 Validation 的 Student 实际回放历史上评分。
+
+| Reference 训练输入 | q RMSE（rad） | v RMSE（rad/s） | q/v 一致性残差 RMSE（rad/s） | 有效位差异率 |
+| --- | ---: | ---: | ---: | ---: |
+| Teacher 历史 | 0.13957 | 0.44500 | 0.07424 | 6.62% |
+| Student 历史 | 0.09767 | 0.33906 | 0.06446 | 1.11% |
+
+位置、速度评分共用 25,333,504 个有效节点轴项。有效位差异率对应真值与预测门限
+不一致的比例，按布尔差异 RMSE 的平方计算。Control 两组从 Student 历史组的同一份
+权重开始。 [正式 Reference 结果与产物哈希](../reports/mz2603_unified_policy/formal_reference_history.json)
+
 ## Control 和联合训练
 
 Response 标签可在语料封存后独立生成。`held` 是预先记录的留出源，要求该源同时有
@@ -117,6 +162,9 @@ run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" 
   --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control"
 action_control="$run/05-control-action-only/$(jq -er .selected_pretraining_checkpoint "$run/05-control-action-only/result.json")"
 response_control="$run/05-control/$(jq -er .selected_pretraining_checkpoint "$run/05-control/result.json")"
+run_python scripts/mz2603_audit_unified_control_pair.py \
+  --action-only "$run/05-control-action-only" --response "$run/05-control" \
+  --initial-checkpoint "$ref" --out "$run/05-control-training-audit.json"
 evaluate_validation() {
   run_python scripts/mz2603_evaluate_unified.py "${stimulus[@]}" \
     --teacher-run "$base/formal_validation/teacher/validation" \
@@ -129,6 +177,16 @@ run_python scripts/mz2603_compare_unified_eval.py \
   --run "action=$run/05-control-action-only-e3" --run "response=$run/05-control-response-e3" \
   --out "$run/05-control-e3-comparison.json" --markdown "$run/05-control-e3-comparison.md"
 ```
+
+训练对照报告核对实际优化行、批次和记录边界逐项一致，保留两组的原始日志哈希和留出
+响应分数。读取 checkpoint 逐张量核对冻结的上游参数和归一化。留出源在动作和响应
+样本中的优化曝光均为零。用全部 31 条 E3 比较完成率、实测限位、脱离、自碰撞、逐手
+时延与误差，记录 Joint BC 初始化权重的选择依据。
+
+用留存的宽域 Pilot 对照验证了上述核验工具。两组各有 251,806 次动作行访问，
+覆盖 182,174 个独立时刻。响应组实际使用了 62,976 次扰动样本，覆盖 9,687 个
+不同向量，留出源曝光为零。将同一批中的两行互换后，工具能识别采样顺序不一致。
+实际 Pilot 审计在 `pilot/training/control-wide-paired-optimizer-audit-v2.json`。
 
 所有完整 E3 继续用原始目标时间轴评分。时延搜索只计算用于选定偏移的误差，选定后
 再完整计算位置与姿态。20 个归档的手侧案例逐项复算，包括 6 个缺目标和 3 个达到
@@ -200,6 +258,52 @@ evaluate_nominal "$rollout" "$run/07-rollout-e2-validation"
 预算。以两组实际训练曝光和完整 E3 判断这次监督的作用。把参与最终选型的各组结果放入
 同一个比较记录，保留未达标或退化实例及各阶段中间量误差。随后执行
 [选型冻结、一次 Test 和导出验证](mz2603_unified_acceptance.md)。
+
+正式采集使用 [冻结的 Train 来源表](../reports/mz2603_unified_policy/formal_dagger_train_cohort.json)。
+117、244、1129 分别邻近原始实测臂速统计的 P10、P50、P90。907 在剩余接受轨迹中拥有
+最大的新版 Teacher 仿真实测腰部角度跨度。590 在 Pilot 的独立 Student 闭环中出现过
+连续 36 拍 Larm4 脱离，本次使用实际选出的父权重重新测量。来源表记录这五条及五条
+复习录制的原始、重采样和训练包哈希。复习录制与采集录制互斥，均来自封存 Train。
+
+下面的 `DAGGER_PARENT` 使用完整 E3 后确定的父权重。采集先独立运行；在新父权重的
+执行记录上按实际近限、脱离和连续拒绝选定接管案例，另存 Teacher 接管和交还回执。
+成对更新使用独立采集的有效同状态标签，对比相同预算的真实 Teacher 复习组。
+
+```bash
+cohort_plan=reports/mz2603_unified_policy/formal_dagger_train_cohort.json
+hash_file() { sha256sum "$1" | cut -d' ' -f1; }
+frozen="$base/frozen_sources.json"
+prepared="$base/formal_inputs/train/selection.json"
+genuine="$train_packs/manifest.json"
+[[ $(hash_file "$frozen") == $(jq -er .evidence.frozen_source_inventory.sha256 "$cohort_plan") ]]
+[[ $(hash_file "$prepared") == $(jq -er .evidence.prepared_train_index.sha256 "$cohort_plan") ]]
+[[ $(hash_file "$genuine") == $(jq -er .evidence.sealed_train_packs.sha256 "$cohort_plan") ]]
+mapfile -t collect_ids < <(jq -er '.captures[].id' "$cohort_plan")
+mapfile -t rehearsal_ids < <(jq -er '.rehearsal[].id' "$cohort_plan")
+[[ ${#collect_ids[@]} -eq 5 && ${#rehearsal_ids[@]} -eq 5 ]]
+dagger_sources=(--frozen "$frozen" --frozen-sha256 "$(hash_file "$frozen")" \
+  --selection "$prepared" --selection-sha256 "$(hash_file "$prepared")" \
+  --checkpoint "${DAGGER_PARENT:?Select the parent on Validation E3}")
+capture="$run/08-dagger-capture"
+run_python scripts/mz2603_collect_unified_dagger.py "${dagger_sources[@]}" \
+  --ids "${collect_ids[@]}" --device cuda:0 --policy-device cuda:0 \
+  --native "$UNIFIED_NATIVE" --arm-angles "$UNIFIED_ARM_ANGLE" --out "$capture"
+jq -e --argjson expected "$(jq -c '[.captures[].id]' "$cohort_plan")" \
+  '([.episodes[].source_id] == $expected) and all(.episodes[]; .complete_stimulus and .eligible_for_same_state_supervision)' \
+  "$capture/manifest.json" >/dev/null
+fit="$run/08-dagger-paired"
+run_python scripts/mz2603_train_unified_dagger.py "${dagger_sources[@]}" \
+  --dagger "$capture/manifest.json" --dagger-sha256 "$(hash_file "$capture/manifest.json")" \
+  --genuine "$genuine" --genuine-sha256 "$(hash_file "$genuine")" \
+  --rehearsal-ids "${rehearsal_ids[@]}" --arm-angles "$UNIFIED_ARM_ANGLE" \
+  --optimize --seed 26031208 --steps 128 --batch-size 256 --mix-fraction 0.25 \
+  --auxiliary ik reference --out "$fit"
+for name in rehearsal_only dagger_mix; do
+  checkpoint=$(jq -er --arg name "$name" '.[$name].checkpoint' "$fit/result.json")
+  [[ $(hash_file "$checkpoint") == $(jq -er --arg name "$name" '.[$name].sha256' "$fit/result.json") ]]
+  evaluate_validation "$checkpoint" "$run/08-$name-e3-validation"
+done
+```
 
 ## 全量独立 Validation 的 Pilot 父模型基线
 

@@ -1,0 +1,157 @@
+{
+  "scope": "Fixed Train-only Stage 8 candidate roster before its parent selection and new execution. The old boundary observation is for coverage, not a result for the formal parent.",
+  "evidence": {
+    "frozen_source_inventory": {
+      "artifact_path": "frozen_sources.json",
+      "sha256": "21e9827e2c8ac0ba2a2c0aef0b4c391b776e0c237a460f39fbcb33f66ce1047f"
+    },
+    "sealed_train_packs": {
+      "artifact_path": "formal_train_v1/packs_incremental/manifest.json",
+      "sha256": "50a4c2b59758fa8b01a7bc29be8ac53a45319195f83f628d5831988c941b7f4d"
+    },
+    "prepared_train_index": {
+      "artifact_path": "formal_inputs/train/selection.json",
+      "sha256": "096bee01cfb1ea11db3e4f6d9238b51bd835fe813cdbe97ca7dd26b5dd83e3b3"
+    },
+    "measured_source_features": {
+      "artifact_path": "formal_inputs/train_widening_15_reproduced_typed.json",
+      "sha256": "f3725752af9ad1e9157b2ae17e8a74b6205a2d6ec8fb4826603a110e607ca52e"
+    },
+    "pilot_boundary_capture": {
+      "artifact_path": "formal_study_v1/train-student-larm4-lower-dagger-v1/manifest.json",
+      "sha256": "1c0d6b745b556b72531198c35d164108f8a5405c8bf5f3b3f481a2b2b32cd19a"
+    },
+    "pilot_boundary_rows": {
+      "artifact_path": "formal_study_v1/train-student-larm4-lower-dagger-v1/larm4_candidate_rows.json",
+      "sha256": "7b4bb193d59c999b28f5bad5bd703d4aa4980da52d5f2720e9f325c076f3c883"
+    }
+  },
+  "selection_rule": {
+    "eligible_measured_speed_sources": 328,
+    "arm_speed_statistic": "P95 of maximum absolute measured arm velocity per raw body state, in rad/s. Choose closest to fixed empirical P10, P50 and P90, then source SHA-256 as tie breaker.",
+    "waist_motion_statistic": "Max across simulated Teacher measured yaw/pitch P95-P05, in rad, for the remaining accepted recordings. Ties use the source SHA-256.",
+    "waist_ranked_sources": 330,
+    "boundary_evidence": "Prior independent Pilot Student on the same stimulus had a contiguous 36-tick Larm4 event. Select for challenge coverage and measure actual new-parent events separately."
+  },
+  "held_response_source_id": 1197,
+  "captures": [
+    {
+      "id": 117,
+      "role": "slow_arm_motion",
+      "corpus_speed_quantile": 0.1,
+      "corpus_quantile_rad_s": 2.870330696105957,
+      "measured_arm_speed_p95_rad_s": 2.870330810546875,
+      "source_sha256": "b084554ada28d5af2e8fa9e3502f4f4863f3b1a95c0937c7a60f3fb5dccabbca",
+      "prepared_input_sha256": "49621c5a3a9a1c12ac473c20793b6c17cd5eeac7c76e405719977ab1e5ba516c",
+      "teacher_pack_sha256": "a2fb5ee370183d6d7a0cbf103f4f53ba3f2f8193372048431a8289ce7dfec218",
+      "recording_duration_ns": 75372087947,
+      "teacher_physical_ticks": 14884,
+      "teacher_action_label_ticks": 14808
+    },
+    {
+      "id": 244,
+      "role": "typical_arm_motion",
+      "corpus_speed_quantile": 0.5,
+      "corpus_quantile_rad_s": 3.484835052490233,
+      "measured_arm_speed_p95_rad_s": 3.483956146240232,
+      "source_sha256": "cb635613655e08b3e2bab7f054a5bd8e7f0228585302ab26d59a4e789a050ef6",
+      "prepared_input_sha256": "406e4206dab6918f7ce083258f71dcf0aa5c534374bbe8d4de23bec2f14571a7",
+      "teacher_pack_sha256": "a3d9cac41e53901e847e4afeae389c4843b62da2306230c76a30d33d17713d32",
+      "recording_duration_ns": 66449768449,
+      "teacher_physical_ticks": 13152,
+      "teacher_action_label_ticks": 13033
+    },
+    {
+      "id": 1129,
+      "role": "fast_arm_motion",
+      "corpus_speed_quantile": 0.9,
+      "corpus_quantile_rad_s": 4.065934653282166,
+      "measured_arm_speed_p95_rad_s": 4.065934467315674,
+      "source_sha256": "dce5509025e26a685ae6a6f696367992215c11087df59552f2b8be6077d416aa",
+      "prepared_input_sha256": "2886159f7a5ee0a7683c9c4699784687dcf522f63ad6c8f29acc8d0f0efa27f4",
+      "teacher_pack_sha256": "b518e4753834260e3f967bb5ce1d04a17c9b6c3a332a3cfe08c1eab4d472b434",
+      "recording_duration_ns": 62226657779,
+      "teacher_physical_ticks": 12395,
+      "teacher_action_label_ticks": 12218
+    },
+    {
+      "id": 907,
+      "role": "waist_motion",
+      "teacher_sim_measured_waist_yaw_pitch_p95_p05_rad": [
+        0.3550732621923089,
+        0.6310131760314107
+      ],
+      "source_sha256": "bbd0bab5b91381fc0f1271bf25b8d1a88a5d84eaee0889d05276afb584a15a82",
+      "prepared_input_sha256": "ecd83a4d587bb5fa0b6f2c68341330d615e95604862d4778b20ec22aa33bc3b6",
+      "teacher_pack_sha256": "d3975803417e54384f864ef39f452f0624e9337e1fe90ebf3d8e24e2a8ab0260",
+      "recording_duration_ns": 63346972473,
+      "teacher_physical_ticks": 12500,
+      "teacher_action_label_ticks": 12411
+    },
+    {
+      "id": 590,
+      "role": "boundary_challenge",
+      "previous_pilot_student_larm4_severe_outward_detachment_ticks": 36,
+      "source_sha256": "0771609969487df4985477c67e950961641087c1e786173e96b11608f7da66bd",
+      "prepared_input_sha256": "2938dbc0ea18e61b5b305edb7e1cffab2bd1c5935154918a2fdd297f75eaca16",
+      "teacher_pack_sha256": "3fca03449808328d79579cb3ecd24245e781c9cda4909eb576487883a402d0cf",
+      "recording_duration_ns": 58575915529,
+      "teacher_physical_ticks": 11584,
+      "teacher_action_label_ticks": 11524
+    }
+  ],
+  "rehearsal": [
+    {
+      "id": 325,
+      "source_sha256": "85b0b8fb48f3fe18f01cded5e35c7dabeccd4d820a345fad27f83a78951293b3",
+      "prepared_input_sha256": "9006d0d85e1edab42bc90597da97f62e08139936e38c63411a4d23b28cce076a",
+      "teacher_pack_sha256": "e9ae06bf3074f5251d6d058167abb2f068d1ca28d518b6aaec42f33173142d75",
+      "recording_duration_ns": 32388228998,
+      "teacher_physical_ticks": 6352,
+      "teacher_action_label_ticks": 6274
+    },
+    {
+      "id": 449,
+      "source_sha256": "8e42ee9ddc1a463c78929a2973369277b41390b6dfeb10d327af70f98aaaac64",
+      "prepared_input_sha256": "470f04ec3415daac1d9938c229260de9be063eb4b245ea1f0f826f915e4dbc55",
+      "teacher_pack_sha256": "5fc40f06beb5595544caf1c0fbe30a92643d1ea18723de15011e896266f817d1",
+      "recording_duration_ns": 63258855888,
+      "teacher_physical_ticks": 12487,
+      "teacher_action_label_ticks": 12383
+    },
+    {
+      "id": 697,
+      "source_sha256": "c9f7bb5d7206983d49d4e4db7dc35fdf6c94ab2043c4d24643a7f7d87051317c",
+      "prepared_input_sha256": "6a67bdd9d7d00d7c207b99eab6693ecb92bed387bfd64d3413c04db65ffd1af2",
+      "teacher_pack_sha256": "b8f3b617e3d8ed922ba8ac2dd81ca1b5ea04f80f23769d62927a53c7d4225621",
+      "recording_duration_ns": 65627066330,
+      "teacher_physical_ticks": 12987,
+      "teacher_action_label_ticks": 12903
+    },
+    {
+      "id": 910,
+      "source_sha256": "f200c6f57a5a8d2173ae9eb65cfa5495b2684042b4f376400032f0c001be20e4",
+      "prepared_input_sha256": "752dd2123e8bd2214c41e3246b9f4a096de22dee25e6ddfe152e70a3f482664b",
+      "teacher_pack_sha256": "b37404208100d8384e9c96e76b2bdad64cfc8b925a2e8cfa237232ad7d52c180",
+      "recording_duration_ns": 62350549457,
+      "teacher_physical_ticks": 12228,
+      "teacher_action_label_ticks": 12132
+    },
+    {
+      "id": 1030,
+      "source_sha256": "38419cc300ea9236e1752d57d38bbc90df9f19e9151068d7054b9c934ff44fca",
+      "prepared_input_sha256": "a8c61153a9ff43fc9b042c8d258b348401d61fba59e9ce18fac62ea742cf6ef0",
+      "teacher_pack_sha256": "3dcbdf841e0c991b94ca8471b94b3b3c04c37e2c0058c159863e49fd1ffa3fce",
+      "recording_duration_ns": 64258063696,
+      "teacher_physical_ticks": 12792,
+      "teacher_action_label_ticks": 12704
+    }
+  ],
+  "training_budget": {
+    "seed": 26031208,
+    "updates_per_arm": 128,
+    "batch_size": 256,
+    "capture_fraction_in_mixed_arm": 0.25
+  },
+  "expected_parent": "Selected Joint BC or multi-step rollout checkpoint after its full independent Validation E3; bind exact hash at collection."
+}

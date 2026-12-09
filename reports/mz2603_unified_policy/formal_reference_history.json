@@ -1,0 +1,296 @@
+{
+  "scope": "Paired full-corpus Reference pretraining with separately measured history conditions.",
+  "validated_original": {
+    "artifact_path": "formal_study_v1/04-reference/result.json",
+    "sha256": "22346fd6bdb43ec786585cb8a0f506e09eed51c1799a0d84d6d07fec464bc8c0",
+    "bytes": 7425
+  },
+  "shared_optimizer_indices": {
+    "artifact_path": "formal_study_v1/04-reference/shared_training_indices.npz",
+    "sha256": "7e3fa06ca36a1cf679cf032a880c0ff0b11154ebbfe69d3a06ed0eee52a17728",
+    "bytes": 16088356
+  },
+  "distinct_rows_per_arm": 4323898,
+  "history_arms": {
+    "teacher_history": {
+      "initial_validation": {
+        "teacher_history": {
+          "objective": 0.4353557161743969,
+          "losses": {
+            "ref_q": 0.41381851658690344,
+            "ref_v": 0.6435820620486522,
+            "validity": 0.7074367853269901,
+            "ref_consistency": 0.008345154044184993
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.31954229363781744
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 1.0441847276309746
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.09304830031195181
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.7219444054096535
+            }
+          }
+        },
+        "student_history": {
+          "objective": 0.4372502055924766,
+          "losses": {
+            "ref_q": 0.41578418396200195,
+            "ref_v": 0.6466036869187088,
+            "validity": 0.7075401507172607,
+            "ref_consistency": 0.008473872744512773
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.31996958968296396
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 1.0508009126959408
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.09395666869036982
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.7213264438908787
+            }
+          }
+        }
+      },
+      "final_validation": {
+        "teacher_history": {
+          "objective": 0.016286393818786948,
+          "losses": {
+            "ref_q": 0.0003122805323675852,
+            "ref_v": 0.047890389980668004,
+            "validity": 0.03526273116805507,
+            "ref_consistency": 0.00518941938640019
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.007935732596334587
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 0.25543297074985927
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.0705047158486671
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.10405626044015188
+            }
+          }
+        },
+        "student_history": {
+          "objective": 0.07680275556600599,
+          "losses": {
+            "ref_q": 0.05880780617418904,
+            "ref_v": 0.12893715327368865,
+            "validity": 0.17435412993609745,
+            "ref_consistency": 0.00573055229815576
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.13957423026565635
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 0.4450017796717036
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.07423762892857932
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.2573741735003906
+            }
+          }
+        }
+      },
+      "final_checkpoint": "teacher_history/checkpoint_final.pt",
+      "final_checkpoint_sha256": "390440d872f015636fa7a30434e83dea9fcc3e32bd35d51bb80338f84a7644f3",
+      "updates": 8446,
+      "checkpoint": {
+        "artifact_path": "formal_study_v1/04-reference/teacher_history/checkpoint_final.pt",
+        "sha256": "390440d872f015636fa7a30434e83dea9fcc3e32bd35d51bb80338f84a7644f3",
+        "bytes": 26455807
+      },
+      "training_artifacts": {
+        "config.yaml": {
+          "artifact_path": "formal_study_v1/04-reference/teacher_history/config.yaml",
+          "sha256": "32cf46777ec6b40122c20b3fe05a704e1921df44b3d01f0443eaeb6aaf7da28b",
+          "bytes": 241863
+        },
+        "training_metrics.jsonl": {
+          "artifact_path": "formal_study_v1/04-reference/teacher_history/training_metrics.jsonl",
+          "sha256": "a6e8983e660890aea0cd21c5b9e6870ce7841e5d9de34859855078441b940f69",
+          "bytes": 3385080
+        },
+        "training_exposure.json": {
+          "artifact_path": "formal_study_v1/04-reference/teacher_history/training_exposure.json",
+          "sha256": "55078137f283e0876c30b3ae86ebb21155ca327f8420229494ec5aab1fc9b4bb",
+          "bytes": 28527
+        }
+      },
+      "upstream_frozen": true
+    },
+    "student_history": {
+      "initial_validation": {
+        "teacher_history": {
+          "objective": 0.4353557161743969,
+          "losses": {
+            "ref_q": 0.41381851658690344,
+            "ref_v": 0.6435820620486522,
+            "validity": 0.7074367853269901,
+            "ref_consistency": 0.008345154044184993
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.31954229363781744
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 1.0441847276309746
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.09304830031195181
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.7219444054096535
+            }
+          }
+        },
+        "student_history": {
+          "objective": 0.4372502055924766,
+          "losses": {
+            "ref_q": 0.41578418396200195,
+            "ref_v": 0.6466036869187088,
+            "validity": 0.7075401507172607,
+            "ref_consistency": 0.008473872744512773
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.31996958968296396
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 1.0508009126959408
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.09395666869036982
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.7213264438908787
+            }
+          }
+        }
+      },
+      "final_validation": {
+        "teacher_history": {
+          "objective": 0.02118748458927591,
+          "losses": {
+            "ref_q": 0.001291944646873568,
+            "ref_v": 0.06240512122591708,
+            "validity": 0.03639951796128002,
+            "ref_consistency": 0.004367399797777676
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.015850642123520105
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 0.30199011321584546
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.06407018384740186
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.10521353829495211
+            }
+          }
+        },
+        "student_history": {
+          "objective": 0.04181109579242099,
+          "losses": {
+            "ref_q": 0.03387749872160502,
+            "ref_v": 0.07682168441332947,
+            "validity": 0.036516822152392825,
+            "ref_consistency": 0.004435278875635694
+          },
+          "physical_units": {
+            "reference_q_rad": {
+              "count": 25333504,
+              "rmse": 0.09766673062590542
+            },
+            "reference_v_rad_s": {
+              "count": 25333504,
+              "rmse": 0.3390597506301675
+            },
+            "consistency_rad_s": {
+              "count": 18933008,
+              "rmse": 0.06446076735045941
+            },
+            "validity_disagreement": {
+              "count": 25856448,
+              "rmse": 0.10532926438646657
+            }
+          }
+        }
+      },
+      "final_checkpoint": "student_history/checkpoint_final.pt",
+      "final_checkpoint_sha256": "c0de3ae562c9440bdc523bca487da33e725549d977f9bcc153e822165dc29ab8",
+      "updates": 8446,
+      "checkpoint": {
+        "artifact_path": "formal_study_v1/04-reference/student_history/checkpoint_final.pt",
+        "sha256": "c0de3ae562c9440bdc523bca487da33e725549d977f9bcc153e822165dc29ab8",
+        "bytes": 26455807
+      },
+      "training_artifacts": {
+        "config.yaml": {
+          "artifact_path": "formal_study_v1/04-reference/student_history/config.yaml",
+          "sha256": "2530edf95c330a668878a7460e5aa494ca3462c6f66e7897537e524b9e0ecc1b",
+          "bytes": 241863
+        },
+        "training_metrics.jsonl": {
+          "artifact_path": "formal_study_v1/04-reference/student_history/training_metrics.jsonl",
+          "sha256": "19027e59e2adef63d860691e26f2ca0a4bb5442e85d32b3491025e1819dc7c94",
+          "bytes": 3374734
+        },
+        "training_exposure.json": {
+          "artifact_path": "formal_study_v1/04-reference/student_history/training_exposure.json",
+          "sha256": "55078137f283e0876c30b3ae86ebb21155ca327f8420229494ec5aab1fc9b4bb",
+          "bytes": 28527
+        }
+      },
+      "upstream_frozen": true
+    }
+  }
+}

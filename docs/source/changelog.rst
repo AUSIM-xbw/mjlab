@@ -41,6 +41,8 @@ Added
   epochs with preserved optimizer and sampling evidence.
 - Record Unified Policy RKNN admission comparisons for valid compiled output
   archives when tensor parity fails, and report both verdicts.
+- Added a Unified Control pair audit for actual optimizer rows, held-source
+  exclusion, and frozen upstream parameters.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

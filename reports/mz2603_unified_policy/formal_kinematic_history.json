@@ -1,0 +1,703 @@
+{
+  "scope": "Pretraining and matched Kinematic histories on frozen Train. The Student history replay uses recorded physical feedback and scored IK outputs before physical deployment.",
+  "sealed_train": {
+    "artifact_path": "formal_train_v1/packs_incremental/manifest.json",
+    "bytes": 7588614,
+    "sha256": "50a4c2b59758fa8b01a7bc29be8ac53a45319195f83f628d5831988c941b7f4d"
+  },
+  "validation_packs": {
+    "artifact_path": "formal_validation/packs/manifest.json",
+    "bytes": 677495,
+    "sha256": "6b3b0360165013156cb88b77be028021bf04b5bcf39e4fd9cbfb59729e8484c3"
+  },
+  "initial_pretraining": {
+    "updates": 4043,
+    "artifacts": {
+      "config.yaml": {
+        "artifact_path": "formal_study_v1/03-kinematic/config.yaml",
+        "bytes": 237042,
+        "sha256": "36a8fd159079f09bdef311af5d6fe1a71fe7f04c0d624c88b92cd83ec95fec1e"
+      },
+      "training_metrics.jsonl": {
+        "artifact_path": "formal_study_v1/03-kinematic/training_metrics.jsonl",
+        "bytes": 1779954,
+        "sha256": "9d9b9e6c15bffa128c59fa92751943b042e7e135a23fd5ee15ce3d3b41953409"
+      },
+      "training_exposure.json": {
+        "artifact_path": "formal_study_v1/03-kinematic/training_exposure.json",
+        "bytes": 28504,
+        "sha256": "a700f2e945c0031246a1e821a2a57a2611a067ffdaecbe5cb5f47af85543b843"
+      },
+      "training_indices.npz": {
+        "artifact_path": "formal_study_v1/03-kinematic/training_indices.npz",
+        "bytes": 15704374,
+        "sha256": "a89cb443e8268969f0bcc895b85cdeae352338ea56445d7ad8653c2c5b9da06a"
+      },
+      "validation.json": {
+        "artifact_path": "formal_study_v1/03-kinematic/validation.json",
+        "bytes": 2295,
+        "sha256": "5390893229c440704c5020cd054efe4ebefe4a4343f2e8c39be1dc6b60d3875c"
+      },
+      "checkpoint_0004043.pt": {
+        "artifact_path": "formal_study_v1/03-kinematic/checkpoint_0004043.pt",
+        "bytes": 24835373,
+        "sha256": "181c87d1bba00c8eacdd24db2642cbfa81316ef6d23233d7d2b0f7b3e6ac6d12"
+      }
+    },
+    "validation": {
+      "step": 4043,
+      "epoch": 1,
+      "teacher_forced_objective": 0.0014897534104768152,
+      "losses": {
+        "ik": 0.0006362316400269689,
+        "elbow": 0.00023677130971101875,
+        "elbow_unit": 0.0008530391677405936,
+        "fk_position": 0.009511094416229882,
+        "fk_rotation": 0.003155669541972284
+      },
+      "physical_units": {
+        "ik_rad": {
+          "count": 6176437,
+          "rmse": 0.010953355754568175
+        },
+        "waist_yaw_rad": {
+          "count": 386180,
+          "rmse": 0.005777405857025506
+        },
+        "waist_pitch_rad": {
+          "count": 386180,
+          "rmse": 0.004619239501465221
+        },
+        "left_fk_mm": {
+          "count": 385968,
+          "rmse": 5.987201801641047
+        },
+        "left_fk_deg": {
+          "count": 385968,
+          "rmse": 1.0728400733256547
+        },
+        "right_fk_mm": {
+          "count": 386043,
+          "rmse": 7.7159432678415785
+        },
+        "right_fk_deg": {
+          "count": 386043,
+          "rmse": 1.1997852798268074
+        },
+        "elbow_angle_deg": {
+          "count": 772011,
+          "rmse": 1.3077683129596513
+        }
+      },
+      "checkpoint": "checkpoint_0004043.pt",
+      "checkpoint_sha256": "181c87d1bba00c8eacdd24db2642cbfa81316ef6d23233d7d2b0f7b3e6ac6d12"
+    }
+  },
+  "matched_fields": [
+    "rows",
+    "batch_offsets",
+    "episode_offsets",
+    "visits"
+  ],
+  "rows_per_arm": 4139378,
+  "history_arms": {
+    "teacher_forced": {
+      "updates": 8085,
+      "artifacts": {
+        "config.yaml": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/config.yaml",
+          "bytes": 235892,
+          "sha256": "5e3c18e9b733312af08bdcce4a92f010e37dc4c8c82e7e68c497bcb1cc42384b"
+        },
+        "training_metrics.jsonl": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/training_metrics.jsonl",
+          "bytes": 3917832,
+          "sha256": "35607d3d73437e2d64461051dd179c174848a611fbd8062de2516d2c417394d0"
+        },
+        "training_exposure.json": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/training_exposure.json",
+          "bytes": 61210,
+          "sha256": "c74f3b1188b76af706eb56cc738dfe6bda9d6acea02c52697b3f0d33d40ec0ef"
+        },
+        "training_indices.npz": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/training_indices.npz",
+          "bytes": 15731710,
+          "sha256": "c9d36dcd7246894cea9a132cba25f4d5c369a1136460273ef6572b3cd99122af"
+        },
+        "validation.json": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/validation.json",
+          "bytes": 7284,
+          "sha256": "1c8eea186fb548e54b022d6c364cf5eac6a10821ca5ef65f8aa82b3b9a50b6d8"
+        },
+        "checkpoint_0008085.pt": {
+          "artifact_path": "formal_study_v1/03-history/teacher_forced/checkpoint_0008085.pt",
+          "bytes": 24943789,
+          "sha256": "fdf845abc9f97c4efcd5ef3aac30e07700a8910da62f2e4ba7697b95102d20f4"
+        }
+      },
+      "validation": {
+        "teacher_forced": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.007103087061369164
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.0036341761132797114
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.003290994373462756
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 3.7344883699710536
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 0.7066968125546111
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 3.909967579934311
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 0.7007649960717087
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.0065259367881852215
+          }
+        },
+        "student_raw_candidate": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.20204167148724866
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.11498250578827961
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.05564628964709413
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 92.58092395303873
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 16.808561528034193
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 150.99933251120348
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 18.256608512385665
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.04676791679009574
+          }
+        },
+        "student_admitted_or_held": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.16105656352713063
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.07419822202250458
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.03360720932803764
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 79.60979167204711
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 12.138435967560607
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 98.21865444320395
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 12.630670382596248
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.03883500632179375
+          }
+        },
+        "decisions": 404007,
+        "eligible_pose_events": 386185,
+        "student_admitted": 101768,
+        "per_recording": [
+          {
+            "recording": "0365_202612020645_35806334_0_0.npz",
+            "decisions": 9256,
+            "admitted": 2312
+          },
+          {
+            "recording": "1029_202612031955_3D7977E4_0_0.npz",
+            "decisions": 12359,
+            "admitted": 3498
+          },
+          {
+            "recording": "1028_202612031953_3D786B30_0_0.npz",
+            "decisions": 12380,
+            "admitted": 3413
+          },
+          {
+            "recording": "0467_202612021655_37AE8421_0_0.npz",
+            "decisions": 12328,
+            "admitted": 2660
+          },
+          {
+            "recording": "0862_202612031422_3C48E9CA_0_0.npz",
+            "decisions": 12352,
+            "admitted": 3223
+          },
+          {
+            "recording": "0106_202612012052_33611A16_0_0.npz",
+            "decisions": 12356,
+            "admitted": 2858
+          },
+          {
+            "recording": "1069_202612032046_3DA8989B_0_0.npz",
+            "decisions": 12619,
+            "admitted": 3269
+          },
+          {
+            "recording": "0799_202612030659_3AB3B3A3_0_0.npz",
+            "decisions": 12431,
+            "admitted": 3172
+          },
+          {
+            "recording": "0940_202612031809_3D18EFB5_0_0.npz",
+            "decisions": 12603,
+            "admitted": 3538
+          },
+          {
+            "recording": "0140_202612012204_33A3984C_0_0.npz",
+            "decisions": 12576,
+            "admitted": 3315
+          },
+          {
+            "recording": "0976_202612031852_3D3FF78C_0_0.npz",
+            "decisions": 12660,
+            "admitted": 3073
+          },
+          {
+            "recording": "0836_202612030829_3B0572B0_0_0.npz",
+            "decisions": 12760,
+            "admitted": 3166
+          },
+          {
+            "recording": "0162_202612012231_33BC369B_0_0.npz",
+            "decisions": 12819,
+            "admitted": 2927
+          },
+          {
+            "recording": "0006_202612011842_32EA76BB_0_0.npz",
+            "decisions": 13070,
+            "admitted": 3359
+          },
+          {
+            "recording": "0934_202612031653_3CD38193_0_0.npz",
+            "decisions": 12811,
+            "admitted": 3051
+          },
+          {
+            "recording": "0788_202612030637_3A9F5573_0_0.npz",
+            "decisions": 13072,
+            "admitted": 3498
+          },
+          {
+            "recording": "0204_202612012327_33EEEED4_0_0.npz",
+            "decisions": 13302,
+            "admitted": 4062
+          },
+          {
+            "recording": "0673_202612030121_397E092B_0_0.npz",
+            "decisions": 13140,
+            "admitted": 3128
+          },
+          {
+            "recording": "0716_202612030307_39DF53E4_0_0.npz",
+            "decisions": 13087,
+            "admitted": 3009
+          },
+          {
+            "recording": "1114_202612032144_3DDDA746_0_0.npz",
+            "decisions": 13456,
+            "admitted": 2775
+          },
+          {
+            "recording": "0809_202612030726_3ACCA173_0_0.npz",
+            "decisions": 13303,
+            "admitted": 3266
+          },
+          {
+            "recording": "0871_202612031433_3C533C31_0_0.npz",
+            "decisions": 13084,
+            "admitted": 3092
+          },
+          {
+            "recording": "0200_202612012321_33E9897E_0_0.npz",
+            "decisions": 13511,
+            "admitted": 4044
+          },
+          {
+            "recording": "0304_202612020300_34B2118F_0_0.npz",
+            "decisions": 13512,
+            "admitted": 3382
+          },
+          {
+            "recording": "0364_202612020644_357F32FB_0_0.npz",
+            "decisions": 13544,
+            "admitted": 3234
+          },
+          {
+            "recording": "0796_202612030655_3AAFBD27_0_0.npz",
+            "decisions": 13283,
+            "admitted": 3553
+          },
+          {
+            "recording": "0595_202612022139_38B2B56B_0_0.npz",
+            "decisions": 13583,
+            "admitted": 3523
+          },
+          {
+            "recording": "0625_202612022310_390683DD_0_0.npz",
+            "decisions": 13896,
+            "admitted": 3380
+          },
+          {
+            "recording": "0726_202612030329_39F3650A_0_0.npz",
+            "decisions": 14395,
+            "admitted": 3249
+          },
+          {
+            "recording": "0250_202612020119_345623C8_0_0.npz",
+            "decisions": 14595,
+            "admitted": 3366
+          },
+          {
+            "recording": "0090_202612012033_33501499_0_0.npz",
+            "decisions": 15864,
+            "admitted": 4373
+          }
+        ]
+      }
+    },
+    "student_mix_temporal": {
+      "updates": 8085,
+      "artifacts": {
+        "config.yaml": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/config.yaml",
+          "bytes": 236057,
+          "sha256": "11c991be53d1245f9ef6671fe08ae7b52274cdd46ad3e08829ac4430c3031c6a"
+        },
+        "training_metrics.jsonl": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/training_metrics.jsonl",
+          "bytes": 4178041,
+          "sha256": "8f10b19491ce30d2daf38b9aa36d18d1f2e32cb8fbc3054a990b6c029644b26e"
+        },
+        "training_exposure.json": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/training_exposure.json",
+          "bytes": 63293,
+          "sha256": "39c3449bcacc2a2dcd154f5d3512e01ee781b36bfd24da7d385feb713fa4b8e0"
+        },
+        "training_indices.npz": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/training_indices.npz",
+          "bytes": 17450095,
+          "sha256": "f95330e1f88868f9e092d5414872b60ce387e72475fd91cf9d7d5d09b9551a39"
+        },
+        "validation.json": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/validation.json",
+          "bytes": 12520,
+          "sha256": "1358c8f46b2f86c3aa65ccfa066ed3d3b5937137b13ef6fdede040d412aedb58"
+        },
+        "checkpoint_0008085.pt": {
+          "artifact_path": "formal_study_v1/03-history/student_mix_temporal/checkpoint_0008085.pt",
+          "bytes": 24944685,
+          "sha256": "1ee45f884af1952e76951c5dc9b19684af352d9792e9e1c72b34c26445da7159"
+        }
+      },
+      "validation": {
+        "teacher_forced": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.014293399982888835
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.00579873069607664
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.00513405448739109
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 6.807538323641057
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 1.1585413878561093
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 6.423446919063293
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 1.0989692701936387
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.00654261648170844
+          }
+        },
+        "student_raw_candidate": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.02029574545953454
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.007938686548348846
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.011464541050291259
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 9.257762571834123
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 1.5589419082069318
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 9.561372593857428
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 1.602191549243997
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.010882891370957702
+          }
+        },
+        "student_admitted_or_held": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.14100410305873043
+          },
+          "waist_yaw_rad": {
+            "count": 386180,
+            "rmse": 0.028408210789648655
+          },
+          "waist_pitch_rad": {
+            "count": 386180,
+            "rmse": 0.05197097159088985
+          },
+          "left_fk_mm": {
+            "count": 385968,
+            "rmse": 73.35068928369104
+          },
+          "left_fk_deg": {
+            "count": 385968,
+            "rmse": 8.056105330122783
+          },
+          "right_fk_mm": {
+            "count": 386043,
+            "rmse": 54.097057178130676
+          },
+          "right_fk_deg": {
+            "count": 386043,
+            "rmse": 6.94873933408416
+          },
+          "adjacent_ik_delta_rad": {
+            "count": 6463616,
+            "rmse": 0.01004151563641327
+          }
+        },
+        "decisions": 404007,
+        "eligible_pose_events": 386185,
+        "student_admitted": 356835,
+        "per_recording": [
+          {
+            "recording": "0365_202612020645_35806334_0_0.npz",
+            "decisions": 9256,
+            "admitted": 8764
+          },
+          {
+            "recording": "1029_202612031955_3D7977E4_0_0.npz",
+            "decisions": 12359,
+            "admitted": 11678
+          },
+          {
+            "recording": "1028_202612031953_3D786B30_0_0.npz",
+            "decisions": 12380,
+            "admitted": 11285
+          },
+          {
+            "recording": "0467_202612021655_37AE8421_0_0.npz",
+            "decisions": 12328,
+            "admitted": 11735
+          },
+          {
+            "recording": "0862_202612031422_3C48E9CA_0_0.npz",
+            "decisions": 12352,
+            "admitted": 11062
+          },
+          {
+            "recording": "0106_202612012052_33611A16_0_0.npz",
+            "decisions": 12356,
+            "admitted": 11653
+          },
+          {
+            "recording": "1069_202612032046_3DA8989B_0_0.npz",
+            "decisions": 12619,
+            "admitted": 254
+          },
+          {
+            "recording": "0799_202612030659_3AB3B3A3_0_0.npz",
+            "decisions": 12431,
+            "admitted": 11558
+          },
+          {
+            "recording": "0940_202612031809_3D18EFB5_0_0.npz",
+            "decisions": 12603,
+            "admitted": 11921
+          },
+          {
+            "recording": "0140_202612012204_33A3984C_0_0.npz",
+            "decisions": 12576,
+            "admitted": 11366
+          },
+          {
+            "recording": "0976_202612031852_3D3FF78C_0_0.npz",
+            "decisions": 12660,
+            "admitted": 12075
+          },
+          {
+            "recording": "0836_202612030829_3B0572B0_0_0.npz",
+            "decisions": 12760,
+            "admitted": 12150
+          },
+          {
+            "recording": "0162_202612012231_33BC369B_0_0.npz",
+            "decisions": 12819,
+            "admitted": 12053
+          },
+          {
+            "recording": "0006_202612011842_32EA76BB_0_0.npz",
+            "decisions": 13070,
+            "admitted": 11739
+          },
+          {
+            "recording": "0934_202612031653_3CD38193_0_0.npz",
+            "decisions": 12811,
+            "admitted": 11636
+          },
+          {
+            "recording": "0788_202612030637_3A9F5573_0_0.npz",
+            "decisions": 13072,
+            "admitted": 12327
+          },
+          {
+            "recording": "0204_202612012327_33EEEED4_0_0.npz",
+            "decisions": 13302,
+            "admitted": 12658
+          },
+          {
+            "recording": "0673_202612030121_397E092B_0_0.npz",
+            "decisions": 13140,
+            "admitted": 12082
+          },
+          {
+            "recording": "0716_202612030307_39DF53E4_0_0.npz",
+            "decisions": 13087,
+            "admitted": 11824
+          },
+          {
+            "recording": "1114_202612032144_3DDDA746_0_0.npz",
+            "decisions": 13456,
+            "admitted": 11558
+          },
+          {
+            "recording": "0809_202612030726_3ACCA173_0_0.npz",
+            "decisions": 13303,
+            "admitted": 12382
+          },
+          {
+            "recording": "0871_202612031433_3C533C31_0_0.npz",
+            "decisions": 13084,
+            "admitted": 11385
+          },
+          {
+            "recording": "0200_202612012321_33E9897E_0_0.npz",
+            "decisions": 13511,
+            "admitted": 12422
+          },
+          {
+            "recording": "0304_202612020300_34B2118F_0_0.npz",
+            "decisions": 13512,
+            "admitted": 12842
+          },
+          {
+            "recording": "0364_202612020644_357F32FB_0_0.npz",
+            "decisions": 13544,
+            "admitted": 12751
+          },
+          {
+            "recording": "0796_202612030655_3AAFBD27_0_0.npz",
+            "decisions": 13283,
+            "admitted": 12400
+          },
+          {
+            "recording": "0595_202612022139_38B2B56B_0_0.npz",
+            "decisions": 13583,
+            "admitted": 6499
+          },
+          {
+            "recording": "0625_202612022310_390683DD_0_0.npz",
+            "decisions": 13896,
+            "admitted": 13276
+          },
+          {
+            "recording": "0726_202612030329_39F3650A_0_0.npz",
+            "decisions": 14395,
+            "admitted": 13364
+          },
+          {
+            "recording": "0250_202612020119_345623C8_0_0.npz",
+            "decisions": 14595,
+            "admitted": 13177
+          },
+          {
+            "recording": "0090_202612012033_33501499_0_0.npz",
+            "decisions": 15864,
+            "admitted": 14959
+          }
+        ]
+      }
+    }
+  }
+}
