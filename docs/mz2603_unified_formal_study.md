@@ -2,7 +2,8 @@
 
 正式训练使用冻结 Train 的新版 Teacher 有效录制。Validation 使用独立录制的
 31 条 Teacher 基线和同源输入。Test 保留到 [Validation 选型冻结](mz2603_unified_acceptance.md) 后。
-以下命令给出首轮完整遍历的预算。每阶段根据实际曝光、误差和自主闭环检查决定是否继续。
+以下命令给出正式实验的预定预算。各阶段保存实际曝光、误差和独立闭环结果，超出物理
+验收目标的差距写入实验结论。
 
 ## 工程回归验证
 
@@ -12,8 +13,8 @@
 执行器模型索引。夹具改用实际读取的 `global_actuator_ids` 后复测通过。
 
 ```bash
-FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m 'not slow'
-FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m slow
+CUDA_VISIBLE_DEVICES='' FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m 'not slow'
+CUDA_VISIBLE_DEVICES='' FORCE_CPU=1 uv run --with rosbags python -m pytest -q tests/ -m slow
 ```
 
 两个 CPU 结果位于 `preflight/python_suite_cpu_fast_formal_v2.log` 和
@@ -334,20 +335,62 @@ run_python scripts/mz2603_collect_unified_dagger.py "${dagger_sources[@]}" \
   --ids "${collect_ids[@]}" --device cuda:0 --policy-device cuda:0 \
   --native "$UNIFIED_NATIVE" --arm-angles "$UNIFIED_ARM_ANGLE" --out "$capture"
 jq -e --argjson expected "$(jq -c '[.captures[].id]' "$cohort_plan")" \
-  '([.episodes[].source_id] == $expected) and all(.episodes[]; .complete_stimulus and .eligible_for_same_state_supervision)' \
+  '([.episodes[].source_id] == $expected) and all(.episodes[];
+    .complete_stimulus and .eligible_for_same_state_supervision and
+    .committed_ticks == .executed_ticks and .executed_ticks == .expected_ticks)' \
   "$capture/manifest.json" >/dev/null
 fit="$run/08-dagger-paired"
+rehearsal=(--genuine "$genuine" --genuine-sha256 "$(hash_file "$genuine")"
+  --rehearsal-ids "${rehearsal_ids[@]}" --arm-angles "$UNIFIED_ARM_ANGLE")
+pure=(--dagger "$capture/manifest.json"
+  --dagger-sha256 "$(hash_file "$capture/manifest.json")")
 run_python scripts/mz2603_train_unified_dagger.py "${dagger_sources[@]}" \
-  --dagger "$capture/manifest.json" --dagger-sha256 "$(hash_file "$capture/manifest.json")" \
-  --genuine "$genuine" --genuine-sha256 "$(hash_file "$genuine")" \
-  --rehearsal-ids "${rehearsal_ids[@]}" --arm-angles "$UNIFIED_ARM_ANGLE" \
+  "${rehearsal[@]}" "${pure[@]}" --out "$run/08-dagger-label-audit"
+event_audit=(--capture "$capture/manifest.json"
+  --capture-sha256 "$(hash_file "$capture/manifest.json")"
+  --frozen "$frozen" --selection "$prepared")
+run_python scripts/mz2603_audit_unified_dagger_events.py "${event_audit[@]}" \
+  --out "$run/08-dagger-natural-events.json"
+run_python scripts/mz2603_train_unified_dagger.py "${dagger_sources[@]}" \
+  "${rehearsal[@]}" "${pure[@]}" \
   --optimize --seed 26031208 --steps 128 --batch-size 256 --mix-fraction 0.25 \
   --auxiliary ik reference --out "$fit"
+run_python scripts/mz2603_audit_unified_dagger_events.py "${event_audit[@]}" \
+  --training-indices "$fit/rehearsal_only/training_indices.jsonl" \
+  --training-indices "$fit/dagger_mix/training_indices.jsonl" \
+  --out "$run/08-dagger-difficult-window-exposure.json"
+e1_checkpoints=()
 for name in rehearsal_only dagger_mix; do
   checkpoint=$(jq -er --arg name "$name" '.[$name].checkpoint' "$fit/result.json")
   [[ $(hash_file "$checkpoint") == $(jq -er --arg name "$name" '.[$name].sha256' "$fit/result.json") ]]
+  e1_checkpoints+=(--checkpoint "$name=$checkpoint")
   evaluate_validation "$checkpoint" "$run/08-$name-e3-validation"
+  evaluate_nominal "$checkpoint" "$run/08-$name-e2-validation"
 done
+run_python scripts/mz2603_evaluate_unified_e1.py --joint-config "$run/06-joint/config.yaml" \
+  --validation-manifest "$valid_packs/manifest.json" "${e1_checkpoints[@]}" \
+  --storage-root "$cache" --out "$run/08-dagger-e1-validation.json"
+```
+
+单独的 E1 入口沿用 Joint 评分函数、精度和 Validation 顺序，核对训练包和臂角库哈希，
+记录两组权重的独立结果。CPU 工程验证回放了已有的 9,256 拍，Joint 的准入数和各项
+E1 指标与原报告一致，同次评分还读取了一份实际 DAgger 权重。
+
+如实际独立轨迹触发默认恢复条件，选择有足够剩余时长的一条 `RECOVERY_TRAIN_ID` 做
+单独的真实接管采集。用同一父权重、默认恢复门限和原生库。保留接管触发、Teacher
+实际执行的轴、回执提交、交还及后续运行记录。出现未交还或没有适合触发条件的轨迹
+时，记录实际覆盖。恢复采集仅做零更新审计，配对训练预算仍为上述两组。
+`08-dagger-natural-events.json` 复放同一个恢复判断到首次触发。困难窗口曝光报告用
+实际采样位置核对近限位、严重脱离和有效目标被 IK 拒绝的访问数及唯一决策数。
+
+```bash
+recovery="$run/08-recovery-capture"
+run_python scripts/mz2603_collect_unified_recovery.py "${dagger_sources[@]}" \
+  --ids "$RECOVERY_TRAIN_ID" --native "$UNIFIED_NATIVE" --arm-angles "$UNIFIED_ARM_ANGLE" \
+  --device cuda:0 --policy-device cuda:0 --out "$recovery"
+run_python scripts/mz2603_train_unified_dagger.py "${dagger_sources[@]}" "${rehearsal[@]}" \
+  --recovery "$recovery/manifest.json" --recovery-sha256 "$(hash_file "$recovery/manifest.json")" \
+  --out "$run/08-recovery-label-audit"
 ```
 
 ## 全量独立 Validation 的 Pilot 父模型基线

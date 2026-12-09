@@ -49,6 +49,10 @@ Added
   the planned BPTT window boundaries.
 - Hardened the one-time Unified Test preflight against stale outputs, scoring
   changes, and a mismatched native Teacher build.
+- Added read-only Unified E1 scoring for frozen checkpoints on the shared
+  Joint Validation inputs.
+- Added a Unified DAgger audit for natural recovery triggers and actual
+  optimizer exposure on difficult Train states.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.
