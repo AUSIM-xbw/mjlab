@@ -462,6 +462,16 @@ run_python scripts/mz2603_train_unified_dagger.py "${dagger_sources[@]}" "${rehe
   --out "$run/08-recovery-label-audit"
 ```
 
+正式采集的 5 条 Train 录制共执行 64,515 拍，全部提交执行回执。自然采集提供了
+63,994 个有效决策和 1,023,904 个同状态动作轴标签。专项录制 0907 采用默认恢复条件，
+完成 12,500 拍，包含 9 次 Teacher 接管和 9 次交还，以及 4,976 个实际执行的恢复轴
+样本。最后一次交还后继续执行 409 拍。
+
+两组各完成 128 次更新，每组实际访问 32,768 行。混合组的 8,192 行替换来自自然采集，
+其余 24,576 个复习采样位置与复习组一致。31 条 Validation 的 E1 中，复习组和混合组的
+动作 RMSE 分别为 2.65891 和 4.69493 rad/s²，IK RMSE 分别为 0.03313 和 0.09425 rad。
+[正式采集、配对训练、恢复及 E1 原始证据索引](../reports/mz2603_unified_policy/formal_dagger_fit_e1.json)
+
 ## 全量独立 Validation 的 Pilot 父模型基线
 
 取此前 Pilot 的 Control-wide Response 权重 `checkpoint_0000492.pt`，在全部

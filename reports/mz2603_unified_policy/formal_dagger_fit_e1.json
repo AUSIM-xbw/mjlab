@@ -1,0 +1,469 @@
+{
+  "scope": "Formal Train-only same-state DAgger, assisted recovery, fixed paired fit, and Validation E1",
+  "parent_review": {
+    "selected": "rollout",
+    "checkpoint_sha256": "0b9010ba3d150df2a002fd2277b9daf51abf2a3bc6eb2d8f1bc5fbebe73a5622",
+    "paired_comparison_sha256": "c27b5d990881913be828393c3d67791a085af6a1b5c9bcabc1bda21cd6c420a9",
+    "reason": "Rollout completed the same 31 frozen Validation trajectories. Relative to Joint BC, fitted left/right position MAE improved from 142.56/117.30 to 75.82/69.51 mm, nominal excursions decreased from 72,955 to 3,119 ticks, severe detachment decreased from 33 to zero axis ticks and >1 mm contact decreased from 1,929 to 619 ticks. Median fitted delay changed from 68/54 to 46/59 ms. Recorded-feedback E2 supports the change in command behavior and independent E3 determines the Phase 08 parent. Run only the fixed DAgger pair and keep all pretraining and joint results for final Validation selection."
+  },
+  "natural_capture": {
+    "source_count": 5,
+    "ticks": 64515,
+    "committed_ticks": 64515,
+    "eligible_decisions": 63994,
+    "native_action_axis_labels": 1023904
+  },
+  "assisted_recovery": {
+    "status": "assisted_run_completed",
+    "natural_event_audit_sha256": "47d5e35bcba9168c924b3444e6439c0b5bc8e1e754387a94c0a89ca578ecc6d2",
+    "recovery_manifest_sha256": "6da765b155d4b99d0757c0b36bb2a4ede44e2d4b73f3700363d30a0a9cfa6af0",
+    "recovery_label_audit_sha256": "9b5ce25277b93d3642afaa0af50f7148a65f13e19b2ba26bad1a449aff3b3476",
+    "selected_default_trigger": {
+      "reason": "repeated_valid_target_rejection",
+      "decision_row": 688,
+      "trigger_observed_after_decision_ns": 3440000000,
+      "first_possible_takeover_decision_ns": 3445000000,
+      "takeover_decision_present_in_capture": true,
+      "remaining_decisions_from_first_possible_takeover": 11811,
+      "student_mode": "hold",
+      "valid_rejections": 8,
+      "consecutive_contact_ticks": 0,
+      "consecutive_physical_limit_ticks": 0,
+      "penetration_mm": 0.11558830738067627,
+      "severe_detachment_axes": [],
+      "physical_limit_axes": [],
+      "source_id": 907
+    },
+    "executed_assisted_sources": 1,
+    "actual_executed_ticks": 12500,
+    "actual_transitions": [
+      {
+        "decision_ns": 0,
+        "owner": "student",
+        "reason": "initial"
+      },
+      {
+        "decision_ns": 3445000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 3575000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 22035000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 22215000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 34985000000,
+        "owner": "teacher_recovery",
+        "reason": "self_contact"
+      },
+      {
+        "decision_ns": 35060000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 35670000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 35780000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 36395000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 36780000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 37370000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 37595000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 50385000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 50530000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 54370000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 54520000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      },
+      {
+        "decision_ns": 60300000000,
+        "owner": "teacher_recovery",
+        "reason": "repeated_valid_target_rejection"
+      },
+      {
+        "decision_ns": 60455000000,
+        "owner": "student",
+        "reason": "healthy_student_ready"
+      }
+    ],
+    "actual_handoffs": 9,
+    "actual_handbacks": 9,
+    "actual_executed_owners": {
+      "student": 12189,
+      "teacher_recovery": 311
+    },
+    "actual_executed_teacher_recovery_axis_samples": 4976,
+    "post_last_handback_ticks": 409
+  },
+  "fixed_pair": {
+    "rehearsal_only": {
+      "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/rehearsal_only/checkpoint_0000128.pt",
+      "sha256": "1cf442cbde3d49864eb23acf76e3359d9352f8c5863ff7f54348cc20b835ee78",
+      "updates": 128,
+      "sources": [
+        {
+          "source": "genuine:325",
+          "source_sha256": "85b0b8fb48f3fe18f01cded5e35c7dabeccd4d820a345fad27f83a78951293b3",
+          "eligible_decisions": 6274,
+          "actual_rows": 6467,
+          "unique_rows": 4039,
+          "configured_source_probability": 0.2
+        },
+        {
+          "source": "genuine:449",
+          "source_sha256": "8e42ee9ddc1a463c78929a2973369277b41390b6dfeb10d327af70f98aaaac64",
+          "eligible_decisions": 12383,
+          "actual_rows": 6531,
+          "unique_rows": 5084,
+          "configured_source_probability": 0.2
+        },
+        {
+          "source": "genuine:697",
+          "source_sha256": "c9f7bb5d7206983d49d4e4db7dc35fdf6c94ab2043c4d24643a7f7d87051317c",
+          "eligible_decisions": 12903,
+          "actual_rows": 6501,
+          "unique_rows": 5146,
+          "configured_source_probability": 0.2
+        },
+        {
+          "source": "genuine:910",
+          "source_sha256": "f200c6f57a5a8d2173ae9eb65cfa5495b2684042b4f376400032f0c001be20e4",
+          "eligible_decisions": 12132,
+          "actual_rows": 6699,
+          "unique_rows": 5118,
+          "configured_source_probability": 0.2
+        },
+        {
+          "source": "genuine:1030",
+          "source_sha256": "38419cc300ea9236e1752d57d38bbc90df9f19e9151068d7054b9c934ff44fca",
+          "eligible_decisions": 12704,
+          "actual_rows": 6570,
+          "unique_rows": 5143,
+          "configured_source_probability": 0.2
+        },
+        {
+          "source": "dagger:117",
+          "source_sha256": "b084554ada28d5af2e8fa9e3502f4f4863f3b1a95c0937c7a60f3fb5dccabbca",
+          "eligible_decisions": 14808,
+          "actual_rows": 0,
+          "unique_rows": 0,
+          "configured_source_probability": 0
+        },
+        {
+          "source": "dagger:244",
+          "source_sha256": "cb635613655e08b3e2bab7f054a5bd8e7f0228585302ab26d59a4e789a050ef6",
+          "eligible_decisions": 13033,
+          "actual_rows": 0,
+          "unique_rows": 0,
+          "configured_source_probability": 0
+        },
+        {
+          "source": "dagger:1129",
+          "source_sha256": "dce5509025e26a685ae6a6f696367992215c11087df59552f2b8be6077d416aa",
+          "eligible_decisions": 12218,
+          "actual_rows": 0,
+          "unique_rows": 0,
+          "configured_source_probability": 0
+        },
+        {
+          "source": "dagger:907",
+          "source_sha256": "bbd0bab5b91381fc0f1271bf25b8d1a88a5d84eaee0889d05276afb584a15a82",
+          "eligible_decisions": 12411,
+          "actual_rows": 0,
+          "unique_rows": 0,
+          "configured_source_probability": 0
+        },
+        {
+          "source": "dagger:590",
+          "source_sha256": "0771609969487df4985477c67e950961641087c1e786173e96b11608f7da66bd",
+          "eligible_decisions": 11524,
+          "actual_rows": 0,
+          "unique_rows": 0,
+          "configured_source_probability": 0
+        }
+      ],
+      "configured_batch": 256
+    },
+    "dagger_mix": {
+      "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/dagger_mix/checkpoint_0000128.pt",
+      "sha256": "4fdeb1dc9a94fbe0bfee9ed1986ebc2de173a4590e8ab36ade4217eafdceb0d6",
+      "updates": 128,
+      "sources": [
+        {
+          "source": "genuine:325",
+          "source_sha256": "85b0b8fb48f3fe18f01cded5e35c7dabeccd4d820a345fad27f83a78951293b3",
+          "eligible_decisions": 6274,
+          "actual_rows": 4848,
+          "unique_rows": 3387,
+          "configured_source_probability": 0.15
+        },
+        {
+          "source": "genuine:449",
+          "source_sha256": "8e42ee9ddc1a463c78929a2973369277b41390b6dfeb10d327af70f98aaaac64",
+          "eligible_decisions": 12383,
+          "actual_rows": 4884,
+          "unique_rows": 4048,
+          "configured_source_probability": 0.15
+        },
+        {
+          "source": "genuine:697",
+          "source_sha256": "c9f7bb5d7206983d49d4e4db7dc35fdf6c94ab2043c4d24643a7f7d87051317c",
+          "eligible_decisions": 12903,
+          "actual_rows": 4898,
+          "unique_rows": 4100,
+          "configured_source_probability": 0.15
+        },
+        {
+          "source": "genuine:910",
+          "source_sha256": "f200c6f57a5a8d2173ae9eb65cfa5495b2684042b4f376400032f0c001be20e4",
+          "eligible_decisions": 12132,
+          "actual_rows": 5046,
+          "unique_rows": 4110,
+          "configured_source_probability": 0.15
+        },
+        {
+          "source": "genuine:1030",
+          "source_sha256": "38419cc300ea9236e1752d57d38bbc90df9f19e9151068d7054b9c934ff44fca",
+          "eligible_decisions": 12704,
+          "actual_rows": 4900,
+          "unique_rows": 4068,
+          "configured_source_probability": 0.15
+        },
+        {
+          "source": "dagger:117",
+          "source_sha256": "b084554ada28d5af2e8fa9e3502f4f4863f3b1a95c0937c7a60f3fb5dccabbca",
+          "eligible_decisions": 14808,
+          "actual_rows": 1616,
+          "unique_rows": 1537,
+          "configured_source_probability": 0.05
+        },
+        {
+          "source": "dagger:244",
+          "source_sha256": "cb635613655e08b3e2bab7f054a5bd8e7f0228585302ab26d59a4e789a050ef6",
+          "eligible_decisions": 13033,
+          "actual_rows": 1645,
+          "unique_rows": 1537,
+          "configured_source_probability": 0.05
+        },
+        {
+          "source": "dagger:1129",
+          "source_sha256": "dce5509025e26a685ae6a6f696367992215c11087df59552f2b8be6077d416aa",
+          "eligible_decisions": 12218,
+          "actual_rows": 1645,
+          "unique_rows": 1530,
+          "configured_source_probability": 0.05
+        },
+        {
+          "source": "dagger:907",
+          "source_sha256": "bbd0bab5b91381fc0f1271bf25b8d1a88a5d84eaee0889d05276afb584a15a82",
+          "eligible_decisions": 12411,
+          "actual_rows": 1636,
+          "unique_rows": 1531,
+          "configured_source_probability": 0.05
+        },
+        {
+          "source": "dagger:590",
+          "source_sha256": "0771609969487df4985477c67e950961641087c1e786173e96b11608f7da66bd",
+          "eligible_decisions": 11524,
+          "actual_rows": 1650,
+          "unique_rows": 1549,
+          "configured_source_probability": 0.05
+        }
+      ],
+      "configured_batch": 256
+    }
+  },
+  "e1": {
+    "sources": 31,
+    "scoring": {
+      "episode_batch": 31,
+      "bptt": 64,
+      "device": "cuda:0",
+      "float32_matmul_precision": "highest"
+    },
+    "runs": {
+      "rehearsal_only": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 323878,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.03313092077316956
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.14359372776533863
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.4003364829045963
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 2.658906171617418
+          }
+        },
+        "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/rehearsal_only/checkpoint_0000128.pt",
+        "checkpoint_sha256": "1cf442cbde3d49864eb23acf76e3359d9352f8c5863ff7f54348cc20b835ee78"
+      },
+      "dagger_mix": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 210396,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.0942458048742145
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.19421743883882242
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.4563676338326431
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 4.694926268498425
+          }
+        },
+        "checkpoint": "/home/admins/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/dagger_mix/checkpoint_0000128.pt",
+        "checkpoint_sha256": "4fdeb1dc9a94fbe0bfee9ed1986ebc2de173a4590e8ab36ade4217eafdceb0d6"
+      }
+    }
+  },
+  "original_evidence": {
+    "manifest.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-capture/manifest.json",
+      "bytes": 18841,
+      "sha256": "dea30962b62e73b98bb6e87591d4cdac02ed91d00cb75f608cdd33450fc85ba7"
+    },
+    "08-dagger-natural-events.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-natural-events.json",
+      "bytes": 78696,
+      "sha256": "47d5e35bcba9168c924b3444e6439c0b5bc8e1e754387a94c0a89ca578ecc6d2"
+    },
+    "08-recovery-disposition.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-recovery-disposition.json",
+      "bytes": 3533,
+      "sha256": "8540e3cebce89e865a095cf86ac05b9de1e2a207a346355f8b752efe6c87e299"
+    },
+    "08-dagger-e1-validation.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-e1-validation.json",
+      "bytes": 14035,
+      "sha256": "762881d2d1f1cd48e1ad06e4ed5a333e0f18e8ec988b1921af4a824e66cec819"
+    },
+    "08-dagger-parent-reviewed.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/worker_handoff/08-dagger-parent-reviewed.json",
+      "bytes": 829,
+      "sha256": "a0e30d225b8038278c99dc32797997bcc8c525c5a00715b2838d3781e5f317a1"
+    },
+    "pure_label_audit": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-label-audit/audit.json",
+      "bytes": 9688,
+      "sha256": "f6093bd4ddd7e86787ca0047b92102a3fa65f79e45ff0d3f1858cf2a083e9038"
+    },
+    "actual_recovery_manifest": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-recovery-capture/manifest.json",
+      "bytes": 6746,
+      "sha256": "6da765b155d4b99d0757c0b36bb2a4ede44e2d4b73f3700363d30a0a9cfa6af0"
+    },
+    "recovery_label_audit": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-recovery-label-audit/audit.json",
+      "bytes": 5098,
+      "sha256": "9b5ce25277b93d3642afaa0af50f7148a65f13e19b2ba26bad1a449aff3b3476"
+    },
+    "paired_fit_config": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/config.yaml",
+      "bytes": 764,
+      "sha256": "71349a4eed0c025a033ac8f879c244201a5e8fecf93bcc240d7257f212a73b9e"
+    },
+    "paired_fit_result": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-paired/result.json",
+      "bytes": 6293,
+      "sha256": "254510cf00ad66f7bc56f54c7412df38662d41ff641bf9b0ddb2c358e72963bf"
+    },
+    "difficult_window_exposure": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/08-dagger-difficult-window-exposure.json",
+      "bytes": 208220,
+      "sha256": "76b0f132917b07e43119d049baff0ba41ea9501ecb178c2f619b9d2aa0632fcc"
+    }
+  },
+  "local_review_volumes": {
+    "file_count": 56,
+    "files": {
+      "ARTIFACT_MANIFEST.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/ARTIFACT_MANIFEST.json",
+        "sha256": "5a1a2e8d2a807ffd87892dc185aefc98a11111a160c2d193948ad4cfea674be3",
+        "bytes": 28140
+      },
+      "dagger-captures-v1.manifest.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-captures-v1.manifest.json",
+        "sha256": "2db24489dd6e41f334f73e115daa49ce61e0999ee922f044914eb115624478dd",
+        "bytes": 12599
+      },
+      "dagger-paired-fit-v1.manifest.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-paired-fit-v1.manifest.json",
+        "sha256": "7eddb2c3941be6e971915576ef425655441e356adfeb0aca34e66c2dec4c2c19",
+        "bytes": 11879
+      },
+      "dagger-captures-v1.tar.zst": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-captures-v1.tar.zst",
+        "sha256": "0e3d4eb18511338cd89d48617e877322ebc694af7168b030094e61fe1b061e2d",
+        "bytes": 297816058
+      },
+      "dagger-paired-fit-v1.tar.zst": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-paired-fit-v1.tar.zst",
+        "sha256": "253a757c5faeb6d3fd1146831464ecac8006835f3ae4b1857244087cbd04d419",
+        "bytes": 78785642
+      }
+    }
+  }
+}
