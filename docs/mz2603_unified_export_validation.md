@@ -121,7 +121,10 @@ uv run python scripts/mz2603_check_unified_rknn_admission.py \
 The last command runs in the mjlab environment. It checks the compiled graph
 and output archive hashes, then compares the host IK decisions on the
 actual converted outputs with the numerical ONNX reference. A changed gate
-decision is reported distinctly from the numerical tensor errors.
+decision is reported distinctly from the numerical tensor errors. If the
+converter saved compiled outputs but reported a numerical failure, run the
+admission check separately. It writes both verdicts and returns a nonzero
+status if either check fails.
 
 The random fixture's five decisions agreed across CPU PyTorch, ONNX, and the
 RKNN simulator. All five were rejected or had no event. The recorded native
@@ -157,3 +160,33 @@ Evidence in the local export directory includes `onnx_metrics.json`,
 `parity.npz`, `rknn_metrics.json`, `rknn_outputs.npz`, the toolkit log and
 the test-only models. The report separates FP32 tensor agreement from actual
 controller performance. No board was contacted.
+
+## Trained Pilot checkpoint on recorded observations
+
+The Control-wide Response Pilot checkpoint `checkpoint_0000492.pt`, SHA-256
+`d8b8b77434ed71d121b1f6c2dad9c43958ac6ea608d1f4235764c88c1b23555b`,
+was evaluated on 33 observations reconstructed from three frozen Validation
+recordings. The parent checkpoint also has a full independent Validation E3.
+
+| Check | Result |
+| --- | --- |
+| ONNX Runtime CPU against PyTorch CPU | All six tensors passed. Acceleration max absolute difference 2.67e-5 rad/s², RMSE 6.06e-6 rad/s². |
+| ONNX Runtime host IK admission against PyTorch | 33/33 agreed, including 7 admissions. |
+| Toolkit2 2.3.2 build for RK3588 | Compiled and produced all 33 host-simulator outputs with `do_quantization=False`. |
+| RKNN Simulator against ONNX Runtime | Acceleration and reference velocity failed the existing tolerances. Max absolute differences 0.08842 rad/s² and 0.00702 rad/s, respectively. |
+| RKNN Simulator host IK admission against ONNX Runtime | 32/33 agreed, with 6 RKNN admissions. |
+
+In Validation 1029 at decision time 0.400 s, the ONNX Waist2 candidate had
+0.0884 mrad of position margin. The RKNN candidate exceeded the same limit
+by 0.0115 mrad. This single boundary crossing changed the decision under
+the original gate. The RKNN result is an unresolved deployment finding for
+the Pilot checkpoint. The Validation-selected weight requires the same checks.
+
+The local `export_qualification/` evidence contains
+`trained_control_parent_onnx_v3/onnx_metrics.json`,
+`trained_control_parent_rknn_v1/rknn_metrics.json` and
+`trained_control_parent_rknn_admission_v1.json`. Their SHA-256 values are
+`45f363f662229b6bd2c489bf4c11c01def97f15792510474940a00f1e759e59b`,
+`33c1ee702d1709ff139de57311cb8b81e37dbd74d21f8f023657af2fd814d4fe` and
+`8e34bf8979b0b69679ff5725952cbfe39eb7fe28f6de1a6a9c56986cf6d0d290`,
+respectively. The evidence also includes the numerical outputs and graphs.

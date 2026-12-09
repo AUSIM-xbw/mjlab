@@ -173,6 +173,34 @@ rollout="$run/07-rollout/$(jq -er '.[-1].checkpoint' "$run/07-rollout/validation
 evaluate_validation "$rollout" "$run/07-rollout-e3-validation"
 ```
 
+用同一批 Validation 输入补齐 Joint 与 rollout 的 E2。E2 读取已录制的 Teacher
+实测反馈，并用 Student 的历史、名义积分和原生执行器生成指令。它衡量指令差异，正式
+选型使用各模型自己的仿真反馈和完整 E3。
+
+```bash
+evaluate_nominal() {
+  run_python scripts/mz2603_evaluate_unified_nominal.py "${stimulus[@]}" \
+    --checkpoint "$1" --teacher-run "$base/formal_validation/teacher/validation" \
+    --executor "$UNIFIED_NATIVE/libmz2603_acceleration_executor.so" \
+    --arm-angles "$UNIFIED_ARM_ANGLE" --policy-device cuda:0 --out "$2"
+}
+evaluate_nominal "$jckpt" "$run/06-joint-e2-validation"
+evaluate_nominal "$rollout" "$run/07-rollout-e2-validation"
+```
+
+## 定向 DAgger 与实验收尾
+
+比较完整 E3 后，记录作为采集者的 Joint 或 rollout 权重。用冻结 Train 的完整轨迹
+采集 Student 实际遇到的状态及同状态 Teacher 标签。保留常规运行和困难事件，分别记录
+近限位、脱离、恢复及交还事件的覆盖。原生接管恢复使用单独的
+[恢复采集](mz2603_unified_recovery_collection.md) 并记录实际执行者。
+
+冻结候选样本的来源、数量和修复目标后，按 [成对训练命令](mz2603_unified_dagger_optimization.md)
+做一轮固定预算的对照。沿用已验证的每组 128 次更新、每批 256 行、混合组替换 25% 的
+预算。以两组实际训练曝光和完整 E3 判断这次监督的作用。把参与最终选型的各组结果放入
+同一个比较记录，保留未达标或退化实例及各阶段中间量误差。随后执行
+[选型冻结、一次 Test 和导出验证](mz2603_unified_acceptance.md)。
+
 ## 全量独立 Validation 的 Pilot 父模型基线
 
 取此前 Pilot 的 Control-wide Response 权重 `checkpoint_0000492.pt`，在全部

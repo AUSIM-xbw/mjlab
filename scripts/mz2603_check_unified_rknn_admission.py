@@ -31,11 +31,12 @@ def main():
   rknn = json.loads((args.rknn_evidence / "rknn_metrics.json").read_text())
   identity = ("host_profile", "checkpoint_sha256", "onnx_sha256", "parity_sha256")
   if (
-    not rknn["passed"]
+    not rknn["compile_passed"]
+    or not rknn.get("rknn_outputs_sha256")
     or onnx["host_ik_admission"]["mismatched_cases"]
     or any(onnx[key] != rknn[key] for key in identity)
   ):
-    raise ValueError("Expected matched ONNX and RKNN numerical validation evidence")
+    raise ValueError("Expected matched ONNX and compiled RKNN output evidence")
 
   parity = args.onnx_evidence / "parity.npz"
   outputs = args.rknn_evidence / "rknn_outputs.npz"
@@ -68,12 +69,16 @@ def main():
       "onnx_admitted": int(expected.sum()),
       "rknn_admitted": int(measured.sum()),
       "mismatched_cases": mismatch,
+      "tensor_parity_passed": rknn["passed"],
+      "admission_parity_passed": not mismatch,
     }
   with args.out.open("x") as stream:
     json.dump(report, stream, indent=2, allow_nan=False)
     stream.write("\n")
   if mismatch:
     raise SystemExit("RKNN changed the host IK decision on recorded cases")
+  if not rknn["passed"]:
+    raise SystemExit("RKNN failed tensor parity on recorded cases")
 
 
 if __name__ == "__main__":

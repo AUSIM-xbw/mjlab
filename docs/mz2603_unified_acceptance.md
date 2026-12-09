@@ -4,6 +4,12 @@
 Validation 的物理 E3 结果。模型的安全、跟踪、时延和完成率按技术方案判断。
 下面的工具核对证据并冻结选型，性能判断写入 `--reason`。
 
+工程实验的完成条件是各阶段留有可复现的训练、数据曝光和评测证据，并完成选型、
+最终 Test 和导出验证。训练采用 [正式实验预定预算](mz2603_unified_formal_study.md)，
+实测退化或未达标作为实验结论保留。若候选未通过物理验收，仍可锁定为实验权重做最终
+对照，在报告中标明差距和适用范围。是否达到上线要求由独立物理 E3 的完成率、时延、
+误差、限位和自碰撞证据决定。
+
 ## 冻结 Validation 选型
 
 在仓库根目录运行。`VALIDATION_E3` 要覆盖全部冻结 Validation，且明确记录每条
@@ -35,9 +41,17 @@ uv run --with rosbags python scripts/mz2603_unified_acceptance.py \
 ## 一次最终 Test
 
 冻结后，用同一个新版 Teacher 对冻结的 31 条 Test 输入生成独立基线。然后运行
-以下命令，`TEACHER_TEST` 指向该次 Teacher 重放的 Test 结果目录。
+以下命令。`UNIFIED_NATIVE` 使用生产 Validation Teacher 基线的同一份原生库目录。
 
 ```bash
+set -euo pipefail
+[[ -s "$state/selection.json" && ! -e "$state/test_attempt.json" ]]
+test_replay="$base/formal_test_teacher"
+uv run --with rosbags python scripts/mz2603_collect_unified_policy.py collect \
+  --frozen "$base/frozen_sources.json" --split test \
+  --prepared "$base/formal_inputs/test" --native "$UNIFIED_NATIVE" \
+  --device cuda:0 --batch-size 31 --teacher-workers 4 --out "$test_replay"
+TEACHER_TEST="$test_replay/teacher/test"
 uv run --with rosbags python scripts/mz2603_unified_acceptance.py \
   --state "$state" test --teacher-test "$TEACHER_TEST"
 ```
@@ -47,3 +61,8 @@ Teacher 基线，再原子发布 `test_attempt.json`。同一选型目录内只�
 Student E3 写入 `test_e3/`，随后生成 `test_comparison.json`、
 `test_comparison.md` 和 `test_result.json`。运行失败或中断时保留已启动记录与
 现有日志和波形，以便复核该次尝试。最终 Test 指标只用于报告。
+
+用同一份锁定权重和原 Validation 的代表观测完成 [ONNX/RKNN 导出核验](mz2603_unified_export_validation.md#commands)。
+最终报告同时保留训练阶段的权重与预算、Validation 选型依据、Teacher 与 Student 的逐手
+时延和误差、物理异常及归因、一次 Test 记录、导出数值和离散门限的一致性结果。
+RKNN 板上执行耗时单独记录，主机模拟器验证的范围是转换和输出数值。

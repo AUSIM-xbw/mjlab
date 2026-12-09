@@ -39,6 +39,8 @@ Added
   while preserving the other Unified Policy output weights.
 - Added a validation-only retry for completed Unified Policy pretraining
   epochs with preserved optimizer and sampling evidence.
+- Record Unified Policy RKNN admission comparisons for valid compiled output
+  archives when tensor parity fails, and report both verdicts.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

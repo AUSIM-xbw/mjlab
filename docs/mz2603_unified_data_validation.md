@@ -362,6 +362,17 @@ valid Reference node-axis values. Source identities and 5 ms physical/ABI
 clocks for positions 209–288 were independently checked. The scope and
 action-mask audit are under `formal_study_v1/worker_handoff/publication_0288/`.
 
+At the 320-source publication, 319 recordings had passed, with 1203 still
+the sole rejection. All 240 resumed sources passed. The accepted packs
+contained 4,007,345 physical ticks, 3,972,489 action-supervised ticks and
+251,524,944 valid Reference node-axis values. Independent checks matched
+the frozen source identities and exact 5 ms clocks for positions 289–320.
+The pack snapshot and source-clock audit are in
+`formal_study_v1/worker_handoff/publication_0320/`. Their SHA-256 values are
+`d108ab7062bda8f6ed8a342e3c16fe2e2533f5306af95666662897627b0ddc95` and
+`ecfc7b30e2eb0ecb6e8be83fc41e74726040b7b0a1a28035150ca35f53eee429`.
+This is an incremental publication at 320 of 341 frozen Train sources.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
