@@ -258,12 +258,24 @@ finalization, an interrupted write conflict, and resumption from a separate
 raw directory. The final packs and normalization were byte-identical to
 ordinary static packing.
 
-After three formal batches, 47 of 48 published Train recordings passed. The
-accepted recordings contain 494,605 physical ticks, 490,506 matched action
-ticks, and 31,074,416 valid reference nodes. Source 1203 completed all 12,262
+After four formal batches, 63 of 64 published Train recordings passed. The
+accepted recordings contain 690,520 physical ticks, 684,892 matched action
+ticks, and 43,321,904 valid reference nodes. Source 1203 completed all 12,262
 physical ticks in hold and had no matched tracking labels. Its input and raw
 traces are retained with the rejection reason. The independent pack, input
-and raw hash audit is `formal_train_v1/incremental_pack_batch03_audit.json`.
+and raw hash audit is `formal_train_v1/incremental_pack_batch04_audit.json`.
+
+New collection runs can pass `--teacher-workers 4` to dispatch independent
+native Teacher lanes before each shared physics step. Keep each lane's
+own Teacher, executor, simulated feedback, and actual execution receipt.
+On 16 frozen Train recordings and 96 control ticks, serial and four-worker
+collection matched exactly for the physical/control waveform, native IK and
+clock arrays, and scores apart from wall-clock timers. At steady state on a
+shared RTX 4090, mean batch step time fell from 47.44 to 42.39 ms, and from
+45.93 to 41.87 ms in a second run of the checked-in source. The test
+covers a short prefix; its output-stage timing and throughput need separate
+full-cohort measurement. The local benchmark and reproducer are in
+`formal_train_v1/native_worker_parity/`.
 
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint

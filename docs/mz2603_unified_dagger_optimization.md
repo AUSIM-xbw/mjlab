@@ -101,6 +101,16 @@ indices were byte-identical to the corresponding Control-only arm. Twelve
 Reference tensors changed and 33 other state tensors stayed bitwise equal.
 The audits are in `pilot/training/dagger-round2-wide-reference-paired/`.
 
+Both Reference arms completed all three independent Validation recordings.
+At fitted delay, left/right position MAE was 78.72/77.75 mm for rehearsal
+and 81.44/76.54 mm for the mix, with delays of 89/83 and 86/81 ms.
+The parent's position MAE was 72.61/79.34 mm with delays 79/82 ms.
+The mix increased nominal limit ticks from 652 to 1,130 relative to its
+matched rehearsal arm. None had physical limit excursions. Rehearsal and
+mix both had zero severe detachment. These measured tradeoffs leave the
+Reference-only fit as a diagnostic. Scores and paired provenance are in
+`pilot/training/e3-dagger-round2-reference-comparison.{json,md}`.
+
 Round two collected 10,953 decisions across complete frozen Train recordings
 713 and 512 under `pilot/training/dagger-round2-wide-tracking/`. The exact
 same-state audit admitted 2,256 and 6,278 tracking decisions respectively,
@@ -135,3 +145,32 @@ and Reference parameters. Their closed-loop feedback diverged, and the mix
 recorded 978 braking ticks compared with 541 for rehearsal. Layered results
 and their common scoring window are in
 `pilot/training/e3-layer-attribution-dagger-round2-control.json`.
+
+## Kinematic supervision at rejected Student decisions
+
+Mid-trajectory continuity failures and startup position-bound failures have
+different supervision needs. In Validation 0467, both trained Control arms
+rejected all 80 startup events from 150 through 545 ms because the Student
+waist pitch prediction crossed its position bound. The same-visited Teacher
+admitted all 80 corresponding events using the archived actual receipts.
+In Validation 1029, the mixed arm rejected 576 of 1,189 target events by
+continuity alone in the 15.4–21.5 s window. Most violations were on left
+arm joints 4 and 7.
+
+Use `--kinematic-rejections` for an independent DAgger archive and matched
+rehearsal. It supervises the native IK and elbow at the exact target event
+when the Student rejected it and the Teacher candidate passes the same
+admission rule against the captured Student history. The objective uses
+only Kinematic losses with Reference and Control frozen. The Train 713 and
+512 archive supplies 335 and 468 eligible decisions respectively, including
+two with no action label. Another 1,432 matched Teacher solutions would
+exceed the Student's single-event continuity gate. These remain evidence
+for a separate temporal or reseed study. The exact audit is under
+`pilot/training/dagger-round2-kinematic-rejections-paired-zero-update/`.
+
+The first matched fit used 128 updates per arm, 256 decisions per update,
+and a Kinematic learning rate of 3e-6. The mix replaced 8,192 rehearsal
+visits and covered all 803 eligible rejected decisions. Each arm changed 12
+Kinematic tensors, with 33 remaining state tensors bitwise equal to the
+parent. The module and exposure audit is under
+`pilot/training/dagger-round2-kinematic-rejections-paired/`.

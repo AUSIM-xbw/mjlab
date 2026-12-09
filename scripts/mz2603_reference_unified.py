@@ -140,7 +140,14 @@ def evaluate(stage, data, batch_size, device, context, weights):
   }
 
 
-def fit(args, split_data, contexts, batches, config, variant):
+def evaluate_histories(stage, data, batch_size, device, student_context, weights):
+  return {
+    name: evaluate(stage, data, batch_size, device, history, weights)
+    for name, history in zip(VARIANTS, (None, student_context), strict=True)
+  }
+
+
+def fit(args, split_data, contexts, batches, config, variant, initial_validation):
   train, validation = split_data
   student_train, student_validation = contexts
   policy = load_policy(args.checkpoint, args.device)
@@ -155,13 +162,7 @@ def fit(args, split_data, contexts, batches, config, variant):
   expanded = config | {"variant": variant}
   (out / "config.yaml").write_text(yaml.safe_dump(expanded, sort_keys=False))
 
-  def score():
-    return {
-      name: evaluate(stage, validation, args.batch_size, args.device, history, weight)
-      for name, history in zip(VARIANTS, (None, student_validation), strict=True)
-    }
-
-  before, visits = score(), np.zeros(train.offsets[-1], dtype=np.int32)
+  visits = np.zeros(train.offsets[-1], dtype=np.int32)
   with (out / "training_metrics.jsonl").open("x", buffering=1) as log:
     for step, rows in enumerate(batches, 1):
       optimizer.zero_grad(set_to_none=True)
@@ -212,7 +213,9 @@ def fit(args, split_data, contexts, batches, config, variant):
   ):
     raise RuntimeError("Another policy module received Reference-only gradients")
   budget = train.exposure(visits)
-  after = score()
+  after = evaluate_histories(
+    stage, validation, args.batch_size, args.device, student_validation, weight
+  )
   checkpoint = out / "checkpoint_final.pt"
   source_hashes = {
     source["pack"]: source["pack_sha256"]
@@ -224,7 +227,7 @@ def fit(args, split_data, contexts, batches, config, variant):
   )
   (out / "training_exposure.json").write_text(json.dumps(budget, indent=2) + "\n")
   return {
-    "initial_validation": before,
+    "initial_validation": initial_validation,
     "final_validation": after,
     "final_checkpoint": str(checkpoint.relative_to(args.out)),
     "final_checkpoint_sha256": sha256(checkpoint),
@@ -391,9 +394,23 @@ def main():
     "train_student_inputs": train_ik,
     "validation_student_inputs": validation_ik,
   }
+  initial_validation = evaluate_histories(
+    Pretraining("reference", frozen, args.device),
+    validation,
+    args.batch_size,
+    args.device,
+    val_context,
+    config["loss_weights"],
+  )
   result = {
     name: fit(
-      args, (train, validation), (train_context, val_context), batches, config, name
+      args,
+      (train, validation),
+      (train_context, val_context),
+      batches,
+      config,
+      name,
+      initial_validation,
     )
     for name in VARIANTS
   }

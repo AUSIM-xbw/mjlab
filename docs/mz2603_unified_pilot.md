@@ -180,6 +180,8 @@ Joint BC 的速度反馈在 256 个同轴样本中的 240 个与 Teacher 方向�
 
 从带响应监督的 Joint BC 权重启动下一次多步 Pilot，保留响应损失并降低 Control 学习率。128 次更新后的三条完整 E2 合计 464 拍名义越限，最大名义越限 0.1513 rad；与录制反馈的关节位置 RMSE 为 0.273–0.398 rad。初次多步组的最大越限为 409.00 rad。由于这次同时使用了不同初始权重、响应损失和 Control 学习率，报表记录整个配置的行为。原始模式和回执在 `pilot/training/e2-joint-rollout-response-retained-low_lr/`，同一权重的独立 E3 已启动。
 
+### 同状态 Reference 输入诊断
+
 用 Validation 0365、0467、1029 各自前 800 个决策做同状态替换。保留实测反馈、历史 IK、上拍实际执行回执、时序和 Control 参数。原始 Student 加速度重放的最大绝对差为 3.82×10⁻⁵ rad/s²。随后在同一拍只替换 Control 的当前 Reference q/v 及其有效位，再检查额外替换当前 IK 和肘角输入的影响。每条轨迹均在双方有效跟踪的共同轴样本上计算相对同状态 Teacher 的原始加速度 RMSE。
 
 | 权重 | Student 原始输入（rad/s²） | 替换 Reference（rad/s²） | 替换 Reference 和 IK 输入（rad/s²） |

@@ -69,6 +69,23 @@ columns. Run the same RKNN command with the new ONNX evidence directory.
 The scripts require fresh output directories and reject an ONNX graph or
 parity archive whose SHA-256 differs from the validation manifest.
 
+Use the [same-state replay command](mz2603_unified_pilot.md#同状态-reference-输入诊断)
+with `--graph-inputs-out "$OBSERVATIONS"` to collect cases from the selected
+checkpoint's independent Validation run. Pass the same checkpoint used by
+E3. Sampling retains a small set from each observed combination of control
+mode, hand validity, reseeding, and IK admission. The NPZ preserves source,
+decision time, and E3 metric/checkpoint hashes. The export verifier checks
+the checkpoint hash and records the archive hash and case names in its report.
+
+The Pilot replay collected 33 cases from 2,400 recorded decisions. On the
+519 decisions with a present target and rejected candidate, the raw-presence
+graph differed from the host-gated model acceleration by up to 4.07 rad/s².
+For all other decisions, using the same archived IK candidates gave exactly
+the same acceleration. The 482-input static graph verifies the model's
+numerical conversion. Candidate admission, hold/brake, and application of
+the native execution receipt still belong to the runtime. The Pilot replay
+audit is `export_qualification/replayed_validation_cases_v1/replay.json`.
+
 Evidence in the local export directory includes `onnx_metrics.json`,
 `parity.npz`, `rknn_metrics.json`, `rknn_outputs.npz`, the toolkit log and
 the test-only models. The report separates FP32 tensor agreement from actual

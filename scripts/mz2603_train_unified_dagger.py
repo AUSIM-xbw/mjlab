@@ -34,14 +34,55 @@ from mjlab.tasks.mz2603_distillation.unified.losses import (
   masked_mean,
   supervised_losses,
 )
-from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS
+from mjlab.tasks.mz2603_distillation.unified.observation import (
+  JOINT_NAMES,
+  SLICES,
+  TICKS_NS,
+  history_from_observation,
+)
 from mjlab.tasks.mz2603_distillation.unified.recovery import RECOVERY_CONTRACT
 from mjlab.tasks.mz2603_distillation.unified.recovery_supervision import (
   recovery_targets,
 )
+from mjlab.tasks.mz2603_distillation.unified.runtime import candidate_admissible
 
 
-def load_capture(root, item, source, selection, stimulus, *, recovery, tracking_only):
+def feasible_rejected_ik(student, arrays, policy):
+  """Require the matched native IK to be admissible in the archived history."""
+  obs = torch.from_numpy(arrays["observation"])
+  history = history_from_observation(obs)
+  q = torch.where(
+    torch.from_numpy(arrays["ik_mask"]),
+    torch.from_numpy(arrays["ik_q"]),
+    history.q[:, -1],
+  )
+  elbow = torch.where(
+    torch.from_numpy(arrays["elbow_mask"]),
+    torch.from_numpy(arrays["ik_elbow"]),
+    history.elbow,
+  )
+  feasible = candidate_admissible(
+    q,
+    elbow,
+    history.q[:, -1],
+    policy.q_min,
+    policy.q_max,
+    policy.v_max,
+    obs[:, SLICES["ik_dt"]][:, 0],
+    initializing=history.initializing,
+  ).numpy()
+  rejected_with_label = (
+    student["feedback_fresh"]
+    & (student["target_index"] >= 0)
+    & ~student["ik_admitted"]
+    & arrays["ik_mask"].any(-1)
+  )
+  return rejected_with_label, rejected_with_label & feasible
+
+
+def load_capture(
+  root, item, source, selection, stimulus, *, recovery, tracking_only, kinematic=None
+):
   contract = RECOVERY_CONTRACT if recovery else COUNTERFACTUAL_CONTRACT
   if (
     item["source_sha256"] != source["source_sha256"]
@@ -98,6 +139,10 @@ def load_capture(root, item, source, selection, stimulus, *, recovery, tracking_
   arrays = counterfactual_targets(student, expert, events, verify_ik=True)
   if tracking_only:
     arrays["action_mask"] &= (student["mode"] == "tracking")[:, None]
+  if kinematic is not None:
+    rejected, feasible = feasible_rejected_ik(student, arrays, kinematic)
+    arrays["rejected_with_ik"] = rejected
+    arrays["eligible_rejected_ik"] = feasible
   return arrays
 
 
@@ -163,6 +208,7 @@ def gate_reports(args):
   args.ids = list(captures)
   audited_capture, capture_rows = [], []
   complete = True
+  kinematic = load_policy(args.checkpoint) if args.kinematic_rejections else None
   for source, selection, path in resolve_train_sources(args):
     ident = source["id"]
     item = captures[ident]
@@ -183,9 +229,15 @@ def gate_reports(args):
       read_episode(path),
       recovery=is_recovery,
       tracking_only=args.student_tracking_only,
+      kinematic=kinematic,
     )
-    eligible = np.flatnonzero(arrays["action_mask"].any(-1))
-    if not len(eligible):
+    use = (
+      arrays["eligible_rejected_ik"]
+      if args.kinematic_rejections
+      else arrays["action_mask"].any(-1)
+    )
+    eligible = np.flatnonzero(use)
+    if not len(eligible) and not args.kinematic_rejections:
       raise ValueError(f"Train ID {ident} has no eligible same-state action label")
     audited_capture.append(
       {
@@ -200,8 +252,24 @@ def gate_reports(args):
         "files": item["files"],
       }
     )
-    if args.optimize:
+    if args.kinematic_rejections:
+      audited_capture[-1].update(
+        rejected_with_matched_ik=int(arrays["rejected_with_ik"].sum()),
+        rejected_ik_failed_teacher_feasibility=int(
+          (arrays["rejected_with_ik"] & ~use).sum()
+        ),
+        eligible_ik_axes=int(arrays["ik_mask"][use].sum()),
+        eligible_elbow_components=int(arrays["elbow_mask"][use].sum()),
+        eligible_without_action_labels=int(
+          (use & ~arrays["action_mask"].any(-1)).sum()
+        ),
+      )
+    if args.optimize and len(eligible):
       capture_rows.append(RowSource(f"{args.source_kind}:{ident}", arrays, eligible))
+  if args.kinematic_rejections and not any(
+    row["eligible_rows"] for row in audited_capture
+  ):
+    raise ValueError("No feasible native IK target matches a rejected Student event")
   members = {r["id"]: r for r in frozen["episodes"]}
   stored = {r["id"]: r for r in genuine["episodes"]}
   if len(stored) != len(genuine["episodes"]):
@@ -234,13 +302,14 @@ def gate_reports(args):
     ep = load_episode(path)
     if ep.split != "train" or ep.source_sha256 != source["source_sha256"]:
       raise ValueError(f"Unexpected genuine training pack membership at {path}")
-    keep = ep.arrays["action_mask"]
+    label = "ik_q" if args.kinematic_rejections else "action"
+    keep = ep.arrays["ik_mask" if args.kinematic_rejections else "action_mask"]
     if (
       keep.dtype != bool
       or not keep.any()
-      or not np.isfinite(ep.arrays["action"][keep]).all()
+      or not np.isfinite(ep.arrays[label][keep]).all()
     ):
-      raise ValueError(f"Genuine rehearsal has invalid action supervision at {path}")
+      raise ValueError(f"Genuine rehearsal has invalid {label} supervision at {path}")
     audited_genuine.append(
       {
         "id": ident,
@@ -249,7 +318,7 @@ def gate_reports(args):
         "source_sha256": ep.source_sha256,
         "rows": len(ep),
         "eligible_rows": int(keep.any(1).sum()),
-        "action_labels": int(keep.sum()),
+        "action_labels": int(ep.arrays["action_mask"].sum()),
       }
     )
     if args.optimize:
@@ -257,6 +326,7 @@ def gate_reports(args):
   audit = {
     "capture_is_engineering_smoke": config["engineering_smoke"],
     "student_tracking_only": args.student_tracking_only,
+    "kinematic_rejections": args.kinematic_rejections,
     "optimization_permitted_by_capture": not config["engineering_smoke"] and complete,
     "eligible_for_teacher_nominal_rollout": False,
     "completed_optimizer_updates": 0,
@@ -299,11 +369,8 @@ def build_rehearsal(args, episodes, arm_angles):
     assert packed is not None
     arrays = {key: ep.arrays[key] for key in LABEL_FIELDS}
     arrays["observation"] = packed[0].cpu().numpy()
-    results.append(
-      RowSource(
-        f"genuine:{ident}", arrays, np.flatnonzero(arrays["action_mask"].any(-1))
-      )
-    )
+    mask = arrays["ik_mask" if args.kinematic_rejections else "action_mask"]
+    results.append(RowSource(f"genuine:{ident}", arrays, np.flatnonzero(mask.any(-1))))
   return results
 
 
@@ -316,9 +383,11 @@ def batch_inputs(sources, indexes, device):
   }
 
 
-def same_state_losses(policy, data, auxiliary, *, reference_only=False):
+def same_state_losses(
+  policy, data, auxiliary, *, reference_only=False, kinematic_only=False
+):
   output = student_output(policy, data["observation"])
-  if not auxiliary and not reference_only:
+  if not auxiliary and not reference_only and not kinematic_only:
     return {
       "action": masked_mean(
         output.acceleration, data["action"], data["action_mask"], policy.a_scale
@@ -337,6 +406,8 @@ def same_state_losses(policy, data, auxiliary, *, reference_only=False):
     "action_mask": data["action_mask"],
   }
   terms = supervised_losses(policy, output, labels)
+  if kinematic_only:
+    return {name: terms[name] for name in ("ik", "elbow", "elbow_unit")}
   if reference_only:
     return {name: terms[name] for name in ("ref_q", "ref_v", "validity")}
   allow = {"action"}
@@ -365,6 +436,9 @@ def fit_arm(args, genuine, capture, variant, audit, config):
   if args.reference_only:
     policy.kinematic.requires_grad_(False)
     policy.control.requires_grad_(False)
+  if args.kinematic_rejections:
+    policy.reference.requires_grad_(False)
+    policy.control.requires_grad_(False)
   parameters = [p for p in policy.parameters() if p.requires_grad]
   optimizer = torch.optim.AdamW(
     parameters, lr=config["learning_rate"], weight_decay=config["weight_decay"]
@@ -388,7 +462,11 @@ def fit_arm(args, genuine, capture, variant, audit, config):
       data = batch_inputs(sources, indexes, args.device)
       optimizer.zero_grad(set_to_none=True)
       terms = same_state_losses(
-        policy, data, args.auxiliary, reference_only=args.reference_only
+        policy,
+        data,
+        args.auxiliary,
+        reference_only=args.reference_only,
+        kinematic_only=args.kinematic_rejections,
       )
       loss = torch.stack(
         tuple(config["loss_weights"][k] * v for k, v in terms.items())
@@ -424,6 +502,8 @@ def fit_arm(args, genuine, capture, variant, audit, config):
             "gradient_norm": float(gradients),
             "parameter_step_norm": float(update),
             "action_axis_samples": int(data["action_mask"].sum()),
+            "ik_axis_samples": int(data["ik_mask"].sum()),
+            "elbow_component_samples": int(data["elbow_mask"].sum()),
             "reference_knot_samples": int(
               (
                 data["reference_valid"] & data["reference_supervise"][:, None, None]
@@ -510,6 +590,11 @@ def main():
     action="store_true",
     help="Fit only Reference q/v and validity against same-state labels",
   )
+  module.add_argument(
+    "--kinematic-rejections",
+    action="store_true",
+    help="Fit only IK and elbow on Student rejections with a feasible Teacher IK",
+  )
   p.add_argument("--student-tracking-only", action="store_true")
   p.add_argument("--device", default="cuda:0")
   p.add_argument("--arm-angles", type=Path)
@@ -527,6 +612,12 @@ def main():
     p.error("IK and Reference auxiliary objectives require trainable upstream heads")
   if args.reference_only and args.auxiliary:
     p.error("The Reference-only objective already specifies its complete loss")
+  if args.kinematic_rejections and (
+    args.auxiliary or args.student_tracking_only or args.recovery
+  ):
+    p.error(
+      "Kinematic rejection fitting requires independent rejected DAgger decisions"
+    )
   if args.recovery and args.student_tracking_only:
     p.error("Student tracking filtering applies only to independent DAgger captures")
   if len(set(args.rehearsal_ids)) != len(args.rehearsal_ids):
@@ -556,12 +647,17 @@ def main():
     "auxiliary": args.auxiliary,
     "control_only": args.control_only,
     "reference_only": args.reference_only,
+    "kinematic_rejections": args.kinematic_rejections,
     "student_tracking_only": args.student_tracking_only,
     "steps_per_arm": args.steps,
     "batch_size": args.batch_size,
     "replaced_rows_per_mixed_update": args.replacement,
     "capture": args.source_kind,
-    "sampling": "uniform_sources_then_uniform_action_eligible_decisions",
+    "sampling": (
+      "uniform_sources_then_uniform_kinematic_eligible_decisions"
+      if args.kinematic_rejections
+      else "uniform_sources_then_uniform_action_eligible_decisions"
+    ),
     "eligibility": "same-state only, no continuous Teacher rollout supervision",
     "training_config_sha256": digest(args.config),
   }

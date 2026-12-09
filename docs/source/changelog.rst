@@ -19,6 +19,10 @@ Added
   host memory on the full Teacher corpus.
 - Added layered physical tracking and same-state Control input audits for the
   Unified Policy, plus a Validation-based record with a one-time Test attempt.
+- Added checkpoint-bound export parity cases reconstructed from independent
+  Unified Policy Validation waveforms.
+- Added optional parallel native Teacher lanes for Unified Policy collection
+  and Kinematic supervision at eligible Student IK rejections.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

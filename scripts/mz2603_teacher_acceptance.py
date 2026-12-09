@@ -3,8 +3,10 @@
 import argparse
 import json
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import asdict, dataclass, field
+from itertools import repeat
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -20,6 +22,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from mjlab.asset_zoo.robots.mz2603.mz2603_constants import get_spec
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
+from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
 from mjlab.tasks.mz2603_distillation.commands import AXES, CONTROL_NS, JOINT_NAMES
 from mjlab.tasks.mz2603_distillation.dataset import Episode, read_episode
 from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
@@ -204,8 +207,28 @@ def initial_conditions(episodes):
   return q, v, limits
 
 
+def advance_world(
+  world, now, buffer, state, tick_index
+) -> tuple[bool, ExecutionReceipt]:
+  active = False
+  if world.failure is None and tick_index < world.ticks:
+    try:
+      step(world, now, buffer, state)
+      active = True
+    except (ValueError, RuntimeError) as error:
+      world.failure = str(error)
+  receipt = world.receipt
+  if receipt is None:
+    zero = np.zeros(len(AXES))
+    receipt = world.executor.integrate(zero, state[AXES], zero, now, sequence=1)
+    world.receipt = receipt
+  return active, receipt
+
+
 @torch.inference_mode()
-def simulate(stack, worlds, device):
+def simulate(stack, worlds, device, *, teacher_workers=1):
+  if teacher_workers < 1:
+    raise ValueError("Teacher worker count must be positive")
   q0, v0, limits = initial_conditions([w.episode for w in worlds])
   env = ManagerBasedRlEnv(make_mz2603_distillation_env_cfg(q0, v0), device=device)
   stack.callback(env.close)
@@ -215,26 +238,25 @@ def simulate(stack, worlds, device):
   obs, _ = env.reset()
   state = read_feedback(obs)
   action = env.action_manager.get_term("joint_acceleration")
+  if not isinstance(action, JointAcceleration):
+    raise RuntimeError("Teacher physics requires the native receipt action term")
   for w, s in zip(worlds, state, strict=True):
     w.states.append(s)
+  workers = min(teacher_workers, len(worlds))
+  advance = map
+  if workers > 1:
+    advance = stack.enter_context(ThreadPoolExecutor(max_workers=workers)).map
   for i in range(max(w.ticks for w in worlds)):
-    active = []
     now = i * CONTROL_NS
-    for j, world in enumerate(worlds):
-      if world.failure is None and i < world.ticks:
-        try:
-          step(world, now, buffers[j], state[j])
-          active.append(j)
-        except (ValueError, RuntimeError) as e:
-          world.failure = str(e)
-      if world.receipt is None:
-        zero = np.zeros(len(AXES))
-        world.receipt = world.executor.integrate(
-          zero, state[j, AXES], zero, now, sequence=1
-        )
+    # Each lane owns its native instances. Consume every result in lane order
+    # before the single physics step, using the same measured feedback snapshot.
+    updates = list(
+      advance(advance_world, worlds, repeat(now), buffers, state, repeat(i))
+    )
+    active = [j for j, (ready, _) in enumerate(updates) if ready]
     if not active:
       break
-    receipts = [world.receipt for world in worlds]
+    receipts = [receipt for _, receipt in updates]
     action.queue_receipts(receipts)
     applied = torch.as_tensor(
       np.stack([r.acceleration for r in receipts]), device=device
@@ -283,9 +305,13 @@ def summarize(world, out, limits, params):
     else {}
   )
   np.savez_compressed(
-    folder / "waveform.npz", **rows, body_state=state, body_state_ns=clock
+    folder / "waveform.npz",
+    allow_pickle=False,
+    **rows,
+    body_state=state,
+    body_state_ns=clock,
   )
-  np.savez_compressed(folder / "ik.npz", **events)
+  np.savez_compressed(folder / "ik.npz", allow_pickle=False, **events)
   q, v = state[:, :N], state[:, N : 2 * N]
   cmd = rows["body_cmd"]
   rule = DetachmentRule.from_config()
@@ -335,12 +361,12 @@ def summarize(world, out, limits, params):
   gaps = np.flatnonzero(np.diff(raw_ns) > GAP_NS)
   result["target_gaps_ms"] = (np.diff(raw_ns)[gaps] / 1e6).tolist()
   track = (rows["status"] == Status.TRACKING).all(axis=-1)
-  result["gap_recovery"] = []
+  gap_recovery = []
   for gap in gaps:
     begin, end = raw_ns[gap : gap + 2]
     inside = (rows["decision_ns"] > begin + 50_000_000) & (rows["decision_ns"] < end)
     resumed = rows["decision_ns"][track & (rows["decision_ns"] >= end)]
-    result["gap_recovery"].append(
+    gap_recovery.append(
       {
         "source_gap_begin_ns": int(begin),
         "source_gap_end_ns": int(end),
@@ -351,6 +377,7 @@ def summarize(world, out, limits, params):
         ),
       }
     )
+  result["gap_recovery"] = gap_recovery
   result["joint_names"] = JOINT_NAMES
   groups = {k: np.searchsorted(AXES, v) for k, v in GROUPS.items()}
   if events:

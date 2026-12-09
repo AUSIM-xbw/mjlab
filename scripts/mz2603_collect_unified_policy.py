@@ -234,7 +234,9 @@ def collect(args):
         except (KeyError, OSError, RuntimeError, ValueError) as error:
           row["input_failure"] = str(error)
       if worlds:
-        limits = simulate(stack, worlds, args.device)
+        limits = simulate(
+          stack, worlds, args.device, teacher_workers=args.teacher_workers
+        )
         for world, recording in zip(worlds, recordings, strict=True):
           summary = summarize(world, teacher_dir, limits, params)
           summaries.append(summary)
@@ -253,7 +255,14 @@ def collect(args):
               native_command_valid=valid,
             )
     write_json(out / "selection.json", rows)
-    write_json(teacher_dir / "metrics.json", {**provenance, "simulated": summaries})
+    metrics = {**provenance, "simulated": summaries}
+    if args.teacher_workers > 1:
+      metrics["collection_runtime"] = {
+        "batch_size": args.batch_size,
+        "device": args.device,
+        "teacher_workers": args.teacher_workers,
+      }
+    write_json(teacher_dir / "metrics.json", metrics)
     print(
       f"{args.split}: produced {len(summaries)} of {len(picked)} trajectories",
       flush=True,
@@ -592,6 +601,12 @@ def main():
   generate.add_argument("--native", type=Path, required=True)
   generate.add_argument("--batch-size", type=int, default=8)
   generate.add_argument("--device", default="cuda:0")
+  generate.add_argument(
+    "--teacher-workers",
+    type=int,
+    default=1,
+    help="CPU workers over independent native Teacher lanes before each physics step",
+  )
   labels = commands.add_parser("pack")
   labels.add_argument("--selection", type=Path, required=True)
   labels.add_argument("--teacher-dir", type=Path, required=True)
@@ -612,8 +627,9 @@ def main():
     help="Require the entire incremental cohort, verify hashes and fit Train scales",
   )
   args = cli.parse_args()
-  if args.command == "collect" and args.batch_size < 1:
-    cli.error("--batch-size must be positive")
+  if args.command == "collect":
+    if args.batch_size < 1 or args.teacher_workers < 1:
+      cli.error("--batch-size and --teacher-workers must be positive")
   if args.command == "pack":
     if args.finalize and not args.incremental_frozen:
       cli.error("--finalize requires --incremental-frozen")

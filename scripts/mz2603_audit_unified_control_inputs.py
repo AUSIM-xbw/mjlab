@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 import torch
@@ -20,7 +22,7 @@ from mjlab.tasks.mz2603_distillation.native import (
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.export import load_policy
 from mjlab.tasks.mz2603_distillation.unified.labels import reference_labels
-from mjlab.tasks.mz2603_distillation.unified.observation import TICKS_NS, N
+from mjlab.tasks.mz2603_distillation.unified.observation import SLICES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import (
   SameVisitedTeacher,
   admitted_ik,
@@ -32,6 +34,61 @@ from mjlab.tasks.mz2603_distillation.unified.runtime import (
 )
 
 REPLAY_ATOL = 1e-3  # Float32 inference on CPU, with the original E3 possibly on CUDA.
+
+
+def graph_cases(source, obs, data, mode_gap, limit):
+  """Sample across modes and input events without changing the replay clocks."""
+  presence = obs[:, SLICES["targets"]][:, -2:].astype(bool)
+  admitted = data["ik_admitted"]
+  groups = {}
+  for i, (mode, hands, reseed, accepted) in enumerate(
+    zip(data["mode"], presence, data["reseed"], admitted, strict=True)
+  ):
+    key = (
+      f"{mode}-L{int(hands[0])}R{int(hands[1])}"
+      f"-reseed{int(reseed)}-accepted{int(accepted)}"
+    )
+    groups.setdefault(key, []).append(i)
+  selected = sorted(
+    (times[step], group)
+    for group, times in groups.items()
+    for step in np.linspace(0, len(times) - 1, min(limit, len(times)), dtype=np.int64)
+  )
+  index = np.array([i for i, _ in selected], dtype=np.int64)
+  clocks = data["decision_ns"][index]
+  groups_selected = np.array([group for _, group in selected])
+  return {
+    "observations": obs[index],
+    "names": np.array(
+      [
+        f"{source.stem}:{int(t)}:{label}"
+        for t, label in zip(clocks, groups_selected, strict=True)
+      ]
+    ),
+    "groups": groups_selected,
+    "decision_ns": clocks,
+    "source": np.full(len(index), source.name),
+    "ik_admitted": admitted[index],
+    "mode": data["mode"][index],
+    "static_to_host_action_max_abs_rad_s2": mode_gap[index],
+  }
+
+
+def write_graph_inputs(path, cases, checkpoint_sha256, metrics_sha256):
+  arrays = {name: np.concatenate([case[name] for case in cases]) for name in cases[0]}
+  path.parent.mkdir(parents=True, exist_ok=True)
+  with NamedTemporaryFile(dir=path.parent) as tmp:
+    np.savez_compressed(
+      tmp,
+      allow_pickle=False,
+      **arrays,
+      checkpoint_sha256=checkpoint_sha256,
+      e3_metrics_sha256=metrics_sha256,
+    )
+    tmp.flush()
+    os.fsync(tmp.fileno())
+    os.link(tmp.name, path)
+  return fingerprint(path) | {"cases": len(arrays["observations"])}
 
 
 def replay_context(path, row, source, origin_ns, ticks):
@@ -225,7 +282,7 @@ def audit_episode(policy, args, source, path, row):
   def rmse(action):
     return float(np.sqrt(np.mean((action[valid_axes] - expected[valid_axes]) ** 2)))
 
-  return {
+  result = {
     "source": source.name,
     "ticks": args.ticks,
     "common_tracking_valid_axis_samples": int(valid_axes.sum()),
@@ -234,6 +291,22 @@ def audit_episode(policy, args, source, path, row):
     "same_control_with_teacher_ik_and_reference_rmse_rad_s2": rmse(with_both.numpy()),
     "student_reconstructed_raw_a_max_abs_error_rad_s2": replay_error,
   }
+  cases = None
+  if args.graph_inputs_out is not None:
+    static = policy.from_ik(obs, raw_ik, raw_elbow).acceleration.numpy()
+    difference = np.max(np.abs(static - replay), axis=1)
+    rejected = obs[:, SLICES["targets"]][:, -2:].bool().any(-1) & ~admitted
+    require(
+      np.isfinite(difference).all() and not np.any(difference[~rejected.numpy()]),
+      f"{path}: raw-presence path differs outside host IK rejection",
+    )
+    cases = graph_cases(source, obs.numpy(), data, difference, args.cases_per_group)
+    result["static_graph_observation_audit"] = {
+      "rejected_candidate_ticks_with_present_target": int(rejected.sum()),
+      "static_to_host_action_max_abs_rad_s2": float(difference.max()),
+      "archived_cases": len(cases["observations"]),
+    }
+  return result, cases
 
 
 def main():
@@ -258,9 +331,21 @@ def main():
   parser.add_argument("--urdf", type=Path, default=ASSET_URDF)
   parser.add_argument("--ticks", type=int, default=800)
   parser.add_argument("--out", required=True, type=Path, help="New JSON report path")
+  parser.add_argument(
+    "--graph-inputs-out", type=Path, help="New ONNX/RKNN case archive"
+  )
+  parser.add_argument("--cases-per-group", type=int, default=2)
   args = parser.parse_args()
   require(args.ticks > 0, "Replay ticks must be positive")
   require(not args.out.exists(), f"Output already exists at {args.out}")
+  if args.graph_inputs_out is not None:
+    require(
+      args.graph_inputs_out.suffix == ".npz"
+      and args.graph_inputs_out.resolve() != args.out.resolve()
+      and not args.graph_inputs_out.exists()
+      and args.cases_per_group > 0,
+      "Expected a new, separate graph-input NPZ and positive cases per group",
+    )
   require(
     len({path.name for path in args.inputs}) == len(args.inputs), "Duplicate stimulus"
   )
@@ -368,10 +453,12 @@ def main():
 
   torch.set_num_threads(1)
   policy = load_policy(args.checkpoint, "cpu")
-  results = []
+  results, cases = [], []
   for source, row, item in sources:
     waveform = args.run / source.stem / "waveform.npz"
-    result = audit_episode(policy, args, source, waveform, row)
+    result, episode_cases = audit_episode(policy, args, source, waveform, row)
+    if episode_cases is not None:
+      cases.append(episode_cases)
     result.update(
       input=item,
       waveform=fingerprint(waveform),
@@ -379,6 +466,13 @@ def main():
       original_target_sha256=row["waveform_evidence"]["original_target_sha256"],
     )
     results.append(result)
+  graph_inputs = (
+    write_graph_inputs(
+      args.graph_inputs_out, cases, checkpoint["sha256"], evaluation.metrics_sha256
+    )
+    if args.graph_inputs_out is not None
+    else None
+  )
   args.out.parent.mkdir(parents=True, exist_ok=True)
   record(
     args.out,
@@ -398,6 +492,7 @@ def main():
       "native_library": native,
       "assets": asset_proofs,
       "episodes": results,
+      "graph_inputs": graph_inputs,
     },
     exclusive=True,
   )

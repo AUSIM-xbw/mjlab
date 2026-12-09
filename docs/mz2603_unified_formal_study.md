@@ -37,6 +37,9 @@ Kinematic 先学 Teacher 关节、臂角和 FK，再比较 Teacher 历史与 Stu
 读 `03-history/result.json` 中各组的完整 Validation 准入、选择/保持关节误差和曝光记录。
 下面的 `k` 选择自主历史组用于可复现实验，保留对照的权重和报告。Reference 两组
 使用相同的 Kinematic 权重和采样顺序，比较四个节点的 q/v、有效性和一致性。
+两组共用初始权重在 Teacher 和 Student 历史下的验证分数。各组完成训练后独立评估这两种输入。
+使用 `pilot/training/reference-paired-wide/` 留存的三条 Validation 录制、33,943 拍和权重复核，
+共享初评和两组末评的全部指标与归档一致。
 
 ```bash
 run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" \
@@ -56,7 +59,8 @@ ref="$run/04-reference/$(jq -er .outcomes.student_history.final_checkpoint "$run
 Response 标签可在语料封存后独立生成。`held` 是预先记录的留出源，要求该源同时有
 位置和速度的有效在线扰动。命令优先使用 Pilot 留出源；若该源不可用，按源哈希排序选择。
 基线组和响应组使用相同的 `cohort`、`ref`、留出源和预算，输出各自的权重和响应评分。
-核对响应幅值、方向、扰动覆盖以及独立物理结果，并记录选用哪个 `control` 进入 BC。
+核对响应幅值、方向和扰动覆盖。两个 Control 权重各跑完整的 31 条独立 Validation，
+将正式进入 BC 的权重和选择依据写入实验记录。
 
 ```bash
 run_python scripts/mz2603_cache_unified_response.py --packs "$train_packs/manifest.json" \
@@ -74,18 +78,31 @@ run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" 
   --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control-action-only"
 run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" "${response[@]}" \
   --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control"
-control="$run/05-control/$(jq -er .selected_pretraining_checkpoint "$run/05-control/result.json")"
-
-joint=(--episode-batch 31 --bptt 64 --kinematic-bptt 4 --kinematic-lr-scale 0.01 --control-lr-scale 0.01)
-run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
-  --checkpoint "$control" --epochs 1 --out "$run/06-joint"
-jckpt="$run/06-joint/$(jq -er '.[-1].checkpoint' "$run/06-joint/validation_e1.json")"
+action_control="$run/05-control-action-only/$(jq -er .selected_pretraining_checkpoint "$run/05-control-action-only/result.json")"
+response_control="$run/05-control/$(jq -er .selected_pretraining_checkpoint "$run/05-control/result.json")"
 evaluate_validation() {
   run_python scripts/mz2603_evaluate_unified.py "${stimulus[@]}" \
     --teacher-run "$base/formal_validation/teacher/validation" \
     --executor "$UNIFIED_NATIVE/libmz2603_acceleration_executor.so" \
     --arm-angles "$UNIFIED_ARM_ANGLE" --policy-device cuda:0 --checkpoint "$1" --out "$2"
 }
+evaluate_validation "$action_control" "$run/05-control-action-only-e3"
+evaluate_validation "$response_control" "$run/05-control-response-e3"
+run_python scripts/mz2603_compare_unified_eval.py \
+  --run "action=$run/05-control-action-only-e3" --run "response=$run/05-control-response-e3" \
+  --out "$run/05-control-e3-comparison.json" --markdown "$run/05-control-e3-comparison.md"
+```
+
+将 Validation 选出的 Control 权重路径设为 `CONTROL_CHECKPOINT`。下面的联合训练使用
+Pilot 中已核验的低学习率和响应保留设置。
+
+```bash
+control="${CONTROL_CHECKPOINT:?Set the Control checkpoint chosen on Validation}"
+[[ "$control" == "$action_control" || "$control" == "$response_control" ]]
+joint=(--episode-batch 31 --bptt 64 --kinematic-bptt 4 --kinematic-lr-scale 0.01 --control-lr-scale 0.01)
+run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
+  --checkpoint "$control" --epochs 1 --out "$run/06-joint"
+jckpt="$run/06-joint/$(jq -er '.[-1].checkpoint' "$run/06-joint/validation_e1.json")"
 evaluate_validation "$jckpt" "$run/06-joint-e3-validation"
 ```
 

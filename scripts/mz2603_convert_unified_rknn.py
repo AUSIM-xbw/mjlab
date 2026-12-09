@@ -48,6 +48,8 @@ def convert(evidence, output, *, atol, rtol):
     "quantized": False,
     "tolerance": {"atol": atol, "rtol": rtol},
   }
+  if "observation_evidence" in previous:
+    config["observation_evidence"] = previous["observation_evidence"]
   rknn = toolkit.RKNN(verbose=True, verbose_file=str(output / "toolkit_verbose.log"))
   try:
     check("config", rknn.config(target_platform="rk3588"))

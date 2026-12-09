@@ -145,7 +145,7 @@ def pytorch_outputs(policy, observations, device):
   }
 
 
-def verify(checkpoint, output, observations, names, *, test_only, cuda):
+def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence):
   ort = import_module("onnxruntime")
   policy = load_policy(checkpoint)
   model_path = output / ("test_only_policy.onnx" if test_only else "policy.onnx")
@@ -187,6 +187,8 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda):
     "tolerance": tolerance,
     "onnx_cpu": metrics,
   }
+  if evidence is not None:
+    summary["observation_evidence"] = evidence
   cuda_metrics = {}
   if cuda:
     gpu = pytorch_outputs(policy, observations, "cuda")
@@ -203,6 +205,26 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda):
     raise SystemExit("Export parity failed. See onnx_metrics.json.")
 
 
+def recorded_cases(path, checkpoint):
+  evidence = {"path": str(path.resolve()), "sha256": sha256(path)}
+  with np.load(path, allow_pickle=False) as data:
+    inputs = data["observations"]
+    if inputs.ndim != 2:
+      raise ValueError("Expected a float32 observation matrix")
+    names = (
+      data["names"]
+      if "names" in data
+      else np.asarray([f"input_{i}" for i in range(len(inputs))])
+    )
+    if "checkpoint_sha256" in data:
+      if data["checkpoint_sha256"].item() != sha256(checkpoint):
+        raise ValueError("Graph observations belong to a different E3 checkpoint")
+      evidence["e3_metrics_sha256"] = str(data["e3_metrics_sha256"].item())
+  if names.shape != (len(inputs),) or names.dtype.kind != "U":
+    raise ValueError("Expected one text case name per observation")
+  return inputs, names, evidence
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   source = parser.add_mutually_exclusive_group(required=True)
@@ -217,8 +239,9 @@ def main():
   args = parser.parse_args()
   if args.test_only == bool(args.observations):
     parser.error("Supply --observations with --checkpoint only.")
-  args.out.mkdir(parents=True)
+  evidence = None
   if args.test_only:
+    args.out.mkdir(parents=True)
     checkpoint = args.out / "test_only_random_checkpoint.pt"
     write_test_checkpoint(checkpoint, args.seed)
     inputs, names = synthetic_cases(args.seed)
@@ -228,9 +251,7 @@ def main():
     if meta.get("test_only"):
       raise ValueError("Random graph fixture cannot be verified as a checkpoint")
     del meta
-    with np.load(args.observations, allow_pickle=False) as data:
-      inputs = data["observations"]
-    names = np.asarray([f"input_{i}" for i in range(len(inputs))])
+    inputs, names, evidence = recorded_cases(args.observations, checkpoint)
   if (
     inputs.ndim != 2
     or inputs.shape[1] != OBS_DIM
@@ -239,7 +260,17 @@ def main():
     or not np.isfinite(inputs).all()
   ):
     raise ValueError("Expected a non-empty finite float32 [cases,482] input matrix")
-  verify(checkpoint, args.out, inputs, names, test_only=args.test_only, cuda=args.cuda)
+  if not args.test_only:
+    args.out.mkdir(parents=True)
+  verify(
+    checkpoint,
+    args.out,
+    inputs,
+    names,
+    test_only=args.test_only,
+    cuda=args.cuda,
+    evidence=evidence,
+  )
 
 
 if __name__ == "__main__":
