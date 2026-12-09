@@ -131,6 +131,16 @@ and zero severe outward detachment ticks. Self-contact exceeded 1 mm for
 337 control ticks, with a 4.04 mm peak. The sample-weighted aggregate and
 per-condition counts are in `formal_validation/episode_aggregate.json`.
 
+All 31 Validation packs were accepted and independently hash-checked.
+They contain 400,031 distinct acceleration-supervised ticks and 25,333,504
+finite declared reference nodes, all matched to the exact control grid.
+The files are in
+`artifacts/mz2603_unified_200hz/formal_validation/packs/validation/*.npz`.
+The manifest SHA-256 is
+`6b3b0360165013156cb88b77be028021bf04b5bcf39e4fd9cbfb59729e8484c3`.
+See `formal_validation/audit_full.json` for the individually verified raw
+waveform, IK, ABI and pack fingerprints.
+
 ### Widened Train selection
 
 The additional 15-source Train selection is frozen in

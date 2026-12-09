@@ -326,12 +326,14 @@ def main():
       parser.error(f"No matched independent Teacher metrics for {path}")
   bounds = DetachmentRule.from_config()
   capabilities = DifferentiableExecutor(CONFIG / "controller.yaml")
+  checkpoint_stage = None
   if args.smoke_untrained:
     policy = untrained(args.inputs, bounds, capabilities, args.policy_device)
   else:
     meta = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-    if meta.get("stage") != "control":
-      parser.error("Use a checkpoint from isolated Control training")
+    checkpoint_stage = meta.get("stage")
+    if checkpoint_stage not in ("control", "joint_bc", "joint_rollout"):
+      parser.error("Use a trained Control, Joint BC or Joint Rollout checkpoint")
     policy = load_policy(args.checkpoint, args.policy_device)
   report = {
     "evaluation": "control_oracle_assisted_smoke"
@@ -340,6 +342,7 @@ def main():
     "assistance": "same-visited-state native Teacher IK and four timestamp-matched knots",
     "policy_contract": CONTRACT,
     "checkpoint": str(args.checkpoint) if args.checkpoint else None,
+    "checkpoint_stage": checkpoint_stage,
     "checkpoint_sha256": digest(args.checkpoint) if args.checkpoint else None,
     "run_scope": "prefix" if args.tick_limit is not None else "complete_stimulus",
     "requested_max_ticks": args.tick_limit,
