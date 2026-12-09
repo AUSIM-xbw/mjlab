@@ -12,11 +12,16 @@ from mz2603_measure_unified_history import prepare
 from mz2603_retrain_unified_kinematic import source_records
 from mz2603_teacher_acceptance import ASSET_URDF, CONFIG
 from mz2603_train_unified_policy import (
+  PENDING_CHECKPOINT,
+  PENDING_VALIDATION,
   Rows,
+  atomic_write,
+  checkpoint_state,
   load_split,
-  save_checkpoint,
   sha256,
+  validation_lock,
   weighted,
+  write_json,
 )
 
 from mjlab.tasks.mz2603_distillation.differentiable_executor import (
@@ -284,18 +289,21 @@ class JointResponses:
       self.decision_ns[indices],
     ):
       schedule.update(np.asarray(array, dtype="<i8").tobytes())
-    np.savez_compressed(
+    atomic_write(
       out / "response_training_indices.npz",
-      response_rows=indices,
-      response_batch_offsets=offsets,
-      response_scored_visits=self.visits,
-      response_optimized_visits=self.optimized_visits,
-      response_episode_rows=self.cache.episode_rows,
-      response_cache_rows=self.cache.cache_rows,
-      response_data_rows=self.cache.data_rows,
-      response_decision_ns=self.decision_ns,
-      response_joint_columns=self.cache.arrays["column"],
-      response_held_rows=self.cache.held,
+      lambda path: np.savez_compressed(
+        path,
+        response_rows=indices,
+        response_batch_offsets=offsets,
+        response_scored_visits=self.visits,
+        response_optimized_visits=self.optimized_visits,
+        response_episode_rows=self.cache.episode_rows,
+        response_cache_rows=self.cache.cache_rows,
+        response_data_rows=self.cache.data_rows,
+        response_decision_ns=self.decision_ns,
+        response_joint_columns=self.cache.arrays["column"],
+        response_held_rows=self.cache.held,
+      ),
     )
     return schedule.hexdigest()
 
@@ -326,6 +334,126 @@ def validate(policy, episodes, args, arm_angle):
     "student_admitted": admitted,
     "physical_units": metrics.summary(),
   }
+
+
+def publish_validation(out, state, scores, history, response_history):
+  checkpoint = out / f"checkpoint_{state['step']:07d}.pt"
+  atomic_write(
+    checkpoint, lambda path: torch.save(state | {"validation_e1": scores}, path)
+  )
+  if "held_response" in scores:
+    response_history.append(
+      {key: scores[key] for key in ("step", "epoch", "held_response")}
+    )
+    write_json(out / "held_response.json", response_history)
+  report = scores | {
+    "checkpoint": checkpoint.name,
+    "checkpoint_sha256": sha256(checkpoint),
+  }
+  history.append(report)
+  write_json(out / "validation_e1.json", history)
+  print(json.dumps(report, allow_nan=False), flush=True)
+
+
+def remove_pending(out):
+  (out / PENDING_VALIDATION).unlink()
+  (out / PENDING_CHECKPOINT).unlink()
+
+
+def save_pending_validation(out, state, epoch, history, response_history, storage_root):
+  atomic_write(out / PENDING_CHECKPOINT, lambda path: torch.save(state, path))
+  files = [
+    PENDING_CHECKPOINT,
+    "config.yaml",
+    "training_metrics.jsonl",
+    "training_indices.json",
+    "training_exposure.json",
+  ]
+  if state["expanded_config"].get("control_response"):
+    files.append("response_training_indices.npz")
+  write_json(
+    out / PENDING_VALIDATION,
+    {
+      "step": state["step"],
+      "epoch": epoch,
+      "prior_validation": history,
+      "prior_response": response_history,
+      "storage_root": str(storage_root.resolve()) if storage_root else None,
+      "files": {name: sha256(out / name) for name in files},
+    },
+  )
+
+
+def retry_validation(out, storage_root):
+  with validation_lock(out):
+    pending = json.loads((out / PENDING_VALIDATION).read_text())
+    for filename, checksum in pending["files"].items():
+      if sha256(out / filename) != checksum:
+        raise ValueError(f"Pending Joint evidence changed: {filename}")
+    state = torch.load(out / PENDING_CHECKPOINT, map_location="cpu", weights_only=True)
+    config = state["expanded_config"]
+    if (
+      state["stage"] not in ("joint_bc", "joint_rollout")
+      or state["step"] != pending["step"]
+      or state["validation_e1"] is not None
+      or config["epochs"] != pending["epoch"]
+    ):
+      raise ValueError("Pending Joint checkpoint does not match its final epoch")
+    history = pending["prior_validation"]
+    path = out / "validation_e1.json"
+    written = json.loads(path.read_text()) if path.exists() else []
+    if written != history:
+      name = f"checkpoint_{state['step']:07d}.pt"
+      if (
+        len(written) != len(history) + 1
+        or written[:-1] != history
+        or written[-1]["step"] != state["step"]
+        or written[-1]["checkpoint"] != name
+        or written[-1]["checkpoint_sha256"] != sha256(out / name)
+      ):
+        raise ValueError("Pending Joint validation history changed")
+      remove_pending(out)
+      return
+    for filename, checksum in state["source_hashes"].items():
+      if sha256(Path(filename)) != checksum:
+        raise ValueError(f"Pending Joint validation input changed: {filename}")
+    if storage_root is None and pending["storage_root"] is not None:
+      storage_root = Path(pending["storage_root"])
+    device = config["device"]
+    torch.set_float32_matmul_precision(config["float32_matmul_precision"])
+    validation, _ = load_split(
+      [Path(row["pack"]) for row in config["validation_sources"]],
+      "validation",
+      storage_root,
+    )
+    policy = load_policy(out / PENDING_CHECKPOINT, device, test_only=False)
+    with MeasuredArmAngles(
+      Path(config["arm_angle_library"]), CONFIG / "analytic_ik_service_node.yaml"
+    ) as angle:
+      scores = validate(policy, validation, argparse.Namespace(**config), angle)
+    scores.update(step=state["step"], epoch=pending["epoch"])
+    if settings := config.get("control_response"):
+      sources = config["train_sources"]
+      train, _ = load_split(
+        [Path(row["pack"]) for row in sources], "train", storage_root
+      )
+      rows = Rows(train, "control", storage_root=storage_root)
+      cache = CachedResponses(
+        Path(settings["cache_manifest"]),
+        sources,
+        train,
+        rows.offsets,
+        settings["held_source_sha256"],
+      )
+      scores["held_response"] = evaluate_response(
+        argparse.Namespace(policy=policy),
+        rows,
+        cache,
+        settings["batch_size_requested"],
+        device,
+      )
+    publish_validation(out, state, scores, history, pending["prior_response"])
+    remove_pending(out)
 
 
 def fit(args, train, validation, arm_angle):
@@ -393,11 +521,22 @@ def fit(args, train, validation, arm_angle):
     "float32_matmul_precision": torch.get_float32_matmul_precision(),
     "initial_checkpoint_sha256": sha256(args.checkpoint),
     "reference_override_sha256": reference_digest,
+    "arm_angle_library": str(args.arm_angle_library.resolve()),
     "arm_angle_library_sha256": sha256(args.arm_angle_library),
   }
   fingerprints = {
     x["pack"]: x["pack_sha256"] for x in train_sources + validation_sources
   }
+  for path in (
+    args.checkpoint,
+    args.reference_checkpoint,
+    args.arm_angle_library,
+    args.rollout_pack_manifest,
+    CONFIG / "analytic_ik_service_node.yaml",
+    CONFIG / "controller.yaml",
+  ):
+    if path is not None:
+      fingerprints[str(path.resolve())] = sha256(path)
   training = cfg["training"]
   weights = cfg["loss"]["base"] | {"ref_consistency": cfg["loss"]["ref_consistency"]}
   response = None
@@ -482,7 +621,10 @@ def fit(args, train, validation, arm_angle):
     )
   }
   visits = [np.zeros(len(episode), dtype=np.int32) for episode in train]
-  with (args.out / "training_metrics.jsonl").open("x", buffering=1) as log:
+  with (
+    validation_lock(args.out),
+    (args.out / "training_metrics.jsonl").open("x", buffering=1) as log,
+  ):
     for epoch in range(1, args.epochs + 1):
       policy.train()
       for group, batch, state in batches(
@@ -598,25 +740,12 @@ def fit(args, train, validation, arm_angle):
             )
             + "\n"
           )
-      policy.eval()
-      scores = validate(policy, validation, args, arm_angle)
       if labels:
         config["rollout_calibration"] = rollout_weights.calibrated
-        (args.out / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
-      scores.update(step=len(optimizer_chunks), epoch=epoch)
-      if response is not None:
-        scores["held_response"] = response.held_metrics(args.response_batch_size)
-        response_history.append(
-          {
-            "step": len(optimizer_chunks),
-            "epoch": epoch,
-            "held_response": scores["held_response"],
-          }
+        atomic_write(
+          args.out / "config.yaml",
+          lambda path: path.write_text(yaml.safe_dump(config, sort_keys=False)),
         )
-        (args.out / "held_response.json").write_text(
-          json.dumps(response_history, indent=2, allow_nan=False) + "\n"
-        )
-      checkpoint = args.out / f"checkpoint_{len(optimizer_chunks):07d}.pt"
       actual_exposure = {
         "total": counts,
         "sources": [
@@ -630,60 +759,72 @@ def fit(args, train, validation, arm_angle):
       }
       if response is not None:
         actual_exposure["control_response"] = response.exposure()
-      save_checkpoint(
-        checkpoint,
+      finished = epoch == args.epochs
+      if finished:
+        indices_path = args.out / "training_indices.json"
+        atomic_write(
+          indices_path,
+          lambda path: path.write_text(json.dumps(optimizer_chunks) + "\n"),
+        )
+        if response is not None:
+          decisions = hashlib.sha256(
+            json.dumps(
+              [[item["pack_sha256"] for item in train_sources], optimizer_chunks],
+              separators=(",", ":"),
+            ).encode()
+          ).hexdigest()
+          actual_exposure["paired_schedule"] = {
+            "primary_source_windows_sha256": decisions,
+            "primary_indices_file_sha256": sha256(indices_path),
+            "response_sampled_decisions_sha256": response.save_indices(args.out),
+          }
+        write_json(args.out / "training_exposure.json", actual_exposure)
+      state_dict = checkpoint_state(
         stage,
         optimizer,
         config,
         actual_exposure,
-        scores,
+        None,
         len(optimizer_chunks),
         fingerprints,
       )
-      scores.update(checkpoint=checkpoint.name, checkpoint_sha256=sha256(checkpoint))
-      epochs.append(scores)
-      (args.out / "validation_e1.json").write_text(
-        json.dumps(epochs, indent=2, allow_nan=False) + "\n"
-      )
-      print(json.dumps(scores, allow_nan=False), flush=True)
-  (args.out / "training_indices.json").write_text(json.dumps(optimizer_chunks) + "\n")
-  if response is not None:
-    decisions = hashlib.sha256(
-      json.dumps(
-        [
-          [item["pack_sha256"] for item in train_sources],
-          optimizer_chunks,
-        ],
-        separators=(",", ":"),
-      ).encode()
-    ).hexdigest()
-    actual_exposure["paired_schedule"] = {
-      "primary_source_windows_sha256": decisions,
-      "primary_indices_file_sha256": sha256(args.out / "training_indices.json"),
-      "response_sampled_decisions_sha256": response.save_indices(args.out),
-    }
-  (args.out / "training_exposure.json").write_text(
-    json.dumps(actual_exposure, indent=2) + "\n"
-  )
+      if finished:
+        log.flush()
+        save_pending_validation(
+          args.out, state_dict, epoch, epochs, response_history, args.storage_root
+        )
+      policy.eval()
+      scores = validate(policy, validation, args, arm_angle)
+      scores.update(step=state_dict["step"], epoch=epoch)
+      if response is not None:
+        scores["held_response"] = response.held_metrics(args.response_batch_size)
+      publish_validation(args.out, state_dict, scores, epochs, response_history)
+      if finished:
+        remove_pending(args.out)
 
 
 def main():
   p = argparse.ArgumentParser(description=__doc__)
   p.add_argument("--storage-root", type=Path, help="Verified disk-backed array cache")
-  p.add_argument("--train", nargs="+", type=Path, required=True)
-  p.add_argument("--validation", nargs="+", type=Path, required=True)
-  p.add_argument("--checkpoint", type=Path, required=True)
+  p.add_argument("--train", nargs="+", type=Path)
+  p.add_argument("--validation", nargs="+", type=Path)
+  p.add_argument("--checkpoint", type=Path)
   p.add_argument(
     "--reference-checkpoint",
     type=Path,
     help="Use a paired Reference-only checkpoint with the same Kinematic state.",
   )
-  p.add_argument("--arm-angle-library", type=Path, required=True)
+  p.add_argument("--arm-angle-library", type=Path)
   p.add_argument(
     "--config", type=Path, default=Path("configs/mz2603_unified_policy.yaml")
   )
   p.add_argument("--out", type=Path, required=True)
-  p.add_argument("--epochs", type=int, required=True)
+  p.add_argument("--epochs", type=int)
+  p.add_argument(
+    "--retry-validation",
+    action="store_true",
+    help="Score a saved final epoch in --out without optimizer updates",
+  )
   p.add_argument("--bptt", type=int, default=64)
   p.add_argument(
     "--kinematic-bptt",
@@ -710,6 +851,24 @@ def main():
     "--response-held-source", help="SHA-256 of a complete Train source to reserve"
   )
   args = p.parse_args()
+  required = (
+    args.train,
+    args.validation,
+    args.checkpoint,
+    args.arm_angle_library,
+    args.epochs,
+  )
+  if args.retry_validation:
+    if any(value is not None for value in required):
+      p.error(
+        "Retry validation uses the original training configuration saved in --out"
+      )
+    retry_validation(args.out, args.storage_root)
+    return
+  if any(value is None for value in required):
+    p.error(
+      "Training requires --train, --validation, --checkpoint, --arm-angle-library and --epochs"
+    )
   if min(args.epochs, args.bptt, args.kinematic_bptt, args.episode_batch) < 1:
     p.error("Positive epoch, BPTT and batch sizes are required")
   lr_scales = (args.kinematic_lr_scale, args.control_lr_scale)

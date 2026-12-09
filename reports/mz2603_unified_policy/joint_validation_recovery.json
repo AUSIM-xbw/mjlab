@@ -1,0 +1,28 @@
+{
+  "archived_rollout_validation": {
+    "scope": "Recovery engineering check using a completed Pilot checkpoint; no optimizer steps executed.",
+    "archived_checkpoint_sha256": "b5f021512efcfb2cf82a0d97378737f0f4e03ba979a304f959a4877d6fd209de",
+    "scored_checkpoint_sha256": "9a49cc830e1f5f9fe75d7ae709137a4afd354493563becf9e2a5a922e9fbefd5",
+    "saved_update_count": 128,
+    "optimizer_updates_during_recovery": 0,
+    "model_and_adamw_tensors_exact": true,
+    "archived_e1_and_held_response_scores_exact": true,
+    "modified_log_rejected": true,
+    "post_publication_cleanup_did_not_rewrite_checkpoint": true,
+    "preserved_file_hashes": {
+      "config.yaml": "76a06e6b753250b3788a523afaf9caf4fdb664f67e39b2765a742baf648e3f57",
+      "training_metrics.jsonl": "a0cf1c53edec76510ccaac775e2ed26360e62589d16a8fcd9143eee898137e0a",
+      "training_indices.json": "aeda4c1fb90289e429ccb66cfdefaf802a636ac6fcb38ec25d28fe47a457d185",
+      "training_exposure.json": "b6d9a8a0581e1772b4f2e15f02f1e51ad3f654f2dc4f1b8b7dd893c07fb12e3e",
+      "response_training_indices.npz": "8f965e5d056892adcedba4f9cbd08fbfe298ef3042865124af6326aec7a42165"
+    }
+  },
+  "injected_joint_bc_scoring_interruption": {
+    "scope": "One-update engineering smoke using existing Pilot data to exercise the save-before-E1 order.",
+    "actual_updates_before_interruption": 1,
+    "optimizer_steps_during_retry": 0,
+    "scoring_interruption_preserved_pending_checkpoint_and_all_evidence": true,
+    "validation_sha256": "af8692e5fb8fd546698973c8a6bd1185b75c8038390f20c03f8dc1f9af767f4b",
+    "training_metrics_sha256": "2b0423c8199037e00ad5c099bec2c7ee9840a2d51fd188fac0c9565a32eca728"
+  }
+}

@@ -43,6 +43,8 @@ Added
   archives when tensor parity fails, and report both verdicts.
 - Added a Unified Control pair audit for actual optimizer rows, held-source
   exclusion, and frozen upstream parameters.
+- Added a validation-only retry for the final Unified Joint BC or rollout
+  epoch, with the optimizer state and actual exposure saved before scoring.
 
 - Added optional MZ2603 distillation objectives for local nominal-state
   response, hand forward kinematics, and timestamp-matched preview consistency.

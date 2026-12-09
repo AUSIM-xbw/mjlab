@@ -245,6 +245,20 @@ rollout="$run/07-rollout/$(jq -er '.[-1].checkpoint' "$run/07-rollout/validation
 evaluate_validation "$rollout" "$run/07-rollout-e3-validation"
 ```
 
+Joint BC 和多步积分训练在最后一轮优化后先保存权重、AdamW 状态、实际采样、曝光
+和梯度配比，再进行 E1 及留出响应评分。如果评分中断且已写出 `validation_pending.json`，
+可在原目录恢复评分。恢复会核对输入和产物哈希，并使用保存的设备、精度及批次设置。
+
+```bash
+run_python scripts/mz2603_train_unified_joint.py --retry-validation --out "$run/06-joint"
+```
+
+多步积分使用同一命令，将输出目录设为 `$run/07-rollout`。已有 128 次更新的 Pilot
+多步权重重试后，E1 和留出响应分数与原记录逐项一致，模型和 AdamW 张量逐位一致，
+采样及训练日志哈希一致。修改测试副本中的一行训练日志后，工具拒绝评分。
+另用一次优化更新的工程烟测在 Joint BC 进入 E1 时注入中断，从完整暂存证据恢复，恢复中
+优化器调用次数为零。 [两项恢复核验](../reports/mz2603_unified_policy/joint_validation_recovery.json)
+
 用同一批 Validation 输入补齐 Joint 与 rollout 的 E2。E2 读取已录制的 Teacher
 实测反馈，并用 Student 的历史、名义积分和原生执行器生成指令。它衡量指令差异，正式
 选型使用各模型自己的仿真反馈和完整 E3。
