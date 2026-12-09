@@ -1,0 +1,526 @@
+{
+  "scope": "Local reproducibility artifacts for the completed 200 Hz Unified experimental pipeline",
+  "repository": "AUSIM-xbw/mjlab",
+  "delivery_root": "artifacts/mz2603_unified_200hz/delivery",
+  "archive_count": 26,
+  "compressed_bytes": 10281328422,
+  "archived_member_slots": 1320,
+  "final_model_classification": "experimental",
+  "final_checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+  "test": {
+    "completed_sources": 31,
+    "teacher_decisions": 383188,
+    "student_decisions": 383188,
+    "selection": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/selection.json",
+      "bytes": 40669,
+      "sha256": "bc7ff4c4ac8ca7bb612515d5e731945f5bf36c76ecba623caed0be6b6f602d74"
+    },
+    "reviewed_decision": {
+      "path": "reports/mz2603_unified_policy/final_validation_selection.json",
+      "bytes": 36990,
+      "sha256": "93476dff8e9757cc71d0ba51d1d5d225e054c4588d1e23e5cb1382d8179314b2"
+    },
+    "once_only_attempt": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/test_attempt.json",
+      "bytes": 16010,
+      "sha256": "cf79a1196b26f992e31f4c8946a583b5ae60bc54d8979396f450cf83260237f7"
+    },
+    "teacher_preflight": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/teacher_test_preflight.json",
+      "bytes": 29580,
+      "sha256": "ba0413e50de25bfd1d26049243683a4160873de3c0c73f7aba88eb6b9d192690"
+    },
+    "teacher_metrics": {
+      "path": "artifacts/mz2603_unified_200hz/formal_test_teacher/teacher/test/metrics.json",
+      "bytes": 568128,
+      "sha256": "17151990fb2f9251dc6cbc3eaad439ba12ee3d01ef992f2b5dfcc50d7d667be6"
+    },
+    "student_metrics": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/test_e3/metrics.json",
+      "bytes": 306226,
+      "sha256": "fd0753a7a9b39a3a0e646488a6fc8a8c38305381e1719a1eb0f70a5af5120c68"
+    },
+    "comparison": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/test_comparison.json",
+      "bytes": 387793,
+      "sha256": "9f3d3e70c0c3ec66cbc6f2a7cd41ad058e6a68f15acc4d7597119c69a2bf1965"
+    },
+    "result": {
+      "path": "artifacts/mz2603_unified_200hz/formal_acceptance/test_result.json",
+      "bytes": 9811,
+      "sha256": "0c6ecc355cccab588462ff306741288feedc712658360df821e2931050546416"
+    }
+  },
+  "export_evidence": {
+    "path": "reports/mz2603_unified_policy/final_export_evidence.json",
+    "bytes": 6634,
+    "sha256": "0e2a110a37efa435ea7dd9daf8570a07681f99b8d312fce349056938e5e7cf8e"
+  },
+  "archives": {
+    "pretraining-v1": {
+      "purpose": "Pretraining through formal Control, including trained weights and Response labels",
+      "member_slots": 453,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/pretraining-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 156741,
+        "sha256": "c42a1e964f0a1e741626908335d8e0aa07e0837009a1447b08fe4ddc6960584f"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/pretraining-v1/SHA256SUMS",
+        "bytes": 281,
+        "sha256": "eb8ab88c9da43ac79bd412eddcc45d309d69bfc273d45a5b982435c1f7117178"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/pretraining-v1/unified-pretraining-through-05-v1.tar.zst",
+          "bytes": 323318880,
+          "sha256": "3cdd3a7fd2e16a0cb8b710cbeb176686b4f0a7ed91f480658d54c50c1ce88bf0"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/pretraining-v1/VERIFICATION.json",
+          "bytes": 399,
+          "sha256": "d559c66b20af036f532faad5ee30467e2c672f2d436aba5a6cb5afcc7a81f773"
+        }
+      ]
+    },
+    "teacher-validation-v1": {
+      "purpose": "Frozen Teacher original Validation waveform, IK and prepared sources",
+      "member_slots": 159,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 64230,
+        "sha256": "f8d499cbd03e873340c36f40b3bdb84f07036b0556af20e21d2de2fec5cec1f8"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/SHA256SUMS",
+        "bytes": 495,
+        "sha256": "2db3feeef4a5f39751b0556fb414bb62b30664c12b2f44c6c7ffb6973245d156"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/teacher-waveforms-v1.tar.zst",
+          "bytes": 826765651,
+          "sha256": "2e98dc061052569c039160c8653947f4ed4fb6f89f887d15dcac129ed8e9b765"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/teacher-prepared-stimuli-v1.tar.zst",
+          "bytes": 57782372,
+          "sha256": "4355abb0773dec8b458ccba5e92c16d0d9946ff40299ae5e5756c36d8f0bb99c"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/teacher-waveforms-v1.manifest.json",
+          "bytes": 33578,
+          "sha256": "3900d427d53eefe822fb9d5e98d19e0b13df29784bbcf82ffd9181a3088d05ca"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/teacher-validation-v1/teacher-prepared-stimuli-v1.manifest.json",
+          "bytes": 21752,
+          "sha256": "79aac63509fec17f8154706153e102ab21a8de49690ae31fda1e286621fe27af"
+        }
+      ]
+    },
+    "control-validation-v1": {
+      "purpose": "Formal Control Action and Response independent Validation",
+      "member_slots": 68,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 32655,
+        "sha256": "9f9cd862f58dd81b5422a5f62b0e7b8af673f14a0759aa3f4e0c99d09b7570ee"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/SHA256SUMS",
+        "bytes": 721,
+        "sha256": "206176ef9b6da497475b4ea01a8f12867e0d889bff026bbbe6bbb476593ee23e"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-action-only-waveforms-v1.tar.zst",
+          "bytes": 624512524,
+          "sha256": "1d8e8403e436f54c3883a6639324a73842cb220d27b8fb8ca8febf0a561865f4"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-response-waveforms-v1.tar.zst",
+          "bytes": 619017984,
+          "sha256": "c37b4fe72a3b24e605860e72f4a51a6d51f3f137f913ec0aa95102b81547b094"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-comparison-v1.tar.zst",
+          "bytes": 60043,
+          "sha256": "5b7845dbaeb9864377f4d542159f5838b77894cc74cb7eb91847ecfcc5e75928"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-action-only-waveforms-v1.manifest.json",
+          "bytes": 13565,
+          "sha256": "bbe009d0bf5381ba4d5c1964a613ccb8b0225a8ba5d84c80b7558b6aca3e31c5"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-response-waveforms-v1.manifest.json",
+          "bytes": 13364,
+          "sha256": "58ea70a2c71c181e48e4d52f8114a3cdbe0c59953241921cc8013fb8cdda82b1"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/control-validation-v1/control-comparison-v1.manifest.json",
+          "bytes": 1119,
+          "sha256": "efdf2c86bda3b33376a7455458116c227876c4c854abba322d20b726d52cac40"
+        }
+      ]
+    },
+    "joint-fit-v1": {
+      "purpose": "Joint BC training, E1 and original optimizer evidence",
+      "member_slots": 16,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 5678,
+        "sha256": "4d5d7be1dca4c372356fa88aa269b780a70eb5336117898f89e43af72f904a02"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/SHA256SUMS",
+        "bytes": 271,
+        "sha256": "51fc240c8e0a918bd7d8af33e449a465ba1a4bd255d5ff71755f58c28beea14e"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/unified-06-joint-fit-v1.tar.zst",
+          "bytes": 43149612,
+          "sha256": "6da74e0fa9e38a33965c80021a8051aab0e5d739c96593b177e6c17d358aa9b3"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/VERIFICATION.json",
+          "bytes": 1248,
+          "sha256": "9c2dfe7126e631cf835250834691049629be4ae60b773ad6f4e49507be8232d6"
+        }
+      ]
+    },
+    "joint-validation-v1": {
+      "purpose": "Joint BC E2 and E3 original Validation evidence",
+      "member_slots": 85,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 40238,
+        "sha256": "a8588449cd819dd50f796aec4c8a8fad87e7fcd94f0c1fa0ed6ebf5575295a69"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/SHA256SUMS",
+        "bytes": 745,
+        "sha256": "c01f2f22be6185d72b9794a759a00b89319c9036cd3dc26324cf38015421768f"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-e3-validation-waveforms-v1.tar.zst",
+          "bytes": 611097752,
+          "sha256": "eb79e30902025ed4182885dde20f991f0ac9f2435e378e4d015a6bae725b5229"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-e2-validation-waveforms-v1.tar.zst",
+          "bytes": 918675197,
+          "sha256": "227fc81619082aa7213c96219660ef395b6bc9af1dab0ca7d1008a57a3d26c44"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-validation-comparison-v1.tar.zst",
+          "bytes": 579415,
+          "sha256": "cf3c336c8c396aa127767fd60da321d70c03ccddc47ad2f23f556c8981feab4a"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-e3-validation-waveforms-v1.manifest.json",
+          "bytes": 13167,
+          "sha256": "64a994deac7cafcacd498dcc1949508378611f72cbe88fdf652c7fcb53d84e29"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-e2-validation-waveforms-v1.manifest.json",
+          "bytes": 14343,
+          "sha256": "1d5b1599abb57eb7d046fa97bed0cba8ed9a98af12f3ec9254e5b2bc54b63ef8"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-validation-v1/joint-validation-comparison-v1.manifest.json",
+          "bytes": 7086,
+          "sha256": "805cbaa695e4a614123a997db96dd030c5f55d022acac97ca814120b9fcb8ca2"
+        }
+      ]
+    },
+    "joint-diagnostics-v1": {
+      "purpose": "Formal Joint BC validation attribution and matched E1 probes",
+      "member_slots": 13,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-diagnostics-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 3345,
+        "sha256": "1a59af24b9c3aae5676e677ec752fdccfe51f99c3552a6a31445d4b7a32b5d12"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-diagnostics-v1/SHA256SUMS",
+        "bytes": 195,
+        "sha256": "7367305ed88ca829a669de979dd1fc5b102d4d758706d6774dd42b5296fc7c34"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/joint-diagnostics-v1/joint-validation-diagnostics-v1.tar.zst",
+          "bytes": 190723,
+          "sha256": "133928f86633c374e5cb71790198d424de5d0cdf9c05200f7c0c3f26179747c2"
+        }
+      ],
+      "additional_provenance": []
+    },
+    "rollout-fit-v1": {
+      "purpose": "Four rollout horizons, FK objectives, final fit, calibrated configuration and E1",
+      "member_slots": 23,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 8121,
+        "sha256": "09504b24c34a8f50d0ad64a1238d917deaba972663aa46fce0a078d90494159d"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/SHA256SUMS",
+        "bytes": 273,
+        "sha256": "c064b9661027fb889b4f4af95241a05265fd0bf355eb17e9d83c4ff44e49da7c"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/unified-07-rollout-fit-v1.tar.zst",
+          "bytes": 45145184,
+          "sha256": "2b19ebbe00fcc54d03f4ffcf6532f7ca9c4bea12c267b62d2181239a7bcfc1d4"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-fit-v1/VERIFICATION.json",
+          "bytes": 3096,
+          "sha256": "efcba83c5b52d68f2247c96341b73f42343052a27c932d233293d34eab3ca857"
+        }
+      ]
+    },
+    "rollout-validation-v1": {
+      "purpose": "Formal Rollout E2 and E3, raw waves and paired source evidence",
+      "member_slots": 86,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 42303,
+        "sha256": "0e765e3aaf5884878a4c10aae7ec535174f3fe412969f7a067c7f2fa75b1b5b2"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/SHA256SUMS",
+        "bytes": 757,
+        "sha256": "916c7f99056a61355e23e0400d3719b749e92e83777287e8d265f79239af1195"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-e3-validation-waveforms-v1.tar.zst",
+          "bytes": 633395840,
+          "sha256": "0ff3d85c1e9932825c6aef1ebdbb40ee7a603b94b4d64e991734274fa707351a"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-e2-validation-waveforms-v1.tar.zst",
+          "bytes": 922861975,
+          "sha256": "6b586fed86c636fadf133646f3000798d37aea4d2645928797a5872611dea858"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-validation-comparison-v1.tar.zst",
+          "bytes": 764596,
+          "sha256": "e680da639c3bf672f88cb9237feba87c3b7e359985f9aa55f725f75944f72467"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-e3-validation-waveforms-v1.manifest.json",
+          "bytes": 13636,
+          "sha256": "03aa56a139dc4816f6e52cacb4129e6c33a6c6325cd81d5bed23d4f9d7ffd611"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-e2-validation-waveforms-v1.manifest.json",
+          "bytes": 14812,
+          "sha256": "787bad0c2ed46d24e5c499df0e56258fc0a3dfefdd58583fb43b3df0f277b87d"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/rollout-validation-v1/rollout-validation-comparison-v1.manifest.json",
+          "bytes": 7901,
+          "sha256": "9addbb3795d3b2aba26f3584a8a7722008d2f99e2a8042c31795b3fb5a696fbb"
+        }
+      ]
+    },
+    "dagger-fit-v1": {
+      "purpose": "Same-state Train capture, assisted recovery, fixed paired training and E1",
+      "member_slots": 56,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 28140,
+        "sha256": "5a1a2e8d2a807ffd87892dc185aefc98a11111a160c2d193948ad4cfea674be3"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/SHA256SUMS",
+        "bytes": 477,
+        "sha256": "bfb5d7725cbc9c4d69676d17814fd1e2a2088db3cf5e91cdaa68c067f762d849"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-captures-v1.tar.zst",
+          "bytes": 297816058,
+          "sha256": "0e3d4eb18511338cd89d48617e877322ebc694af7168b030094e61fe1b061e2d"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-paired-fit-v1.tar.zst",
+          "bytes": 78785642,
+          "sha256": "253a757c5faeb6d3fd1146831464ecac8006835f3ae4b1857244087cbd04d419"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-captures-v1.manifest.json",
+          "bytes": 12599,
+          "sha256": "2db24489dd6e41f334f73e115daa49ce61e0999ee922f044914eb115624478dd"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-fit-v1/dagger-paired-fit-v1.manifest.json",
+          "bytes": 11879,
+          "sha256": "7eddb2c3941be6e971915576ef425655441e356adfeb0aca34e66c2dec4c2c19"
+        }
+      ]
+    },
+    "dagger-validation-v1": {
+      "purpose": "Formal rehearsal and DAgger E2 and E3 original waves and canonical comparison",
+      "member_slots": 155,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 80237,
+        "sha256": "7909f7597278043a95e19ef5d62f1e5459adedfbe5eadb598b80307092390599"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/SHA256SUMS",
+        "bytes": 1243,
+        "sha256": "8e6c2d2f9473331cc640e28030a9806a13f03e365805fef179c58f54279136a6"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/rehearsal_only-e3-validation-waveforms-v1.tar.zst",
+          "bytes": 617767185,
+          "sha256": "f196b89adcd80a4f0d69a4af0a6ef20ea8aea66789801f34ba20083d745e3c45"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/rehearsal_only-e2-validation-waveforms-v1.tar.zst",
+          "bytes": 904925335,
+          "sha256": "9eb0de2ed858138e0e43bcd63118f9107acc54e20f81d6cfa731fb83d7b9917e"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger_mix-e3-validation-waveforms-v1.tar.zst",
+          "bytes": 484016696,
+          "sha256": "2237a0d1d50a5bc7aa5c183454595dcf636e77136616cd1d852881b83d0d678b"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger_mix-e2-validation-waveforms-v1.tar.zst",
+          "bytes": 851299500,
+          "sha256": "cbfd8303bdd4f3ea1af5f903ae2ab679955727895a37b8b10e00e3e53f9547cc"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger-validation-comparison-v1.tar.zst",
+          "bytes": 1140907,
+          "sha256": "dcd1e629ec1d5f6ae1c9760af35c021d8306ab0243d1f7cd7a19151e96ee4158"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/rehearsal_only-e3-validation-waveforms-v1.manifest.json",
+          "bytes": 15145,
+          "sha256": "7644aa7b39a660bdf10b8870463f5f495a41f7c39771994811239fb733ad1e0c"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/rehearsal_only-e2-validation-waveforms-v1.manifest.json",
+          "bytes": 15143,
+          "sha256": "28c9e98cfad4883d82f64e20c9bf580f89092578f9a4b175a1439f0b0da48874"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger_mix-e3-validation-waveforms-v1.manifest.json",
+          "bytes": 14741,
+          "sha256": "1c2cad5ec9b697c183d15c274366d6939dc96718451d0f4aea55792da8fad219"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger_mix-e2-validation-waveforms-v1.manifest.json",
+          "bytes": 14739,
+          "sha256": "d6e9f7df981d6d7b7aa922e7a27a5ec7387ce9eac08be24dcf22be122c7787d8"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/dagger-validation-v1/dagger-validation-comparison-v1.manifest.json",
+          "bytes": 9193,
+          "sha256": "e30058d350876203ff4cfdd3e893cb51aa04ceae51730c20e0ca81f3aade36b1"
+        }
+      ]
+    },
+    "final-test-v1": {
+      "purpose": "Frozen selection, one measured E3, matching Teacher baseline and Test recordings",
+      "member_slots": 186,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 82959,
+        "sha256": "a1a33e5880db2807483d4631bbf3e0f8e8d6e3a9d22086947c1543f9d34ae700"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/SHA256SUMS",
+        "bytes": 723,
+        "sha256": "c8d4b0fcc87b07219ee6e28c9c7d6f43c659589569309666875f5f2be258ef8b"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-teacher-v1.tar.zst",
+          "bytes": 794913594,
+          "sha256": "d4ab81ec5a8a1caf80de8f05deeca4dc44e0d68b7c26cd4d24bedd5411b1a1db"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-student-e3-v1.tar.zst",
+          "bytes": 600774171,
+          "sha256": "d77d4a16fe63775c9ecffbcc9342ec5879820c87a00855bc9efff63a6ff5afe2"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-selection-and-comparison-v1.tar.zst",
+          "bytes": 497059,
+          "sha256": "a542dd68ad88a7d697683ed7c56184f6ea7d4a4bf157655767c60a933a6cf99b"
+        }
+      ],
+      "additional_provenance": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-teacher-v1.manifest.json",
+          "bytes": 49909,
+          "sha256": "de76a7263a72910c117ec9443442962494a3b07f0a4c670f57f149f91651da0e"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-student-e3-v1.manifest.json",
+          "bytes": 13650,
+          "sha256": "76b91f00fd0a7d6d3f9681347f35badf0f8e430d9c55b54ed7f7019f2484b200"
+        },
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-test-v1/final-test-selection-and-comparison-v1.manifest.json",
+          "bytes": 9002,
+          "sha256": "736d542c1e8d03834e9c9e66daf4baa3a41153a97e44bcc7c17a6020ddcbd45f"
+        }
+      ]
+    },
+    "final-export-v1": {
+      "purpose": "Actual frozen graph, numerical export evidence and RK3588 host simulator",
+      "member_slots": 20,
+      "manifest": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/ARTIFACT_MANIFEST.json",
+        "bytes": 4934,
+        "sha256": "ed2559f11b88c859852210f9c532dab2587d2ae42f8d2dd6ccae4f3730d4530b"
+      },
+      "checksum_file": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/SHA256SUMS",
+        "bytes": 188,
+        "sha256": "5f074827c07321f62008b146a7f50e2e9d261385f1e44933f7ffc181312fb3d6"
+      },
+      "verified_archive_files": [
+        {
+          "path": "artifacts/mz2603_unified_200hz/delivery/final-export-v1/unified-frozen-export-v1.tar.zst",
+          "bytes": 22074527,
+          "sha256": "a6f6a4350a74831c92051eb53771d2fce09b1a207d228df19eaeb4ae2ab08fa2"
+        }
+      ],
+      "additional_provenance": []
+    }
+  }
+}

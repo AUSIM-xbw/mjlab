@@ -4,6 +4,7 @@
 31 条 Teacher 基线和同源输入。Test 保留到 [Validation 选型冻结](mz2603_unified_acceptance.md) 后。
 以下命令给出正式实验的预定预算。各阶段保存实际曝光、误差和独立闭环结果，超出物理
 验收目标的差距写入实验结论。
+[最终技术报告和交付入口](../reports/mz2603_unified_policy/FINAL_REPORT.md)
 
 ## 工程回归验证
 
