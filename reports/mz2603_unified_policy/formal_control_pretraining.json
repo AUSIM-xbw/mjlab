@@ -1,0 +1,229 @@
+{
+  "parent_sha256": "c0de3ae562c9440bdc523bca487da33e725549d977f9bcc153e822165dc29ab8",
+  "response_cache_manifest_sha256": "2891d3a160beb25ac61d95a642015d9b3f488c5cf2272aec0c3193a3f7b2ed24",
+  "held_source_sha256": "e878c6c3d09a41d1a31a7c7d29e03d7e2cb93e55e941c80b5884bd7dd705a25b",
+  "identical_action_index_fields": [
+    "rows",
+    "batch_offsets",
+    "episode_offsets",
+    "visits"
+  ],
+  "unique_action_rows_per_arm": 4281544,
+  "total_action_rows_per_arm": 4281544,
+  "response_label_visits": 267648,
+  "unique_response_labels": 135921,
+  "held_optimizer_visits": 0,
+  "non_control_tensors_unchanged": true,
+  "action_only": {
+    "checkpoint": "checkpoint_0004182.pt",
+    "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37",
+    "updates": 4182,
+    "training_metrics_sha256": "cad7fa63dfc0c8385698de62dcd7c7e64866e821c405ac1e84dd2a098264b215",
+    "training_exposure_sha256": "aaa213b9f10917614ad1308eb375f918a6cebfbbfccf1eac3e01d647dc720e8e",
+    "training_indices_sha256": "4e3647c3821cbfac816c1d2469480153028212e89ebd23c64208b6a5ce186563",
+    "response_indices_sha256": "a817bd42963b1f7ade683fe4845bd9079241aba67e1fc850bad78d166acee1a5",
+    "validation_sha256": "e8914d74550ca5fd3e3b0bdcf7993b2ce10dca93414392c30b7aec41b74424d4",
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 2.8342762224031453,
+        "target_rms": 6.145036963197078
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 2.4796008416401025,
+        "target_rms": 24.526079271932662
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 2.8564593604961166,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.3156798337366223,
+        "target_rms": 1.7861209716538395
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.8267508567987876,
+        "target_rms": 7.142739414879767
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.24639248983908982,
+        "target_rms": 0.0
+      }
+    }
+  },
+  "response": {
+    "checkpoint": "checkpoint_0004182.pt",
+    "checkpoint_sha256": "82a5fd7a61ed2d48f8d98c2ac8840fbc8dfac4ebb80e2b68034705790cc374e5",
+    "updates": 4182,
+    "training_metrics_sha256": "7697b31c9f5a79b1184a76f808a4fae90a1bc24e3b17961b45f39f541b6c44f3",
+    "training_exposure_sha256": "01a8a5caa643e8f49077a9812d105f3428b5cdc883d4d9575bea8a12b1915df5",
+    "training_indices_sha256": "4e3647c3821cbfac816c1d2469480153028212e89ebd23c64208b6a5ce186563",
+    "response_indices_sha256": "41b8e13d610a342488ee7b5e592336794e521d3cd2adc7751d853922bc6183dd",
+    "validation_sha256": "c9dabb181c169d49f1be0accdecd41f615802351d85d6581405f4d6705933807",
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 0.37758749691914495,
+        "target_rms": 6.145036963197078
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 0.5666026071027971,
+        "target_rms": 24.526079271932662
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 0.3614118593267431,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.18118252684965425,
+        "target_rms": 1.7861209716538395
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.1068086896247965,
+        "target_rms": 7.142739414879767
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.18508318841899907,
+        "target_rms": 0.0
+      }
+    }
+  },
+  "held_source_id": 1197,
+  "scope": "Same-state E1 with recorded Teacher IK, reference and execution receipts; independent E3 scores are separate.",
+  "independent_row_fingerprints": {
+    "rows": "efe719ee4a57d0b121aacca018790227863004f9d4334a54b0ae80b77639563a",
+    "batch_offsets": "cdd200f1ba8877abe3bfec0c0680b3e3ebec2144a9c6355704fcdc34f1e6b3fd",
+    "episode_offsets": "9344dcdeeadbc6d08517d1f00525cab9069f741919e7a3cd35c533e3ddfea563",
+    "visits": "f5392b0168ee231ac5ecd9274c91d6d381bcea822dcdcd0dcf08e2454ca90da2"
+  },
+  "action_e1": {
+    "step": 4182,
+    "epoch": 1,
+    "teacher_forced_objective": 0.0010398248883641285,
+    "losses": {
+      "action": 0.0010398248883641285
+    },
+    "physical_units": {
+      "acceleration_rad_s2": {
+        "count": 6400496,
+        "rmse": 0.4626272680680714
+      },
+      "waist_acceleration_rad_s2": {
+        "count": 800062,
+        "rmse": 0.07374389427604784
+      },
+      "left_acceleration_rad_s2": {
+        "count": 2800217,
+        "rmse": 0.4431760768455655
+      },
+      "right_acceleration_rad_s2": {
+        "count": 2800217,
+        "rmse": 0.5396655420878113
+      }
+    },
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 2.8342762224031453,
+        "target_rms": 6.145036963197078
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 2.4796008416401025,
+        "target_rms": 24.526079271932662
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 2.8564593604961166,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.3156798337366223,
+        "target_rms": 1.7861209716538395
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.8267508567987876,
+        "target_rms": 7.142739414879767
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.24639248983908982,
+        "target_rms": 0.0
+      }
+    },
+    "checkpoint": "checkpoint_0004182.pt",
+    "checkpoint_sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37"
+  },
+  "response_e1": {
+    "step": 4182,
+    "epoch": 1,
+    "teacher_forced_objective": 0.0015143738658551966,
+    "losses": {
+      "action": 0.0015143738658551966
+    },
+    "physical_units": {
+      "acceleration_rad_s2": {
+        "count": 6400496,
+        "rmse": 0.5048672080584601
+      },
+      "waist_acceleration_rad_s2": {
+        "count": 800062,
+        "rmse": 0.08368727044799122
+      },
+      "left_acceleration_rad_s2": {
+        "count": 2800217,
+        "rmse": 0.5540427524962169
+      },
+      "right_acceleration_rad_s2": {
+        "count": 2800217,
+        "rmse": 0.5231093349512846
+      }
+    },
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 0.37758749691914495,
+        "target_rms": 6.145036963197078
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 0.5666026071027971,
+        "target_rms": 24.526079271932662
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 0.3614118593267431,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.18118252684965425,
+        "target_rms": 1.7861209716538395
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.1068086896247965,
+        "target_rms": 7.142739414879767
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.18508318841899907,
+        "target_rms": 0.0
+      }
+    },
+    "checkpoint": "checkpoint_0004182.pt",
+    "checkpoint_sha256": "82a5fd7a61ed2d48f8d98c2ac8840fbc8dfac4ebb80e2b68034705790cc374e5"
+  }
+}
