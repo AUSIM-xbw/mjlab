@@ -142,6 +142,11 @@ Added
 Changed
 ^^^^^^^
 
+- Reused verified observations across Unified Policy training stages and
+  reduced normalization and exposure accounting work.
+- Reduced Unified Policy endpoint scoring time by evaluating only the fitted
+  pose component during the delay search.
+
 - Added a staged 200 Hz MZ2603 V1.1 Teacher profile with the latest Express IK
   and batch MPC, source-clock replay and an independently evaluated actuator
   delay. The profile has a separate physical acceptance report.

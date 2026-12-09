@@ -326,6 +326,13 @@ values. The latest source clocks and packed action masks were checked against
 their raw recordings. Evidence is under
 `formal_study_v1/worker_handoff/fifth_parallel_publication/`.
 
+The sixth resumed batch brought Train to 176 published, 175 accepted and
+one rejected. The accepted recordings contain 2,095,645 physical ticks,
+2,074,624 matched action ticks, and 131,212,384 valid Reference node-axis
+values. All 16 new source identities and 5 ms native clocks matched. The
+raw/pack audit and throughput bounds are under
+`formal_study_v1/worker_handoff/sixth_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording

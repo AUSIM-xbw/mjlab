@@ -66,6 +66,12 @@ def test_mapped_columns_preserve_sampled_rows_and_episode_order(tmp_path):
       assert not mapped[key].flags.writeable
       np.testing.assert_array_equal(mapped[key][rows], joined[rows])
       np.testing.assert_array_equal(reopened[key], joined)
+  subsets = ("decision_ns", "observation")
+  reused = mapped_columns(episodes, subsets, cache)
+  assert tuple(reused) == subsets
+  assert len(list((cache / "rows").glob("*/observation.npy"))) == 2
+  joined = np.concatenate([ep.arrays["observation"] for ep in eager])
+  np.testing.assert_array_equal(reused["observation"][rows], joined[rows])
 
 
 def test_mapped_storage_rejects_changed_identity_or_payload(tmp_path):

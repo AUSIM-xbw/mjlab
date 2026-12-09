@@ -76,28 +76,29 @@ def endpoint(stamps, target, clock, fk):
     (rotations[0].inv() * rotations).magnitude()
   ) >= np.deg2rad(0.5)
 
-  def errors(lag):
+  def position_errors(lag):
     q = stamps + lag * 1_000_000
     xyz = np.column_stack([np.interp(q, t, p) for p in fk[:, :3].T])
+    return np.linalg.norm(xyz - target[:, :3], axis=1) * 1000
+
+  def orientation_errors(lag):
+    q = stamps + lag * 1_000_000
     r = slerp(q / 1e9)
-    return (
-      np.linalg.norm(xyz - target[:, :3], axis=1) * 1000,
-      np.rad2deg((reference.inv() * r).magnitude()),
-    )
+    return np.rad2deg((reference.inv() * r).magnitude())
 
   results = {"samples": len(stamps)}
   lags = {"source_clock": 0, "fixed_50_ms": 50}
   if (moving and observed_motion) or (not moving and angular and observed_rotation):
+    fitting_errors = position_errors if moving else orientation_errors
     lags["fitted"] = min(
       range(MAX_LAG_MS + 1),
-      key=lambda lag: np.mean(np.square(errors(lag)[0 if moving else 1])),
+      key=lambda lag: np.mean(np.square(fitting_errors(lag))),
     )
   for name, lag in lags.items():
-    p, a = errors(lag)
     results[name] = {
       "delay_ms": lag,
-      "position_mm": stats(p),
-      "orientation_deg": stats(a),
+      "position_mm": stats(position_errors(lag)),
+      "orientation_deg": stats(orientation_errors(lag)),
     }
   return results
 

@@ -10,6 +10,13 @@
 `UNIFIED_ARM_ANGLE` 指向已验证的实测臂角库。准备和质检见 [数据验证](mz2603_unified_data_validation.md)。
 `run` 使用新的实验输出目录。`cache` 可由同一批源文件的后续阶段复用。
 
+Kinematic、Reference 和 Control 共用同一份按轨迹原顺序展开的 482 维观测。
+在同一批实际 Train 轨迹上，新旧缓存的所有字段逐项相等。31 条录制的三套展平缓存
+从 2,188,720,056 字节降至 1,035,756,520 字节。正式 Train 的前 159 条通过记录
+也完成了对照。归一化逐位一致，曝光统计完全一致。归一化在同次运行中从 3.27 秒降到
+0.96 秒，曝光汇总从 0.54 秒降到 0.13 秒。证据位于
+`formal_study_v1/worker_handoff/formal-training-storage-reuse-review.json`。
+
 ```bash
 set -euo pipefail
 base=artifacts/mz2603_unified_200hz
@@ -123,8 +130,20 @@ run_python scripts/mz2603_compare_unified_eval.py \
   --out "$run/05-control-e3-comparison.json" --markdown "$run/05-control-e3-comparison.md"
 ```
 
+所有完整 E3 继续用原始目标时间轴评分。时延搜索只计算用于选定偏移的误差，选定后
+再完整计算位置与姿态。20 个归档的手侧案例逐项复算，包括 6 个缺目标和 3 个达到
+150 ms 搜索上界的案例，结果与旧实现和原始报告一致。该批末端评分的 CPU 时间从
+23.98 秒降为 2.29 秒。原始物理步进仍是独立闭环的主要耗时。
+
 将 Validation 选出的 Control 权重路径设为 `CONTROL_CHECKPOINT`。下面的联合训练使用
 Pilot 中已核验的低学习率和响应保留设置。
+
+一次真实 Train 前缀的无更新测速覆盖了较宽的并行组。该测量固定 BPTT 为 64 拍，包含
+前向、反向和梯度裁剪。31、64、96 路分别达到 2,821、5,831、8,761 个决策/秒，
+同期峰值分配约为 157、290、425 MiB。短窗口中所有参与轨迹均活跃。完整轨迹准备、
+优化器步进和 Validation 另计。较宽并行组也会改变梯度批次和每轮的更新次数，
+这些数字用于容量评估。可复现实测为
+`formal_study_v1/joint-bc-width-capacity-v1.json`，正式首轮仍采用下方 31 路配置。
 
 ```bash
 control="${CONTROL_CHECKPOINT:?Set the Control checkpoint chosen on Validation}"

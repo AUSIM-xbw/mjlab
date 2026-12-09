@@ -13,7 +13,16 @@ from mjlab.asset_zoo.robots.mz2603 import PUBLIC_JOINT_NAMES
 from ..detachment import DetachmentRule
 from ..native import Status, urdf_bounds
 from .labels import TEACHER_PLAYBACK_NS, reference_labels
-from .observation import DT, JOINT_NAMES, OBS_DIM, TICKS_NS, IKHistory, N
+from .observation import (
+  DT,
+  JOINT_NAMES,
+  OBS_DIM,
+  SLICES,
+  TARGET_FRAMES,
+  TICKS_NS,
+  IKHistory,
+  N,
+)
 
 CONTRACT = "unified_markov_200hz_v1"
 DATA_CONTRACT = "unified_teacher_200hz_v1"
@@ -152,8 +161,8 @@ def fit_normalization(episodes, bounds):
       raise ValueError("Normalization requires unique Train source recordings")
     seen.add(episode.source_sha256)
     data = episode.arrays
-    obs = data["observation"].astype(np.float64)
-    target = obs[:, :160].reshape(-1, 8, 20)[:, -1, :18]
+    targets = data["observation"][:, SLICES["targets"]].reshape(-1, TARGET_FRAMES, 20)
+    target = targets[:, -1, :18].astype(np.float64)
     fk = data["state_fk"].astype(np.float64)
     pose_sum += target.sum(0) + fk.sum(0)
     pose_square += np.square(target).sum(0) + np.square(fk).sum(0)

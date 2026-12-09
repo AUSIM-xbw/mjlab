@@ -145,17 +145,20 @@ class Rows:
     }
 
   def exposure(self, visits):
+    eligible_counts = np.diff(np.searchsorted(self.eligible, self.offsets))
     return {
       "eligible_decisions": int(len(self.eligible)),
       "unique_optimized_decisions": int(np.count_nonzero(visits)),
       "total_optimized_decisions": int(visits.sum()),
       "by_episode": [
         {
-          "eligible": int(np.sum((self.eligible >= begin) & (self.eligible < end))),
+          "eligible": int(eligible),
           "unique": int(np.count_nonzero(visits[begin:end])),
           "visits": int(visits[begin:end].sum()),
         }
-        for begin, end in zip(self.offsets[:-1], self.offsets[1:], strict=True)
+        for begin, end, eligible in zip(
+          self.offsets[:-1], self.offsets[1:], eligible_counts, strict=True
+        )
       ],
       "supervised_elements": {
         k: {

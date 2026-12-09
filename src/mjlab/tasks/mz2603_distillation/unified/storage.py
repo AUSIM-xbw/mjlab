@@ -143,8 +143,19 @@ def mapped_columns(
     "format": 1,
     "contract": DATA_CONTRACT,
     "pack_sha256": [ep.pack_sha256 for ep in episodes],
-    "columns": list(columns),
   }
+  # Every training stage reads the same observation rows. Cache them once for
+  # this ordered cohort and keep each stage's supervision columns together.
+  if "observation" in columns and len(columns) > 1:
+    shared = _column_group(episodes, ("observation",), cache_root, identity)
+    labels = tuple(key for key in columns if key != "observation")
+    arrays = shared | _column_group(episodes, labels, cache_root, identity)
+    return {key: arrays[key] for key in columns}
+  return _column_group(episodes, columns, cache_root, identity)
+
+
+def _column_group(episodes, columns, cache_root, identity):
+  identity = identity | {"columns": list(columns)}
   cache_key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
   def build(directory: Path) -> tuple[Sequence[str], dict[str, Any]]:

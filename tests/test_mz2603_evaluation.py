@@ -1,3 +1,6 @@
+from importlib import import_module
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -50,6 +53,53 @@ def test_fixed_lag_compares_same_valid_source_targets():
   assert scores["fitted_for_evaluation"][0] == 80 * ms
   assert scores["playback_80_ms"][1].max() < 1e-8
   assert np.allclose(scores["source_clock"][1], 80)
+
+
+@pytest.mark.parametrize(
+  ("translation_lag_ms", "orientation_lag_ms", "expected_lag_ms", "slerp_calls"),
+  [(80, 35, 80, 3), (190, 35, 150, 3), (None, 115, 115, 154)],
+)
+def test_teacher_delay_grid_uses_only_fitting_component(
+  monkeypatch, translation_lag_ms, orientation_lag_ms, expected_lag_ms, slerp_calls
+):
+  monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+  scoring = import_module("mz2603_teacher_acceptance")
+  real_slerp = scoring.Slerp
+  calls = []
+
+  def count_slerp(clock, rotations):
+    interpolate = real_slerp(clock, rotations)
+
+    def query(times):
+      calls.append(times.size)
+      return interpolate(times)
+
+    return query
+
+  monkeypatch.setattr(scoring, "Slerp", count_slerp)
+  ms = 1_000_000
+  clock = np.arange(0, 1_000, 5) * ms
+  stamps = np.arange(0, 700, 20) * ms
+  target = np.zeros((len(stamps), 7))
+  feedback = np.zeros((len(clock), 7))
+  target[:, 3:] = scoring.Rotation.from_euler("z", stamps / 1e9).as_quat()
+  feedback[:, 3:] = scoring.Rotation.from_euler(
+    "z", (clock - orientation_lag_ms * ms) / 1e9
+  ).as_quat()
+  if translation_lag_ms is not None:
+    target[:, 0] = stamps / 1e9
+    feedback[:, 0] = (clock - translation_lag_ms * ms) / 1e9
+  target[3] = np.nan
+  target[5, 3:] = 0
+
+  scores = scoring.endpoint(stamps, target, clock, feedback)
+
+  assert scores["samples"] == len(stamps) - 2
+  assert scores["fitted"]["delay_ms"] == expected_lag_ms
+  assert scores["fitted"]["orientation_deg"]["mean"] == pytest.approx(
+    np.rad2deg(abs(expected_lag_ms - orientation_lag_ms) / 1_000), abs=1e-12
+  )
+  assert calls == [scores["samples"]] * slerp_calls
 
 
 def test_recovery_ignores_brief_reversals_and_censors_last_interval():
