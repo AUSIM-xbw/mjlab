@@ -1,0 +1,91 @@
+{
+  "frozen_at": "2026-12-10T05:20:40.412459+08:00",
+  "evaluation": "Student-managed IK history on the 31 frozen Validation sources",
+  "train_sources": 975,
+  "validation_sources": 31,
+  "K1_candidates": [
+    {
+      "epoch": 1,
+      "checkpoint": "checkpoint_0011550.pt",
+      "checkpoint_sha256": "8f69624e896b4dec3f1c5991a3b1a9d0dc59d9ff5c776b5e0cf82a2dcaff8cb5",
+      "validation_recordings": 31,
+      "evaluation_metrics": "phase1/k1-checkpoint_0011550-e1/metrics.json",
+      "evaluation_sha256": "1d34b050101618ecebf032c6fa0119e7ab367174f77cc93c5ac9097d356571c6",
+      "teacher_forced_ik_rmse_rad": 0.006381975825830945,
+      "student_admitted_or_held_fk_rmse_mm": {
+        "left": 21.126487052426295,
+        "right": 16.025227814710394
+      },
+      "student_admitted_or_held_fk_rmse_deg": {
+        "left": 3.320923092621732,
+        "right": 2.684818111776064
+      },
+      "admitted_ik_events": 371940,
+      "eligible_ik_events": 386185,
+      "admission_rate": 0.9631135336690965
+    },
+    {
+      "epoch": 2,
+      "checkpoint": "checkpoint_0023100.pt",
+      "checkpoint_sha256": "410a55ac7ed29518c2ea8b27b6c3e9b0790d827624f94910dadd400f78225ca2",
+      "validation_recordings": 31,
+      "evaluation_metrics": "phase1/k1-checkpoint_0023100-e1/metrics.json",
+      "evaluation_sha256": "adf7ad02209a9a05d24fef503d9937bc1c317d0d71fd033d206753634653ce7e",
+      "teacher_forced_ik_rmse_rad": 0.005329576007872224,
+      "student_admitted_or_held_fk_rmse_mm": {
+        "left": 32.35116671720938,
+        "right": 18.355704173566835
+      },
+      "student_admitted_or_held_fk_rmse_deg": {
+        "left": 3.6617952609857043,
+        "right": 2.4467165771189894
+      },
+      "admitted_ik_events": 373096,
+      "eligible_ik_events": 386185,
+      "admission_rate": 0.9661069176689928
+    },
+    {
+      "epoch": 3,
+      "checkpoint": "checkpoint_0034650.pt",
+      "checkpoint_sha256": "46a93de09eb9ca2447007fc4af04006f408e7b14f5ef269ea06c21fba1eed165",
+      "validation_recordings": 31,
+      "evaluation_metrics": "phase1/k1-checkpoint_0034650-e1/metrics.json",
+      "evaluation_sha256": "7ad21ca63a093bf0637be6f33c0d91761d233f590e79e4daf89f62039f62d79b",
+      "teacher_forced_ik_rmse_rad": 0.004918991671534057,
+      "student_admitted_or_held_fk_rmse_mm": {
+        "left": 59.5257408489814,
+        "right": 31.33143760976003
+      },
+      "student_admitted_or_held_fk_rmse_deg": {
+        "left": 6.954195146311251,
+        "right": 4.445589373719532
+      },
+      "admitted_ik_events": 361500,
+      "eligible_ik_events": 386185,
+      "admission_rate": 0.9360798580990976
+    }
+  ],
+  "K2": {
+    "completed_epochs": 1,
+    "optimizer_updates": 11550,
+    "actual_student_history_rows": 5913552,
+    "actual_teacher_history_rows": 5913553,
+    "checkpoint": "phase1/k234/student_mix_temporal/checkpoint_0011550.pt",
+    "checkpoint_sha256": "1cadb18a8fafae59434195e06e34ada3aeaac9f80af7f7e298fe18efc2acb5a8",
+    "history_checkpoint_sha256": "8f69624e896b4dec3f1c5991a3b1a9d0dc59d9ff5c776b5e0cf82a2dcaff8cb5",
+    "fk_rmse_mm": {
+      "left": 39.72619917901233,
+      "right": 47.32411260167107
+    },
+    "ik_admission_rate": 0.9527247303753382,
+    "teacher_forced_ik_rmse_rad": 0.007290710553573098,
+    "sampling_index_recording_kind": "derived_from_executed_deterministic_sampler_and_independently_cross_checked",
+    "second_replay_state": "interrupted before second-epoch optimization on observed E1 degradation"
+  },
+  "selected_for_reference": {
+    "checkpoint": "phase1/k1/checkpoint_0011550.pt",
+    "checkpoint_sha256": "8f69624e896b4dec3f1c5991a3b1a9d0dc59d9ff5c776b5e0cf82a2dcaff8cb5",
+    "normalization_sha256": "640f4a0d3f213e49e3f02cfc49eebb2604df90dcca833aed883f534e48eca033",
+    "reference_invocation_sha256": "4185e7feb7265b27715760a01047c43fc2d72b2f2a63d706d600527272da25af"
+  }
+}

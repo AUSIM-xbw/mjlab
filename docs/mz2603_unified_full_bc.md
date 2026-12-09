@@ -69,8 +69,23 @@ bash scripts/mz2603_pretrain_unified_full_bc.sh "$STUDY" "$NATIVE" "$ARM"
 
 该入口运行 K1 三轮 Teacher 历史、K2 两轮 50% Student 历史、K3 两轮 75% 和 K4 两轮
 100%。每轮按实际监督行遍历，K2–K4 在轮首用该轮起始权重从每条轨迹的实测初态重新递推。
-Kinematic 通过自主接纳或保持的双手 FK 误差和准入数选择供 Reference 使用的权重。
+Kinematic 在已评价的 K1 与 Student 历史候选中，按自主接纳或保持的双手 FK 误差和准入数
+选择供 Reference 使用的权重。
 Reference 冻结 Kinematic 与 Control，使用 Student 自主历史运行五轮并保留逐轮 E1。
+
+如果配对 Validation 显示 Kinematic 自主递推明显退化，可以保留已完成的实验产物和最佳权重，
+从交接记录进入 Reference。交接文件中的 `checkpoint` 与 `history` 相对 `$STUDY`，分别指向
+选定权重与其 E1 目录。文件同时记录 `checkpoint_sha256`、`history_metrics_sha256`、
+`train_pack_manifest_sha256`、`validation_pack_manifest_sha256` 和 `normalization_sha256`。
+续跑复用已完成的响应标签缓存与配对 E1，校验哈希后生成准入分析并继续 Reference 和 C1。
+
+```bash
+bash scripts/mz2603_pretrain_unified_full_bc.sh "$STUDY" "$NATIVE" "$ARM" "$KINEMATIC_HANDOFF_JSON"
+```
+
+本轮 K2 首轮的配对 E1 出现退化。在第二轮重放期间结束该分支，保留首轮权重与训练证据。
+Reference 使用 31 条固定 Validation 上选出的 K1 第 1 轮权重。
+[实际 Kinematic 选型记录](../reports/mz2603_unified_full_bc/KINEMATIC_SELECTION.json)
 
 C1 两组共享初始化、样本顺序和三轮优化预算。Action-only 只拟合动作，Response 组额外
 拟合同状态的原生 q/v 扰动。响应留出会话保留其普通动作监督，扰动标签只用于响应评分。
