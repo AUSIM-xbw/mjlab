@@ -32,7 +32,16 @@
 
 这组 FK 衡量 IK 输出与 Teacher 的末端差异。按同一物理世界独立执行才能得到端到端跟踪误差。混合训练降低了自主历史带来的误差，仍有 56.1% 的目标事件被拒绝，当前权重用于阶段试验。原始历史波形、准入归因和训练证据分别保存在 `pilot/training/kinematic-history/`、`pilot/training/kinematic-history/admission_audit.json` 和 `pilot/training/kinematic-history-ablation/`。
 
-从混合组的末轮权重继续更新 156 次，准入达到 21,086 / 32,960（64.0%），自主候选关节 RMSE 为 0.09268 rad。左右手的已接纳或保持 IK 的 FK RMSE 为 55.63 / 46.47 mm。结果在 `pilot/training/kinematic-history-continuation/`。独立的同预算试验加入相邻帧 IK 增量监督，梯度权重从实际 Train 梯度定标，仍使用相同物理和准入配置。
+从混合组末轮权重做同样的 156 次更新，对照组沿用已有损失，试验组增加相邻帧 IK 增量损失。增量监督只使用同一录制中相邻 5 ms 拍都有效的关节标签。归一化尺度为有效速度上限乘 5 ms。首个有效批次的梯度范数为 5.2661 和 9.1335，按相对比例 0.15 定标，得到增量损失权重 0.08649。两组的中心样本、混合比例及优化步数一致。当前端到端跟踪还需 E3 验证。
+
+| 延续组别 | 准入率 | 自主候选 IK RMSE (rad) | 接纳或保持 IK 左手 FK RMSE (mm) | 右手 FK RMSE (mm) |
+| --- | ---: | ---: | ---: | ---: |
+| 混合训练 | 64.0%（21,086 / 32,960） | 0.09268 | 55.63 | 46.47 |
+| 混合训练加相邻帧增量监督 | 88.1%（29,036 / 32,960） | 0.08871 | 48.14 | 48.94 |
+
+增量组提升了准入率和左手 FK，右手 FK 较同预算对照多 2.47 mm。继续使用增量组权重做 Reference 隔离 Pilot，正式选模以物理闭环 E3 为准。证据在 `pilot/training/kinematic-history-continuation/` 和 `pilot/training/kinematic-temporal-continuation/`。
+
+独立复测记录了矩阵计算精度。训练器使用 PyTorch 的 `high`，按此配置重放，29,036 次准入和 0.08871 rad RMSE 可复现。运行诊断默认 `highest`，同一 Checkpoint 得到 29,206 次准入和 0.08908 rad。含原始候选和门限归因的波形存于 `pilot/training/kinematic-temporal-final-history*/`。
 
 首轮保存的 pack 第 0 拍名义速度使用了实测速度。执行器这一拍真实名义速度为零。复查发现只影响每条轨迹的首拍输入，首拍没有有效动作标签。对照试验使用 `pilot/packs_exact_start/`，保留了原始 pack，修正前后标签、掩码和归一化参数逐项一致。[数据验收](mz2603_unified_data_validation.md)
 
@@ -48,9 +57,35 @@ uv run python scripts/mz2603_retrain_unified_kinematic.py \
   --out "$base"/pilot/training/kinematic-history-ablation-repeat
 ```
 
+重跑第二组对照时，使用 `pilot/training/kinematic-history-ablation/student_mix/checkpoint_0000156.pt` 作为初始权重，给同一命令传入 `--variant student_mix --variant student_mix_temporal`，并指定新的输出目录。
+
 ## 后续阶段的工程验证
 
 - Reference 两个隔离输入路径分别验证了一次使用实际标签的更新。两组使用相同的 64 行 Train 时刻和 3,408 个有效参考节点，只有 Reference 权重变化。这组结果用于确认样本和梯度接入。
 - Control Response 在 CPU 和 RTX 4090 上分别比较了同预算的 4 次更新。两组均从优化中排除同一条 Train 轨迹，使用其真实 MPC 导数做留出评分。[响应验证](mz2603_unified_response_validation.md)
 - Joint 反向传播用两条 Train 的前三个连续 64 拍区块核对了监督掩码与三模块梯度。已确认同一段连续运行与分块延续产生一致的历史和积分回执，未据此或 E1 选择最终模型。
 - E2 在同一录制的物理反馈上独立推进 Student 名义积分，可与后续 E3 区分积分和物理跟踪误差。两条真实录制前缀通过时钟、状态和原生回执核对。E3 工具已用随机权重完成仿真烟测。[运行与诊断](mz2603_unified_runtime.md)
+
+## Reference 和 Control 隔离 Pilot
+
+Reference 每组训练 12 轮、660 次更新。两组将同一 Kinematic Checkpoint 冻结，使用相同监督标签和样本索引。以下均以 Validation 的 Student 历史为输入。
+
+| Reference 训练输入 | 参考位置 RMSE (rad) | 参考速度 RMSE (rad/s) | C1 残差差值 RMSE (rad/s) |
+| --- | ---: | ---: | ---: |
+| Teacher 历史 | 0.10185 | 0.72904 | 0.09873 |
+| Student 历史 | 0.09249 | 0.78683 | 0.10441 |
+
+两组 Control 冻结同一 Reference 和 Kinematic，使用 Teacher 参考与实际名义回执。每组执行同样的 492 次更新，优化器访问 20,600 个不同动作时刻、合计 247,200 次。保留一条 Train 轨迹的 512 个扰动向量做响应评估，该轨迹的动作和扰动都排除在优化之外。响应组优化了 2,042 个不同扰动向量。
+
+| Control 训练监督 | Validation 动作 RMSE (rad/s²) | 留出 q 对角纠偏导数 RMSE (s⁻²) | 留出 v 对角纠偏导数 RMSE (s⁻¹) |
+| --- | ---: | ---: | ---: |
+| 动作 | 1.164 | 14.727 | 8.861 |
+| 动作和真实 MPC 响应 | 1.446 | 1.563 | 0.452 |
+
+训练日志、Checkpoint、展开配置及实际索引在 `pilot/training/reference-paired/` 和 `pilot/training/control-paired-{baseline,response}/`。两种 Control 方案与两种 Reference 历史继续保留为独立物理闭环候选。
+
+## 联合反传的初步诊断
+
+首个完整 64 拍联合反传在第一次优化更新前触发了 FP32 梯度范数溢出。固定权重、数据和前向状态后，在同一批实际录制的 3 个位置扫描反传长度。64 拍 Kinematic 的逐元素梯度有限，FP64 范数为 7.29e19 至 7.34e24。Reference 和 Control 范数约为 3 至 5。Kinematic 自递推会把腰部历史速度的相邻位置差除以 5 ms，短时的候选偏差可沿递推通路放大。
+
+4 拍 Kinematic 截断的范数为 4.28 至 30.10。联合训练保持 64 拍优化区块，数值历史在每个 4 拍反传边界继续传递，经过边界时只截断 Kinematic 梯度。命令积分的计算图保留完整区块，支持 4、10、20、40 拍积分监督。验证了截断前后的前向预测和回执一致。原始扫描在 `pilot/training/joint_bc_bptt_conditioning.json`。[多步损失验收](mz2603_unified_rollout_validation.md)

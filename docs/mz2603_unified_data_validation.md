@@ -90,6 +90,39 @@ Local evidence is under `artifacts/mz2603_unified_200hz/`.
 | Native ABI clock recording and CPU smoke packs | `collect_smoke/` |
 | Full prepared source cohort split and hash verification | `formal_inputs/group_audit.json` |
 
+## Wider cohort
+
+All 403 original recordings were independently resampled and their prepared
+input hashes were verified. An independent audit of the 341 Train recordings
+checked 1,079,415 original targets and 4,316,460 derived targets. Both original
+gaps above 40 ms remained empty between source frames, and 3,972 interpolated
+hand poses with missing endpoints remained masked. The clock, translation
+LERP and quaternion short-arc checks found no violations. See
+`formal_inputs/train_prepared_clock_audit.json`.
+
+The first eight of the formal Validation run
+completed 96,081 physical ticks. The corresponding data packs contain 95,403
+unique acceleration-supervised ticks and use the recorded native ABI clocks.
+Every declared reference stamp in this batch matched its exact grid slot.
+The three repeated pilot sources had bitwise-equal measured state, commands,
+raw and applied acceleration, native reference nodes, status and clock data
+in CUDA batches of three and eight. See `formal_validation/batch_replay_audit.json`.
+
+The additional 15-source Train selection is frozen in
+`formal_inputs/train_widening_15_workspace.json`. It covers 15 distinct
+combinations of duration, recorded arm speed and bilateral target direction
+excursion, spanning three recording dates. Recorded arm-speed P95 ranges
+from 1.99 to 4.39 rad/s across those sources. Duration ranges from 32.3 to
+78.4 s, totaling 845.1 s before collection.
+
+Measured waist excursions in the original 341 Train sources were below
+0.00115 rad using the per-axis P95–P05 range. The broader sample therefore
+uses the variation in azimuth and elevation from the neutral shoulder
+midpoint to the recorded wrist midpoint as a spatial proxy. Selection never
+uses model error, native Teacher output or held-out sources. Actual
+simulation-induced waist motion requires separate measurement in the new
+Teacher waveform.
+
 ## Reproduce
 
 Use the validated Teacher build and the measured-arm shared library as

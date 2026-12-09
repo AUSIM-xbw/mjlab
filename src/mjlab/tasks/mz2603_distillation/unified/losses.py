@@ -7,7 +7,8 @@ without a differentiable dynamics path are deliberately not a loss here.
 import torch
 from torch.nn import functional as F
 
-from .observation import DT, N, SLICES as S
+from .observation import DT, N
+from .observation import SLICES as S
 
 
 def masked_mean(pred, target, mask, scale=1.0, *, squared=False, weight=None):
@@ -22,8 +23,10 @@ def masked_mean(pred, target, mask, scale=1.0, *, squared=False, weight=None):
   # and nonfinite predictions instead of silently suppressing model failure.
   target = torch.where(valid, target, pred.detach())
   error = (pred - target) / scale
-  loss = 0.5 * error.square() if squared else F.huber_loss(
-    error, torch.zeros_like(error), reduction="none", delta=1.0
+  loss = (
+    0.5 * error.square()
+    if squared
+    else F.huber_loss(error, torch.zeros_like(error), reduction="none", delta=1.0)
   )
   w = valid.to(loss.dtype)
   if weight is not None:
@@ -67,22 +70,33 @@ def supervised_losses(policy, output, labels, *, squared_action=False):
   valid_weight = event.expand_as(bce).to(bce.dtype)
   validity = (bce * valid_weight).sum() / valid_weight.sum().clamp_min(1)
   return {
-    "ik": masked_mean(output.ik_position, labels["ik_position"], ik_mask, policy.q_scale),
+    "ik": masked_mean(
+      output.ik_position, labels["ik_position"], ik_mask, policy.q_scale
+    ),
     "elbow": masked_mean(output.elbow, labels["elbow"], elbow_mask, squared=True),
-    "elbow_unit": masked_mean(unit_error, torch.zeros_like(unit_error), elbow_pair,
-                              squared=True),
-    "ref_q": masked_mean(output.reference_position, labels["ref_q"], ref_mask,
-                         policy.q_scale),
-    "ref_v": masked_mean(output.reference_velocity, labels["ref_v"], ref_mask,
-                         policy.v_scale),
+    "elbow_unit": masked_mean(
+      unit_error, torch.zeros_like(unit_error), elbow_pair, squared=True
+    ),
+    "ref_q": masked_mean(
+      output.reference_position, labels["ref_q"], ref_mask, policy.q_scale
+    ),
+    "ref_v": masked_mean(
+      output.reference_velocity, labels["ref_v"], ref_mask, policy.v_scale
+    ),
     "ref_consistency": masked_mean(
-      residual, torch.zeros_like(residual),
-      ref_mask[..., 1:, :] & ref_mask[..., :-1, :], policy.v_scale,
+      residual,
+      torch.zeros_like(residual),
+      ref_mask[..., 1:, :] & ref_mask[..., :-1, :],
+      policy.v_scale,
     ),
     "validity": validity,
-    "action": masked_mean(output.acceleration, labels["action"],
-                          labels["action_mask"], policy.a_scale,
-                          squared=squared_action),
+    "action": masked_mean(
+      output.acceleration,
+      labels["action"],
+      labels["action_mask"],
+      policy.a_scale,
+      squared=squared_action,
+    ),
   }
 
 
@@ -99,7 +113,7 @@ def fk_pair_losses(fk, predicted_q, target_q, mask, *, position_scale, rotation_
   relative = r0.transpose(-2, -1) @ r
   skew = relative - relative.transpose(-2, -1)
   sine = 0.5 * torch.linalg.vector_norm(
-    torch.stack((skew[..., 2, 1], skew[..., 0, 2], skew[..., 1, 0]), -1), -1
+    torch.stack((skew[..., 2, 1], skew[..., 0, 2], skew[..., 1, 0]), -1), dim=-1
   )
   cosine = 0.5 * (relative.diagonal(dim1=-2, dim2=-1).sum(-1) - 1)
   rot = torch.atan2(sine, cosine)
@@ -109,8 +123,16 @@ def fk_pair_losses(fk, predicted_q, target_q, mask, *, position_scale, rotation_
   )
 
 
-def task_fk_losses(fk, command_q, target_position, target_rotation, valid,
-                   *, position_scale, rotation_scale):
+def task_fk_losses(
+  fk,
+  command_q,
+  target_position,
+  target_rotation,
+  valid,
+  *,
+  position_scale,
+  rotation_scale,
+):
   """Differentiable command-FK proxy on a fixed, caller-aligned source clock.
 
   target_position/rotation are already aligned by the frozen command delay.
@@ -125,7 +147,7 @@ def task_fk_losses(fk, command_q, target_position, target_rotation, valid,
   relative = target_rotation.transpose(-2, -1) @ r
   skew = relative - relative.transpose(-2, -1)
   sine = 0.5 * torch.linalg.vector_norm(
-    torch.stack((skew[..., 2, 1], skew[..., 0, 2], skew[..., 1, 0]), -1), -1
+    torch.stack((skew[..., 2, 1], skew[..., 0, 2], skew[..., 1, 0]), -1), dim=-1
   )
   cosine = 0.5 * (relative.diagonal(dim1=-2, dim2=-1).sum(-1) - 1)
   rot = torch.atan2(sine, cosine)
@@ -156,8 +178,9 @@ def control_response(policy, obs, ik, elbow, q_ref, v_ref, probability, column, 
   frozen = tuple(t.detach() for t in (ik, elbow, q_ref, v_ref, probability))
   plus = torch.cat((obs[:, :start], x + d, obs[:, end:]), -1)
   minus = torch.cat((obs[:, :start], x - d, obs[:, end:]), -1)
-  return (policy.predict_control(plus, *frozen) -
-          policy.predict_control(minus, *frozen)) / (2 * delta)
+  return (
+    policy.predict_control(plus, *frozen) - policy.predict_control(minus, *frozen)
+  ) / (2 * delta)
 
 
 def response_loss(predicted, teacher, valid, scale):
@@ -165,8 +188,9 @@ def response_loss(predicted, teacher, valid, scale):
 
 
 def recovery_loss(policy, action, teacher_action, valid, weight):
-  return masked_mean(action, teacher_action, valid, policy.a_scale,
-                     squared=True, weight=weight)
+  return masked_mean(
+    action, teacher_action, valid, policy.a_scale, squared=True, weight=weight
+  )
 
 
 def integration_losses(policy, q, v, target_q, target_v, valid):

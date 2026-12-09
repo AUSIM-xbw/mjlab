@@ -6,7 +6,7 @@ import torch
 
 from .losses import integration_losses, masked_mean, supervised_losses
 from .model import PolicyOutput
-from .observation import N, replace_command
+from .observation import DT, N, replace_command
 from .pretraining import hand_errors
 from .runtime import GAP_NS
 from .student_history import CausalHistory
@@ -22,17 +22,31 @@ class NominalState:
     return NominalState(self.q.detach(), self.v.detach(), self.a.detach())
 
 
-def joint_chunk(policy, batch, history: CausalHistory, *, executor=None, nominal=None):
+def joint_chunk(
+  policy,
+  batch,
+  history: CausalHistory,
+  *,
+  executor=None,
+  nominal=None,
+  kinematic_bptt=None,
+):
   """Run a contiguous [B,T] chunk without resetting independent history.
 
   If an executor is given, advance from the preceding differentiable q/v/a.
   The supplied body feedback remains recorded in either case. End-to-end
   physical evaluation must use the independent native Student runner.
+  Shorter IK gradient boundaries carry the same numerical history and leave
+  the differentiable nominal integral connected.
   """
   if (executor is None) != (nominal is None):
     raise ValueError("An executor and initial nominal receipt are required together")
+  if kinematic_bptt is not None and kinematic_bptt < 1:
+    raise ValueError("Kinematic BPTT steps must be positive")
   outputs, receipts, admissions, tracking = [], [], [], []
   for i in range(batch["active"].shape[1]):
+    if kinematic_bptt is not None and i and i % kinematic_bptt == 0:
+      history = history.detach()
     active = batch["active"][:, i]
     obs = batch["observation"][:, i]
     if nominal is not None:
@@ -65,7 +79,7 @@ def joint_chunk(policy, batch, history: CausalHistory, *, executor=None, nominal
     )
     tracking.append(can_track)
     if nominal is not None and executor is not None:
-      brake = -nominal.v / batch["dt"]
+      brake = -nominal.v / DT
       command = torch.where(can_track[:, None], choice.acceleration, brake)
       new = executor(nominal.q, nominal.v, command)
       nominal = NominalState(

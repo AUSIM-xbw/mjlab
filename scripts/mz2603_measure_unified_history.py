@@ -155,7 +155,14 @@ def main():
   p.add_argument("--arm-angle-library", type=Path, required=True)
   p.add_argument("--out", type=Path, required=True)
   p.add_argument("--device", default="cuda:0")
+  p.add_argument(
+    "--matmul-precision",
+    default="highest",
+    choices=("highest", "high"),
+    help="Use high to reproduce the Kinematic trainer's CUDA Validation scores.",
+  )
   args = p.parse_args()
+  torch.set_float32_matmul_precision(args.matmul_precision)
   episodes, _ = load_split(args.packs, "validation")
   policy = load_policy(args.checkpoint, args.device)
   args.out.mkdir(parents=True, exist_ok=False)
@@ -164,6 +171,7 @@ def main():
   ) as angle:
     metrics, traces = evaluate(policy, episodes, angle, args.device)
   metrics["checkpoint_sha256"] = sha256(args.checkpoint)
+  metrics["matmul_precision"] = args.matmul_precision
   (args.out / "metrics.json").write_text(
     json.dumps(metrics, indent=2, allow_nan=False) + "\n"
   )

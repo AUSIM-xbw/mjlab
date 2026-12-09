@@ -48,8 +48,12 @@ def test_joint_continuation_matches_a_single_chunk():
   def executor(q, v, a):
     return q + 0.005 * v + 0.5 * 0.005**2 * a, v + 0.005 * a, a
 
-  batch["dt"] = 0.005
   full = joint_chunk(policy, batch, history, executor=executor, nominal=nominal)
+  short_ik = joint_chunk(
+    policy, batch, history, executor=executor, nominal=nominal, kinematic_bptt=2
+  )
+  torch.testing.assert_close(short_ik[5], full[5])
+  torch.testing.assert_close(short_ik[1].state.q, full[1].state.q)
   first = joint_chunk(
     policy,
     {k: v[:, :2] if isinstance(v, torch.Tensor) else v for k, v in batch.items()},
