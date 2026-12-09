@@ -362,8 +362,9 @@ Waist2 at +1.717 mrad throughout both startup windows.
 On the unchanged admission history, replacing only the rejected pitch with
 the matched Teacher value recovered every startup reject in these windows.
 This recovered 80 per model in 0467 and 21, 112, and 124 in 1029. Every
-originally admitted candidate still passed. The counterfactual does not
-apply any command and does not measure subsequent closed-loop behavior.
+originally admitted candidate still passed. The counterfactual held the
+original command receipts fixed. Independent E3 measures subsequent
+closed-loop behavior.
 The 1029 observation swap isolates the history effect. The temporal head
 admitted 25 of 149 on its actual observations and 121 on the parent's
 observations. The parent head admitted 39 on the temporal observations.
@@ -438,3 +439,48 @@ uv run --with rosbags python scripts/mz2603_train_unified_waist2_startup.py \
 The trial saves the actual sampled indices, per-update metrics, calibration,
 and both optimizer checkpoints. Its `result.json` has SHA-256
 `0bc3869b427ff1e6dfaf375e46b39eb98d8092c0740502d71eea7cc736636f04`.
+
+#### Startup waist pitch study in independent E3
+
+Both arms completed all three Pilot Validation trajectories. The lower-bound
+objective improved the paired position errors and overall IK admission count.
+The two fitted models remained below the parent's performance and each failed
+the 0467 startup gate throughout the `[0.150, 0.550)` s window.
+
+| Student | Fixed-50 ms position L/R (mm) | Fitted position L/R (mm) | IK admissions | Nominal limit ticks / peak (rad) |
+| --- | ---: | ---: | ---: | ---: |
+| Parent | 73.68 / 80.30 | 72.61 / 79.34 | 30,852 | 283 / 0.1612 |
+| Row pointwise | 137.93 / 141.84 | 136.31 / 139.65 | 18,675 | 4,278 / 0.0233 |
+| Row lower-bound | 112.06 / 116.56 | 109.00 / 113.92 | 23,524 | 8,341 / 0.0357 |
+
+Teacher fixed-50 ms position errors are 8.32 and 6.96 mm. Some row-model
+delay fits landed on the upper search boundary. The common interior set has
+one left-hand episode and two right-hand episodes, so the fixed-50 ms scores
+provide the direct three-episode comparison.
+
+In 0467, the lower-bound fit advanced the first admitted event from 0.620 s
+to 0.555 s. In 1029, it advanced the first admitted event from 0.400 s to
+0.315 s. The 1029 startup window subsequently admitted 17 of 149 events,
+compared with 21 for the pointwise arm and 128 for the parent. Late in 1029,
+the treatment admitted 783 of 1,190 compared with 196 for pointwise and 1,186
+for the parent. Earlier initial admissions were followed by sustained rejects.
+
+The 4,278 and 8,341 nominal limit ticks in the fitted arms all occurred at
+the Waist2 lower bound. The treatment accounted for 6,320 such ticks in
+1029 with a longest continuous run of 6.35 s. All three controllers had zero
+measured limit excursions. The fits had zero contacts deeper than 1 mm and
+also spent less time tracking. These results keep both fits at Pilot status.
+
+In the late 1029 prediction replay, all three heads admitted 1,186 of 1,190
+on the parent's own observations, with zero Waist2 lower-bound violations.
+On the treatment's exact observations, the parent head admitted 1,180 and
+the treatment head admitted 783, with 400 Waist2 predictions below the
+gate. On the pointwise arm's observations, even the parent head admitted
+only 425. Both the changed visited state and the fitted Waist2 response to
+that state affect admission. The fixed-history swap is saved in
+`pilot/training/e3-waist2-startup-row-late-head-context-v1.json`.
+
+The comparison and per-window audit are under
+`pilot/training/e3-waist2-startup-row-comparison-v1*`, with JSON SHA-256s
+`8fccc3b3dd49d1233932823a1ef1e60b85ea1eced2bdbc962bd92fcfbfc7ac82` and
+`13671f4069015ff8029a0b36af4e3858c0eda7fa9c405882967792d7b3b0c863`.

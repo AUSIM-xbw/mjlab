@@ -319,6 +319,13 @@ accepted and 1 rejected out of 144. The 143 accepted recordings have
 valid Reference node-axis values. Its frozen-source and mask audit is under
 `formal_study_v1/worker_handoff/fourth_parallel_publication/`.
 
+The fifth resumed batch reached 160 published sources with 159 accepted and
+the original rejection. The accepted data contain 1,892,168 physical ticks,
+1,872,686 matched action ticks, and 118,489,344 valid Reference node-axis
+values. The latest source clocks and packed action masks were checked against
+their raw recordings. Evidence is under
+`formal_study_v1/worker_handoff/fifth_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
