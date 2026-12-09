@@ -6,6 +6,11 @@
 上一轮最佳 Action-only 权重指纹为
 `df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37`。
 
+历史 Action-only 与冻结 Teacher 都重新执行了本轮 31 条固定 Validation。
+固定 50 ms 对齐后，历史 Action-only 的左右手平均位置误差为 43.30 / 43.26 mm，
+Teacher 为 7.85 / 6.81 mm。逐轨迹结果保留输入、权重和评测指纹。
+[本轮历史基线 E3 配对结果](../reports/mz2603_unified_full_bc/HISTORICAL_VALIDATION_E3.json)
+
 ## 数据生产
 
 数据源是 `/home/admins/data/TEST-044_20261202-20261204_six_topics`。
