@@ -347,3 +347,51 @@ The primary JSON and fixed-window audit SHA-256s are
 `b4e80e5491cfec962d375a587854c42c09b7f3286afbbabee38a33bbab2be277` and
 `83580cc4d4724adc794e0195ba42700a7f2397d9e31ea1e7b10c350372e30a7d` under
 `pilot/training/e3-dagger-kinematic-chronological-comparison-v1*`.
+
+#### Startup waist pitch position errors
+
+The three 0467 startup trajectories have identical 482-value observations
+for all 80 target events in `[0.150, 0.550)` s. All three models predicted
+Waist2 below the 0 rad position bound. The raw predictions missed by a median
+of 20.67, 19.57, and 21.16 mrad for parent, pointwise, and temporal,
+respectively. Measured pitch was around +1.68 mrad and the held IK was
++1.72 mrad. On the same archived physical feedback and executed receipts,
+the frozen native Teacher produced an admitted matching IK event with
+Waist2 at +1.717 mrad throughout both startup windows.
+
+On the unchanged admission history, replacing only the rejected pitch with
+the matched Teacher value recovered every startup reject in these windows.
+This recovered 80 per model in 0467 and 21, 112, and 124 in 1029. Every
+originally admitted candidate still passed. The counterfactual does not
+apply any command and does not measure subsequent closed-loop behavior.
+The 1029 observation swap isolates the history effect. The temporal head
+admitted 25 of 149 on its actual observations and 121 on the parent's
+observations. The parent head admitted 39 on the temporal observations.
+The mismatch in visited state and IK history amplifies an absolute
+joint-position prediction error in this window.
+
+Reproduce the pitch comparison using the original E3 trace, its own
+checkpoint and the archived Teacher baseline. The common switches and
+asset checks are in `scripts/mz2603_audit_unified_control_inputs.py`.
+
+```bash
+uv run --with rosbags python scripts/mz2603_audit_unified_control_inputs.py \
+  --run "$E3_RUN" --checkpoint "$E3_CHECKPOINT" --inputs "$INPUT_1029" \
+  --frozen "$base/frozen_sources.json" --frozen-sha256 "$FROZEN_SHA256" \
+  --selection "$pilot/selection.json" --teacher-run "$pilot/teacher/validation" \
+  --teacher-native "$native/libmz2603_distillation_native.so" \
+  --arm-angles "$base/arm-angle-build/libmz2603_measured_arm_angles.so" \
+  --ticks 420 --ik-boundary-window Waist2_Joint 650000000 1400000000 \
+  --out "$NEW_AUDIT_JSON"
+```
+
+The six original audits are under `pilot/training/e3-waist2-startup-native-replay-v1/`.
+The independent head-by-observation audit is
+`pilot/training/e3-dagger-kinematic-chronological-startup-waist2-v1.json`.
+Train 713 and 512 also contain the failure in actual captured Student
+starts. Their startup segments provide 76 and 148 same-state Teacher
+candidates that pass the full gate on the original history. Genuine Train
+39 and 499 reproduce the response during fixed-feedback replay, while
+1057 and 1042 have in-range Student predictions close to the same bound.
+The Train coverage and hash audit is
+`pilot/training/kinematic-temporal-feasibility/train_waist2_startup_coverage_20261209.json`.

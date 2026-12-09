@@ -22,7 +22,13 @@ from mjlab.tasks.mz2603_distillation.native import (
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.export import load_policy
 from mjlab.tasks.mz2603_distillation.unified.labels import reference_labels
-from mjlab.tasks.mz2603_distillation.unified.observation import SLICES, TICKS_NS, N
+from mjlab.tasks.mz2603_distillation.unified.observation import (
+  IK_FRAMES,
+  JOINT_NAMES,
+  SLICES,
+  TICKS_NS,
+  N,
+)
 from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import (
   SameVisitedTeacher,
   admitted_ik,
@@ -31,6 +37,7 @@ from mjlab.tasks.mz2603_distillation.unified.runtime import (
   AXES,
   ArrivalQueue,
   StudentRunner,
+  candidate_admissible,
 )
 
 REPLAY_ATOL = 1e-3  # Float32 inference on CPU, with the original E3 possibly on CUDA.
@@ -148,6 +155,114 @@ def replay_context(path, row, source, origin_ns, ticks):
   return data
 
 
+def matched_native_axis(frame, label, axis):
+  event = frame.event
+  if event is None or (axis >= 2 and not event.raw_valid[int(axis >= 9)]):
+    return np.nan
+  return next(
+    (
+      picked.position[axis]
+      for picked in label.ik_events
+      if picked.event_id == event.index
+      and picked.stamp_ns == event.stamp_ns
+      and picked.admitted
+      and picked.result in (1, 2)
+      and np.isfinite(picked.position[axis])
+    ),
+    np.nan,
+  )
+
+
+def boundary_audit(policy, obs, data, raw_ik, raw_elbow, native_axis, window):
+  """One-axis substitution on identical receipts; the replay trajectory is fixed."""
+  axis, start, stop = window
+  event = (data["target_index"] >= 0) & (data["decision_ns"] >= start)
+  event &= data["decision_ns"] < stop
+  rows = np.flatnonzero(event)
+  accepted = data["ik_admitted"][rows]
+  source_q = obs[rows, SLICES["ik_q"]].reshape(-1, IK_FRAMES, N)[:, -1]
+  q, elbow = raw_ik[rows], raw_elbow[rows]
+  minimum, maximum = policy.q_min[axis], policy.q_max[axis]
+
+  def gate(candidate):
+    return candidate_admissible(
+      candidate,
+      elbow,
+      source_q,
+      policy.q_min,
+      policy.q_max,
+      policy.v_max,
+      obs[rows, SLICES["ik_dt"]][:, 0],
+      initializing=obs[rows, SLICES["initializing"]].bool(),
+    ).numpy()
+
+  require(
+    np.array_equal(gate(q), accepted), "Archived Student IK gate did not reproduce"
+  )
+  nearest = q.clone()
+  nearest[:, axis] = q[:, axis].clamp(minimum, maximum)
+  native = np.asarray(native_axis)[rows]
+  has_native = np.isfinite(native)
+  native_only = q.clone()
+  native_only[has_native, axis] = torch.as_tensor(native[has_native], dtype=q.dtype)
+  with_nearest = gate(nearest)
+  with_native = gate(native_only)
+  low = (q[:, axis] < minimum - 1e-6).numpy()
+  high = (q[:, axis] > maximum + 1e-6).numpy()
+  excess = (q[:, axis] - nearest[:, axis]).abs().numpy()
+  minimum, maximum = float(minimum), float(maximum)
+
+  def rounded(values):
+    return {"count": len(values)} | (
+      {
+        "min": float(np.min(values)),
+        "median": float(np.median(values)),
+        "p95": float(np.percentile(values, 95)),
+        "max": float(np.max(values)),
+      }
+      if len(values)
+      else {}
+    )
+
+  return {
+    "joint": JOINT_NAMES[axis],
+    "window_ns": [start, stop],
+    "bounds_rad": [minimum, maximum],
+    "events": len(rows),
+    "original_admitted": int(accepted.sum()),
+    "raw_below_minimum": int(low.sum()),
+    "raw_above_maximum": int(high.sum()),
+    "rejected_with_axis_outside_bounds_rad": rounded(excess[(low | high) & ~accepted]),
+    "recorded_measured_rad": rounded(data["body_state"][rows, AXES[axis]]),
+    "held_student_ik_rad": rounded(source_q[:, axis].numpy()),
+    "native_label_rad": rounded(native[has_native]),
+    "native_labels_outside_policy_bounds": int(
+      ((native < minimum - 1e-6) | (native > maximum + 1e-6)).sum()
+    ),
+    "native_labels_at_lower_bound_1e_5": int((np.abs(native - minimum) <= 1e-5).sum()),
+    "admission_changes_on_fixed_original_history": {
+      "nearest_bound_rescued": int((~accepted & with_nearest).sum()),
+      "nearest_bound_lost": int((accepted & ~with_nearest).sum()),
+      "native_axis_rescued": int((~accepted & with_native & has_native).sum()),
+      "native_axis_lost": int((accepted & ~with_native & has_native).sum()),
+    },
+    "rows": [
+      {
+        "decision_ns": int(data["decision_ns"][tick]),
+        "target_index": int(data["target_index"][tick]),
+        "raw_rad": float(q[j, axis]),
+        "held_rad": float(source_q[j, axis]),
+        "measured_rad": float(data["body_state"][tick, AXES[axis]]),
+        "native_rad": float(native[j]) if has_native[j] else None,
+        "admitted": bool(accepted[j]),
+        "bounded_axis_gate": bool(with_nearest[j]),
+        "native_axis_gate": bool(with_native[j]) if has_native[j] else None,
+      }
+      for j, tick in enumerate(rows)
+    ],
+  }
+
+
 @torch.inference_mode()
 def audit_episode(policy, args, source, path, row):
   episode = read_episode(source)
@@ -164,6 +279,8 @@ def audit_episode(policy, args, source, path, row):
     [],
     [],
   )
+  boundary_window = getattr(args, "ik_boundary_window", None)
+  native_axis = []
   with (
     NativeController(
       args.teacher_native,
@@ -200,6 +317,8 @@ def audit_episode(policy, args, source, path, row):
         f"{path}: archived IK event or reseed differs at {now} ns",
       )
       label = labeler.observe(now, feedback[tick], events, initial_q)
+      if boundary_window is not None:
+        native_axis.append(matched_native_axis(frame, label, boundary_window[0]))
       teacher_ik, teacher_elbow, _ = admitted_ik(frame, label, runner.history)
       reference = reference_labels(
         [now],
@@ -291,6 +410,10 @@ def audit_episode(policy, args, source, path, row):
     "same_control_with_teacher_ik_and_reference_rmse_rad_s2": rmse(with_both.numpy()),
     "student_reconstructed_raw_a_max_abs_error_rad_s2": replay_error,
   }
+  if boundary_window is not None:
+    result["ik_boundary_audit"] = boundary_audit(
+      policy, obs, data, raw_ik, raw_elbow, native_axis, boundary_window
+    )
   cases = None
   if args.graph_inputs_out is not None:
     static = policy.from_ik(obs, raw_ik, raw_elbow).acceleration.numpy()
@@ -330,6 +453,12 @@ def main():
   )
   parser.add_argument("--urdf", type=Path, default=ASSET_URDF)
   parser.add_argument("--ticks", type=int, default=800)
+  parser.add_argument(
+    "--ik-boundary-window",
+    nargs=3,
+    metavar=("JOINT", "START_NS", "STOP_NS"),
+    help="Audit only this joint's boundary on the given half-open decision window",
+  )
   parser.add_argument("--out", required=True, type=Path, help="New JSON report path")
   parser.add_argument(
     "--graph-inputs-out", type=Path, help="New ONNX/RKNN case archive"
@@ -337,6 +466,15 @@ def main():
   parser.add_argument("--cases-per-group", type=int, default=2)
   args = parser.parse_args()
   require(args.ticks > 0, "Replay ticks must be positive")
+  if args.ik_boundary_window is not None:
+    name, first, last = args.ik_boundary_window
+    try:
+      axis, start, stop = JOINT_NAMES.index(name), int(first), int(last)
+    except ValueError:
+      parser.error("Boundary audit requires a valid joint name and integer clocks")
+    if not 0 <= start < stop <= args.ticks * TICKS_NS:
+      parser.error("Boundary audit window must be within the replayed decision ticks")
+    args.ik_boundary_window = (axis, start, stop)
   require(not args.out.exists(), f"Output already exists at {args.out}")
   if args.graph_inputs_out is not None:
     require(

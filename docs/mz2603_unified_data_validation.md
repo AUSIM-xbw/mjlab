@@ -313,6 +313,12 @@ rejected out of 128, with 1,487,944 accepted physical ticks, 1,471,257 matched
 action ticks, and 93,025,648 valid reference node-axis values. Evidence is
 under `formal_study_v1/worker_handoff/third_parallel_publication/`.
 
+The fourth resumed batch passed all 16 sources and brought Train to 143
+accepted and 1 rejected out of 144. The 143 accepted recordings have
+1,689,955 physical ticks, 1,671,913 matched action ticks, and 105,772,272
+valid Reference node-axis values. Its frozen-source and mask audit is under
+`formal_study_v1/worker_handoff/fourth_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording

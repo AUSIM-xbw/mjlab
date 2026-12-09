@@ -73,6 +73,25 @@ Response 标签可在语料封存后独立生成。`held` 是预先记录的留�
 核对响应幅值、方向和扰动覆盖。两个 Control 权重各跑完整的 31 条独立 Validation，
 将正式进入 BC 的权重和选择依据写入实验记录。
 
+每条已发布的 Train pack 可单独生成 Response 扰动。`--ids` 为每个分片指定互斥的
+已接收来源。归档的首个 128 条发布边界中有 127 条通过，已生成 65,024 次扰动和
+64,829 个有效响应向量。同一 Train 664 单独运行和接在 329 后运行，输出二进制逐字节
+一致。封存后只生成其余已接收来源的标签，以下工具逐条核对 pack、波形、时钟和扰动文件，
+要求全部分片正好覆盖封存清单的已接收 Train，再写出正式训练可读取的缓存。
+训练的数据加载器已读取这 127 条的所有向量，验证了位置与速度通道和独立留出录制。
+合并记录及加载核验位于 `formal_study_v1/05-response-verified-128/`。
+
+```bash
+run_python scripts/mz2603_merge_unified_response.py \
+  --packs "$train_packs/manifest.json" \
+  --native "$UNIFIED_NATIVE/libmz2603_distillation_native.so" \
+  --cache "$EARLY_RESPONSE_MANIFEST" "$FINAL_RESPONSE_SHARDS"/part-*/manifest.json \
+  --out "$run/05-response"
+```
+
+也可以按下面的代码从整个封存语料直接生成一个新缓存。若正式合并文件已生成，直接
+从 `rc` 变量所在的行继续。
+
 ```bash
 run_python scripts/mz2603_cache_unified_response.py --packs "$train_packs/manifest.json" \
   --native "$UNIFIED_NATIVE/libmz2603_distillation_native.so" \

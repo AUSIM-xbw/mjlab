@@ -31,6 +31,8 @@ Added
   Student decisions.
 - Added matched chronological Kinematic training with Student-owned IK history
   and an optional target-time joint increment objective.
+- Added same-state IK boundary diagnostics and verified merging of independently
+  generated Unified Policy Control Response caches.
 - Added a validation-only retry for completed Unified Policy pretraining
   epochs with preserved optimizer and sampling evidence.
 
