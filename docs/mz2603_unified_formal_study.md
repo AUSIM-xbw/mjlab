@@ -132,7 +132,7 @@ run_python scripts/mz2603_compare_unified_eval.py \
 
 所有完整 E3 继续用原始目标时间轴评分。时延搜索只计算用于选定偏移的误差，选定后
 再完整计算位置与姿态。20 个归档的手侧案例逐项复算，包括 6 个缺目标和 3 个达到
-150 ms 搜索上界的案例，结果与旧实现和原始报告一致。该批末端评分的 CPU 时间从
+150 ms 搜索上界的案例，结果与旧实现和原始报告一致。该批末端评分耗时从
 23.98 秒降为 2.29 秒。原始物理步进仍是独立闭环的主要耗时。
 
 将 Validation 选出的 Control 权重路径设为 `CONTROL_CHECKPOINT`。下面的联合训练使用
@@ -143,7 +143,10 @@ Pilot 中已核验的低学习率和响应保留设置。
 同期峰值分配约为 157、290、425 MiB。短窗口中所有参与轨迹均活跃。完整轨迹准备、
 优化器步进和 Validation 另计。较宽并行组也会改变梯度批次和每轮的更新次数，
 这些数字用于容量评估。可复现实测为
-`formal_study_v1/joint-bc-width-capacity-v1.json`，正式首轮仍采用下方 31 路配置。
+`formal_study_v1/joint-bc-width-capacity-v1.json`。随后对同一批完整录制实际构造了
+31、64、96 路训练输入，峰值分配分别约为 983、2,085、3,166 MiB。96 路含
+1,099,613 个实际决策，最长轨迹 12,618 拍。构造记录位于
+`formal_study_v1/joint-bc-full-group-preparation-v1.json`。正式首轮仍采用下方 31 路配置。
 
 ```bash
 control="${CONTROL_CHECKPOINT:?Set the Control checkpoint chosen on Validation}"
@@ -169,3 +172,40 @@ run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${j
 rollout="$run/07-rollout/$(jq -er '.[-1].checkpoint' "$run/07-rollout/validation_e1.json")"
 evaluate_validation "$rollout" "$run/07-rollout-e3-validation"
 ```
+
+## 全量独立 Validation 的 Pilot 父模型基线
+
+取此前 Pilot 的 Control-wide Response 权重 `checkpoint_0000492.pt`，在全部
+31 条冻结 Validation 上使用 CUDA 并行仿真。相同初始实测状态、5 ms 决策时钟、
+原始目标流及独立 Teacher 逐条核对通过。Student 完成 31 条、404,007 个控制步。
+该权重作为后续正式阶段的比较基线，训练来源是此前的 Pilot Train 子集。
+
+| 控制器 | 固定 50 ms 位置误差 L/R（mm） | 拟合位置误差 L/R（mm） | 拟合姿态误差 L/R（°） | 内部最优拟合时延中位数 L/R（ms） |
+| --- | ---: | ---: | ---: | ---: |
+| Pilot Student | 84.37 / 76.80 | 81.82 / 75.86 | 13.32 / 10.32 | 99 / 81 |
+| 冻结 Teacher | 7.85 / 6.81 | 7.66 / 6.72 | 1.06 / 1.00 | 47 / 48 |
+
+Student 左手有两条轨迹的拟合落在 150 ms 搜索上界。固定 50 ms 评分保留这两条。
+实测越限为零，名义越限超过 1 mrad 有 8,383 拍，峰值为 0.3472 rad。严重脱离的
+96 个轴拍均发生于 Larm4，集中于 1028、0726、0595。超过 1 mm 的自碰撞有 59 拍，
+峰值 1.9001 mm。
+
+归档 IK 门限逐拍复算得到 357,376 次准入、28,809 次拒绝。其中 20,091 次只触发
+位置限制，8,633 次只触发连续性限制，85 次同时触发。Waist2 和 Larm4 的位置超限
+分别参与 12,038 和 4,674 次拒绝。同一拍可以触发多个关节的限制。
+
+对固定 50 ms 的共同有限样本做有符号空间投影。在左、右手各约十万个样本上，目标到
+保留 IK 的平均分量分别为 45.37、43.55 mm，IK 到首个 Reference 节点为
+−19.81、−23.18 mm，Reference 到 native command 为 57.84、55.68 mm，
+command 到实测 FK 为 0.96、0.75 mm。这些是实际闭环轨迹上的分解，各环节的独立
+因果影响需要在保持同一状态或重新运行的对照中验证。
+
+31 路评测总耗时约 19 分 14 秒，含波形和评分。满 31 路时，每批主机决策中位数为
+37.43 ms，仿真步进和反馈为 24.48 ms。归档后使用优化版评分重新计算全部 124 个
+Student／Teacher 手侧端点，逐项一致。
+
+评测、门限和空间归因位于 `formal_study_v1/validation-control-wide-pilot-parent-v1*`。
+完整对照 JSON 的 SHA-256 为
+`3ead5523af8b382e5b8541dc0f08894bd9e7f7a4570306ceab1abb2b98fe8f31`，
+四段空间投影汇总的 SHA-256 为
+`bc9bbae636f427b8aa5546078ad9a1e410a1f16728b18cae669615eb3e9dd126`。

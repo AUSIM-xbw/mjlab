@@ -333,6 +333,16 @@ values. All 16 new source identities and 5 ms native clocks matched. The
 raw/pack audit and throughput bounds are under
 `formal_study_v1/worker_handoff/sixth_parallel_publication/`.
 
+The seventh resumed batch published 192 sources in total with 191 accepted
+and the same original rejection. Its new 16 sources matched the frozen
+identities, native clocks, and packed action masks. The accepted Train data
+contain 2,300,435 physical ticks, 2,277,916 matched action ticks, and
+144,076,208 valid Reference node-axis values. The entire seventh batch
+overlapped the 31-lane Student Validation run. Its observed throughput was
+294.39 physical decisions/s, compared with 283.74 decisions/s in the sixth.
+The source lengths and overlap differed between the two batches. Evidence is
+under `formal_study_v1/worker_handoff/seventh_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
