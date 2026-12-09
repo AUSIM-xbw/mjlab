@@ -16,6 +16,9 @@
 其余历史保留会话、`env_test` 会话及历史无效会话不进入本轮优化。
 [各会话及原始文件 SHA-256](../reports/mz2603_unified_full_bc/SOURCE_INVENTORY.json)
 
+运行时使用的冻结清单逐字节归档，包含 Train、Validation 和新封存 Test 的会话、时长和源文件指纹。
+[冻结训练及评测来源](../reports/mz2603_unified_full_bc/FROZEN_SOURCES.json)
+
 先用 `mz2603_freeze_unified_full_corpus.py` 核对生产 Session 计划和全部原始文件。
 用现有采集器合成 5 ms 网格的目标事件，重新运行原生 Teacher、执行器及独立物理世界。
 目标记录保留原始时间戳、到达时间、手部有效位和合成后的事件。
