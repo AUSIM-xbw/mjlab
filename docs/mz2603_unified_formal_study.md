@@ -277,6 +277,13 @@ Reference 到指令的有符号分量由 −1.20 增至 170.15 mm。
 名义积分，分别记录 E2 指令变化和独立 E3 的改变量。
 [完整 E3 配对结果与离线归因证据](../reports/mz2603_unified_policy/formal_joint_e3_diagnostics.json)
 
+同一份 Joint 权重在 E2 完成 31 条、404,007 拍，逐拍核对录制反馈及输入时钟。
+关节指令 q/v 相对 Teacher 的 RMSE 为 0.16310 rad 和 0.39624 rad/s，实际执行加速度
+差异的 RMSE 为 11.22373 rad/s²。以指令计算的双手 FK 固定 50 ms 位置 RMSE 为
+106.58 / 69.69 mm，Teacher 指令为 17.67 / 15.01 mm。名义越限在 E2 为 20,816 拍，
+进入 E3 独立物理闭环后增至 72,955 拍。
+[Joint E2/E3 原始分卷、配对结果及 SHA-256](../reports/mz2603_unified_policy/formal_joint_validation_pair.json)
+
 ## 多步积分和物理闭环
 
 使用已评估的 Joint BC 权重做下一组。用完整真实 Teacher 回执监督连续 4、10、20、40 拍
