@@ -14,6 +14,14 @@ from .pretraining import Metrics, oracle_ik, oracle_reference
 
 CACHE_CONTRACT = "unified_mpc_response_200hz_v1"
 LABEL_KEYS = ("column", "delta", "derivative", "train_mask")
+NO_ELIGIBLE_RESPONSE_TICKS = "no_eligible_response_ticks"
+EMPTY_RESPONSE_COUNTS = (
+  "eligible_ticks",
+  "sampled_ticks",
+  "perturbations",
+  "train_vectors",
+  "train_channels",
+)
 
 
 def finite_differences(path, episode):
@@ -110,55 +118,95 @@ class CachedResponses:
       raise ValueError(
         "Cache sources are ambiguous or missing for the requested Train cohort"
       )
-    self.reserved_source = max(cohort) if held_source is None else held_source
-    if self.reserved_source not in cohort or len(cohort) < 2:
+    if len(cohort) < 2 or (held_source is not None and held_source not in cohort):
       raise ValueError("Need a held response source and a separate Train source")
 
     data_rows, cache_rows, episode_rows, labels, self.files = [], [], [], [], []
-    self.held_episode = -1
+    excluded = []
     cache_dir = manifest.resolve().parent
     for i, (source, episode) in enumerate(zip(sources, episodes, strict=True)):
-      metadata = joined[episode.source_sha256]
-      path = (cache_dir / metadata["path"]).resolve()
+      source_sha = episode.source_sha256
+      metadata = joined[source_sha]
       if (
         episode.split != "train"
-        or not path.is_relative_to(cache_dir)
+        or source["source_sha256"] != source_sha
         or source["pack_sha256"] != metadata["pack_sha256"]
       ):
         raise ValueError(
-          f"Response data or paired Train fingerprint differs for {path}"
+          f"Response data or paired Train fingerprint differs for {source_sha}"
         )
+      identity = {"source_sha256": source_sha, "pack_sha256": source["pack_sha256"]}
+      if "path" not in metadata:
+        if (
+          metadata.get("response_exclusion") != NO_ELIGIBLE_RESPONSE_TICKS
+          or "sha256" in metadata
+          or any(
+            type(metadata.get(key)) is not int or metadata[key] != 0
+            for key in EMPTY_RESPONSE_COUNTS
+          )
+          or metadata.get("train_vectors_by_column") != [0] * (2 * N)
+        ):
+          raise ValueError(
+            f"Missing response file without an audited exclusion for {source_sha}"
+          )
+        excluded.append(identity | {"reason": NO_ELIGIBLE_RESPONSE_TICKS})
+        continue
+
+      name = metadata["path"]
+      if not isinstance(name, str) or not name or "response_exclusion" in metadata:
+        raise ValueError(f"Invalid populated response entry for {source_sha}")
+      path = (cache_dir / name).resolve()
+      if not path.is_relative_to(cache_dir) or not path.is_file():
+        raise ValueError(f"Missing or invalid populated response file: {path}")
       with path.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
-      if digest != metadata["sha256"]:
+      if digest != metadata.get("sha256"):
         raise ValueError(f"Response file fingerprint differs for {path}")
       indices, origin, label = finite_differences(path, episode)
-      if episode.source_sha256 == self.reserved_source:
-        self.held_episode = i
+      actual_columns = np.bincount(label["column"], minlength=2 * N).tolist()
+      if len(indices) != metadata.get(
+        "train_vectors"
+      ) or actual_columns != metadata.get("train_vectors_by_column"):
+        raise ValueError(f"Response coverage differs from the manifest for {path}")
+      self.files.append({"path": str(path), "sha256": digest})
+      if not len(indices):
+        excluded.append(identity | {"reason": "no_valid_response_vectors"})
+        continue
       data_rows.append(indices + offsets[i])
       cache_rows.append(origin)
       episode_rows.append(np.full(len(indices), i, dtype=np.int64))
       labels.append(label)
-      self.files.append({"path": str(path), "sha256": digest})
 
+    self.source_coverage = {
+      "cohort_sources": len(cohort),
+      "usable_sources": len(cohort) - len(excluded),
+      "excluded_sources": excluded,
+    }
+    if not labels:
+      raise ValueError("No valid response vectors in the requested Train cohort")
     self.data_rows, self.cache_rows, self.episode_rows = (
       np.concatenate(x) for x in (data_rows, cache_rows, episode_rows)
     )
     self.arrays = {
       key: np.concatenate([part[key] for part in labels]) for key in LABEL_KEYS
     }
-    self.held = np.flatnonzero(self.episode_rows == self.held_episode)
-    self.tune = np.flatnonzero(self.episode_rows != self.held_episode)
     q_mode = self.arrays["column"] < N
-    self.modes = (self.tune[q_mode[self.tune]], self.tune[~q_mode[self.tune]])
-    if (
-      not min(map(len, (*self.modes, self.held)))
-      or not np.any(q_mode[self.held])
-      or np.all(q_mode[self.held])
-    ):
+    q_counts = np.bincount(self.episode_rows[q_mode], minlength=len(episodes))
+    v_counts = np.bincount(self.episode_rows[~q_mode], minlength=len(episodes))
+    fit_and_held = (q_counts > 0) & (q_counts < q_counts.sum())
+    fit_and_held &= (v_counts > 0) & (v_counts < v_counts.sum())
+    suitable = {episodes[i].source_sha256: int(i) for i in np.flatnonzero(fit_and_held)}
+    self.reserved_source = (
+      max(suitable, default=None) if held_source is None else held_source
+    )
+    if self.reserved_source not in suitable:
       raise ValueError(
         "Need measured q and v responses in both fitting and held sources"
       )
+    self.held_episode = suitable[self.reserved_source]
+    self.held = np.flatnonzero(self.episode_rows == self.held_episode)
+    self.tune = np.flatnonzero(self.episode_rows != self.held_episode)
+    self.modes = (self.tune[q_mode[self.tune]], self.tune[~q_mode[self.tune]])
 
   def sample(self, count, rng):
     return rng.permutation(
@@ -190,6 +238,7 @@ class CachedResponses:
   def exposure(self, visits):
     return {
       "held_source_sha256": self.reserved_source,
+      "source_coverage": self.source_coverage,
       "fit_eligible": self.coverage(self.tune),
       "held_eligible": self.coverage(self.held),
       "unique_optimized": self.coverage(np.flatnonzero(visits)),

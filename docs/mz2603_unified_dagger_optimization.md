@@ -76,6 +76,15 @@ completed 128 updates. The mixture used 8,192 recovery row visits. Archive
 ownership, clock joins and output counts were audited within
 `pilot/training/recovery-round1-paired/`.
 
+Both arms completed the same three independent Validation recordings. With
+recovery examples, fitted left/right position error changed from 198.05/195.98
+to 183.95/191.35 mm. Orientation error increased from 22.68/18.09 to
+25.29/20.97 degrees. Nominal limit ticks rose from 4,974 to 7,829 while physical
+limit excursions and severe detachment stayed at zero. Each right-hand delay
+fit was at the 150 ms search boundary. The single left-hand interior pair
+was 143/115 ms. The recovery mix remains a diagnostic result. Raw waves and
+the paired report are under `pilot/training/e3-recovery-round1-*`.
+
 In an independent DAgger capture, `--student-tracking-only` selects rows
 whose archived Student actually tracked and whose same-visited Teacher
 action is valid. `--control-only` freezes Kinematic and Reference in both
@@ -83,6 +92,14 @@ arms, with action supervision on the same optimizer budget and matched
 rehearsal rows. These options isolate the change in tracking action from
 changes in IK admission or reference predictions. The independent E3
 comparisons still generate their own physical states and histories.
+
+Use `--reference-only` with `--student-tracking-only` for the matched
+Reference experiment. The optimizer learns all four reference nodes through
+the existing q, v and validity losses while Kinematic and Control are frozen.
+For the same round-two archive, both arms ran 128 updates. Their sampled
+indices were byte-identical to the corresponding Control-only arm. Twelve
+Reference tensors changed and 33 other state tensors stayed bitwise equal.
+The audits are in `pilot/training/dagger-round2-wide-reference-paired/`.
 
 Round two collected 10,953 decisions across complete frozen Train recordings
 713 and 512 under `pilot/training/dagger-round2-wide-tracking/`. The exact

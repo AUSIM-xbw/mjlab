@@ -1,0 +1,105 @@
+# Unified Policy 正式训练与评测
+
+正式训练使用冻结 Train 的新版 Teacher 有效录制。Validation 使用独立录制的
+31 条 Teacher 基线和同源输入。Test 保留到 [Validation 选型冻结](mz2603_unified_acceptance.md) 后。
+以下命令给出首轮完整遍历的预算。每阶段根据实际曝光、误差和自主闭环检查决定是否继续。
+
+## 准备训练输入
+
+在仓库根目录运行。`UNIFIED_NATIVE` 指向技术方案冻结的两份原生库目录，
+`UNIFIED_ARM_ANGLE` 指向已验证的实测臂角库。准备和质检见 [数据验证](mz2603_unified_data_validation.md)。
+`run` 使用新的实验输出目录。`cache` 可由同一批源文件的后续阶段复用。
+
+```bash
+set -euo pipefail
+base=artifacts/mz2603_unified_200hz
+train_packs="$base/formal_train_v1/packs_incremental"
+valid_packs="$base/formal_validation/packs"
+run="$base/formal_study_v1"
+cache="$base/formal_training_cache"
+run_python() { uv run --with rosbags python "$@"; }
+
+jq -e '.finalized and .expected_episodes == 341 and (.episodes | length) == 341 and .frozen_split == "train"' "$train_packs/manifest.json"
+jq -e '(.episodes | length) == 31 and all(.episodes[]; .split == "validation" and .status == "accepted")' "$valid_packs/manifest.json"
+[[ "$(sha256sum "$train_packs/normalization.json" | cut -d' ' -f1)" == "$(jq -er .normalization_sha256 "$train_packs/manifest.json")" ]]
+mapfile -t train < <(jq -r --arg dir "$train_packs" '.episodes[] | select(.split == "train" and .status == "accepted") | $dir + "/" + .path' "$train_packs/manifest.json")
+mapfile -t valid < <(jq -r --arg dir "$valid_packs" '.episodes[] | $dir + "/" + .path' "$valid_packs/manifest.json")
+mapfile -t stimulus < <(jq -r '.episodes[].source_input' "$valid_packs/manifest.json")
+[[ ${#train[@]} -gt 0 && ${#valid[@]} -eq 31 && ${#stimulus[@]} -eq 31 ]]
+cohort=(--train "${train[@]}" --validation "${valid[@]}" --storage-root "$cache")
+arm=(--arm-angle-library "$UNIFIED_ARM_ANGLE")
+scales=(--normalization "$train_packs/normalization.json")
+```
+
+## Kinematic 和 Reference
+
+Kinematic 先学 Teacher 关节、臂角和 FK，再比较 Teacher 历史与 Student 自主历史。
+读 `03-history/result.json` 中各组的完整 Validation 准入、选择/保持关节误差和曝光记录。
+下面的 `k` 选择自主历史组用于可复现实验，保留对照的权重和报告。Reference 两组
+使用相同的 Kinematic 权重和采样顺序，比较四个节点的 q/v、有效性和一致性。
+
+```bash
+run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" \
+  --stage kinematic --epochs 1 --batch-size 1024 --out "$run/03-kinematic"
+k0="$run/03-kinematic/$(jq -er .selected_pretraining_checkpoint "$run/03-kinematic/result.json")"
+run_python scripts/mz2603_retrain_unified_kinematic.py "${cohort[@]}" "${arm[@]}" \
+  --checkpoint "$k0" --variant teacher_forced --variant student_mix_temporal \
+  --epochs 1 --batch-size 512 --out "$run/03-history"
+k="$run/03-history/student_mix_temporal/$(jq -er .student_mix_temporal.checkpoint "$run/03-history/result.json")"
+run_python scripts/mz2603_reference_unified.py "${cohort[@]}" "${arm[@]}" \
+  --checkpoint "$k" --epochs 1 --batch-size 512 --out "$run/04-reference"
+ref="$run/04-reference/$(jq -er .outcomes.student_history.final_checkpoint "$run/04-reference/result.json")"
+```
+
+## Control 和联合训练
+
+Response 标签可在语料封存后独立生成。`held` 是预先记录的留出源，要求该源同时有
+位置和速度的有效在线扰动。命令优先使用 Pilot 留出源；若该源不可用，按源哈希排序选择。
+基线组和响应组使用相同的 `cohort`、`ref`、留出源和预算，输出各自的权重和响应评分。
+核对响应幅值、方向、扰动覆盖以及独立物理结果，并记录选用哪个 `control` 进入 BC。
+
+```bash
+run_python scripts/mz2603_cache_unified_response.py --packs "$train_packs/manifest.json" \
+  --native "$UNIFIED_NATIVE/libmz2603_distillation_native.so" \
+  --ticks-per-episode 256 --columns-per-tick 2 --seed 26031208 --out "$run/05-response"
+rc="$run/05-response/manifest.json"
+jq -e --argjson count "${#train[@]}" '(.episodes | length) == $count and all(.episodes[]; .path != null or (.response_exclusion == "no_eligible_response_ticks" and .train_vectors == 0))' "$rc"
+held=$(jq -er --arg pilot e878c6c3d09a41d1a31a7c7d29e03d7e2cb93e55e941c80b5884bd7dd705a25b '
+  [.episodes[] | select(.path != null and ((.train_vectors_by_column[:16] | add) // 0) > 0 and ((.train_vectors_by_column[16:] | add) // 0) > 0) | .source_sha256] |
+  if length < 2 then error("response sources lack position and velocity probes")
+  elif index($pilot) then $pilot else sort | last end' "$rc")
+held_response=(--response-cache "$rc" --response-held-source "$held" --response-batch-size 64)
+response=("${held_response[@]}" --response-gradient-ratio 0.05)
+run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" "${held_response[@]}" \
+  --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control-action-only"
+run_python scripts/mz2603_train_unified_policy.py "${cohort[@]}" "${scales[@]}" "${response[@]}" \
+  --initial-checkpoint "$ref" --stage control --epochs 1 --batch-size 1024 --out "$run/05-control"
+control="$run/05-control/$(jq -er .selected_pretraining_checkpoint "$run/05-control/result.json")"
+
+joint=(--episode-batch 16 --bptt 64 --kinematic-bptt 4 --kinematic-lr-scale 0.01 --control-lr-scale 0.01)
+run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
+  --checkpoint "$control" --epochs 1 --out "$run/06-joint"
+jckpt="$run/06-joint/$(jq -er '.[-1].checkpoint' "$run/06-joint/validation_e1.json")"
+evaluate_validation() {
+  run_python scripts/mz2603_evaluate_unified.py "${stimulus[@]}" \
+    --teacher-run "$base/formal_validation/teacher/validation" \
+    --executor "$UNIFIED_NATIVE/libmz2603_acceleration_executor.so" \
+    --arm-angles "$UNIFIED_ARM_ANGLE" --policy-device cuda:0 --checkpoint "$1" --out "$2"
+}
+evaluate_validation "$jckpt" "$run/06-joint-e3-validation"
+```
+
+## 多步积分和物理闭环
+
+使用已评估的 Joint BC 权重做下一组。用完整真实 Teacher 回执监督连续 4、10、20、40 拍
+名义积分和命令 FK，再独立跑 E3。根据同轨迹的固定 50 ms/实际时延误差、完成率、
+自碰撞和脱离情况判断哪组进入 [DAgger 对照](mz2603_unified_dagger_optimization.md)。
+
+```bash
+run_python scripts/mz2603_train_unified_joint.py "${cohort[@]}" "${arm[@]}" "${joint[@]}" "${response[@]}" \
+  --checkpoint "$jckpt" --rollout-pack-manifest "$train_packs/manifest.json" \
+  --command-fk-gradient-ratio 0.10 --delay-aware-gradient-ratio 0.05 \
+  --epochs 1 --out "$run/07-rollout"
+rollout="$run/07-rollout/$(jq -er '.[-1].checkpoint' "$run/07-rollout/validation_e1.json")"
+evaluate_validation "$rollout" "$run/07-rollout-e3-validation"
+```

@@ -204,6 +204,9 @@ Changed
 Fixed
 ^^^^^
 
+- Fixed Unified Policy response-cache loading for Train episodes with audited
+  zero response coverage while preserving their regular training data.
+
 - Restored the play CLI after removal of the legacy MZ2603 teleoperation task.
 
 - Start MZ2603 bag collection on the first target with preceding measured

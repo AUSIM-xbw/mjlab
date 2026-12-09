@@ -33,8 +33,12 @@ from mjlab.tasks.mz2603_distillation.unified.observation import (
   TICKS_NS,
   N,
 )
+from mjlab.tasks.mz2603_distillation.unified.response import (
+  CACHE_CONTRACT,
+  EMPTY_RESPONSE_COUNTS,
+  NO_ELIGIBLE_RESPONSE_TICKS,
+)
 
-CACHE_CONTRACT = "unified_mpc_response_200hz_v1"
 WAVE_FIELDS = {
   "decision_ns": "decision_ns",
   "raw_acceleration": "raw_acceleration",
@@ -366,6 +370,19 @@ def main():
         counts.update(
           {key: value for key, value in summary.items() if isinstance(value, int)}
         )
+        if not summary["train_vectors"]:
+          counts["sources_without_valid_response_vectors"] += 1
+      else:
+        if len(valid):
+          raise RuntimeError(
+            f"No perturbations were saved for eligible Train {row['id']}"
+          )
+        entry.update(
+          dict.fromkeys(EMPTY_RESPONSE_COUNTS, 0),
+          response_exclusion=NO_ELIGIBLE_RESPONSE_TICKS,
+          train_vectors_by_column=[0] * (2 * N),
+        )
+        counts["sources_without_eligible_response_ticks"] += 1
       manifest["episodes"].append(entry)
       print(
         f"Train {row['id']}: {len(valid)} eligible ticks, {entry.get('train_vectors', 0)} valid vectors",

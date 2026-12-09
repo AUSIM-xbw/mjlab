@@ -258,6 +258,13 @@ finalization, an interrupted write conflict, and resumption from a separate
 raw directory. The final packs and normalization were byte-identical to
 ordinary static packing.
 
+After two formal batches, 31 of 32 published Train recordings passed. The
+accepted recordings contain 299,005 physical ticks, 296,306 matched action
+ticks, and 18,736,976 valid reference nodes. Source 1203 completed all 12,262
+physical ticks in hold and had no matched tracking labels. Its input and raw
+traces are retained with the rejection reason. The independent pack, input
+and raw hash audit is `formal_train_v1/incremental_pack_batch02_audit.json`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording
@@ -309,6 +316,9 @@ The shared sample indices and independent parameter comparison are in
 checkpoint was `pilot/training/kinematic/checkpoint_0000832.pt`.
 
 ## Full-corpus training storage and batching
+
+The [formal study commands](mz2603_unified_formal_study.md) start from the
+sealed Train cohort and complete Validation teacher baseline.
 
 Pass `--storage-root "$data/training_cache"` to Kinematic, Reference or
 Control pretraining and to Joint training to read verified NPY arrays. Cache identities
