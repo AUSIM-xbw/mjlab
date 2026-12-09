@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
+import torch
 from mz2603_collect import digest
 from mz2603_compare_unified_eval import (
   HANDS,
@@ -19,13 +20,13 @@ from mz2603_compare_unified_eval import (
   require,
   summarize_group,
 )
-from mz2603_evaluate_unified import find_baselines
+from mz2603_evaluate_unified import find_baselines, onnx_backend
 
 from mjlab.tasks.mz2603_distillation.unified.dataset import (
   DATA_CONTRACT,
   TEACHER_COMMIT,
 )
-from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT
+from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, load_policy
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS
 
 SCHEMA = "unified_validation_selection_v1"
@@ -36,6 +37,8 @@ SEALED_CODE = (
   "scripts/mz2603_compare_unified_eval.py",
   "src/mjlab/tasks/mz2603_distillation/unified/model.py",
   "src/mjlab/tasks/mz2603_distillation/unified/runtime.py",
+  "src/mjlab/tasks/mz2603_distillation/unified/static_runtime.py",
+  "src/mjlab/tasks/mz2603_distillation/unified/export.py",
   "src/mjlab/tasks/mz2603_distillation/unified/observation.py",
   "src/mjlab/tasks/mz2603_distillation/executor_native.py",
   "src/mjlab/tasks/mz2603_distillation/target_completion.py",
@@ -231,6 +234,26 @@ def verify_e3(run, inputs, checkpoint, assets, teacher):
   return evaluation, {"metrics": fingerprint(run / "metrics.json"), "waveforms": waves}
 
 
+def verify_policy_backend(backend, checkpoint):
+  if backend is None or backend["name"] == "pytorch":
+    if backend is not None:
+      require(
+        isinstance(backend["policy_device"], str) and bool(backend["policy_device"]),
+        "The selected PyTorch evaluation did not declare a policy device",
+      )
+      require(
+        backend["runtime_version"] == str(torch.__version__)
+        and backend["matmul_precision"] == torch.get_float32_matmul_precision(),
+        "The selected PyTorch runtime or matrix precision changed",
+      )
+    load_policy(checkpoint, test_only=False)
+    return backend
+  require(backend["name"] == "onnxruntime_cpu", "Unknown selected inference backend")
+  _, actual = onnx_backend(Path(backend["evidence"]), checkpoint)
+  require(actual == backend, "The selected ONNX runtime or proof changed")
+  return backend
+
+
 def freeze(args):
   base = args.state
   cohort = frozen_cohort(args.frozen, args.frozen_sha256)
@@ -252,12 +275,15 @@ def freeze(args):
     args.teacher_validation, validation, executor
   )
   evaluation, evidence = verify_e3(run, validation, checkpoint, assets, teacher)
+  backend = verify_policy_backend(raw.get("policy_backend"), args.checkpoint)
   report = {"primary": summarize_group({"selected_validation": evaluation})}
   selection = {
     "schema": SCHEMA,
     "frozen_utc": utc_now(),
     "criterion": args.reason,
     "checkpoint": checkpoint,
+    "policy_backend": backend,
+    "physics_device": raw.get("physics_device"),
     "assets": assets,
     "detachment_thresholds": evaluation.thresholds,
     "evaluation_code": [fingerprint(SCRIPTS.parent / path) for path in SEALED_CODE],
@@ -285,6 +311,7 @@ def run_test(args):
     verified_path(chosen["frozen_corpus"]), chosen["frozen_corpus"]["sha256"]
   )
   checkpoint = verified_path(chosen["checkpoint"])
+  backend = verify_policy_backend(chosen.get("policy_backend"), checkpoint)
   test = inputs_for(verified_path(chosen["test_selection"]), cohort, "test")
   require(test == chosen["test_inputs"], "Frozen Test prepared inputs changed")
   verified_path(chosen["validation_selection"])
@@ -318,10 +345,12 @@ def run_test(args):
     "--out",
     str(out),
     "--device",
-    args.device,
+    chosen.get("physics_device") or args.device,
     "--policy-device",
-    args.policy_device,
+    args.policy_device if backend is None else backend.get("policy_device", "cpu"),
   ]
+  if backend is not None and backend["name"] == "onnxruntime_cpu":
+    command.extend(("--onnx-evidence", backend["evidence"]))
   record(
     attempt,
     {
@@ -339,6 +368,17 @@ def run_test(args):
         command, cwd=SCRIPTS.parent, stdout=log, stderr=subprocess.STDOUT, check=True
       )
     evaluation, evidence = verify_e3(out, test, chosen["checkpoint"], assets, teacher)
+    result_metadata = json_read(out / "metrics.json")
+    if backend is not None:
+      require(
+        result_metadata["policy_backend"] == backend,
+        "Test and Validation inference backends differ",
+      )
+    if chosen.get("physics_device") is not None:
+      require(
+        result_metadata["physics_device"] == chosen["physics_device"],
+        "Test and Validation physics devices differ",
+      )
     require(
       evaluation.thresholds == chosen["detachment_thresholds"],
       "Test and Validation safety scoring thresholds differ",

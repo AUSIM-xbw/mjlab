@@ -42,7 +42,7 @@ def host_profile(policy):
   }
 
 
-def load_policy(path: Path, device="cpu"):
+def load_policy(path: Path, device="cpu", *, test_only=None):
   """Require an explicit new-contract checkpoint; reject legacy/R8 weights."""
   checkpoint = torch.load(path, map_location="cpu", weights_only=True)
   if (
@@ -50,6 +50,8 @@ def load_policy(path: Path, device="cpu"):
     or tuple(checkpoint.get("joint_names", ())) != JOINT_NAMES
   ):
     raise ValueError("Expected new 200 Hz Unified Policy checkpoint and joint order")
+  if test_only is not None and bool(checkpoint.get("test_only", False)) != test_only:
+    raise ValueError("The checkpoint's test-only status differs from the requested use")
   state = checkpoint["policy_state_dict"]
   model = UnifiedPolicy(**{name: state[name] for name in STAT_KEYS})
   model.load_state_dict(state, strict=True)

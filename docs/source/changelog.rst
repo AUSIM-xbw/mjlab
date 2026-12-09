@@ -25,6 +25,10 @@ Added
   and Kinematic supervision at eligible Student IK rejections.
 - Added native host execution for the Unified Policy batch-1 export and
   discrete IK admission checks for ONNX and RKNN parity cases.
+- Added ONNX Runtime to independent Unified Policy physics evaluation and
+  preserved the chosen inference backend in the final Test record.
+- Added a Train-only audit for chronological IK supervision around rejected
+  Student decisions.
 - Added a validation-only retry for completed Unified Policy pretraining
   epochs with preserved optimizer and sampling evidence.
 

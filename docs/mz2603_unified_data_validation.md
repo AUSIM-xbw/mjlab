@@ -284,6 +284,18 @@ original duration and ID order. Its raw root is
 per-episode source roots and appends the new records after the first 80. The
 workflow fits the Train normalization once after accounting for all 341 IDs.
 
+The first resumed batch published all 16 expected sources. All passed the
+pack gate, bringing the cumulative cohort to 95 accepted out of 96
+published, with 1,073,722 matched action ticks. The 16 new recordings contain
+198,884 physical ticks and 197,280 matched action ticks. All new input, pack,
+and raw hashes matched. The action, Reference, and IK masks independently
+rebuilt from the raw traces also matched. The new batch ran at 293.58
+physical decisions/s versus 258.83 in the immediately preceding serial
+batch, with differing source durations accounted for by aggregate decision
+counts. The measured improvement covers these two production batches.
+Timing, raw hashes, and mask coverage are archived in
+`formal_study_v1/worker_handoff/first_parallel_publication/`.
+
 Reproduce the widened Train source choice from the prepared Train index
 with the following command. Its priority first prefers unrepresented joint
 strata, then balances each feature's three categories and the recording

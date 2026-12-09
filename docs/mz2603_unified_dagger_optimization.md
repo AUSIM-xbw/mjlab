@@ -153,7 +153,7 @@ different supervision needs. In Validation 0467, both trained Control arms
 rejected all 80 startup events from 150 through 545 ms because the Student
 waist pitch prediction crossed its position bound. The same-visited Teacher
 admitted all 80 corresponding events using the archived actual receipts.
-In Validation 1029, the mixed arm rejected 576 of 1,189 target events by
+In Validation 1029, the Control-only mix rejected 576 of 1,189 target events by
 continuity alone in the 15.4–21.5 s window. Most violations were on left
 arm joints 4 and 7.
 
@@ -191,3 +191,55 @@ evidence and show a substantial loss of mid-trajectory coverage. The two
 fits remain diagnostic. The comparison and time-window audit are at
 `pilot/training/e3-dagger-round2-kinematic-rejections-comparison.{json,md}`
 and `pilot/training/e3-kinematic-rejections-window-audit.json`.
+
+### Mid-trajectory continuity evidence
+
+In the same 1029 window, the Kinematic mix had 570 continuity-only rejects,
+127 position-only rejects, and 22 with both. The first 201 rejects before
+18 s were continuity-only. Later position violations were all on right
+arm joint 7. Using measured q as the gate anchor would have recovered 16
+rejects and invalidated 338 original admissions. On the actual mix
+observations and history, using the frozen parent Kinematic instead admitted
+519 events, compared with 471 for the mix. On the original parent's
+observations and history, all three Kinematic models admitted at least
+1,182 of 1,190 events. Native Teacher IK was valid on all 1,190 mix states.
+Against the archived Student history, each exceeded the one-step continuity
+gate, with joint displacement up to 1.67 rad. This replay kept the original
+executed receipts. Per-decision evidence is
+`pilot/training/e3-kinematic-rejection-mechanism-validation-1029-v1.json`.
+
+Frozen Train 713 and 512 have separate chronological evidence. Under the
+same gate, a chain beginning at a locally admissible Teacher IK candidate
+could reach 1,351 of 1,432 locally excluded candidates by consecutive legal
+steps. Only 312 of those were within 64 control ticks of a feasible seed.
+This supports carrying the Student history across optimization windows
+while supervising valid upstream transitions. The Teacher-IK path establishes
+feasibility on recorded feedback. Independent E3 is needed to measure learned
+Student behavior. The exact Train joins, masks and chains are in
+`pilot/training/kinematic-temporal-feasibility/train_713_512_gate_reachability.json`.
+
+Reproduce the Train-only sampling plan with the exact prior rejection audit.
+The plan records original decision rows, selected target indices and clocks,
+verified consecutive edges, and feasible seed rows. It preserves trajectory
+order and raw label provenance for chronological training.
+
+```bash
+base=artifacts/mz2603_unified_200hz
+pilot="$base/pilot"
+uv run --with rosbags python scripts/mz2603_audit_unified_kinematic_temporal.py \
+  --audit "$pilot/training/dagger-round2-kinematic-rejections-paired-zero-update/audit.json" \
+  --audit-sha256 94cd6ba2e608d32616c139a3033e40da18b48fd324a44217f45bdaf417e1f741 \
+  --capture "$pilot/training/dagger-round2-wide-tracking/manifest.json" \
+  --checkpoint "$pilot/training/control-wide-response/checkpoint_0000492.pt" \
+  --frozen "$base/frozen_sources.json" \
+  --selection "$base/train_widening_15_v1/selection.json" \
+  --genuine "$pilot/combined_width_packs/manifest.json" \
+  --out "$pilot/training/kinematic-temporal-feasibility/new_window_plan.json"
+```
+
+The Pilot plan identified seven seedable chains in the two captured episodes
+and 54,449 verified chronological IK edges in five genuine rehearsal episodes.
+The next paired experiment can hold the checkpoint, optimizer budget, rows,
+and chronological carried histories fixed while varying supervision of the
+upstream transitions. Both arms need independent E3 coverage and safety
+comparison against the parent to establish recovery.

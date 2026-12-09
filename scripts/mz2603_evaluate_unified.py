@@ -5,8 +5,10 @@ import json
 from collections import Counter
 from contextlib import ExitStack
 from dataclasses import dataclass, field
+from importlib import import_module
 from pathlib import Path
 from time import perf_counter_ns
+from typing import cast
 
 import numpy as np
 import torch
@@ -32,7 +34,12 @@ from mjlab.tasks.mz2603_distillation.differentiable_executor import (
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
 from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
-from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, load_policy
+from mjlab.tasks.mz2603_distillation.unified.export import (
+  CONTRACT,
+  OUTPUT_NAMES,
+  host_profile,
+  load_policy,
+)
 from mjlab.tasks.mz2603_distillation.unified.model import UnifiedPolicy
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
@@ -41,6 +48,10 @@ from mjlab.tasks.mz2603_distillation.unified.runtime import (
   ArrivalQueue,
   StudentRunner,
   step_students,
+)
+from mjlab.tasks.mz2603_distillation.unified.static_runtime import (
+  StaticStudentRunner,
+  load_host_bounds,
 )
 
 ARTIFACTS = REPO / "artifacts/mz2603_unified_200hz"
@@ -100,7 +111,9 @@ def decision_row(now, step, inference_ns):
 
 
 @torch.inference_mode()
-def simulate(paths, policy, executor_library, arm_angles, device, stack, *, tick_limit):
+def simulate(
+  paths, policy, executor_library, arm_angles, device, stack, *, tick_limit, onnx=None
+):
   episodes = [read_episode(path) for path in paths]
   q0, v0, _ = initial_conditions(episodes)
   env = ManagerBasedRlEnv(make_mz2603_distillation_env_cfg(q0, v0), device=device)
@@ -119,7 +132,11 @@ def simulate(paths, policy, executor_library, arm_angles, device, stack, *, tick
         executor_library, CONFIG / "controller.yaml", ASSET_URDF
       )
     )
-    runner = StudentRunner(policy, executor, arm_angles, measured)
+    if onnx is None:
+      runner = StudentRunner(policy, executor, arm_angles, measured)
+    else:
+      infer, profile = onnx
+      runner = StaticStudentRunner(infer, profile, executor, arm_angles, measured)
     worlds.append(
       World(path, episode, executor, runner, ArrivalQueue(episode), states=[measured])
     )
@@ -131,12 +148,15 @@ def simulate(paths, policy, executor_library, arm_angles, device, stack, *, tick
       break
     now = i * TICKS_NS
     begin = perf_counter_ns()
-    result = step_students(
-      [worlds[j].runner for j in active],
-      now,
-      state[active],
-      [worlds[j].queue.advance(now) for j in active],
-    )
+    runners = [worlds[j].runner for j in active]
+    arrivals = [worlds[j].queue.advance(now) for j in active]
+    if onnx is None:
+      result = step_students(runners, now, state[active], arrivals)
+    else:
+      result = [
+        cast(StaticStudentRunner, runner).step(now, state[j], received)
+        for runner, j, received in zip(runners, active, arrivals, strict=True)
+      ]
     decision_ns = perf_counter_ns() - begin
     for j, step in zip(active, result, strict=True):
       worlds[j].receipt = step.receipt
@@ -368,6 +388,54 @@ def untrained(paths, bounds, capabilities, device):
   )
 
 
+def onnx_backend(evidence, checkpoint, *, test_only=False):
+  """Load a single verified FP32 graph and bind it to the rollout checkpoint."""
+  metrics = evidence.resolve() / "onnx_metrics.json"
+  proof = json.loads(metrics.read_text())
+  name = "test_only_policy.onnx" if test_only else "policy.onnx"
+  graph = metrics.with_name(name)
+  if test_only:
+    checkpoint = metrics.with_name("test_only_random_checkpoint.pt")
+  if (
+    checkpoint is None
+    or proof["test_only"] != test_only
+    or proof["policy_contract"] != CONTRACT
+    or proof["onnx_filename"] != name
+    or proof["checkpoint_sha256"] != digest(checkpoint)
+    or proof["onnx_sha256"] != digest(graph)
+    or not all(proof["onnx_cpu"][key]["passed"] for key in OUTPUT_NAMES)
+    or proof["host_ik_admission"]["mismatched_cases"]
+  ):
+    raise ValueError("ONNX rollout requires verified graph, checkpoint and host parity")
+  profile = proof["host_profile"]
+  load_host_bounds(profile)
+  checkpoint_profile = host_profile(load_policy(checkpoint, test_only=test_only))
+  if json.dumps(profile, sort_keys=True) != json.dumps(
+    checkpoint_profile, sort_keys=True
+  ):
+    raise ValueError("ONNX host admission profile differs from the checkpoint bounds")
+  ort = import_module("onnxruntime")
+  if ort.__version__ != proof["onnxruntime_version"]:
+    raise ValueError("ONNX Runtime version differs from the graph parity evidence")
+  options = ort.SessionOptions()
+  options.intra_op_num_threads = 1
+  session = ort.InferenceSession(
+    str(graph), sess_options=options, providers=["CPUExecutionProvider"]
+  )
+
+  def infer(observation):
+    return session.run(list(OUTPUT_NAMES), {"observation": observation})
+
+  return (infer, profile), {
+    "name": "onnxruntime_cpu",
+    "runtime_version": ort.__version__,
+    "evidence": str(metrics.parent),
+    "metrics_sha256": digest(metrics),
+    "graph_sha256": proof["onnx_sha256"],
+    "checkpoint_sha256": proof["checkpoint_sha256"],
+  }
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument(
@@ -386,6 +454,9 @@ def main():
   parser.add_argument("--out", required=True, type=Path)
   parser.add_argument("--device", default="cuda:0")
   parser.add_argument("--policy-device", default="cpu")
+  parser.add_argument(
+    "--onnx-evidence", type=Path, help="Verified fixed batch-1 graph and host profile"
+  )
   parser.add_argument("--smoke-ticks", type=int)
   args = parser.parse_args()
   if args.smoke_ticks is not None and (
@@ -394,6 +465,8 @@ def main():
     parser.error("A partial run is permitted only for a positive untrained smoke test")
   if not args.smoke_untrained and not args.teacher_run:
     parser.error("Provide separately recorded matched Teacher output for E3")
+  if args.onnx_evidence is not None and args.policy_device != "cpu":
+    parser.error("--onnx-evidence uses the CPU policy backend")
   if len({p.stem for p in args.inputs}) != len(args.inputs):
     parser.error("Use a distinct stimulus name for each episode")
   for path in args.inputs:
@@ -411,7 +484,6 @@ def main():
     for path in args.inputs:
       if path.name not in index or index[path.name][1]["input_sha256"] != digest(path):
         parser.error(f"No matched Teacher baseline for {path}")
-  args.out.mkdir(parents=True, exist_ok=False)
   controller, ik = CONFIG / "controller.yaml", CONFIG / "analytic_ik_service_node.yaml"
   fingerprints = {
     str(path): digest(path)
@@ -419,11 +491,25 @@ def main():
   }
   bounds = DetachmentRule.from_config()
   capabilities = DifferentiableExecutor(controller)
-  policy = (
-    untrained(args.inputs, bounds, capabilities, args.policy_device)
-    if args.smoke_untrained
-    else load_policy(args.checkpoint, args.policy_device)
-  )
+  onnx = None
+  if args.onnx_evidence is None:
+    policy = (
+      untrained(args.inputs, bounds, capabilities, args.policy_device)
+      if args.smoke_untrained
+      else load_policy(args.checkpoint, args.policy_device, test_only=False)
+    )
+    backend = {
+      "name": "pytorch",
+      "policy_device": args.policy_device,
+      "runtime_version": str(torch.__version__),
+      "matmul_precision": torch.get_float32_matmul_precision(),
+    }
+  else:
+    onnx, backend = onnx_backend(
+      args.onnx_evidence, args.checkpoint, test_only=args.smoke_untrained
+    )
+    policy = None
+  args.out.mkdir(parents=True, exist_ok=False)
   with ExitStack() as stack:
     angles = stack.enter_context(MeasuredArmAngles(args.arm_angles, ik))
     worlds = simulate(
@@ -434,12 +520,15 @@ def main():
       args.device,
       stack,
       tick_limit=args.smoke_ticks,
+      onnx=onnx,
     )
   result = {
     "evaluation": "untuned_untrained_smoke" if args.smoke_untrained else "E3",
     "policy_contract": CONTRACT,
     "checkpoint": str(args.checkpoint) if args.checkpoint else None,
     "checkpoint_sha256": digest(args.checkpoint) if args.checkpoint else None,
+    "policy_backend": backend,
+    "physics_device": args.device,
     "joint_names": JOINT_NAMES,
     "control_period_ns": TICKS_NS,
     "asset_sha256": fingerprints,

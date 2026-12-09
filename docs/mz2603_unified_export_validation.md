@@ -60,6 +60,31 @@ physical run must still measure admission, modes, and latency. The replay
 inputs, report, and reproducer are under
 `export_qualification/static_graph_host_v1/`.
 
+## Independent physics using ONNX Runtime
+
+The E3 entrypoint accepts `--onnx-evidence "$ONNX_EVIDENCE"` with the
+checkpoint used in that export. The CPU policy graph runs once per active
+simulation lane each 5 ms decision. The native executor and GPU physics
+advance from that lane's own measured feedback. The old PyTorch backend is
+the default. E3 records the actual backend and graph proof. The final
+selection tool binds the selected backend for the single final Test.
+
+```bash
+uv run --with rosbags python scripts/mz2603_evaluate_unified.py "${validation_inputs[@]}" \
+  --checkpoint "$CHECKPOINT" --onnx-evidence "$ONNX_EVIDENCE" \
+  --executor "$UNIFIED_NATIVE/libmz2603_acceleration_executor.so" \
+  --arm-angles "$UNIFIED_ARM_ANGLE" --teacher-run "$TEACHER_VALIDATION" \
+  --out "$ONNX_E3"
+```
+
+Separate test-only rollouts used the same seeded near-home weights and real
+Validation 0365 stimulus. The 192 independent physics decisions matched
+all modes and admits. Maximum differences were 4.18e-7 rad/s² in applied
+acceleration, 1.51e-8 rad in command position, and 3.07e-8 rad/s in command
+velocity. The test-only graph itself passed discrete admission parity on 33
+recorded observations, including 11 admissions. The rollout and waveform
+comparison are under `export_qualification/onnx_physical_smoke_v1/`.
+
 ## Commands
 
 Run from the experiment worktree with a CUDA-capable mjlab environment.
