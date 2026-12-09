@@ -236,16 +236,16 @@ def _make_pd_env(device, num_envs=2):
 
   builtin = Mock(spec=actuator.BuiltinPositionActuator)
   builtin.ctrl_ids = torch.tensor([0, 1], device=device)
-  builtin.global_ctrl_ids = torch.tensor([0, 1], device=device)
+  builtin.global_actuator_ids = torch.tensor([0, 1], device=device)
 
   xml = Mock(spec=actuator.XmlActuator)
   xml.command_field = "position"
   xml.ctrl_ids = torch.tensor([2, 3], device=device)
-  xml.global_ctrl_ids = torch.tensor([2, 3], device=device)
+  xml.global_actuator_ids = torch.tensor([2, 3], device=device)
 
   ideal = Mock(spec=actuator.IdealPdActuator)
   ideal.ctrl_ids = torch.tensor([4, 5], device=device)
-  ideal.global_ctrl_ids = torch.tensor([4, 5], device=device)
+  ideal.global_actuator_ids = torch.tensor([4, 5], device=device)
   ideal.stiffness = torch.tensor([[100.0, 100.0]] * num_envs, device=device)
   ideal.damping = torch.tensor([[10.0, 10.0]] * num_envs, device=device)
   ideal.default_stiffness = torch.tensor([[100.0, 100.0]] * num_envs, device=device)
@@ -285,16 +285,16 @@ def _make_effort_env(device, num_envs=2):
 
   builtin = Mock(spec=actuator.BuiltinPositionActuator)
   builtin.ctrl_ids = torch.tensor([0, 1], device=device)
-  builtin.global_ctrl_ids = torch.tensor([0, 1], device=device)
+  builtin.global_actuator_ids = torch.tensor([0, 1], device=device)
 
   xml = Mock(spec=actuator.XmlActuator)
   xml.command_field = "position"
   xml.ctrl_ids = torch.tensor([2, 3], device=device)
-  xml.global_ctrl_ids = torch.tensor([2, 3], device=device)
+  xml.global_actuator_ids = torch.tensor([2, 3], device=device)
 
   ideal = Mock(spec=actuator.IdealPdActuator)
   ideal.ctrl_ids = torch.tensor([4, 5], device=device)
-  ideal.global_ctrl_ids = torch.tensor([4, 5], device=device)
+  ideal.global_actuator_ids = torch.tensor([4, 5], device=device)
   ideal.force_limit = torch.tensor([[50.0, 50.0]] * num_envs, device=device)
   ideal.default_force_limit = torch.tensor([[50.0, 50.0]] * num_envs, device=device)
   ideal.set_effort_limit = actuator.IdealPdActuator.set_effort_limit.__get__(ideal)
