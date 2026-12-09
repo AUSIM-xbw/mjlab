@@ -231,6 +231,16 @@ jckpt="$run/06-joint/$(jq -er '.[-1].checkpoint' "$run/06-joint/validation_e1.js
 evaluate_validation "$jckpt" "$run/06-joint-e3-validation"
 ```
 
+正式 Joint BC 完成了 2,628 次更新，在 339 条 Train 录制访问 4,318,291 个决策，
+并使用 168,192 次响应扰动样本。完整留出源 1197 未参与优化。31 条 Validation 的
+E1 用实际录制的反馈及名义执行回执，并使用 Student 的自主 IK 历史。关节 IK、
+Reference q/v 和动作的 RMSE 分别为 0.01936 rad、0.09715 rad、0.51896 rad/s 和
+3.16153 rad/s²。这些结果与 Control 预训练 E1 的输入条件不同。
+
+留出扰动的 q/v 对角 RMSE 分别从 2.47962 降至 2.42713 s⁻²、从 0.82673 降至
+0.63376 s⁻¹。速度全矩阵 RMSE 从 0.31568 升至 0.48344 s⁻¹，主要变化在非对角项。
+[Joint BC 和 E1 原始产物索引](../reports/mz2603_unified_policy/formal_joint_bc_e1.json)
+
 ## 多步积分和物理闭环
 
 使用已评估的 Joint BC 权重做下一组。用完整真实 Teacher 回执监督连续 4、10、20、40 拍

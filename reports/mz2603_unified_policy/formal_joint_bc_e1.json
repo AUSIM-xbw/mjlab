@@ -1,0 +1,263 @@
+{
+  "scope": "Formal Joint BC optimizer epoch and E1 on the sealed 31-source Validation cohort",
+  "train_manifest_sha256": "50a4c2b59758fa8b01a7bc29be8ac53a45319195f83f628d5831988c941b7f4d",
+  "validation_manifest_sha256": "6b3b0360165013156cb88b77be028021bf04b5bcf39e4fd9cbfb59729e8484c3",
+  "initializer": {
+    "control_variant": "action",
+    "sha256": "df80c9d10824d76bb09b17ea8f6cd86b8a8a48f5e0b93ca78b0fb8717a287e37"
+  },
+  "training": {
+    "epochs": 1,
+    "optimizer_updates": 2628,
+    "unique_optimized_sources": 339,
+    "excluded_complete_response_source_id": 1197,
+    "actual_exposure": {
+      "decisions": 4318291,
+      "directly_supervised_decisions": 4318291,
+      "history_context_decisions": 0,
+      "action_elements": 68504704,
+      "kinematic_elements": 66118081,
+      "elbow_elements": 16528530,
+      "valid_reference_elements": 271006736,
+      "reference_validity_elements": 276370624
+    },
+    "response": {
+      "held_source_sha256": "e878c6c3d09a41d1a31a7c7d29e03d7e2cb93e55e941c80b5884bd7dd705a25b",
+      "source_coverage": {
+        "cohort_sources": 340,
+        "usable_sources": 340,
+        "excluded_sources": []
+      },
+      "fit_eligible": {
+        "vectors": 173097,
+        "q_channels": 1382796,
+        "v_channels": 1382683
+      },
+      "held_eligible": {
+        "vectors": 512,
+        "q_channels": 4078,
+        "v_channels": 4094
+      },
+      "unique_optimized": {
+        "vectors": 107576,
+        "q_channels": 860056,
+        "v_channels": 858678
+      },
+      "actual_sampled": {
+        "vectors": 168192,
+        "q_channels": 1343566,
+        "v_channels": 1343645
+      },
+      "held_optimized_vectors": 0,
+      "unique_scored": {
+        "vectors": 107576,
+        "q_channels": 860056,
+        "v_channels": 858678
+      },
+      "scored_samples": {
+        "vectors": 168192,
+        "q_channels": 1343566,
+        "v_channels": 1343645
+      }
+    },
+    "paired_schedule": {
+      "primary_source_windows_sha256": "d3cd878924fc0b06b1a6318af4ece337366a1d992dc0512cdff84fe393c2541e",
+      "primary_indices_file_sha256": "31883e4095ea3117e513dafafd03a6a28a05f061a86a3e0f5a58439aafb5192b",
+      "response_sampled_decisions_sha256": "1d49aaeb5a3837dd2f6d7a2b3278abe8d574b5d39d704bfe4304837228b49e2e"
+    }
+  },
+  "validation_e1": {
+    "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+    "student_admitted": 359376,
+    "physical_units": {
+      "ik_rad": {
+        "count": 6176437,
+        "rmse": 0.019355450512523995
+      },
+      "ref_q_rad": {
+        "count": 25333504,
+        "rmse": 0.09714849922515285
+      },
+      "ref_v_rad_s": {
+        "count": 25333504,
+        "rmse": 0.5189612271398778
+      },
+      "action_rad_s2": {
+        "count": 6400496,
+        "rmse": 3.1615289370090514
+      }
+    },
+    "step": 2628,
+    "epoch": 1,
+    "held_response": {
+      "q_all": {
+        "count": 4078,
+        "rmse": 1.9829899748607336,
+        "target_rms": 6.1450370801065155
+      },
+      "q_diagonal": {
+        "count": 256,
+        "rmse": 2.427126562091014,
+        "target_rms": 24.52607973854176
+      },
+      "q_cross": {
+        "count": 3822,
+        "rmse": 1.9496293695359435,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 4094,
+        "rmse": 0.4834350813595479,
+        "target_rms": 1.7861209800006654
+      },
+      "v_diagonal": {
+        "count": 256,
+        "rmse": 0.633761336274116,
+        "target_rms": 7.142739448258918
+      },
+      "v_cross": {
+        "count": 3838,
+        "rmse": 0.47170688711644126,
+        "target_rms": 0.0
+      }
+    },
+    "checkpoint": "checkpoint_0002628.pt",
+    "checkpoint_sha256": "4c0076b718bcf59bcc700c20c53aaf7885b211c1dcc2c415ba3ea1bf538ed2a3"
+  },
+  "response_before_and_after": [
+    {
+      "step": 0,
+      "held_response": {
+        "q_all": {
+          "count": 4078,
+          "rmse": 2.8343101981583905,
+          "target_rms": 6.1450370801065155
+        },
+        "q_diagonal": {
+          "count": 256,
+          "rmse": 2.4796158893823783,
+          "target_rms": 24.52607973854176
+        },
+        "q_cross": {
+          "count": 3822,
+          "rmse": 2.8564944583023166,
+          "target_rms": 0.0
+        },
+        "v_all": {
+          "count": 4094,
+          "rmse": 0.31567794172094116,
+          "target_rms": 1.7861209800006654
+        },
+        "v_diagonal": {
+          "count": 256,
+          "rmse": 0.8267338466978208,
+          "target_rms": 7.142739448258918
+        },
+        "v_cross": {
+          "count": 3838,
+          "rmse": 0.2463937111063565,
+          "target_rms": 0.0
+        }
+      }
+    },
+    {
+      "step": 2628,
+      "epoch": 1,
+      "held_response": {
+        "q_all": {
+          "count": 4078,
+          "rmse": 1.9829899748607336,
+          "target_rms": 6.1450370801065155
+        },
+        "q_diagonal": {
+          "count": 256,
+          "rmse": 2.427126562091014,
+          "target_rms": 24.52607973854176
+        },
+        "q_cross": {
+          "count": 3822,
+          "rmse": 1.9496293695359435,
+          "target_rms": 0.0
+        },
+        "v_all": {
+          "count": 4094,
+          "rmse": 0.4834350813595479,
+          "target_rms": 1.7861209800006654
+        },
+        "v_diagonal": {
+          "count": 256,
+          "rmse": 0.633761336274116,
+          "target_rms": 7.142739448258918
+        },
+        "v_cross": {
+          "count": 3838,
+          "rmse": 0.47170688711644126,
+          "target_rms": 0.0
+        }
+      }
+    }
+  ],
+  "original_evidence": {
+    "config.yaml": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/config.yaml",
+      "bytes": 437549,
+      "sha256": "e3fe1f83018084ada184eacd7b955782a7d2e4f63c736923e4caf0b1481feda3"
+    },
+    "checkpoint_0002628.pt": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/checkpoint_0002628.pt",
+      "bytes": 47623522,
+      "sha256": "4c0076b718bcf59bcc700c20c53aaf7885b211c1dcc2c415ba3ea1bf538ed2a3"
+    },
+    "validation_e1.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/validation_e1.json",
+      "bytes": 1447,
+      "sha256": "402ee621233cc57d45b21041802e64ad6363bda1e69f56e1399322c4291a41a1"
+    },
+    "held_response.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/held_response.json",
+      "bytes": 1598,
+      "sha256": "742ef88c6b1dc5a7765cde6339ea897ba8cc6ca2e88d2eaeb29f55fc04c93617"
+    },
+    "training_metrics.jsonl": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/training_metrics.jsonl",
+      "bytes": 5037558,
+      "sha256": "7da61e101a7700400fe9da6d04f8d9506973a848aab0b2f1f695a8dd11b9b681"
+    },
+    "training_indices.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/training_indices.json",
+      "bytes": 1290461,
+      "sha256": "31883e4095ea3117e513dafafd03a6a28a05f061a86a3e0f5a58439aafb5192b"
+    },
+    "response_training_indices.npz": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/response_training_indices.npz",
+      "bytes": 1275263,
+      "sha256": "868b0da9da64377975f7534b0b4d4829796fd029ad9b569d453101114aec52da"
+    },
+    "training_exposure.json": {
+      "path": "artifacts/mz2603_unified_200hz/formal_study_v1/06-joint/training_exposure.json",
+      "bytes": 70950,
+      "sha256": "8f8fe74e1faf964c8cfb1ddeb76818ebdb00e1e29dfe5cf96dbb05d15659c545"
+    }
+  },
+  "independent_cpu_audit_sha256": "cc7a7cfca425fea184989a6f943589e6b4fbb0807b6fdb15a2b80046a42a491c",
+  "local_review_volume": {
+    "file_count": 16,
+    "files": {
+      "unified-06-joint-fit-v1.tar.zst": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/unified-06-joint-fit-v1.tar.zst",
+        "sha256": "6da74e0fa9e38a33965c80021a8051aab0e5d739c96593b177e6c17d358aa9b3",
+        "bytes": 43149612
+      },
+      "ARTIFACT_MANIFEST.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/ARTIFACT_MANIFEST.json",
+        "sha256": "4d5d7be1dca4c372356fa88aa269b780a70eb5336117898f89e43af72f904a02",
+        "bytes": 5678
+      },
+      "VERIFICATION.json": {
+        "path": "artifacts/mz2603_unified_200hz/delivery/joint-fit-v1/VERIFICATION.json",
+        "sha256": "9c2dfe7126e631cf835250834691049629be4ae60b773ad6f4e49507be8232d6",
+        "bytes": 1248
+      }
+    }
+  }
+}
