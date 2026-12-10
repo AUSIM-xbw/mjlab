@@ -129,6 +129,11 @@ uv run --with rosbags python scripts/mz2603_evaluate_unified.py "${stimulus[@]}"
   --checkpoint "$CANDIDATE" --out "$EVALUATION"
 ```
 
+
+C2 对照权重可在另一组训练期间提前跑同一批 Validation。评测结束后由
+`scripts/mz2603_precomputed_unified_e3.py` 登记原始运行和逐文件 SHA-256。
+主流程只在命令参数、权重、物理资产、输入及波形均通过核验时复用这次独立 E3。
+
 ## 保护性联合训练
 
 完成 C1 配对训练及完整 Validation E3 后，可以运行下面的入口完成 C2、分模块选模、

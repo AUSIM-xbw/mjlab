@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from collections import Counter
 from contextlib import ExitStack
 from dataclasses import dataclass, field
@@ -13,6 +14,7 @@ from typing import cast
 import numpy as np
 import torch
 from mz2603_collect import ASSET_URDF, REPO, SCENE, digest, read_feedback
+from mz2603_precomputed_unified_e3 import reuse
 from mz2603_teacher_acceptance import (
   CONFIG,
   MAX_LAG_MS,
@@ -509,6 +511,16 @@ def main():
       args.onnx_evidence, args.checkpoint, test_only=args.smoke_untrained
     )
     policy = None
+  thresholds = {
+    "overshoot_rad": bounds.overshoot_rad,
+    "boundary_band_rad": bounds.boundary_band_rad,
+    "sustained_ticks": bounds.sustained_ticks,
+    "provenance": "bounded MZ2603 frozen profile with legacy criteria pending calibration",
+  }
+  if reuse(
+    args, sys.argv[1:], index, fingerprints, backend, thresholds, CONTRACT, TICKS_NS
+  ):
+    return
   args.out.mkdir(parents=True, exist_ok=False)
   with ExitStack() as stack:
     angles = stack.enter_context(MeasuredArmAngles(args.arm_angles, ik))
@@ -532,12 +544,7 @@ def main():
     "joint_names": JOINT_NAMES,
     "control_period_ns": TICKS_NS,
     "asset_sha256": fingerprints,
-    "detachment_thresholds": {
-      "overshoot_rad": bounds.overshoot_rad,
-      "boundary_band_rad": bounds.boundary_band_rad,
-      "sustained_ticks": bounds.sustained_ticks,
-      "provenance": "bounded MZ2603 frozen profile with legacy criteria pending calibration",
-    },
+    "detachment_thresholds": thresholds,
     "episodes": [
       summarize(world, args.out, index, bounds, capabilities) for world in worlds
     ],
