@@ -1,0 +1,153 @@
+{
+  "kind": "observational spatial attribution on independent E3",
+  "clock": "Original target source plus shared offset. Held IK and first Reference knot are indexed at their decision. Nominal commands and measured feedback are indexed at the executed endpoint.",
+  "projection": "Signed spatial differences projected along the target-to-measured error, on common finite rows. They add to mean position error, without identifying the causal effect of intervening on a layer.",
+  "per_episode_source_sha256": "45f399a04cca1ab81b1c6e51c2d7f88ed790544fe7f0573363cba5ebe4ecafd8",
+  "runs": {
+    "c1-response-checkpoint_0035832": {
+      "checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+      "metrics_sha256": "2b0966342242f234b1934af1f2d22d4b9e2d08970479e8f1d16505726f45186e",
+      "hands": {
+        "left": {
+          "rows": 100491,
+          "measured_mean_mm": 25.11761766425503,
+          "components_mm": {
+            "target_to_held_ik": 8.13859314519673,
+            "held_ik_to_first_reference_knot": -2.2815530876099746,
+            "first_reference_knot_to_command": 18.93852361656569,
+            "command_to_measured": 0.3220539901025849
+          }
+        },
+        "right": {
+          "rows": 100528,
+          "measured_mean_mm": 19.147963604494628,
+          "components_mm": {
+            "target_to_held_ik": 6.504050113139372,
+            "held_ik_to_first_reference_knot": -2.7857141257755416,
+            "first_reference_knot_to_command": 15.613886474816509,
+            "command_to_measured": -0.1842588576857107
+          }
+        }
+      },
+      "nominal_overlimit_ticks": 204,
+      "longest_nominal_limit_ns": 390000000,
+      "longest_rejection_ns": 5925000000
+    },
+    "c2-teacher-checkpoint_0011944": {
+      "checkpoint_sha256": "8f088f3f55aa87133e7a6ed978f96de10ce95a1b4449a589501e0f5e43f87d14",
+      "metrics_sha256": "0daa675435b884613060fd8b371fe3a78ce8deed621581984893953ab89850a4",
+      "hands": {
+        "left": {
+          "rows": 100491,
+          "measured_mean_mm": 29.092784064995033,
+          "components_mm": {
+            "target_to_held_ik": 10.989176340469445,
+            "held_ik_to_first_reference_knot": -7.356207996965197,
+            "first_reference_knot_to_command": 25.31091244184107,
+            "command_to_measured": 0.1489032796497172
+          }
+        },
+        "right": {
+          "rows": 100528,
+          "measured_mean_mm": 22.946736948947127,
+          "components_mm": {
+            "target_to_held_ik": 8.405695944832779,
+            "held_ik_to_first_reference_knot": -5.2646391810240845,
+            "first_reference_knot_to_command": 19.95777503816813,
+            "command_to_measured": -0.1520948530296977
+          }
+        }
+      },
+      "nominal_overlimit_ticks": 1374,
+      "longest_nominal_limit_ns": 2220000000,
+      "longest_rejection_ns": 11520000000
+    },
+    "c2-teacher-checkpoint_0023888": {
+      "checkpoint_sha256": "744ed4b43588f763572da884960d200c6f1d85045ab441f9befae7aef7b02401",
+      "metrics_sha256": "339180063e8bb0c826300a6b4bac1b93044e724f4f6224b25b0586e38d249fde",
+      "hands": {
+        "left": {
+          "rows": 100491,
+          "measured_mean_mm": 26.779502385152774,
+          "components_mm": {
+            "target_to_held_ik": 8.516991860972047,
+            "held_ik_to_first_reference_knot": -3.064889476896792,
+            "first_reference_knot_to_command": 21.067818871160252,
+            "command_to_measured": 0.25958112991726523
+          }
+        },
+        "right": {
+          "rows": 100528,
+          "measured_mean_mm": 22.50622754810141,
+          "components_mm": {
+            "target_to_held_ik": 7.017365277229605,
+            "held_ik_to_first_reference_knot": -3.729919936405644,
+            "first_reference_knot_to_command": 19.517956070760086,
+            "command_to_measured": -0.2991738634826337
+          }
+        }
+      },
+      "nominal_overlimit_ticks": 492,
+      "longest_nominal_limit_ns": 555000000,
+      "longest_rejection_ns": 3370000000
+    },
+    "c2-mix-checkpoint_0011944": {
+      "checkpoint_sha256": "ac5fc0979d08d8f2f64c28bd0bfd90a4ffceee0b458ddc6bde5820bd202befff",
+      "metrics_sha256": "7e32eba987f3bfa1037b85ed937e4515b64d162a9ce15d692aff65baf5395dd0",
+      "hands": {
+        "left": {
+          "rows": 100491,
+          "measured_mean_mm": 40.033185826204196,
+          "components_mm": {
+            "target_to_held_ik": 21.616201198952265,
+            "held_ik_to_first_reference_knot": -13.213176811819473,
+            "first_reference_knot_to_command": 31.654435250219304,
+            "command_to_measured": -0.024273811147902655
+          }
+        },
+        "right": {
+          "rows": 100528,
+          "measured_mean_mm": 32.14394103380438,
+          "components_mm": {
+            "target_to_held_ik": 14.697988590196548,
+            "held_ik_to_first_reference_knot": -9.17671800926026,
+            "first_reference_knot_to_command": 26.311297603233815,
+            "command_to_measured": 0.3113728496342743
+          }
+        }
+      },
+      "nominal_overlimit_ticks": 8473,
+      "longest_nominal_limit_ns": 8550000000,
+      "longest_rejection_ns": 8450000000
+    },
+    "c2-mix-checkpoint_0023888": {
+      "checkpoint_sha256": "02ad983d9be531b4d88347c534ff8c198f251aa57cfbfea5eb626bcc41c99776",
+      "metrics_sha256": "164ebcac7bdcfa89dd070ecf36ec430c8400ec7fd0cf2ae738075fcc3b4e1c32",
+      "hands": {
+        "left": {
+          "rows": 100491,
+          "measured_mean_mm": 54.79461423252668,
+          "components_mm": {
+            "target_to_held_ik": 29.007984388020198,
+            "held_ik_to_first_reference_knot": -20.90408160900469,
+            "first_reference_knot_to_command": 45.50532601004637,
+            "command_to_measured": 1.1853854434648072
+          }
+        },
+        "right": {
+          "rows": 100528,
+          "measured_mean_mm": 49.50444608321286,
+          "components_mm": {
+            "target_to_held_ik": 25.20333214626346,
+            "held_ik_to_first_reference_knot": -16.336687137212984,
+            "first_reference_knot_to_command": 40.76809824946576,
+            "command_to_measured": -0.13029717530336712
+          }
+        }
+      },
+      "nominal_overlimit_ticks": 17469,
+      "longest_nominal_limit_ns": 60315000000,
+      "longest_rejection_ns": 59330000000
+    }
+  }
+}
