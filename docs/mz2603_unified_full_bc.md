@@ -161,6 +161,15 @@ uv run --with rosbags python scripts/mz2603_train_unified_joint.py \
 `kinematic reference`，J4 训练 `kinematic reference control`。J5 只在稳定候选支持
 继续研究时进入。在初始筛选报告里单独列出实际梯度、参数改变量、上游精度和闭环结果。
 
+四组训练结束后，用原始优化日志、采样索引和权重核对配对预算及冻结模块。
+核验同时记录 J2、J3 的 Action 损失向上游传播的梯度范数，以及全部候选的实际参数改变量。
+
+```bash
+uv run --with rosbags python scripts/mz2603_audit_unified_joint_pair.py \
+  --phase3 "$STUDY/phase3" --baseline "$BEST_MODULE_BC" \
+  --selection "$STUDY/phase2/bc-choice.json" --out "$STUDY/phase3/paired-optimization-audit.json"
+```
+
 选模以完整 31 条独立 Validation E3 为准。左右手分别报告固定 50 ms 误差、拟合后误差和
 可辨识时延，同时保留模式、准入、关节限位、严重积分脱离、自碰撞和完成率。
 报告优先比较实际物理越限和严重积分脱离，随后比较双手平均固定 50 ms 位置误差。
