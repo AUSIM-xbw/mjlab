@@ -60,3 +60,8 @@ Train 与 Validation 报告记录每条轨迹的来源标识、原始物理波�
 归一化仅使用 975 条合格 Train。封包记录中的归一化 SHA-256 为
 `640f4a0d3f213e49e3f02cfc49eebb2604df90dcca833aed883f534e48eca033`。
 [归一化原件](TRAIN_NORMALIZATION.json) · [复现命令](../../docs/mz2603_unified_full_bc.md)
+
+最终 Train 训练包清单对应 10 个收集目录及 17 次原始清单发布。其中 7 份较早的清单
+按保留记录恢复，逐字节符合训练包记录的 SHA-256。归档包含完整训练包清单、各次选取
+清单、Teacher 计算记录及实际采集日志。
+[训练来源核验](TRAIN_PROVENANCE_VERIFICATION.json) · [原件归档清单](TRAIN_DATA_PROVENANCE_ARTIFACTS.json)

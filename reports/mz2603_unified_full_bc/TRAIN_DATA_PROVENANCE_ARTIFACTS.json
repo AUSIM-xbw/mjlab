@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "scope": "Frozen sources, original finalized Train metadata and corresponding producer records",
+  "frozen_source_counts": {
+    "train": 977,
+    "validation": 31,
+    "test": 31
+  },
+  "frozen_sources_sha256": "8f965257512676746d53a3444a851d7dc3218b3cb95faec677db5d189167c3a9",
+  "train_pack_manifest_sha256": "241e211a4170f659b26e18c05584e11cfec16e94a55db0a12cdfa60cc19d5e13",
+  "assets": [
+    {
+      "name": "mz2603-unified-full-bc-train-data-provenance.tar.zst",
+      "bytes": 7519815,
+      "sha256": "e07e9a981935b1aae70dc87de4ffa57c03c84321b80735f82d5dd83d9c04e66b",
+      "members": 51
+    }
+  ],
+  "files": [
+    {
+      "path": "audit/phase0-train-provenance-archive-verification.json",
+      "bytes": 10808,
+      "sha256": "fef13dcbd9c72c8d5c6eacff0ab22767b7e7e14b0215546c5181aeff92206b5f",
+      "purpose": "Verification of source and production identities across all 977 Train recordings",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-train.json",
+      "bytes": 2111708,
+      "sha256": "9f9b94c8b3bc1a6023dd0b4e60fbabb8b49f1406406aba14bce6022e08f9ce52",
+      "purpose": "Original independent Train data quality and coverage audit",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_064.json",
+      "bytes": 50266,
+      "sha256": "6314e0882e87a492863879221531c8e0dcab106ee2ce23e46a22b79360848d59",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_128.json",
+      "bytes": 100521,
+      "sha256": "1a6b25469d539f10a3b8b21d95bb9070b0de7767960761ed292ca456b25cfd8e",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_192.json",
+      "bytes": 150763,
+      "sha256": "2c8e52a0b7942e017c800ed72a77473740ef97aa206b5df0341c451ae36f25d7",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_064.json",
+      "bytes": 50266,
+      "sha256": "cd86837867f3c3831319e6a2729796dfc35a12aea7666340037946f9bb23f674",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_128.json",
+      "bytes": 100517,
+      "sha256": "185a1dffec5aef8e77e2610352a5a365b61ff0e925739d15eff6580059d9a61e",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_192.json",
+      "bytes": 150764,
+      "sha256": "a43d7e32ff90f724dc38a9f4b042a54a10288801211ce1d43879bc5fbcd5a95d",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "audit/phase0-verified-selection-snapshots/replay-train/selection_032.json",
+      "bytes": 25118,
+      "sha256": "8ad03a6a98e3c3b823571ac034fb0a264a0e0f615fd8106d86d0e26307fb61fa",
+      "purpose": "Earlier collection selection recovered byte-for-byte and matched to its recorded SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/audit-train.log",
+      "bytes": 2001,
+      "sha256": "e336abe0165974b29b2e2ac355a36d8cba6003d3deb7dab68e245b4bc935c4a1",
+      "purpose": "Original finalized independent Train audit process output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-batch-collection.log",
+      "bytes": 15933,
+      "sha256": "b1bdf76bbe811f95a11d883dacd316aa382dadc5edc9da22475c0d501b0b6b22",
+      "purpose": "Original batch continuation and incremental pack output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-0-batch-1.log",
+      "bytes": 11502,
+      "sha256": "8ef5da9f4f9b1cd1112e9e00b92ac5a8240fb720fb2599fb414a0d1667a51bce",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-0-batch-2.log",
+      "bytes": 11502,
+      "sha256": "f7b066ac7b394f7f0f33f8e92024f1fd555da6d2d8994d4d9648ce5966e76fc6",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-0-batch-3.log",
+      "bytes": 11502,
+      "sha256": "066567dae8aec989410d516e9860163a3b546b9aca78a837054c58c6e9d99447",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-0-batch-4.log",
+      "bytes": 11502,
+      "sha256": "8af55201a1786e30286a2789acab73a086c7d760d980c8988416ae301b2e89e2",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-1-batch-1.log",
+      "bytes": 11502,
+      "sha256": "17990da3872bb497f7e995a7aeeec273ac0ac2f2b2585cdd4b9981b37afcbc75",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-1-batch-2.log",
+      "bytes": 11502,
+      "sha256": "55de9fcefbc01faa90faf3880aca01a56bf2f5075fe65dacbec27a043282844c",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/fresh-worker-1-batch-3.log",
+      "bytes": 11502,
+      "sha256": "1ec2918f8c6838d4010c90461d1418601a055fa8b3b88e220f1984bdae16799e",
+      "purpose": "Original per-worker Train resampling and physical simulation output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/pack-train.log",
+      "bytes": 1675,
+      "sha256": "7240ed77b2a7255597ac9c086476e46def8c325f3876771b8ea58ae2110223c2",
+      "purpose": "Original initial pack process output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/replay-train-width64-0.log",
+      "bytes": 18484,
+      "sha256": "9ac24f865c58b184704f183bc2ef22c44f0af50f65c438031abf85ca249497dc",
+      "purpose": "Original first wide Train collector process output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/replay-train-width64-1.log",
+      "bytes": 18484,
+      "sha256": "8831cb38aee7eb3997aac7ee4fb56263894f3cb0af9dbed328d6797a03772eba",
+      "purpose": "Original second wide Train collector process output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "logs/replay-train.log",
+      "bytes": 13829,
+      "sha256": "e5f58a6339a37a5daba20e55e2352074cdf3906be34660a8cea71a5ac2b6f090",
+      "purpose": "Original initial Train collection process output",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "packs-train/manifest.json",
+      "bytes": 21682942,
+      "sha256": "241e211a4170f659b26e18c05584e11cfec16e94a55db0a12cdfa60cc19d5e13",
+      "purpose": "Exact finalized Train pack manifest, stimulus and native receipt SHA-256",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "packs-train/normalization.json",
+      "bytes": 4099,
+      "sha256": "640f4a0d3f213e49e3f02cfc49eebb2604df90dcca833aed883f534e48eca033",
+      "purpose": "Original normalization bound to the 975 qualified Train packs",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "provenance/final-train-raw-publication-verification.json",
+      "bytes": 6849,
+      "sha256": "94b62f78cb9a8810911f98a2447075c8004ecef930a8e5797a261843c60f4efe",
+      "purpose": "Original final collection publication check",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "provenance/fresh-batches-handoff.json",
+      "bytes": 6233,
+      "sha256": "e45ea9ff11c3ec8bac0839cb08863795fe952d9a708f936c919b5c4e15ca8a83",
+      "purpose": "Original production process and retained shard handoff",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "provenance/fresh-batches-plan.json",
+      "bytes": 5699,
+      "sha256": "012972505d95216bfe69987eacc75b0ec0437ed940f77eceaf827615dc2845df",
+      "purpose": "Original frozen shard continuation plan",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "provenance/resume_train_collections.py",
+      "bytes": 12802,
+      "sha256": "cf17e66b0edd896b1d0eb5bfd72688f0ebd1fcbc60e53697ecbd789fcfb636dd",
+      "purpose": "Exact collection continuation script used during production",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-1/selection.json",
+      "bytes": 50240,
+      "sha256": "e240b1569386a36f4b13b0b753f62127fa2f7cc90d20c1e7758da2877cdd9694",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-1/teacher/train/metrics.json",
+      "bytes": 1172912,
+      "sha256": "9b15b28e39a1315d25262a117e64111a63320789619330c334c0092b1151e286",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-2/selection.json",
+      "bytes": 50240,
+      "sha256": "6ccb6f06270b54fcad4402841ce26acded39d95d475a5b27d69c2c46c90b57e9",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-2/teacher/train/metrics.json",
+      "bytes": 1173158,
+      "sha256": "ebceec3fc1b04beef738e47e8adc79136e176df06e9a49c9a28ba16dfb4639bd",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-3/selection.json",
+      "bytes": 50243,
+      "sha256": "1d23d81785f5ff97e5c1c5e83102b63a80a94911f71daa11b2fb3ed7b607d41e",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-3/teacher/train/metrics.json",
+      "bytes": 1172677,
+      "sha256": "0db80aeb9ad1ff6885d830f94702e3aa3d5bd503e0f33a57e78f436cba50d284",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-4/selection.json",
+      "bytes": 14251,
+      "sha256": "2b5602c332ce36630bcc5dd4e7b3c9dbda117acd46218aaae5360b5af02fe4fb",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-0-batch-4/teacher/train/metrics.json",
+      "bytes": 313454,
+      "sha256": "8168a7b7f2c133c4bf7e8a149fd29296fe6f4cec6df852137dc0555b4a144374",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-1/selection.json",
+      "bytes": 50244,
+      "sha256": "059573404363d3815001c76b554d11e78ccc4c411d5f23f8036b759e0b0ee665",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-1/teacher/train/metrics.json",
+      "bytes": 1172766,
+      "sha256": "f948f945d30d9821304c1808be59d0ca114c5824e1f3674d80849d4d59661661",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-2/selection.json",
+      "bytes": 50235,
+      "sha256": "f68bcab1ecda7c4b1bf7f0582a21af9cf5d848d404da4b8d4b4c460a879cb381",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-2/teacher/train/metrics.json",
+      "bytes": 1172656,
+      "sha256": "31308c5d24aaad702e4d29ad281de8fcb560f683c2be3867de0731702e547311",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-3/selection.json",
+      "bytes": 50245,
+      "sha256": "eb6246f638daef888524a30ea6ec1591980f90a71fea074b5b06da6911b69a9b",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-fresh-batches/worker-1-batch-3/teacher/train/metrics.json",
+      "bytes": 1163207,
+      "sha256": "02877b546d1eceb38785baea371dcbbdd199b63e19b39b0942248cfb341a550f",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-width64-0/selection.json",
+      "bytes": 201010,
+      "sha256": "da374b2be2ff12b7a6268f5ee29847deb5bd86cfed36395db50967c51ad75d34",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-width64-0/teacher/train/metrics.json",
+      "bytes": 4676091,
+      "sha256": "8292c6c7f0e31a350d95034c947fb32a1346ea102fddd67c5f94ea49ce623789",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-width64-1/selection.json",
+      "bytes": 201006,
+      "sha256": "758729402700ec8de03746ef338ec4303f608c40df86a333c6ac0d946db5d7f5",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train-width64-1/teacher/train/metrics.json",
+      "bytes": 4685594,
+      "sha256": "7d231a9d257c0a7f4cc7791c23dafbfc936209bc27a2642c439b430760ca29ab",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train/selection.json",
+      "bytes": 50239,
+      "sha256": "f03e45e9e0a962a6967b91aae325f88d5cc5646f311a30148c91032fd0a4cdcd",
+      "purpose": "Original resampling and source selection for a finalized Train collection shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "replay-train/teacher/train/metrics.json",
+      "bytes": 1170509,
+      "sha256": "f6c82b4670cbd39f5e6d298f35834672f7dbafe12d12c671161fef1f7659eb9b",
+      "purpose": "Original per-recording Teacher output for one finalized Train shard",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "sources/frozen_sources.json",
+      "bytes": 686249,
+      "sha256": "8f965257512676746d53a3444a851d7dc3218b3cb95faec677db5d189167c3a9",
+      "purpose": "Exact frozen source and hash membership for Train, Validation and sealed Test",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "sources/raw_inventory.json",
+      "bytes": 870710,
+      "sha256": "799391a27725137dd51cb60d5f76022a4a284edf7fb388ee423e77be008cec81",
+      "purpose": "Original source-session and raw MCAP provenance inventory",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    },
+    {
+      "path": "sources/summary.json",
+      "bytes": 1086,
+      "sha256": "3fcbc2317210b1075c4ab4748db0e268f0039d5b62c7b48edab3963689ae6a11",
+      "purpose": "Original freeze scope and source-hour summary",
+      "experiment_group": "train-data-provenance",
+      "storage": {
+        "asset": "mz2603-unified-full-bc-train-data-provenance.tar.zst"
+      }
+    }
+  ]
+}

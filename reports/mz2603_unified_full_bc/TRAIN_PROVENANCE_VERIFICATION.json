@@ -1,0 +1,235 @@
+{
+  "verified_at": "2026-12-10T08:13:53.486147+08:00",
+  "scope": "Frozen sources, original finalized Train metadata and corresponding producer records",
+  "frozen_sources_sha256": "8f965257512676746d53a3444a851d7dc3218b3cb95faec677db5d189167c3a9",
+  "frozen_source_counts": {
+    "train": 977,
+    "validation": 31,
+    "test": 31
+  },
+  "qualifying_train": 975,
+  "fully_held_outside_optimization_train_ids": [
+    634,
+    1203
+  ],
+  "train_action_rows": 12229657,
+  "train_pack_manifest_sha256": "241e211a4170f659b26e18c05584e11cfec16e94a55db0a12cdfa60cc19d5e13",
+  "train_normalization_sha256": "640f4a0d3f213e49e3f02cfc49eebb2604df90dcca833aed883f534e48eca033",
+  "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+  "collection_shards": [
+    {
+      "selection": "replay-train/selection.json",
+      "selection_sha256": "f03e45e9e0a962a6967b91aae325f88d5cc5646f311a30148c91032fd0a4cdcd",
+      "teacher_metrics": "replay-train/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "f6c82b4670cbd39f5e6d298f35834672f7dbafe12d12c671161fef1f7659eb9b",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train/selection_032.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 32,
+          "sha256": "8ad03a6a98e3c3b823571ac034fb0a264a0e0f615fd8106d86d0e26307fb61fa"
+        },
+        {
+          "path": "replay-train/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "f03e45e9e0a962a6967b91aae325f88d5cc5646f311a30148c91032fd0a4cdcd"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-0-batch-1/selection.json",
+      "selection_sha256": "e240b1569386a36f4b13b0b753f62127fa2f7cc90d20c1e7758da2877cdd9694",
+      "teacher_metrics": "replay-train-fresh-batches/worker-0-batch-1/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "9b15b28e39a1315d25262a117e64111a63320789619330c334c0092b1151e286",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-0-batch-1/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "e240b1569386a36f4b13b0b753f62127fa2f7cc90d20c1e7758da2877cdd9694"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-0-batch-2/selection.json",
+      "selection_sha256": "6ccb6f06270b54fcad4402841ce26acded39d95d475a5b27d69c2c46c90b57e9",
+      "teacher_metrics": "replay-train-fresh-batches/worker-0-batch-2/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "ebceec3fc1b04beef738e47e8adc79136e176df06e9a49c9a28ba16dfb4639bd",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-0-batch-2/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "6ccb6f06270b54fcad4402841ce26acded39d95d475a5b27d69c2c46c90b57e9"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-0-batch-3/selection.json",
+      "selection_sha256": "1d23d81785f5ff97e5c1c5e83102b63a80a94911f71daa11b2fb3ed7b607d41e",
+      "teacher_metrics": "replay-train-fresh-batches/worker-0-batch-3/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "0db80aeb9ad1ff6885d830f94702e3aa3d5bd503e0f33a57e78f436cba50d284",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-0-batch-3/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "1d23d81785f5ff97e5c1c5e83102b63a80a94911f71daa11b2fb3ed7b607d41e"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-0-batch-4/selection.json",
+      "selection_sha256": "2b5602c332ce36630bcc5dd4e7b3c9dbda117acd46218aaae5360b5af02fe4fb",
+      "teacher_metrics": "replay-train-fresh-batches/worker-0-batch-4/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "8168a7b7f2c133c4bf7e8a149fd29296fe6f4cec6df852137dc0555b4a144374",
+      "packed_recordings": 17,
+      "selection_records": 17,
+      "published_teacher_metrics_records": 17,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-0-batch-4/selection.json",
+          "source": "retained_original",
+          "records": 17,
+          "sha256": "2b5602c332ce36630bcc5dd4e7b3c9dbda117acd46218aaae5360b5af02fe4fb"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-1-batch-1/selection.json",
+      "selection_sha256": "059573404363d3815001c76b554d11e78ccc4c411d5f23f8036b759e0b0ee665",
+      "teacher_metrics": "replay-train-fresh-batches/worker-1-batch-1/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "f948f945d30d9821304c1808be59d0ca114c5824e1f3674d80849d4d59661661",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-1-batch-1/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "059573404363d3815001c76b554d11e78ccc4c411d5f23f8036b759e0b0ee665"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-1-batch-2/selection.json",
+      "selection_sha256": "f68bcab1ecda7c4b1bf7f0582a21af9cf5d848d404da4b8d4b4c460a879cb381",
+      "teacher_metrics": "replay-train-fresh-batches/worker-1-batch-2/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "31308c5d24aaad702e4d29ad281de8fcb560f683c2be3867de0731702e547311",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-1-batch-2/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "f68bcab1ecda7c4b1bf7f0582a21af9cf5d848d404da4b8d4b4c460a879cb381"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-fresh-batches/worker-1-batch-3/selection.json",
+      "selection_sha256": "eb6246f638daef888524a30ea6ec1591980f90a71fea074b5b06da6911b69a9b",
+      "teacher_metrics": "replay-train-fresh-batches/worker-1-batch-3/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "02877b546d1eceb38785baea371dcbbdd199b63e19b39b0942248cfb341a550f",
+      "packed_recordings": 64,
+      "selection_records": 64,
+      "published_teacher_metrics_records": 64,
+      "original_selection_snapshots": [
+        {
+          "path": "replay-train-fresh-batches/worker-1-batch-3/selection.json",
+          "source": "retained_original",
+          "records": 64,
+          "sha256": "eb6246f638daef888524a30ea6ec1591980f90a71fea074b5b06da6911b69a9b"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-width64-0/selection.json",
+      "selection_sha256": "da374b2be2ff12b7a6268f5ee29847deb5bd86cfed36395db50967c51ad75d34",
+      "teacher_metrics": "replay-train-width64-0/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "8292c6c7f0e31a350d95034c947fb32a1346ea102fddd67c5f94ea49ce623789",
+      "packed_recordings": 256,
+      "selection_records": 256,
+      "published_teacher_metrics_records": 256,
+      "original_selection_snapshots": [
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_064.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 64,
+          "sha256": "6314e0882e87a492863879221531c8e0dcab106ee2ce23e46a22b79360848d59"
+        },
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_128.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 128,
+          "sha256": "1a6b25469d539f10a3b8b21d95bb9070b0de7767960761ed292ca456b25cfd8e"
+        },
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-0/selection_192.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 192,
+          "sha256": "2c8e52a0b7942e017c800ed72a77473740ef97aa206b5df0341c451ae36f25d7"
+        },
+        {
+          "path": "replay-train-width64-0/selection.json",
+          "source": "retained_original",
+          "records": 256,
+          "sha256": "da374b2be2ff12b7a6268f5ee29847deb5bd86cfed36395db50967c51ad75d34"
+        }
+      ]
+    },
+    {
+      "selection": "replay-train-width64-1/selection.json",
+      "selection_sha256": "758729402700ec8de03746ef338ec4303f608c40df86a333c6ac0d946db5d7f5",
+      "teacher_metrics": "replay-train-width64-1/teacher/train/metrics.json",
+      "teacher_metrics_sha256": "7d231a9d257c0a7f4cc7791c23dafbfc936209bc27a2642c439b430760ca29ab",
+      "packed_recordings": 256,
+      "selection_records": 256,
+      "published_teacher_metrics_records": 256,
+      "original_selection_snapshots": [
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_064.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 64,
+          "sha256": "cd86837867f3c3831319e6a2729796dfc35a12aea7666340037946f9bb23f674"
+        },
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_128.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 128,
+          "sha256": "185a1dffec5aef8e77e2610352a5a365b61ff0e925739d15eff6580059d9a61e"
+        },
+        {
+          "path": "audit/phase0-verified-selection-snapshots/replay-train-width64-1/selection_192.json",
+          "source": "recovered_prefix_verified_against_recorded_sha256",
+          "records": 192,
+          "sha256": "a43d7e32ff90f724dc38a9f4b042a54a10288801211ce1d43879bc5fbcd5a95d"
+        },
+        {
+          "path": "replay-train-width64-1/selection.json",
+          "source": "retained_original",
+          "records": 256,
+          "sha256": "758729402700ec8de03746ef338ec4303f608c40df86a333c6ac0d946db5d7f5"
+        }
+      ]
+    }
+  ],
+  "original_selection_snapshots_verified": 17,
+  "original_selection_snapshots_recovered_with_matching_sha256": 7
+}
