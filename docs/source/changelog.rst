@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added a resumable MZ2603 joint DAgger study with paired rehearsal samples,
+  same-state Teacher supervision and explicit loss ablations.
 - Added the MZ2603 200 Hz Unified Policy pilot pipeline for causal Teacher data,
   isolated module training, Student IK history diagnostics, nominal replay and
   independent physical evaluation.

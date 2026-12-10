@@ -11,6 +11,7 @@ def resample_pose_stream(
   max_gap_ns=40_000_000,
   *,
   orientation_only=(),
+  grid_origin_ns=None,
 ):
   """Position lerp, shortest-arc quaternion SLERP, synthetic arrival clock.
 
@@ -30,8 +31,10 @@ def resample_pose_stream(
     or not 0 < period_ns <= max_gap_ns
   ):
     raise ValueError("Expected an ordered causal source trajectory")
-  grid = np.arange(0, int(stamps[-1] - stamps[0]) + 1, period_ns, dtype=np.int64)
-  grid += stamps[0]
+  start = int(stamps[0])
+  if grid_origin_ns is not None:
+    start += (int(grid_origin_ns) - start) % period_ns
+  grid = np.arange(start, int(stamps[-1]) + 1, period_ns, dtype=np.int64)
   right = np.searchsorted(stamps, grid, side="left")
   exact = stamps[right] == grid
   left = np.maximum(right - 1, 0)

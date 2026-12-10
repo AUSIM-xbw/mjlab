@@ -3,8 +3,9 @@
 import argparse
 import json
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -13,7 +14,9 @@ import torch
 from mz2603_collect import ASSET_URDF, digest, read_feedback
 from mz2603_collect_unified_policy import library_paths, origins, tree_digest
 from mz2603_evaluate_unified import ARTIFACTS, CONFIG, decision_row, physical_health
+from mz2603_prepare_corpus import write_json
 from mz2603_teacher_acceptance import TAIL_NS, initial_conditions
+from scipy.spatial.transform import Rotation
 
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
@@ -24,7 +27,12 @@ from mjlab.tasks.mz2603_distillation.differentiable_executor import (
   DifferentiableExecutor,
 )
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
-from mjlab.tasks.mz2603_distillation.native import NativeController, Status
+from mjlab.tasks.mz2603_distillation.native import (
+  ExecutionReceipt,
+  NativeController,
+  Status,
+)
+from mjlab.tasks.mz2603_distillation.resampling import resample_pose_stream
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.dataset import DATA_CONTRACT
 from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, load_policy
@@ -32,6 +40,8 @@ from mjlab.tasks.mz2603_distillation.unified.labels import reference_labels
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import SameVisitedTeacher
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
+  AXES,
+  BODY_AXES,
   ArrivalQueue,
   StudentRunner,
   step_students,
@@ -165,18 +175,41 @@ def expert_labels(now, tick, student_step):
   }
 
 
+@dataclass
+class CaptureLane:
+  episode: object
+  runner: RecordedStudent
+  shadow: SameVisitedTeacher
+  queue: ArrivalQueue
+  states: list
+  student: list = field(default_factory=list)
+  expert: list = field(default_factory=list)
+  events: list = field(default_factory=list)
+  receipt: ExecutionReceipt | None = None
+  failure: str | None = None
+
+  @property
+  def ticks(self):
+    end = max(self.episode.available_ns[-1], self.episode.stamp_ns.max() + TAIL_NS)
+    return int((end + TICKS_NS - 1) // TICKS_NS)
+
+
+def query_teacher(lane, now, feedback, arrivals):
+  try:
+    return lane.shadow.observe(now, feedback, arrivals, lane.runner.q)
+  except (ValueError, RuntimeError) as error:
+    lane.failure = f"Decision {now} before physics: {error}"
+    return None
+
+
 @torch.inference_mode()
-def collect_episode(args, episode, policy, capabilities, bounds):
+def collect_batch(args, episodes, policy, capabilities, bounds):
   ik_config, controller = (
     CONFIG / "analytic_ik_service_node.yaml",
     CONFIG / "controller.yaml",
   )
   teacher_library, executor_library = library_paths(args.native)
-  q0, v0, _ = initial_conditions([episode])
-  target_end = max(episode.available_ns[-1], episode.stamp_ns.max() + TAIL_NS)
-  ticks = int((target_end + TICKS_NS - 1) // TICKS_NS)
-  student, expert, ik_events, states = [], [], [], []
-  failure = None
+  q0, v0, _ = initial_conditions(episodes)
   with ExitStack() as stack:
     env = ManagerBasedRlEnv(
       make_mz2603_distillation_env_cfg(q0, v0), device=args.device
@@ -184,72 +217,137 @@ def collect_episode(args, episode, policy, capabilities, bounds):
     stack.callback(env.close)
     if not np.allclose((env.step_dt, env.physics_dt), (0.005, 0.001)):
       raise RuntimeError("Unexpected control and physics periods")
-    native = stack.enter_context(
-      NativeController(
-        teacher_library, ik_config, controller, ASSET_URDF, origin_ns=episode.origin_ns
-      )
-    )
-    shadow = SameVisitedTeacher(native)
-    executor = stack.enter_context(
-      NativeAccelerationExecutor(executor_library, controller, ASSET_URDF)
-    )
     angle = stack.enter_context(MeasuredArmAngles(args.arm_angles, ik_config))
     action = env.action_manager.get_term("joint_acceleration")
     if not isinstance(action, JointAcceleration):
       raise RuntimeError("Collection requires the native receipt action term")
     observation, _ = env.reset()
-    feedback = read_feedback(observation)[0]
-    states.append(feedback)
-    runner = RecordedStudent(policy, executor, angle, feedback)
-    queue = ArrivalQueue(episode)
-    for i in range(min(ticks, args.smoke_ticks or ticks)):
+    feedback = read_feedback(observation)
+    lanes = []
+    for episode, measured in zip(episodes, feedback, strict=True):
+      native = stack.enter_context(
+        NativeController(
+          teacher_library,
+          ik_config,
+          controller,
+          ASSET_URDF,
+          origin_ns=episode.origin_ns,
+        )
+      )
+      executor = stack.enter_context(
+        NativeAccelerationExecutor(executor_library, controller, ASSET_URDF)
+      )
+      lanes.append(
+        CaptureLane(
+          episode,
+          RecordedStudent(policy, executor, angle, measured),
+          SameVisitedTeacher(native),
+          ArrivalQueue(episode),
+          [measured],
+        )
+      )
+    advance = map
+    if args.teacher_workers > 1 and len(lanes) > 1:
+      advance = stack.enter_context(
+        ThreadPoolExecutor(max_workers=min(args.teacher_workers, len(lanes)))
+      ).map
+    limits = [min(lane.ticks, args.smoke_ticks or lane.ticks) for lane in lanes]
+    for i in range(max(limits)):
       now = i * TICKS_NS
-      arrivals = queue.advance(now)
-      try:
-        tick = shadow.observe(now, feedback, arrivals, runner.q)
-        started = perf_counter_ns()
-        step = step_students([runner], now, [feedback], [arrivals])[0]
-        acting_wall_ns = perf_counter_ns() - started
-        labels = expert_labels(now, tick, step)
-      except (RuntimeError, ValueError) as error:
-        failure = f"Decision {now} before physics: {error}"
+      active = [
+        j for j, lane in enumerate(lanes) if i < limits[j] and lane.failure is None
+      ]
+      arrivals = [lanes[j].queue.advance(now) for j in active]
+      teachers = list(
+        advance(
+          query_teacher,
+          [lanes[j] for j in active],
+          [now] * len(active),
+          feedback[active],
+          arrivals,
+        )
+      )
+      valid = [
+        (j, arrived, teacher)
+        for j, arrived, teacher in zip(active, arrivals, teachers, strict=True)
+        if teacher is not None
+      ]
+      if not valid:
         break
-      receipt = step.receipt
-      try:
-        action.queue_receipts([receipt])
-        value = torch.as_tensor(receipt.acceleration[None], device=args.device)
-        started = perf_counter_ns()
-        observation, _, done, timeout, _ = env.step(value)
-        feedback = read_feedback(observation)[0]
-        physics_wall_ns = perf_counter_ns() - started
-      except (RuntimeError, ValueError) as error:
-        failure = f"Decision {now} during physics: {error}"
-        break
+      active = [j for j, _, _ in valid]
+      started = perf_counter_ns()
+      steps = step_students(
+        [lanes[j].runner for j in active],
+        now,
+        feedback[active],
+        [arrivals for _, arrivals, _ in valid],
+      )
+      acting_wall_ns = perf_counter_ns() - started
+      for j, step in zip(active, steps, strict=True):
+        lanes[j].receipt = step.receipt
+      for j, lane in enumerate(lanes):
+        if lane.receipt is None:
+          zero = np.zeros(N)
+          lane.receipt = lane.runner.executor.integrate(
+            zero, feedback[j, AXES], zero, now, sequence=1
+          )
+      receipts = [lane.receipt for lane in lanes]
+      if not all(isinstance(receipt, ExecutionReceipt) for receipt in receipts):
+        raise RuntimeError("Each physical lane needs a native execution receipt")
+      action.queue_receipts(receipts)
+      value = torch.as_tensor(
+        np.stack([receipt.acceleration for receipt in receipts]), device=args.device
+      )
+      started = perf_counter_ns()
+      observation, _, done, timeout, _ = env.step(value)
+      feedback = read_feedback(observation)
+      physics_wall_ns = perf_counter_ns() - started
+      ended = (done | timeout).cpu().numpy()
       contact = env.scene["self_collision"].data.dist_history
-      penetration = float((-contact).clamp_min(0).max() * 1000)
-      states.append(feedback)
-      row = decision_row(now, step, acting_wall_ns) | {
-        "observation_482": runner.observation,
-        "student_ik_event_interval_s": runner.interval,
-        "execution_sequence": receipt.sequence,
-        "feedback_fresh": step.frame.feedback_fresh,
-        "penetration_mm": penetration,
-        "physics_wall_ns": physics_wall_ns,
-        "shadow_receipt_committed": False,
-      }
-      student.append(row)
-      expert.append(labels)
-      ik_events.extend({"decision_ns": now, **asdict(ik)} for ik in tick.ik_events)
-      try:
-        shadow.commit(receipt)
-      except (RuntimeError, ValueError) as error:
-        failure = f"Decision {now} after physics: {error}"
-        break
-      row["shadow_receipt_committed"] = True
-      if bool((done | timeout)[0]) or not np.isfinite(feedback).all():
-        failure = f"Physical termination or nonfinite feedback on decision {now}"
-        break
-    solver = native.solver_statistics()
+      penetration = (-contact).clamp_min(0).flatten(1).amax(1).cpu().numpy() * 1000
+      failed = []
+      for (j, _, tick), step in zip(valid, steps, strict=True):
+        lane = lanes[j]
+        labels = expert_labels(now, tick, step)
+        lane.states.append(feedback[j])
+        row = decision_row(now, step, acting_wall_ns) | {
+          "observation_482": lane.runner.observation,
+          "student_ik_event_interval_s": lane.runner.interval,
+          "execution_sequence": step.receipt.sequence,
+          "feedback_fresh": step.frame.feedback_fresh,
+          "penetration_mm": penetration[j],
+          "physics_wall_ns": physics_wall_ns,
+          "shadow_receipt_committed": False,
+        }
+        lane.student.append(row)
+        lane.expert.append(labels)
+        lane.events.extend({"decision_ns": now, **asdict(ik)} for ik in tick.ik_events)
+        try:
+          lane.shadow.commit(step.receipt)
+          row["shadow_receipt_committed"] = True
+        except (RuntimeError, ValueError) as error:
+          lane.failure = f"Decision {now} after physics: {error}"
+        if ended[j] or not np.isfinite(feedback[j]).all():
+          lane.failure = f"Physical termination or nonfinite feedback on decision {now}"
+          failed.append(j)
+      if failed:
+        env.reset(env_ids=torch.tensor(failed, device=args.device))
+      if i and i % 1000 == 0:
+        print(
+          f"Collected batch tick {i}/{max(limits)} in {len(lanes)} worlds", flush=True
+        )
+    return [summarize_lane(lane, capabilities, bounds) for lane in lanes]
+
+
+def summarize_lane(lane, capabilities, bounds):
+  student, expert, ik_events, states = (
+    lane.student,
+    lane.expert,
+    lane.events,
+    lane.states,
+  )
+  failure, ticks, episode = lane.failure, lane.ticks, lane.episode
+  solver = lane.shadow.teacher.solver_statistics()
   trace = (
     {key: np.stack([r[key] for r in student]) for key in student[0]} if student else {}
   )
@@ -306,6 +404,44 @@ def collect_episode(args, episode, policy, capabilities, bounds):
   return trace, labels, raw_ik, summary
 
 
+def source_clock_errors(student, origin_ns):
+  """Score actual feedback on the original source clock, with no lag fit."""
+  stamps = student["original_target_stamp_ns"]
+  grid, _, target = resample_pose_stream(
+    stamps, stamps, student["original_targets"], grid_origin_ns=origin_ns
+  )
+  clock = student["body_state_ns"][:-1] + origin_ns
+  row = np.searchsorted(grid, clock)
+  in_range = row < len(grid)
+  in_range[in_range] &= grid[row[in_range]] == clock[in_range]
+  expected = np.full((len(clock), 2, 7), np.nan)
+  expected[in_range] = target[row[in_range], :2]
+  measured = student["body_state"][:-1, 2 * BODY_AXES :].reshape(-1, 3, 7)[:, :2]
+  valid = (
+    np.isfinite(expected).all(-1)
+    & (np.linalg.norm(expected[..., 3:], axis=-1) > 1e-8)
+    & np.isfinite(measured).all(-1)
+    & (np.linalg.norm(measured[..., 3:], axis=-1) > 1e-8)
+  )
+  position = np.full(valid.shape, np.nan, dtype=np.float32)
+  rotation = np.full_like(position, np.nan)
+  position[valid] = np.linalg.norm(measured[valid, :3] - expected[valid, :3], axis=-1)
+  rotation[valid] = (
+    (
+      Rotation.from_quat(expected[valid, 3:]).inv()
+      * Rotation.from_quat(measured[valid, 3:])
+    ).magnitude()
+    if valid.any()
+    else []
+  )
+  return {
+    "source_clock_task_position_m": position,
+    "source_clock_task_rotation_rad": rotation,
+    "source_clock_task_valid": valid,
+    "source_clock_task_target": expected,
+  }
+
+
 def store_trajectory(out, source, preparation, path, episode, traces, *, smoke):
   directory = out / f"{source['id']:04d}_{path.stem}"
   directory.mkdir()
@@ -316,6 +452,11 @@ def store_trajectory(out, source, preparation, path, episode, traces, *, smoke):
       "original_target_available_ns": stimulus["original_target_available_ns"],
       "original_targets": stimulus["original_poses"],
     }
+  student |= source_clock_errors(student, episode.origin_ns)
+  summary["initial_state_source"] = episode.initial_state_source
+  summary["source_clock_task_valid_by_hand"] = (
+    student["source_clock_task_valid"].sum(0).tolist()
+  )
   source_fields = {
     "data_contract": np.asarray(COUNTERFACTUAL_CONTRACT),
     "source_sha256": np.asarray(source["source_sha256"]),
@@ -381,7 +522,12 @@ def main():
   parser.add_argument("--device", default="cuda:0")
   parser.add_argument("--policy-device", default="cpu")
   parser.add_argument("--smoke-ticks", type=int)
+  parser.add_argument("--batch-size", type=int, default=1)
+  parser.add_argument("--teacher-workers", type=int, default=1)
+  if_batch = "Batch and Teacher worker counts must be positive"
   args = parser.parse_args()
+  if min(args.batch_size, args.teacher_workers) < 1:
+    parser.error(if_batch)
   if args.smoke_ticks is not None and not 1 <= args.smoke_ticks <= 400:
     parser.error("The engineering smoke is limited to 1–400 decisions per trajectory")
   if len(set(args.ids)) != len(args.ids):
@@ -406,6 +552,10 @@ def main():
   bounds = DetachmentRule.from_config()
   capabilities = DifferentiableExecutor(CONFIG / "controller.yaml")
   report = {
+    "collector_batch_size": args.batch_size,
+    "teacher_workers": args.teacher_workers,
+    "policy_device": args.policy_device,
+    "physics_device": args.device,
     "data_contract": COUNTERFACTUAL_CONTRACT,
     "policy_contract": CONTRACT,
     "label_provenance": "native_teacher_same_student_visited_state_counterfactual",
@@ -426,22 +576,27 @@ def main():
     "episodes": [],
   }
   args.out.mkdir(parents=True, exist_ok=False)
-  for source, preparation, path in rows:
-    episode = read_episode(path)
-    traces = collect_episode(args, episode, policy, capabilities, bounds)
-    item = store_trajectory(
-      args.out,
-      source,
-      preparation,
-      path,
-      episode,
-      traces,
-      smoke=args.smoke_ticks is not None,
-    )
-    report["episodes"].append(item)
-    (args.out / "manifest.json").write_text(
-      json.dumps(report, indent=2, allow_nan=False) + "\n"
-    )
+  for offset in range(0, len(rows), args.batch_size):
+    batch = rows[offset : offset + args.batch_size]
+    episodes = [read_episode(path) for _, _, path in batch]
+    captures = collect_batch(args, episodes, policy, capabilities, bounds)
+    for (source, preparation, path), episode, traces in zip(
+      batch, episodes, captures, strict=True
+    ):
+      item = store_trajectory(
+        args.out,
+        source,
+        preparation,
+        path,
+        episode,
+        traces,
+        smoke=args.smoke_ticks is not None,
+      )
+      report["episodes"].append(item)
+      print(
+        f"Stored Train {source['id']}: {item['executed_ticks']} decisions", flush=True
+      )
+    write_json(args.out / "manifest.json", report)
   inputs_changed = (
     native_provenance != origins(args.native)
     or digest(args.arm_angles) != arm_angle_hash
