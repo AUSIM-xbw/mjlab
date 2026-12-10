@@ -1,0 +1,215 @@
+{
+  "test_only": false,
+  "policy_contract": "unified_markov_200hz_v1",
+  "parameters": 3942628,
+  "onnx_filename": "policy.onnx",
+  "checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "onnx_sha256": "95f489f0381a3b11920d453393a45902f04a5a89cb0b4f6ec2476c5fa8d6d86d",
+  "torch_version": "2.14.0+cu130",
+  "onnx_version": "1.22.0",
+  "onnxruntime_version": "1.30.0",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "case_names": [
+    "0365_202612020645_35806334_0_0:0:tracking-L1R1-reseed0-accepted1",
+    "0365_202612020645_35806334_0_0:85000000:tracking-L0R0-reseed0-accepted0",
+    "0365_202612020645_35806334_0_0:155000000:braking-L1R1-reseed0-accepted0",
+    "0365_202612020645_35806334_0_0:195000000:braking-L1R1-reseed0-accepted0",
+    "0365_202612020645_35806334_0_0:7900000000:tracking-L0R0-reseed0-accepted0",
+    "0365_202612020645_35806334_0_0:7995000000:tracking-L1R1-reseed0-accepted1",
+    "1029_202612031955_3D7977E4_0_0:0:tracking-L1R1-reseed0-accepted1",
+    "1029_202612031955_3D7977E4_0_0:5000000:tracking-L0R0-reseed0-accepted0",
+    "1029_202612031955_3D7977E4_0_0:3870000000:braking-L1R1-reseed0-accepted0",
+    "1029_202612031955_3D7977E4_0_0:3885000000:braking-L1R1-reseed0-accepted0",
+    "1029_202612031955_3D7977E4_0_0:7730000000:tracking-L0R0-reseed0-accepted0",
+    "1029_202612031955_3D7977E4_0_0:7995000000:tracking-L1R1-reseed0-accepted1",
+    "0467_202612021655_37AE8421_0_0:0:tracking-L1R0-reseed0-accepted1",
+    "0467_202612021655_37AE8421_0_0:5000000:tracking-L0R0-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:45000000:tracking-L1R0-reseed0-accepted1",
+    "0467_202612021655_37AE8421_0_0:50000000:tracking-L1R1-reseed0-accepted1",
+    "0467_202612021655_37AE8421_0_0:3690000000:braking-L1R1-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:3725000000:braking-L1R1-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:3730000000:hold-L1R1-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:3745000000:hold-L1R1-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:7025000000:tracking-L0R0-reseed0-accepted0",
+    "0467_202612021655_37AE8421_0_0:7995000000:tracking-L1R1-reseed0-accepted1"
+  ],
+  "operator_counts": {
+    "Add": 25,
+    "Cast": 1,
+    "Concat": 6,
+    "Constant": 124,
+    "Div": 24,
+    "Flatten": 9,
+    "Gather": 13,
+    "Gemm": 18,
+    "Greater": 1,
+    "Mul": 19,
+    "Relu": 15,
+    "Reshape": 6,
+    "Sigmoid": 1,
+    "Slice": 22,
+    "Sub": 16,
+    "Unsqueeze": 10,
+    "Where": 2
+  },
+  "tolerance": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "onnx_cpu": {
+    "acceleration": {
+      "max_abs": 3.814697265625e-05,
+      "rmse": 7.891277164162602e-06,
+      "passed": false
+    },
+    "ik_position": {
+      "max_abs": 4.76837158203125e-07,
+      "rmse": 7.442453409112204e-08,
+      "passed": true
+    },
+    "elbow": {
+      "max_abs": 5.960464477539062e-07,
+      "rmse": 1.3258365072488232e-07,
+      "passed": true
+    },
+    "reference_position": {
+      "max_abs": 4.172325134277344e-07,
+      "rmse": 1.2175364361155516e-07,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_abs": 3.933906555175781e-06,
+      "rmse": 7.829607397979998e-07,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_abs": 1.430511474609375e-05,
+      "rmse": 3.7367019558587344e-06,
+      "passed": true
+    }
+  },
+  "host_profile": {
+    "policy_contract": "unified_markov_200hz_v1",
+    "joint_names": [
+      "Waist1_Joint",
+      "Waist2_Joint",
+      "Larm1_Joint",
+      "Larm2_Joint",
+      "Larm3_Joint",
+      "Larm4_Joint",
+      "Larm5_Joint",
+      "Larm6_Joint",
+      "Larm7_Joint",
+      "Rarm1_Joint",
+      "Rarm2_Joint",
+      "Rarm3_Joint",
+      "Rarm4_Joint",
+      "Rarm5_Joint",
+      "Rarm6_Joint",
+      "Rarm7_Joint"
+    ],
+    "control_period_ns": 5000000,
+    "ik_bounds": {
+      "q_min": [
+        -0.5,
+        0.0,
+        -2.3038346767425537,
+        -0.20943951606750488,
+        -2.56563401222229,
+        -2.1293017864227295,
+        -2.56563401222229,
+        -0.7330383062362671,
+        -1.5184364318847656,
+        -2.3038346767425537,
+        -2.0420353412628174,
+        -2.56563401222229,
+        -0.12217304855585098,
+        -2.56563401222229,
+        -0.7330383062362671,
+        -1.5184364318847656
+      ],
+      "q_max": [
+        0.5,
+        0.800000011920929,
+        2.3038346767425537,
+        2.0420353412628174,
+        2.56563401222229,
+        0.12217304855585098,
+        2.56563401222229,
+        0.7330383062362671,
+        1.5184364318847656,
+        2.3038346767425537,
+        0.22689279913902283,
+        2.56563401222229,
+        2.1293017864227295,
+        2.56563401222229,
+        0.7330383062362671,
+        1.5184364318847656
+      ],
+      "v_max": [
+        4.0,
+        4.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        8.0,
+        8.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        8.0,
+        8.0
+      ]
+    }
+  },
+  "host_ik_admission": {
+    "tested_cases": 22,
+    "torch_admitted": 8,
+    "onnx_admitted": 8,
+    "mismatched_cases": []
+  },
+  "observation_evidence": {
+    "path": "/data/mz2603_unified_full_bc_20261209/results/final-graph-inputs.npz",
+    "sha256": "c593995869a97d795e7dce7b6b3d1060fbfe2947c35110736c79014a661da2a3",
+    "e3_metrics_sha256": "2b0966342242f234b1934af1f2d22d4b9e2d08970479e8f1d16505726f45186e"
+  },
+  "torch_cuda": {
+    "acceleration": {
+      "max_abs": 3.802776336669922e-05,
+      "rmse": 1.0056723112938926e-05,
+      "passed": true
+    },
+    "ik_position": {
+      "max_abs": 4.76837158203125e-07,
+      "rmse": 8.905902859623893e-08,
+      "passed": true
+    },
+    "elbow": {
+      "max_abs": 5.960464477539062e-07,
+      "rmse": 1.58738160394023e-07,
+      "passed": true
+    },
+    "reference_position": {
+      "max_abs": 7.301568984985352e-07,
+      "rmse": 1.550597232835571e-07,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_abs": 4.5299530029296875e-06,
+      "rmse": 1.0217552244284889e-06,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_abs": 1.71661376953125e-05,
+      "rmse": 5.429516477306606e-06,
+      "passed": true
+    }
+  },
+  "parity_sha256": "84c7fe38ce1d86c19dba5a02ffd1b23cf7fba92bc925c61cb49b2590c7088425"
+}

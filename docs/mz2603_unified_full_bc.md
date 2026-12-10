@@ -11,6 +11,8 @@
 Teacher 为 7.85 / 6.81 mm。逐轨迹结果保留输入、权重和评测指纹。
 [本轮历史基线 E3 配对结果](../reports/mz2603_unified_full_bc/HISTORICAL_VALIDATION_E3.json)
 
+[本轮技术报告与最终选型](../reports/mz2603_unified_full_bc/FINAL_REPORT.md)
+
 ## 数据生产
 
 数据源是 `/home/admins/data/TEST-044_20261202-20261204_six_topics`。

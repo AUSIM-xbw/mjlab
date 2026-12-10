@@ -1,0 +1,746 @@
+{
+  "modular_e3_checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "fit_plan_sha256": "53be278b80984ba9da38bf77a9b932b5434bc1d2b411e440d07a5fa532600e1a",
+  "train_scope_fraction": 0.1585558052154051,
+  "selected_full_recording_decisions": 1965313,
+  "paired_optimizer_context_decisions": 1965313,
+  "action_gradient_peaks_with_control_frozen": {
+    "j2": {
+      "kinematic": 0.0,
+      "reference": 3.3693909645080566,
+      "control": 0.0
+    },
+    "j3": {
+      "kinematic": 1.7527625560760498,
+      "reference": 3.6737613677978516,
+      "control": 0.0
+    }
+  },
+  "runs": {
+    "j1": {
+      "checkpoint": "checkpoint_0001614.pt",
+      "checkpoint_sha256": "a1dd8768b08f3007a09e4724eb673da2e7ae462d675768351e0a22073ba09e11",
+      "train_modules": [
+        "control"
+      ],
+      "primary_indices_sha256": "27f5ac6eb99a0744a46ef6ae90ab1d10d0448718686c35d1b27d75355f840071",
+      "mask_exposure": {
+        "decisions": 1965313,
+        "directly_supervised_decisions": 1965313,
+        "history_context_decisions": 0,
+        "action_elements": 30093184,
+        "kinematic_elements": 29106885,
+        "elbow_elements": 7276310,
+        "valid_reference_elements": 119218256,
+        "reference_validity_elements": 125780032
+      },
+      "parameter_changes": {
+        "kinematic": {
+          "initial_norm": 30.960491180419922,
+          "change_norm": 0.0,
+          "relative_change": 0.0
+        },
+        "reference": {
+          "initial_norm": 67.33377075195312,
+          "change_norm": 0.0,
+          "relative_change": 0.0
+        },
+        "control": {
+          "initial_norm": 38.76060485839844,
+          "change_norm": 0.20105712115764618,
+          "relative_change": 0.005187151281362995
+        }
+      },
+      "learning_rate_by_module": {
+        "kinematic": 0.0,
+        "reference": 0.0,
+        "control": 2.9999999999999997e-06
+      },
+      "actual_optimizer_log": {
+        "log_sha256": "4ae904cffe4f3d2d88b8cd143080804745749aedc9aa818876824c20c16a660a",
+        "scored_updates": 1614,
+        "gradient_clip_updates": 249,
+        "peak_preclip_gradient_norm_by_module": {
+          "kinematic": 0,
+          "reference": 0,
+          "control": 4.4267425537109375
+        },
+        "peak_parameter_step_norm_by_module": {
+          "kinematic": 0,
+          "reference": 0,
+          "control": 0.0017077266238629818
+        },
+        "objective_gradient_audit_steps": [
+          1,
+          129,
+          257,
+          385,
+          513,
+          641,
+          769,
+          897,
+          1025,
+          1153,
+          1281,
+          1409,
+          1537
+        ],
+        "peak_gradient_norm_by_objective_and_module": {
+          "action": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 1.4173747301101685
+          }
+        },
+        "supervised_elements": {
+          "decisions": 1965313,
+          "directly_supervised_decisions": 1965313,
+          "history_context_decisions": 0,
+          "action_elements": 30093184,
+          "kinematic_elements": 29106885,
+          "elbow_elements": 7276310,
+          "valid_reference_elements": 119218256,
+          "reference_validity_elements": 125780032
+        }
+      },
+      "response_scoring": {
+        "scored_draws": 103296,
+        "unique_scored_labels": 84612,
+        "optimization_draws": 0,
+        "held_draws": 0,
+        "ordered_draws_sha256": "7fadf2a37043ed0e0949cf8cb2b469a559d3522e67ca49004a45dc74bfdc2644",
+        "indices_file_sha256": "af73018d838379f5a3cb81c5771ca16eabeb36ab3146d3f0ab6ce95cc8272505"
+      },
+      "validation_e1": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 371818,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.029018765517738552
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.021637390265879738
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.25171903115519745
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 1.2459902474613966
+          }
+        },
+        "step": 1614,
+        "epoch": 1,
+        "held_response": {
+          "q_all": {
+            "count": 2047,
+            "rmse": 0.15396155307311718,
+            "target_rms": 6.133246865150533
+          },
+          "q_diagonal": {
+            "count": 128,
+            "rmse": 0.46302963937882324,
+            "target_rms": 24.526997230391828
+          },
+          "q_cross": {
+            "count": 1919,
+            "rmse": 0.10480799100821803,
+            "target_rms": 0.0
+          },
+          "v_all": {
+            "count": 2047,
+            "rmse": 0.11569154437963237,
+            "target_rms": 1.7862177087458346
+          },
+          "v_diagonal": {
+            "count": 128,
+            "rmse": 0.21772557960117844,
+            "target_rms": 7.1431262687663954
+          },
+          "v_cross": {
+            "count": 1919,
+            "rmse": 0.10542940135334307,
+            "target_rms": 0.0
+          }
+        },
+        "checkpoint": "checkpoint_0001614.pt",
+        "checkpoint_sha256": "a1dd8768b08f3007a09e4724eb673da2e7ae462d675768351e0a22073ba09e11"
+      }
+    },
+    "j2": {
+      "checkpoint": "checkpoint_0001614.pt",
+      "checkpoint_sha256": "80c5fcf5fb8298d85c719904b5c6b81f441e01f13da48d6251a0a8413ea977f7",
+      "train_modules": [
+        "reference"
+      ],
+      "primary_indices_sha256": "27f5ac6eb99a0744a46ef6ae90ab1d10d0448718686c35d1b27d75355f840071",
+      "mask_exposure": {
+        "decisions": 1965313,
+        "directly_supervised_decisions": 1965313,
+        "history_context_decisions": 0,
+        "action_elements": 30093184,
+        "kinematic_elements": 29106885,
+        "elbow_elements": 7276310,
+        "valid_reference_elements": 119218256,
+        "reference_validity_elements": 125780032
+      },
+      "parameter_changes": {
+        "kinematic": {
+          "initial_norm": 30.960491180419922,
+          "change_norm": 0.0,
+          "relative_change": 0.0
+        },
+        "reference": {
+          "initial_norm": 67.33377075195312,
+          "change_norm": 0.3293120265007019,
+          "relative_change": 0.004890740899003486
+        },
+        "control": {
+          "initial_norm": 38.76060485839844,
+          "change_norm": 0.0,
+          "relative_change": 0.0
+        }
+      },
+      "learning_rate_by_module": {
+        "kinematic": 0.0,
+        "reference": 8.999999999999999e-06,
+        "control": 0.0
+      },
+      "actual_optimizer_log": {
+        "log_sha256": "ab0a901f33c4d0a029739c87c6f35bbb1065b8b3ee2639bf0f7a64dc09b22f7f",
+        "scored_updates": 1614,
+        "gradient_clip_updates": 449,
+        "peak_preclip_gradient_norm_by_module": {
+          "kinematic": 0,
+          "reference": 15.732823371887207,
+          "control": 0
+        },
+        "peak_parameter_step_norm_by_module": {
+          "kinematic": 0,
+          "reference": 0.00952930748462677,
+          "control": 0
+        },
+        "objective_gradient_audit_steps": [
+          1,
+          129,
+          257,
+          385,
+          513,
+          641,
+          769,
+          897,
+          1025,
+          1153,
+          1281,
+          1409,
+          1537
+        ],
+        "peak_gradient_norm_by_objective_and_module": {
+          "ref_q": {
+            "kinematic": 0.0,
+            "reference": 0.38050052523612976,
+            "control": 0.0
+          },
+          "ref_v": {
+            "kinematic": 0.0,
+            "reference": 7.562464714050293,
+            "control": 0.0
+          },
+          "ref_consistency": {
+            "kinematic": 0.0,
+            "reference": 0.021247511729598045,
+            "control": 0.0
+          },
+          "validity": {
+            "kinematic": 0.0,
+            "reference": 12.827816009521484,
+            "control": 0.0
+          },
+          "action": {
+            "kinematic": 0.0,
+            "reference": 3.3693909645080566,
+            "control": 0.0
+          }
+        },
+        "supervised_elements": {
+          "decisions": 1965313,
+          "directly_supervised_decisions": 1965313,
+          "history_context_decisions": 0,
+          "action_elements": 30093184,
+          "kinematic_elements": 29106885,
+          "elbow_elements": 7276310,
+          "valid_reference_elements": 119218256,
+          "reference_validity_elements": 125780032
+        }
+      },
+      "response_scoring": {
+        "scored_draws": 103296,
+        "unique_scored_labels": 84612,
+        "optimization_draws": 0,
+        "held_draws": 0,
+        "ordered_draws_sha256": "7fadf2a37043ed0e0949cf8cb2b469a559d3522e67ca49004a45dc74bfdc2644",
+        "indices_file_sha256": "af73018d838379f5a3cb81c5771ca16eabeb36ab3146d3f0ab6ce95cc8272505"
+      },
+      "validation_e1": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 371818,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.029018765517738552
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.021374886995700372
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.2463049169248708
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 1.3038313709104263
+          }
+        },
+        "step": 1614,
+        "epoch": 1,
+        "held_response": {
+          "q_all": {
+            "count": 2047,
+            "rmse": 0.06325529246753933,
+            "target_rms": 6.133246865150533
+          },
+          "q_diagonal": {
+            "count": 128,
+            "rmse": 0.05574425611370066,
+            "target_rms": 24.526997230391828
+          },
+          "q_cross": {
+            "count": 1919,
+            "rmse": 0.06372480117715093,
+            "target_rms": 0.0
+          },
+          "v_all": {
+            "count": 2047,
+            "rmse": 0.09182720010346322,
+            "target_rms": 1.7862177087458346
+          },
+          "v_diagonal": {
+            "count": 128,
+            "rmse": 0.03567236962875697,
+            "target_rms": 7.1431262687663954
+          },
+          "v_cross": {
+            "count": 1919,
+            "rmse": 0.09439172483938119,
+            "target_rms": 0.0
+          }
+        },
+        "checkpoint": "checkpoint_0001614.pt",
+        "checkpoint_sha256": "80c5fcf5fb8298d85c719904b5c6b81f441e01f13da48d6251a0a8413ea977f7"
+      }
+    },
+    "j3": {
+      "checkpoint": "checkpoint_0001614.pt",
+      "checkpoint_sha256": "262298680a0044b5159c02164fd481f6a15feababe643c7cbe46ab976087b228",
+      "train_modules": [
+        "kinematic",
+        "reference"
+      ],
+      "primary_indices_sha256": "27f5ac6eb99a0744a46ef6ae90ab1d10d0448718686c35d1b27d75355f840071",
+      "mask_exposure": {
+        "decisions": 1965313,
+        "directly_supervised_decisions": 1965313,
+        "history_context_decisions": 0,
+        "action_elements": 30093184,
+        "kinematic_elements": 29106885,
+        "elbow_elements": 7276310,
+        "valid_reference_elements": 119218256,
+        "reference_validity_elements": 125780032
+      },
+      "parameter_changes": {
+        "kinematic": {
+          "initial_norm": 30.960491180419922,
+          "change_norm": 0.11052513867616653,
+          "relative_change": 0.0035698767836753508
+        },
+        "reference": {
+          "initial_norm": 67.33377075195312,
+          "change_norm": 0.33935800194740295,
+          "relative_change": 0.005039937584923674
+        },
+        "control": {
+          "initial_norm": 38.76060485839844,
+          "change_norm": 0.0,
+          "relative_change": 0.0
+        }
+      },
+      "learning_rate_by_module": {
+        "kinematic": 2.9999999999999997e-06,
+        "reference": 8.999999999999999e-06,
+        "control": 0.0
+      },
+      "actual_optimizer_log": {
+        "log_sha256": "25feb51f99209fadf2f144df9aff46715fa20a45329aad84ba44a89d4e356717",
+        "scored_updates": 1614,
+        "gradient_clip_updates": 489,
+        "peak_preclip_gradient_norm_by_module": {
+          "kinematic": 9.029313087463379,
+          "reference": 15.470162391662598,
+          "control": 0
+        },
+        "peak_parameter_step_norm_by_module": {
+          "kinematic": 0.0028374837711453438,
+          "reference": 0.009524437598884106,
+          "control": 0
+        },
+        "objective_gradient_audit_steps": [
+          1,
+          129,
+          257,
+          385,
+          513,
+          641,
+          769,
+          897,
+          1025,
+          1153,
+          1281,
+          1409,
+          1537
+        ],
+        "peak_gradient_norm_by_objective_and_module": {
+          "ik": {
+            "kinematic": 0.6874077916145325,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "elbow": {
+            "kinematic": 0.20732806622982025,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "elbow_unit": {
+            "kinematic": 0.8006704449653625,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "ref_q": {
+            "kinematic": 0.14742836356163025,
+            "reference": 0.3716749846935272,
+            "control": 0.0
+          },
+          "ref_v": {
+            "kinematic": 3.592168092727661,
+            "reference": 6.8063578605651855,
+            "control": 0.0
+          },
+          "ref_consistency": {
+            "kinematic": 0.003957361448556185,
+            "reference": 0.02401026152074337,
+            "control": 0.0
+          },
+          "validity": {
+            "kinematic": 4.00116491317749,
+            "reference": 11.706387519836426,
+            "control": 0.0
+          },
+          "action": {
+            "kinematic": 1.7527625560760498,
+            "reference": 3.6737613677978516,
+            "control": 0.0
+          },
+          "fk_position": {
+            "kinematic": 8.789390563964844,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "fk_rotation": {
+            "kinematic": 2.3731818199157715,
+            "reference": 0.0,
+            "control": 0.0
+          }
+        },
+        "supervised_elements": {
+          "decisions": 1965313,
+          "directly_supervised_decisions": 1965313,
+          "history_context_decisions": 0,
+          "action_elements": 30093184,
+          "kinematic_elements": 29106885,
+          "elbow_elements": 7276310,
+          "valid_reference_elements": 119218256,
+          "reference_validity_elements": 125780032
+        }
+      },
+      "response_scoring": {
+        "scored_draws": 103296,
+        "unique_scored_labels": 84612,
+        "optimization_draws": 0,
+        "held_draws": 0,
+        "ordered_draws_sha256": "7fadf2a37043ed0e0949cf8cb2b469a559d3522e67ca49004a45dc74bfdc2644",
+        "indices_file_sha256": "af73018d838379f5a3cb81c5771ca16eabeb36ab3146d3f0ab6ce95cc8272505"
+      },
+      "validation_e1": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 378505,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.024719908873848406
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.019841050616611507
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.2467232607855914
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 1.2694577062867587
+          }
+        },
+        "step": 1614,
+        "epoch": 1,
+        "held_response": {
+          "q_all": {
+            "count": 2047,
+            "rmse": 0.06325529246753933,
+            "target_rms": 6.133246865150533
+          },
+          "q_diagonal": {
+            "count": 128,
+            "rmse": 0.05574425611370066,
+            "target_rms": 24.526997230391828
+          },
+          "q_cross": {
+            "count": 1919,
+            "rmse": 0.06372480117715093,
+            "target_rms": 0.0
+          },
+          "v_all": {
+            "count": 2047,
+            "rmse": 0.09182720010346322,
+            "target_rms": 1.7862177087458346
+          },
+          "v_diagonal": {
+            "count": 128,
+            "rmse": 0.03567236962875697,
+            "target_rms": 7.1431262687663954
+          },
+          "v_cross": {
+            "count": 1919,
+            "rmse": 0.09439172483938119,
+            "target_rms": 0.0
+          }
+        },
+        "checkpoint": "checkpoint_0001614.pt",
+        "checkpoint_sha256": "262298680a0044b5159c02164fd481f6a15feababe643c7cbe46ab976087b228"
+      }
+    },
+    "j4": {
+      "checkpoint": "checkpoint_0001614.pt",
+      "checkpoint_sha256": "9659ffc9baedd6ac46aaa7f453dbf0dde3d4fca8f7c8241d5f8e50ed7f3b03e6",
+      "train_modules": [
+        "kinematic",
+        "reference",
+        "control"
+      ],
+      "primary_indices_sha256": "27f5ac6eb99a0744a46ef6ae90ab1d10d0448718686c35d1b27d75355f840071",
+      "mask_exposure": {
+        "decisions": 1965313,
+        "directly_supervised_decisions": 1965313,
+        "history_context_decisions": 0,
+        "action_elements": 30093184,
+        "kinematic_elements": 29106885,
+        "elbow_elements": 7276310,
+        "valid_reference_elements": 119218256,
+        "reference_validity_elements": 125780032
+      },
+      "parameter_changes": {
+        "kinematic": {
+          "initial_norm": 30.960491180419922,
+          "change_norm": 0.11120186001062393,
+          "relative_change": 0.0035917343611444504
+        },
+        "reference": {
+          "initial_norm": 67.33377075195312,
+          "change_norm": 0.34602680802345276,
+          "relative_change": 0.005138978615918606
+        },
+        "control": {
+          "initial_norm": 38.76060485839844,
+          "change_norm": 0.21469666063785553,
+          "relative_change": 0.0055390430934241786
+        }
+      },
+      "learning_rate_by_module": {
+        "kinematic": 2.9999999999999997e-06,
+        "reference": 8.999999999999999e-06,
+        "control": 2.9999999999999997e-06
+      },
+      "actual_optimizer_log": {
+        "log_sha256": "2f3b3d0faf91e4940ad15b4b78a4165c1fa149de4214e16527884df6cc77881c",
+        "scored_updates": 1614,
+        "gradient_clip_updates": 516,
+        "peak_preclip_gradient_norm_by_module": {
+          "kinematic": 9.234597206115723,
+          "reference": 15.613941192626953,
+          "control": 7.768124580383301
+        },
+        "peak_parameter_step_norm_by_module": {
+          "kinematic": 0.0028307733591645956,
+          "reference": 0.009505139663815498,
+          "control": 0.0017024159897118807
+        },
+        "objective_gradient_audit_steps": [
+          1,
+          129,
+          257,
+          385,
+          513,
+          641,
+          769,
+          897,
+          1025,
+          1153,
+          1281,
+          1409,
+          1537
+        ],
+        "peak_gradient_norm_by_objective_and_module": {
+          "ik": {
+            "kinematic": 0.6332976222038269,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "elbow": {
+            "kinematic": 0.21150772273540497,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "elbow_unit": {
+            "kinematic": 0.8575834631919861,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "ref_q": {
+            "kinematic": 0.14519688487052917,
+            "reference": 0.3532031178474426,
+            "control": 0.0
+          },
+          "ref_v": {
+            "kinematic": 3.0440738201141357,
+            "reference": 6.031177997589111,
+            "control": 0.0
+          },
+          "ref_consistency": {
+            "kinematic": 0.003969963639974594,
+            "reference": 0.023127544671297073,
+            "control": 0.0
+          },
+          "validity": {
+            "kinematic": 3.990882635116577,
+            "reference": 11.827836990356445,
+            "control": 0.0
+          },
+          "action": {
+            "kinematic": 1.68048894405365,
+            "reference": 3.650768995285034,
+            "control": 3.158662796020508
+          },
+          "fk_position": {
+            "kinematic": 8.145508766174316,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "fk_rotation": {
+            "kinematic": 2.2767698764801025,
+            "reference": 0.0,
+            "control": 0.0
+          }
+        },
+        "supervised_elements": {
+          "decisions": 1965313,
+          "directly_supervised_decisions": 1965313,
+          "history_context_decisions": 0,
+          "action_elements": 30093184,
+          "kinematic_elements": 29106885,
+          "elbow_elements": 7276310,
+          "valid_reference_elements": 119218256,
+          "reference_validity_elements": 125780032
+        }
+      },
+      "response_scoring": {
+        "scored_draws": 103296,
+        "unique_scored_labels": 84612,
+        "optimization_draws": 0,
+        "held_draws": 0,
+        "ordered_draws_sha256": "7fadf2a37043ed0e0949cf8cb2b469a559d3522e67ca49004a45dc74bfdc2644",
+        "indices_file_sha256": "af73018d838379f5a3cb81c5771ca16eabeb36ab3146d3f0ab6ce95cc8272505"
+      },
+      "validation_e1": {
+        "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+        "student_admitted": 378722,
+        "physical_units": {
+          "ik_rad": {
+            "count": 6176437,
+            "rmse": 0.02212179087233816
+          },
+          "ref_q_rad": {
+            "count": 25333504,
+            "rmse": 0.016080288012301953
+          },
+          "ref_v_rad_s": {
+            "count": 25333504,
+            "rmse": 0.2450684538453801
+          },
+          "action_rad_s2": {
+            "count": 6400496,
+            "rmse": 1.2280870175203031
+          }
+        },
+        "step": 1614,
+        "epoch": 1,
+        "held_response": {
+          "q_all": {
+            "count": 2047,
+            "rmse": 0.1880492449512076,
+            "target_rms": 6.133246865150533
+          },
+          "q_diagonal": {
+            "count": 128,
+            "rmse": 0.5761627261195148,
+            "target_rms": 24.526997230391828
+          },
+          "q_cross": {
+            "count": 1919,
+            "rmse": 0.12481513574089578,
+            "target_rms": 0.0
+          },
+          "v_all": {
+            "count": 2047,
+            "rmse": 0.11586386286401765,
+            "target_rms": 1.7862177087458346
+          },
+          "v_diagonal": {
+            "count": 128,
+            "rmse": 0.23634763116964874,
+            "target_rms": 7.1431262687663954
+          },
+          "v_cross": {
+            "count": 1919,
+            "rmse": 0.10292671802303056,
+            "target_rms": 0.0
+          }
+        },
+        "checkpoint": "checkpoint_0001614.pt",
+        "checkpoint_sha256": "9659ffc9baedd6ac46aaa7f453dbf0dde3d4fca8f7c8241d5f8e50ed7f3b03e6"
+      }
+    }
+  }
+}
