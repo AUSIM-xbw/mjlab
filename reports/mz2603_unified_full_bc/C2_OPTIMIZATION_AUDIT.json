@@ -1,0 +1,121 @@
+{
+  "parent_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "identical_action_index_fields": [
+    "rows",
+    "batch_offsets",
+    "episode_offsets",
+    "visits"
+  ],
+  "total_action_rows_per_arm": 24459314,
+  "non_control_tensors_unchanged": true,
+  "teacher_reference": {
+    "checkpoint": "checkpoint_0023888.pt",
+    "checkpoint_sha256": "744ed4b43588f763572da884960d200c6f1d85045ab441f9befae7aef7b02401",
+    "updates": 23888,
+    "training_metrics_sha256": "efde537c83b6c4af78cb0ea7adfc3a3911e1d5fcc053d5317fb4ee4ca77a41df",
+    "training_exposure_sha256": "74225a4fa64d0088f969df6debb85aa26a434536a3668c564e9cfa56fda7fbd8",
+    "training_indices_sha256": "db97eb8c7a454172abee1a5476d8b9cd8a0426921c4c56c797ad82c415d49262",
+    "response_indices_sha256": "d98154500ece56f554bc7ea9ad77fdd524ef92d2110c77a40c56a94a6b764847",
+    "validation_sha256": "e5183ae18498da46cea118ca8b52f7a215cbadd0e2f64424c3e9c831c2ac0fc2",
+    "held_response": {
+      "q_all": {
+        "count": 2047,
+        "rmse": 0.01721339870998992,
+        "target_rms": 6.133246942934798
+      },
+      "q_diagonal": {
+        "count": 128,
+        "rmse": 0.03279626734299231,
+        "target_rms": 24.526997541452918
+      },
+      "q_cross": {
+        "count": 1919,
+        "rmse": 0.015630773657380727,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 2047,
+        "rmse": 0.020489421436284485,
+        "target_rms": 1.786217725438582
+      },
+      "v_diagonal": {
+        "count": 128,
+        "rmse": 0.04387395947039656,
+        "target_rms": 7.143126335521083
+      },
+      "v_cross": {
+        "count": 1919,
+        "rmse": 0.01787242453475522,
+        "target_rms": 0.0
+      }
+    },
+    "substitution_sha256": "ba302fe78b0a6823ce2e98b91287faefc55e779c7bd3236d043bebfe88f27875",
+    "visits": [
+      {
+        "input": "student",
+        "visits": 0,
+        "unique_rows": 0
+      },
+      {
+        "input": "teacher",
+        "visits": 24459314,
+        "unique_rows": 12229657
+      }
+    ]
+  },
+  "student_reference_mix": {
+    "checkpoint": "checkpoint_0023888.pt",
+    "checkpoint_sha256": "02ad983d9be531b4d88347c534ff8c198f251aa57cfbfea5eb626bcc41c99776",
+    "updates": 23888,
+    "training_metrics_sha256": "f99c3e1337aa306e6afa5a0e66fa33e3943fa610000c957ca9a4f7166eb441fb",
+    "training_exposure_sha256": "f0963f236e6a7ebb66b8312613d1c8fcc606cc83a1c231130c1bbbc976fb0867",
+    "training_indices_sha256": "db97eb8c7a454172abee1a5476d8b9cd8a0426921c4c56c797ad82c415d49262",
+    "response_indices_sha256": "d98154500ece56f554bc7ea9ad77fdd524ef92d2110c77a40c56a94a6b764847",
+    "validation_sha256": "d2b48178ccee43d017c7a57e1a1913316cab7ae7a9b22eec82f13c1f986095ae",
+    "held_response": {
+      "q_all": {
+        "count": 2047,
+        "rmse": 0.05587036454657481,
+        "target_rms": 6.133246942934798
+      },
+      "q_diagonal": {
+        "count": 128,
+        "rmse": 0.03719431792597888,
+        "target_rms": 24.526997541452918
+      },
+      "q_cross": {
+        "count": 1919,
+        "rmse": 0.05689841914664849,
+        "target_rms": 0.0
+      },
+      "v_all": {
+        "count": 2047,
+        "rmse": 0.042462532336907305,
+        "target_rms": 1.786217725438582
+      },
+      "v_diagonal": {
+        "count": 128,
+        "rmse": 0.02683251114902189,
+        "target_rms": 7.143126335521083
+      },
+      "v_cross": {
+        "count": 1919,
+        "rmse": 0.043304844980241036,
+        "target_rms": 0.0
+      }
+    },
+    "substitution_sha256": "2a48e4c5aaa748761e79ad411f3079cd2a267967160e655794d2ae5e6ff9d2f3",
+    "visits": [
+      {
+        "input": "student",
+        "visits": 12229656,
+        "unique_rows": 9172015
+      },
+      {
+        "input": "teacher",
+        "visits": 12229658,
+        "unique_rows": 9172016
+      }
+    ]
+  }
+}

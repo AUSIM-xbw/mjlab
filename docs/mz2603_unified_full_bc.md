@@ -94,6 +94,7 @@ C1 在相同的独立物理闭环上判断。C2 从选定 C1 权重继续优化�
 实测、执行回执和 IK 输入下替换 50% Reference q/v 及有效度。对照组继续使用真实 Teacher
 参考。原生扰动监督仍在干净参考上计算。记录实际被替换的行和独立闭环结果。
 [本轮 C1 配对训练及 31 条独立物理验证](../reports/mz2603_unified_full_bc/C1_COMPARISON.md)
+[本轮 C2 配对训练及已完成的 Validation 结果](../reports/mz2603_unified_full_bc/C2_COMPARISON.md)
 
 C1 每组权重完成后即可开始该组评测。入口对入围权重和最后一轮权重运行固定 31 条
 Validation，保存逐轨迹物理波形、三条固定场景的 Control 隔离诊断和展开命令。两组实际采样
