@@ -1,0 +1,397 @@
+{
+  "code_commit": "21de3a658a85f8ac669c16bb723c0c7673c2e2fe",
+  "branch": "experiment/unified-joint-dagger-20261210",
+  "goal_sha256": "21c63e05ec38992f31f0fcd8599e36e8d32f9af13869327bf0b7d3dc340dd648",
+  "local_artifacts": {
+    "recipe.json": {
+      "bytes": 165027,
+      "sha256": "50ea8aa858a20aa9fd155972bd7f0300787b2fda5ff6011fb98b78aaac207ad7"
+    },
+    "sources/summary.json": {
+      "bytes": 1771,
+      "sha256": "4b1fc13fe4c246f37b85c13bf631cd0251e19ebbde1374bbc3a65a26b1d573ef"
+    },
+    "sources/new_frozen.json": {
+      "bytes": 2348609,
+      "sha256": "e9ffe865b766edd35c30d056353d0a2d90b43ed00a0cd9182e844782e24f65ff"
+    },
+    "sources/raw_inventory.json": {
+      "bytes": 2285427,
+      "sha256": "8e89042178ef4fa5b06ae0f6abc0e3612478037f4c1e515f3fc45b41d9d58c24"
+    },
+    "draw/draw.json": {
+      "bytes": 54483,
+      "sha256": "24d60dbdcddbefe604545e4696fa84e5f38d1e6a70e6f351a0bc24c70aecc77c"
+    },
+    "draw/selection.json": {
+      "bytes": 86085,
+      "sha256": "b8723643c3d23a35c4d62788607be121c724091f345c71d27e93ab118a588a4c"
+    },
+    "validation-inputs/selection.json": {
+      "bytes": 26705,
+      "sha256": "84caced0c51a2acf65ec92cbe5da3c373eb7176eaee93f70f1098c727023e755"
+    },
+    "capture/manifest.json": {
+      "bytes": 225900,
+      "sha256": "bc700ba764696fc10e32a9135a8b2f859925220e35d6065d70b7cdd8cce6f624"
+    },
+    "bc/manifest.json": {
+      "bytes": 898797,
+      "sha256": "f3376e233fd10b2b9a2fedbd83af933809750eba3f0833433328b1d23c198662"
+    },
+    "dagger-data/manifest.json": {
+      "bytes": 160686,
+      "sha256": "d3d59375bd4ec7559c8591fcb100ea36cff9c93f4552de31b0714751a941f7b1"
+    },
+    "dagger-array-bytes.json": {
+      "bytes": 159,
+      "sha256": "00cbe69e45041fabd754ad118344e9d4a01ee29efd84c36a7317584834daa343"
+    },
+    "bc-array-bytes.json": {
+      "bytes": 162,
+      "sha256": "669b97c9e9ff1ffd5a58062071662a0de5ab7581baaa2ae4f7e5b422d019880f"
+    },
+    "sampling-verification.json": {
+      "bytes": 808,
+      "sha256": "e69eda1a697409cf43473da1800a74787548e555a392c2636db26ba3466eb006"
+    },
+    "training-plan/manifest.json": {
+      "bytes": 1112,
+      "sha256": "8af4213dfbfd3da8783c20ee80dd08ae163dda46e01e747e5507de8d2a7a1a32"
+    },
+    "training-plan/draws.npz": {
+      "bytes": 2747883,
+      "sha256": "9809c88831d0fa0e84a3dcf26516ae5d0f2179a654e1b7db63fb878abef1f3f9"
+    },
+    "isolation/isolation.json": {
+      "bytes": 987,
+      "sha256": "c062a470fe0f7711b898ee6d3326d248301c101ca7a018d06120d0d2843ea19b"
+    },
+    "isolation/fixed_validation.json": {
+      "bytes": 12032,
+      "sha256": "c22231038d3fdf6105418dda5b7e51eea623b705ae24605f5282f4009984be95"
+    },
+    "isolation/new_validation.json": {
+      "bytes": 9544,
+      "sha256": "f500300a324fe3bb05b1e5919e9fbd2e409fab5001c4343d045e64095412da19"
+    },
+    "response-bank/manifest.json": {
+      "bytes": 2216,
+      "sha256": "d1f550f22b1f518b0bce43a9579f9142940b82bd83f2f8bf80843307f4721c64"
+    },
+    "targeted-tests.log": {
+      "bytes": 544,
+      "sha256": "587a0d601e50b1ea62749e091739af42a0e8ba44f48f997877d176daaef529dc"
+    },
+    "make-check-stage1.log": {
+      "bytes": 54993,
+      "sha256": "38cf880ca8778bff402fcd8a51cdc68c0cbb10957dd50234cd1aa95f52d6230a"
+    },
+    "type-active.log": {
+      "bytes": 167829,
+      "sha256": "0f0477d286c3cbc7713dddf1806547cfe556303afa462467a0d08fa15fc3d5f5"
+    },
+    "type-bc-baseline.log": {
+      "bytes": 161361,
+      "sha256": "5474c203cc884b2f1696256b53cc5e2f395882f0fa2ee1bcea2b3d78b92aac1c"
+    },
+    "launcher-list.log": {
+      "bytes": 447,
+      "sha256": "9c99ec700c13ce590f20ed99c5c03ccdfa961e9691a46d84ed2bdf70abefed93"
+    },
+    "launcher-status.log": {
+      "bytes": 494,
+      "sha256": "979b1cee66e95ff0578efe7d0a000e3381e5d8dc960149480fdfb972c0456480"
+    },
+    "launcher-dry-run-D1.log": {
+      "bytes": 16311,
+      "sha256": "7083abdc6b74ce0eaf5fc79e8e01b4ccce12cd2613c77603cde85bf1808693f9"
+    },
+    "visited-response-engineering/manifest.json": {
+      "bytes": 581,
+      "sha256": "4652db88f81776ad6e864b24295d3d8f4976fe5fb5ed73f32f7eca969ef41fe7"
+    },
+    "resume-engineering-verified/verification.json": {
+      "bytes": 289,
+      "sha256": "f225235a7ba7ec90873b5f67bf5fa5fa3f41ca36bb4301a46adbe524d305f11a"
+    }
+  },
+  "raw_inputs": {
+    "all": {
+      "sessions": 3207,
+      "mcap_files": 3237,
+      "raw_arrival_hours": 30.259408631923332,
+      "target_messages": 5040497,
+      "body_state_messages": 21655319,
+      "aggregate_target_rate_hz": 46.27116387457836,
+      "robot_counts": {
+        "TEST-047": 1092,
+        "TEST-048": 1148,
+        "TEST-050": 967
+      }
+    },
+    "train": {
+      "sessions": 3135,
+      "mcap_files": 3165,
+      "raw_arrival_hours": 29.691148405616666,
+      "target_messages": 4941909,
+      "body_state_messages": 21245323,
+      "aggregate_target_rate_hz": 46.23440229547729,
+      "robot_counts": {
+        "TEST-047": 1064,
+        "TEST-048": 1118,
+        "TEST-050": 953
+      }
+    },
+    "validation": {
+      "sessions": 31,
+      "mcap_files": 31,
+      "raw_arrival_hours": 0.28321607003027777,
+      "target_messages": 49655,
+      "body_state_messages": 204286,
+      "aggregate_target_rate_hz": 48.70152867413555,
+      "robot_counts": {
+        "TEST-047": 12,
+        "TEST-048": 12,
+        "TEST-050": 7
+      }
+    },
+    "test": {
+      "sessions": 31,
+      "mcap_files": 31,
+      "raw_arrival_hours": 0.28021052771,
+      "target_messages": 48933,
+      "body_state_messages": 202114,
+      "aggregate_target_rate_hz": 48.50817030710341,
+      "robot_counts": {
+        "TEST-047": 12,
+        "TEST-048": 12,
+        "TEST-050": 7
+      }
+    },
+    "duplicate": {
+      "sessions": 0,
+      "mcap_files": 0,
+      "raw_arrival_hours": 0.0,
+      "target_messages": 0,
+      "body_state_messages": 0,
+      "aggregate_target_rate_hz": null,
+      "robot_counts": {}
+    },
+    "missing_inputs": {
+      "sessions": 10,
+      "mcap_files": 10,
+      "raw_arrival_hours": 0.004833628566388889,
+      "target_messages": 0,
+      "body_state_messages": 3596,
+      "aggregate_target_rate_hz": 0.0,
+      "robot_counts": {
+        "TEST-047": 4,
+        "TEST-048": 6
+      }
+    }
+  },
+  "capture_native": {
+    "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+    "sha256": {
+      "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+      "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+      "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+      "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+      "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+      "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+      "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+    }
+  },
+  "bc": {
+    "ticks": 12395087,
+    "supervised_ticks": 12395087,
+    "action_ticks": 12229657
+  },
+  "dagger": {
+    "supervised_ticks": 408452,
+    "action_ticks": 407175,
+    "action_axis_samples": 6514800,
+    "ik_axis_samples": 1404758,
+    "reference_nodes": 26001040,
+    "difficulty_ticks": {
+      "ik_rejection": 39988,
+      "braking_or_hold": 41261,
+      "low_arm_speed": 40686,
+      "arm_velocity_reversal": 54340,
+      "task_error_above_scale": 179481,
+      "reseed": 301,
+      "nominal_limit": 2305
+    }
+  },
+  "coverage": {
+    "by_device": {
+      "TEST-044": 12,
+      "TEST-047": 18,
+      "TEST-048": 23,
+      "TEST-050": 12
+    },
+    "by_capture_date": {
+      "20261202": 4,
+      "20261210": 21,
+      "20261209": 20,
+      "20261208": 12,
+      "20261201": 4,
+      "20261203": 4
+    },
+    "speed_axis_histogram": [
+      1128671,
+      1446693,
+      2443210,
+      1302769,
+      196290,
+      17599
+    ],
+    "acceleration_axis_histogram": [
+      127667,
+      1013023,
+      1594645,
+      2569839,
+      923421,
+      240232,
+      45973
+    ],
+    "speed_axis_bins_rad_s": [
+      0,
+      0.02,
+      0.1,
+      0.5,
+      1.5,
+      3.0,
+      "inf"
+    ],
+    "teacher_acceleration_axis_bins_rad_s2": [
+      0,
+      0.1,
+      1.0,
+      3.0,
+      10,
+      20,
+      40,
+      "inf"
+    ]
+  },
+  "validation_isolation": {
+    "old_frozen_sha256": "8f965257512676746d53a3444a851d7dc3218b3cb95faec677db5d189167c3a9",
+    "new_frozen_sha256": "e9ffe865b766edd35c30d056353d0a2d90b43ed00a0cd9182e844782e24f65ff",
+    "old_and_new_raw_hashes_disjoint": true,
+    "train_validation_test_disjoint": true,
+    "training_manifests": {
+      "/data/mz2603_unified_joint_dagger_20261210/bc/manifest.json": "f3376e233fd10b2b9a2fedbd83af933809750eba3f0833433328b1d23c198662",
+      "/data/mz2603_unified_joint_dagger_20261210/dagger-data/manifest.json": "d3d59375bd4ec7559c8591fcb100ea36cff9c93f4552de31b0714751a941f7b1"
+    },
+    "original_fixed_validation_prepared": 31,
+    "new_validation_prepared": 29,
+    "new_validation_exclusions": [
+      {
+        "id": 102005,
+        "reason": "Source and availability timestamps need a common clock mapping"
+      },
+      {
+        "id": 102497,
+        "reason": "Source and availability timestamps need a common clock mapping"
+      }
+    ],
+    "sealed_test_records_old": 31,
+    "sealed_test_records_new": 31
+  },
+  "sampling": {
+    "plan_sha256": "8af4213dfbfd3da8783c20ee80dd08ae163dda46e01e747e5507de8d2a7a1a32",
+    "draws_sha256": "9809c88831d0fa0e84a3dcf26516ae5d0f2179a654e1b7db63fb878abef1f3f9",
+    "all_paired_core_windows_and_masks_identical": true,
+    "all_selected_rows_supervised": true,
+    "all_context_windows_contiguous": true,
+    "optimizer_updates": 4687,
+    "mixed_bc_ticks": 5813760,
+    "mixed_dagger_ticks": 1937920,
+    "b1_bc_ticks": 7751680,
+    "unique_exposure": {
+      "B1": {
+        "bc": {
+          "recordings": 613,
+          "decisions": 6481372
+        },
+        "dagger": {
+          "recordings": 0,
+          "decisions": 0
+        }
+      },
+      "D1-D5": {
+        "bc": {
+          "recordings": 573,
+          "decisions": 5813760
+        },
+        "dagger": {
+          "recordings": 65,
+          "decisions": 408452
+        }
+      }
+    }
+  },
+  "test_resume": {
+    "test_only_random_initialization": true,
+    "interrupted_at_update": 1,
+    "final_updates": 4,
+    "bitwise_parameter_optimizer_history_match": true,
+    "uncommitted_log_tail_preserved": true,
+    "j0_sha256_before_after": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce"
+  },
+  "native_response_probe": {
+    "eligible_for_current_study_optimization": false,
+    "capture_sha256": "ce3a188f3bb4c236b581eaa006f173f66e4fbb6f9c02fd0101b6b176e536b70a",
+    "native_sha256": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+    "source_id": 336,
+    "input_sha256": "17dd68798b0b34b1e100f9ba42a71e84e803baa9ee136d9c2cd79443daab07fb",
+    "recorded_visit_ticks": [
+      2,
+      101
+    ],
+    "vectors": 64,
+    "valid_vectors": 32,
+    "capped_or_nonsmooth_channels_excluded_by_native_response_gate": true,
+    "raw_sha256": "c34774cfc96e2a0afe8991d18ee58a4de6404240100294fbf5eef6f4005612ce"
+  },
+  "planned_cost": {
+    "B1": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3444.91748289329,
+      "estimated_compute_plus_loading_s": 3632.67811591954,
+      "peak_cuda_allocated_bytes_profile": 534483968
+    },
+    "D1": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3524.777169183988,
+      "estimated_compute_plus_loading_s": 3709.7982009310945,
+      "peak_cuda_allocated_bytes_profile": 558451712
+    },
+    "D2": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3521.008131619259,
+      "estimated_compute_plus_loading_s": 3705.0070076391057,
+      "peak_cuda_allocated_bytes_profile": 581120000
+    },
+    "D3": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3596.7191421941643,
+      "estimated_compute_plus_loading_s": 3780.4012990070296,
+      "peak_cuda_allocated_bytes_profile": 585553408
+    },
+    "D4": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3599.918897021558,
+      "estimated_compute_plus_loading_s": 3785.903439257756,
+      "peak_cuda_allocated_bytes_profile": 609906688
+    },
+    "D5": {
+      "planned_updates": 4687,
+      "estimated_gpu_compute_s": 3521.680590287382,
+      "estimated_compute_plus_loading_s": 3705.7108317972816,
+      "peak_cuda_allocated_bytes_profile": 558451712
+    }
+  }
+}
