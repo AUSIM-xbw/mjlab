@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added artifact verification, independent source-clock Validation scoring and
+  static Batch-1 export evidence for the MZ2603 joint DAgger ablations.
 - Added a resumable MZ2603 joint DAgger study with paired rehearsal samples,
   same-state Teacher supervision and explicit loss ablations.
 - Added the MZ2603 200 Hz Unified Policy pilot pipeline for causal Teacher data,

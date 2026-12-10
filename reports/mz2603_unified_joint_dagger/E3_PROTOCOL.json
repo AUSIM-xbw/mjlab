@@ -1,0 +1,16 @@
+{
+  "main_metric": "mean of the two hands' target-sample-weighted source-clock position MAEs",
+  "paired_source": "frozen original valid targets and an identical supported time window, including every controller mode",
+  "stability": {
+    "physical_limit_rad": 0.001,
+    "self_contact_mm": 1.0,
+    "promote_only_complete": true,
+    "physical_excursion_and_severe_detachment": "require counts no worse than D0",
+    "meaningful_tracking_or_admission_regression_percentage_points": 1.0,
+    "meaningful_nominal_violation_regression": "at least double D0 pooled time and more than 0.5 s extra in the longest excursion",
+    "meaningful_ik_rejection_regression": "longest consecutive rejection run longer than D0 by more than 1 s and 20%",
+    "meaningful_contact_regression": "at least double D0 contact ticks and more than 1 mm extra peak depth"
+  },
+  "selection": "After stability checks, rank same-timestamp mean position error, same-timestamp orientation error, fitted delay and aligned error. Advance to new Validation only for a lower primary MAE with a paired 95% interval entirely below zero against D0. Retain D0 when no experiment meets the advancement rule. Use independent new Validation for the promoted shortlist and D0 before recommending adoption.",
+  "paired_interval": {"resampling_unit": "original trajectory", "replicates": 10000, "seed": 26031211}
+}

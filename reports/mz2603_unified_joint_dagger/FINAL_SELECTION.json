@@ -1,0 +1,180 @@
+{
+  "recorded_utc": "2026-12-10T18:10:50.870206+00:00",
+  "scope": "Frozen Validation only; safety precedes original timestamp position, orientation and delay",
+  "adopted_group": "D0",
+  "adopted_model": "J0, C1 Response Epoch 3",
+  "configuration_status": "research reference",
+  "selected_checkpoint": {
+    "path": "baselines/D0/checkpoint_0035832.pt",
+    "sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+    "bytes": 28612205
+  },
+  "fixed_e3": {
+    "path": "post-training/e3-fixed-comparison.json",
+    "sha256": "687dabefd5b916d3c61172d130ae4d6f9346dc42cca77489478aa4825dfc3281",
+    "episodes": 31,
+    "source_clock_equal_hand_mae": {
+      "B1": {
+        "position": 29.323989811643703,
+        "orientation": 4.1209770112887085
+      },
+      "D1": {
+        "position": 80.16846633191892,
+        "orientation": 10.728002299934392
+      },
+      "D2": {
+        "position": 83.93425688819914,
+        "orientation": 10.803775942600485
+      },
+      "D3": {
+        "position": 84.27464461265134,
+        "orientation": 11.23780901717705
+      },
+      "D4": {
+        "position": 90.33832501484957,
+        "orientation": 11.913312644872734
+      },
+      "D5": {
+        "position": 84.45611863894587,
+        "orientation": 11.135502986859937
+      },
+      "D0": {
+        "position": 32.20038513544956,
+        "orientation": 4.772112373424527
+      }
+    }
+  },
+  "frozen_protocol_sha256": "15088ae5b2e20722188244360e8b3d318d39ac5a4be1aeaa2fa9b7efdd608172",
+  "best_trained_by_primary": "B1",
+  "decision_by_group": {
+    "B1": {
+      "strict_primary_gain": true,
+      "stability_regressions": [
+        "sustained nominal joint-limit excursions"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": -2.876395323805854,
+        "paired_95_interval": [
+          -4.880992881856098,
+          -0.6583314857611184
+        ],
+        "replicates": 10000
+      }
+    },
+    "D1": {
+      "strict_primary_gain": false,
+      "stability_regressions": [
+        "tracking fraction",
+        "IK admission",
+        "sustained nominal joint-limit excursions",
+        "longer repeated IK rejection"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": 47.96808119646936,
+        "paired_95_interval": [
+          25.448203346938502,
+          77.41357690858632
+        ],
+        "replicates": 10000
+      }
+    },
+    "D2": {
+      "strict_primary_gain": false,
+      "stability_regressions": [
+        "tracking fraction",
+        "IK admission",
+        "sustained nominal joint-limit excursions",
+        "longer repeated IK rejection"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": 51.73387175274958,
+        "paired_95_interval": [
+          27.292586490430597,
+          83.979707689736
+        ],
+        "replicates": 10000
+      }
+    },
+    "D3": {
+      "strict_primary_gain": false,
+      "stability_regressions": [
+        "tracking fraction",
+        "IK admission",
+        "sustained nominal joint-limit excursions",
+        "longer repeated IK rejection"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": 52.07425947720177,
+        "paired_95_interval": [
+          29.384297613163604,
+          81.97182018209243
+        ],
+        "replicates": 10000
+      }
+    },
+    "D4": {
+      "strict_primary_gain": false,
+      "stability_regressions": [
+        "tracking fraction",
+        "IK admission",
+        "sustained nominal joint-limit excursions",
+        "longer repeated IK rejection"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": 58.137939879400015,
+        "paired_95_interval": [
+          32.40915486665937,
+          89.80154532993356
+        ],
+        "replicates": 10000
+      }
+    },
+    "D5": {
+      "strict_primary_gain": false,
+      "stability_regressions": [
+        "tracking fraction",
+        "IK admission",
+        "sustained nominal joint-limit excursions",
+        "longer repeated IK rejection"
+      ],
+      "position_delta_vs_d0_mm": {
+        "candidate_minus_baseline": 52.255733503496295,
+        "paired_95_interval": [
+          27.10687140116944,
+          83.40430384087006
+        ],
+        "replicates": 10000
+      }
+    }
+  },
+  "new_validation": {
+    "valid_frozen_episodes": 29,
+    "source_clock_exclusions": 2,
+    "advanced_groups": [],
+    "evaluated_episodes": 0,
+    "reason": "No candidate satisfied both the pre-recorded primary and stability criteria"
+  },
+  "test": {
+    "partition_used_for_selection": false,
+    "evaluated_episodes": 0
+  },
+  "optimizer_updates_started_by_post_training": 0,
+  "onnx": {
+    "release_asset": "mz2603-joint-dagger-20261210-selected-policy.onnx",
+    "sha256": "95f489f0381a3b11920d453393a45902f04a5a89cb0b4f6ec2476c5fa8d6d86d",
+    "source_e3_observations": "post-training/oracle/D0-graph-inputs.npz",
+    "source_e3_observations_sha256": "4bee4c5b8253c0e6a1154cc14e0ccf0e5a971711430bd8a2450676c5db08269d",
+    "comparison": "FP32 CPU PyTorch and CPU ONNX Runtime, both static batch-1",
+    "case_count": 62,
+    "host_admission_mismatches": 0,
+    "strict_fp32_passed": false,
+    "acceleration_elements_outside_tolerance": 5,
+    "acceleration_elements": 992,
+    "numerical_attribution_sha256": "cd5ca37935323af171e1123f0d35858e47e35a48c25816ba0d0b594192bf9495",
+    "release_status": "experimental export with strict acceleration exceptions",
+    "tolerance": {
+      "atol": 1e-05,
+      "rtol": 0.0001
+    }
+  }
+}

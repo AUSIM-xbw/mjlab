@@ -139,16 +139,31 @@ def compare(predicted, expected, *, atol, rtol):
   return result
 
 
-def pytorch_outputs(policy, observations, device):
+def pytorch_outputs(policy, observations, device, *, batch_1=False):
   policy.to(device)
   with torch.inference_mode():
-    outputs = policy(torch.as_tensor(observations, device=device))
+    tensor = torch.as_tensor(observations, device=device)
+    if batch_1:
+      rows = [policy(row) for row in tensor.split(1)]
+      outputs = tuple(torch.cat(values) for values in zip(*rows, strict=True))
+    else:
+      outputs = policy(tensor)
   return {
     name: value.cpu().numpy() for name, value in zip(OUTPUT_NAMES, outputs, strict=True)
   }
 
 
-def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence):
+def verify(
+  checkpoint,
+  output,
+  observations,
+  names,
+  *,
+  test_only,
+  cuda,
+  evidence,
+  batch_1_reference=False,
+):
   ort = import_module("onnxruntime")
   policy = load_policy(checkpoint)
   model_path = output / ("test_only_policy.onnx" if test_only else "policy.onnx")
@@ -159,7 +174,7 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
   session = ort.InferenceSession(
     str(model_path), sess_options=opts, providers=["CPUExecutionProvider"]
   )
-  expected = pytorch_outputs(policy, observations, "cpu")
+  expected = pytorch_outputs(policy, observations, "cpu", batch_1=batch_1_reference)
   rows = [
     session.run(list(OUTPUT_NAMES), {"observation": row[None]}) for row in observations
   ]
@@ -198,6 +213,7 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
     "case_names": names.tolist(),
     "operator_counts": operators,
     "tolerance": tolerance,
+    "pytorch_reference_batch_1": batch_1_reference,
     "onnx_cpu": metrics,
     "host_profile": profile,
     "host_ik_admission": {
@@ -211,7 +227,7 @@ def verify(checkpoint, output, observations, names, *, test_only, cuda, evidence
     summary["observation_evidence"] = evidence
   cuda_metrics = {}
   if cuda:
-    gpu = pytorch_outputs(policy, observations, "cuda")
+    gpu = pytorch_outputs(policy, observations, "cuda", batch_1=batch_1_reference)
     cuda_metrics = compare(gpu, expected, **tolerance)
     summary["torch_cuda"] = cuda_metrics
     payload.update({f"cuda_{name}": value for name, value in gpu.items()})
@@ -259,6 +275,11 @@ def main():
   parser.add_argument("--out", type=Path, required=True)
   parser.add_argument("--seed", type=int, default=2603)
   parser.add_argument("--cuda", action="store_true", help="Also check PyTorch on CUDA")
+  parser.add_argument(
+    "--batch-1-reference",
+    action="store_true",
+    help="Match the Batch-1 PyTorch and ONNX call shapes",
+  )
   args = parser.parse_args()
   if args.test_only == bool(args.observations):
     parser.error("Supply --observations with --checkpoint only.")
@@ -293,6 +314,7 @@ def main():
     test_only=args.test_only,
     cuda=args.cuda,
     evidence=evidence,
+    batch_1_reference=args.batch_1_reference,
   )
 
 

@@ -1,0 +1,177 @@
+{
+  "checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "onnx_sha256": "95f489f0381a3b11920d453393a45902f04a5a89cb0b4f6ec2476c5fa8d6d86d",
+  "observation_evidence": {
+    "path": "/data/mz2603_unified_joint_dagger_20261210/post-training/oracle/D0-graph-inputs.npz",
+    "sha256": "4bee4c5b8253c0e6a1154cc14e0ccf0e5a971711430bd8a2450676c5db08269d",
+    "e3_metrics_sha256": "4dcf4b5116b4fabc1e17679fa7a8ca1c2eac6828f6804dc0cc6b732cfaa6fa7d"
+  },
+  "introspection_bitwise_reproduced_original_onnx": true,
+  "control_input_FP32_delta": {
+    "max_abs": 5.632638931274414e-06,
+    "rmse": 4.878839945376967e-07
+  },
+  "upstream_error_rad_s2": {
+    "max_abs": 4.1961669921875e-05,
+    "rmse": 8.284899195132311e-06
+  },
+  "control_kernel_residual_rad_s2": {
+    "max_abs": 3.814697265625e-05,
+    "rmse": 7.403892141155666e-06
+  },
+  "float64_reference": {
+    "onnx": {
+      "max_abs": 3.676885157943843e-05,
+      "rmse": 8.590236719013033e-06
+    },
+    "torch": {
+      "max_abs": 2.448672423938092e-05,
+      "rmse": 6.127266508375952e-06
+    }
+  },
+  "threshold": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "acceleration_elements": 992,
+  "strict_mismatches": [
+    {
+      "case": "0365_202612020645_35806334_0_0:46275000000:hold-L0R0-reseed0-accepted0",
+      "joint": "Larm5_Joint",
+      "torch_rad_s2": -0.07549098134040833,
+      "onnx_rad_s2": -0.07547315210103989,
+      "upstream_rad_s2": -7.845461368560791e-06,
+      "control_kernel_rad_s2": 2.5674700736999512e-05
+    },
+    {
+      "case": "1029_202612031955_3D7977E4_0_0:48815000000:hold-L1R1-reseed1-accepted0",
+      "joint": "Larm2_Joint",
+      "torch_rad_s2": 0.07954997569322586,
+      "onnx_rad_s2": 0.07952511310577393,
+      "upstream_rad_s2": -2.2448599338531494e-05,
+      "control_kernel_rad_s2": -2.4139881134033203e-06
+    },
+    {
+      "case": "0467_202612021655_37AE8421_0_0:61400000000:braking-L0R0-reseed0-accepted0",
+      "joint": "Rarm6_Joint",
+      "torch_rad_s2": -0.00762741407379508,
+      "onnx_rad_s2": -0.007611682638525963,
+      "upstream_rad_s2": -6.454065442085266e-07,
+      "control_kernel_rad_s2": 1.6376841813325882e-05
+    },
+    {
+      "case": "0162_202612012231_33BC369B_0_0:0:tracking-L0R1-reseed0-accepted1",
+      "joint": "Rarm7_Joint",
+      "torch_rad_s2": 0.04655139520764351,
+      "onnx_rad_s2": 0.04657072573900223,
+      "upstream_rad_s2": -2.0638108253479004e-06,
+      "control_kernel_rad_s2": 2.1394342184066772e-05
+    },
+    {
+      "case": "0162_202612012231_33BC369B_0_0:400000000:hold-L1R1-reseed0-accepted0",
+      "joint": "Rarm4_Joint",
+      "torch_rad_s2": -0.017467819154262543,
+      "onnx_rad_s2": -0.017485881224274635,
+      "upstream_rad_s2": -8.663162589073181e-06,
+      "control_kernel_rad_s2": -9.39890742301941e-06
+    }
+  ],
+  "equivalent_affine_lowering_diagnostics": {
+    "control": {
+      "acceleration": {
+        "max_abs": 4.482269287109375e-05,
+        "rmse": 1.0253702384943608e-05,
+        "strictly_outside": 5
+      },
+      "ik_position": {
+        "max_abs": 3.5762786865234375e-07,
+        "rmse": 7.712311855812004e-08,
+        "strictly_outside": 0
+      },
+      "elbow": {
+        "max_abs": 5.960464477539062e-07,
+        "rmse": 1.4169556550314155e-07,
+        "strictly_outside": 0
+      },
+      "reference_position": {
+        "max_abs": 8.344650268554688e-07,
+        "rmse": 1.590608604828958e-07,
+        "strictly_outside": 0
+      },
+      "reference_velocity": {
+        "max_abs": 5.245208740234375e-06,
+        "rmse": 9.577273658578633e-07,
+        "strictly_outside": 0
+      },
+      "reference_logits": {
+        "max_abs": 2.09808349609375e-05,
+        "rmse": 4.727514806290856e-06,
+        "strictly_outside": 0
+      }
+    },
+    "reference": {
+      "acceleration": {
+        "max_abs": 4.482269287109375e-05,
+        "rmse": 1.0253702384943608e-05,
+        "strictly_outside": 5
+      },
+      "ik_position": {
+        "max_abs": 3.5762786865234375e-07,
+        "rmse": 7.712311855812004e-08,
+        "strictly_outside": 0
+      },
+      "elbow": {
+        "max_abs": 5.960464477539062e-07,
+        "rmse": 1.4169556550314155e-07,
+        "strictly_outside": 0
+      },
+      "reference_position": {
+        "max_abs": 8.344650268554688e-07,
+        "rmse": 1.590608604828958e-07,
+        "strictly_outside": 0
+      },
+      "reference_velocity": {
+        "max_abs": 5.245208740234375e-06,
+        "rmse": 9.577273658578633e-07,
+        "strictly_outside": 0
+      },
+      "reference_logits": {
+        "max_abs": 2.09808349609375e-05,
+        "rmse": 4.727514806290856e-06,
+        "strictly_outside": 0
+      }
+    },
+    "all": {
+      "acceleration": {
+        "max_abs": 4.482269287109375e-05,
+        "rmse": 1.0253702384943608e-05,
+        "strictly_outside": 5
+      },
+      "ik_position": {
+        "max_abs": 3.5762786865234375e-07,
+        "rmse": 7.712311855812004e-08,
+        "strictly_outside": 0
+      },
+      "elbow": {
+        "max_abs": 5.960464477539062e-07,
+        "rmse": 1.4169556550314155e-07,
+        "strictly_outside": 0
+      },
+      "reference_position": {
+        "max_abs": 8.344650268554688e-07,
+        "rmse": 1.590608604828958e-07,
+        "strictly_outside": 0
+      },
+      "reference_velocity": {
+        "max_abs": 5.245208740234375e-06,
+        "rmse": 9.577273658578633e-07,
+        "strictly_outside": 0
+      },
+      "reference_logits": {
+        "max_abs": 2.09808349609375e-05,
+        "rmse": 4.727514806290856e-06,
+        "strictly_outside": 0
+      }
+    }
+  }
+}

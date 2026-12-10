@@ -137,7 +137,7 @@ def stability(decision, mode, event, admitted, command, bounds):
   }
 
 
-def audit_wave(wave, episode, fk, bounds):
+def audit_wave(wave, episode, fk, bounds, *, source_clock=False):
   full_state = wave["body_state"]
   bad_state = np.flatnonzero(~np.isfinite(full_state).all(axis=1))
   count = int(bad_state[0]) if len(bad_state) else len(full_state)
@@ -193,6 +193,8 @@ def audit_wave(wave, episode, fk, bounds):
     common = valid & (raw_ns >= clock[0]) & (raw_ns + MAX_LAG_MS * 10**6 <= clock[-1])
     fits = (episode["endpoint"].get("student") or {}).get(hand, {})
     offsets = {"fixed_50_ms": 50}
+    if source_clock:
+      offsets["source_clock"] = 0
     if fits.get("fitted"):
       offsets["body_fitted"] = fits["fitted"]["delay_ms"]
     scores = {}
@@ -233,7 +235,7 @@ def audit_wave(wave, episode, fk, bounds):
   }
 
 
-def audit_run(directory, fk, bounds):
+def audit_run(directory, fk, bounds, *, source_clock=False):
   evaluation = read_evaluation(directory, allow_smoke=False)
   require(evaluation.kind == "E3", f"{directory}: independent E3 required")
   episodes = {}
@@ -242,7 +244,7 @@ def audit_run(directory, fk, bounds):
     attribution = {}
     if path.is_file():
       with np.load(path, allow_pickle=False) as wave:
-        attribution = audit_wave(wave, details, fk, bounds)
+        attribution = audit_wave(wave, details, fk, bounds, source_clock=source_clock)
     episodes[name] = {
       "input_sha256": details["input_sha256"],
       "completed": details["completed"],
@@ -261,6 +263,7 @@ def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("evaluations", type=Path, nargs="+")
   parser.add_argument("--out", type=Path, required=True)
+  parser.add_argument("--source-clock", action="store_true")
   args = parser.parse_args()
   fk = HandKinematics().double()
   bounds = DetachmentRule.from_config()
@@ -277,7 +280,8 @@ def main():
       "without identifying the causal effect of intervening on a layer."
     ),
     "evaluations": {
-      str(path): audit_run(path, fk, bounds) for path in args.evaluations
+      str(path): audit_run(path, fk, bounds, source_clock=args.source_clock)
+      for path in args.evaluations
     },
   }
   with args.out.open("x") as stream:
