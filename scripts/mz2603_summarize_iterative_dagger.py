@@ -46,6 +46,78 @@ def timing(root, frozen, audits):
   }
 
 
+def verify_isolation(prior, root, frozen, rounds, audits):
+  source_manifests = [
+    prior / "sources/train_and_fixed_evaluation.json",
+    prior / "sources/new_frozen.json",
+  ]
+  sources = [row for path in source_manifests for row in read(path)["episodes"]]
+  train = {row["source_sha256"]: row for row in sources if row["split"] == "train"}
+  held = {
+    sha
+    for row in sources
+    if row["split"] != "train"
+    for sha in (row["source_sha256"], *(part["sha256"] for part in row["source_parts"]))
+  }
+  verified_rounds = {}
+  for trial, audit in zip(rounds, audits, strict=True):
+    path = root / trial["round"]
+    capture = read(path / "capture/manifest.json")
+    for row in capture["recordings"]:
+      stimulus = row["source"]
+      source = train.get(stimulus["source_sha256"])
+      hashes = {
+        stimulus["source_sha256"],
+        *(p["sha256"] for p in stimulus["source_parts"]),
+      }
+      if (
+        source is None
+        or hashes & held
+        or stimulus["split"] != "train"
+        or source["id"] != stimulus["id"]
+        or source["source_parts"] != stimulus["source_parts"]
+      ):
+        raise ValueError(f"Train capture overlaps a held-out session in {path}")
+    for list_name in ("bc_recordings", "dagger_recordings"):
+      if any(
+        row["source_sha256"] not in train or row["source_sha256"] in held
+        for row in audit["sampling"][list_name]
+      ):
+        raise ValueError(f"Realized {list_name} left the frozen Train split")
+    verified_rounds[path.name] = {
+      "physically_attempted_train_recordings": len(capture["recordings"]),
+      "bc_train_sources_seen": len(audit["sampling"]["bc_recordings"]),
+      "dagger_train_sources_seen": len(audit["sampling"]["dagger_recordings"]),
+    }
+  validation = {
+    row["input"]: row
+    for row in [*frozen["fixed_validation"], *frozen["new_validation"]]
+  }
+  evaluation_protocols = [
+    root / "phase-a-students/protocol.json",
+    root / "phase-a-original-j0/protocol.json",
+    *sorted(root.glob("DAGR-*/through-*/e3-*/protocol.json")),
+  ]
+  for path in evaluation_protocols:
+    evaluation = read(path)
+    if (
+      evaluation["test_episodes"]
+      or evaluation["optimizer_updates"]
+      or not evaluation["teacher_reference_only"]
+      or any(validation.get(row["input"]) != row for row in evaluation["inputs"])
+    ):
+      raise ValueError(f"Unexpected input, split or control ownership in {path}")
+  return {
+    "frozen_membership_sha256": {str(path): digest(path) for path in source_manifests},
+    "verified_train_rounds": verified_rounds,
+    "independent_validation_protocols": {
+      str(path): digest(path) for path in evaluation_protocols
+    },
+    "test_episodes": 0,
+    "held_out_original_and_part_hashes_checked_for_train_overlap": len(held),
+  }
+
+
 def finalize(args):
   root, report = args.study, args.reports
   report.mkdir(parents=True, exist_ok=True)
@@ -231,6 +303,10 @@ def finalize(args):
   )
   write_json(report / "GRADIENT_SUMMARY.json", gradients)
   write_json(report / "DAGGER_DATA_LINEAGE.json", data)
+  write_json(
+    report / "ISOLATION_AUDIT.json",
+    verify_isolation(args.prior, root, frozen, rounds, audits),
+  )
   write_json(report / "CONTROL_RESPONSE.json", held)
   write_json(report / "TIMING.json", timing(root, frozen, audits))
   print(

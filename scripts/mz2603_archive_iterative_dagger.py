@@ -176,6 +176,8 @@ def bundle(args):
         include(folder, file)
     for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):
       include("verification-logs", root / "logs" / name)
+    include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
+    include("boundary-coverage", root / "IK_BOUNDARY_TRAIN_SOURCE_RANKING.json")
     include(
       "winner",
       Path(
