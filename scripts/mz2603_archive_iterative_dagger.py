@@ -174,7 +174,6 @@ def bundle(args):
       Path(
         read(args.reports / "BEST_MODEL_SELECTION.json")["winner_checkpoint"]["path"]
       ),
-      reuse=True,
     )
     for file in frozen["physics_assets"]:
       path = Path(file)

@@ -133,6 +133,37 @@ def audit_stage(prepared, run, out, updates):
   for i, draws in visits.items():
     pop = manifest["recordings"][i]
     source_counts[pop["capture_index"]] += draws
+  bc_index = read(check_file(Path(recipe["bc_manifest"]), recipe["bc_manifest_sha256"]))
+  frozen_sources = read(check_file(Path(bc_index["frozen"]), bc_index["frozen_sha256"]))
+  train = {
+    entry["source_sha256"]: entry
+    for entry in frozen_sources["episodes"]
+    if entry["split"] == "train"
+  }
+  bc_recordings = []
+  for i, count in sorted(Counter(map(int, actual_bc[:, 1])).items()):
+    replay = bc_index["episodes"][i]
+    source = train[replay["source_sha256"]]
+    unique = len(np.unique(actual_bc[actual_bc[:, 1] == i, 2]))
+    bc_recordings.append(
+      {
+        "array_index": i,
+        "id": source["id"],
+        "source": source["source"],
+        "source_sha256": replay["source_sha256"],
+        "pack_sha256": replay["pack_sha256"],
+        "samples": count,
+        "unique_ticks": unique,
+        "repeats": count - unique,
+      }
+    )
+  mask_counts = {}
+  for field in ("ik_mask", "action_mask"):
+    mask_path = check_file(
+      prepared / "fixed-observation" / f"{field}.npy", recipe["dagger_files"][field]
+    )
+    mask = np.load(mask_path, mmap_mode="r", allow_pickle=False)
+    mask_counts[field] = mask[actual_dagger].sum(axis=0).tolist()
   exposure = {
     "bc_samples": len(actual_bc),
     "dagger_samples": len(actual_dagger),
@@ -152,6 +183,8 @@ def audit_stage(prepared, run, out, updates):
       for i in sorted(visits)
     ],
     "bc_array_indexes": sorted(set(map(int, actual_bc[:, 1]))),
+    "bc_recordings": bc_recordings,
+    "dagger_valid_labels_by_joint": mask_counts,
   }
   coverage = verify_samples(prepared, out, recipe, exposure, log)
   write_json(out / "training_exposure.json", exposure | coverage)

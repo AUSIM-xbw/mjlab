@@ -10,6 +10,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from time import monotonic
+from typing import Any
 
 import numpy as np
 import yaml
@@ -95,6 +96,7 @@ class Research:
     self.new = self.frozen["new_validation"]
     self.diagnostic = tuple(self.frozen["diagnostic"])
     self.sentinel = tuple(self.frozen["sentinel"])
+    self.state: dict[str, Any]
     if self.state_path.exists():
       self.state = read(self.state_path)
     else:
@@ -461,7 +463,7 @@ class Research:
       *plan["historical_captures"],
     )
     recipe, run = prepared / "recipe.json", path / "run"
-    reviewed = []
+    reviewed: list[dict[str, Any]] = []
     pause_reason = None
     for budget in (plan["first_stage"], plan["maximum_updates"]):
       stage = path / f"through-{budget:06d}"
