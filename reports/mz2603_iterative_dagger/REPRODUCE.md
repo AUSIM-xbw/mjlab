@@ -40,9 +40,17 @@ export PYTHONPATH="$PWD/src:$PWD/scripts:/home/admins/mjlab_mz2603/artifacts/mz2
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 study() { uv run --offline --no-sync --with rosbags python -u "$@"; }
 
-study scripts/mz2603_collect_unified_policy.py collect +  --frozen "$run/NEW_VALIDATION_SOURCES.json" --prepared "$prior/validation-inputs" +  --split validation --native "$native" --out "$run/replay-teacher" +  --batch-size 12 --teacher-workers 8
+study scripts/mz2603_collect_unified_policy.py collect \
+  --frozen "$run/NEW_VALIDATION_SOURCES.json" --prepared "$prior/validation-inputs" \
+  --split validation --native "$native" --out "$run/replay-teacher" \
+  --batch-size 12 --teacher-workers 8
 
-study scripts/mz2603_corrected_e3.py --prior "$prior" --cohort new +  --teacher-run "$run/replay-teacher/teacher/validation" +  --profiles configs/mz2603_unified_contact_screen.yaml --mechanism R2-0.5mrad +  --executor "$d6/native/libmz2603_acceleration_executor.so" +  --additional-weights "$run/ANCHOR_WEIGHTS.json" --models J0-000000 D6-000128 +  --out "$run/replay-new-validation"
+study scripts/mz2603_corrected_e3.py --prior "$prior" --cohort new \
+  --teacher-run "$run/replay-teacher/teacher/validation" \
+  --profiles configs/mz2603_unified_contact_screen.yaml --mechanism R2-0.5mrad \
+  --executor "$d6/native/libmz2603_acceleration_executor.so" \
+  --additional-weights "$run/ANCHOR_WEIGHTS.json" --models J0-000000 D6-000128 \
+  --out "$run/replay-new-validation"
 ```
 
 各 E3 阶段的 `protocol.json` 记录当时的具体输入、权重、原生库和参考评分。
@@ -57,8 +65,15 @@ Train 录制和冻结 BC 缓存。原始实机 MCAP 由数据持有方保管。
 权重、optimizer 状态、历史和已写入的日志前缀。
 
 ```bash
-study scripts/mz2603_train_corrected_d6.py train-round +  --recipe "$run/DAGR-01/prepared/recipe.json" +  --out "$run/replay-dagr-01" --through 64
-study scripts/mz2603_audit_iterative_round.py +  --prepared "$run/DAGR-01/prepared" --run "$run/replay-dagr-01" +  --updates 64 --out "$run/replay-dagr-01-validation"
+study scripts/mz2603_train_corrected_d6.py train-round \
+  --recipe "$run/DAGR-01/prepared/recipe.json" \
+  --out "$run/replay-dagr-01" --through 64
+study scripts/mz2603_audit_iterative_round.py \
+  --prepared "$run/DAGR-01/prepared" --run "$run/replay-dagr-01" \
+  --updates 64 --out "$run/replay-dagr-01-audit"
+study scripts/mz2603_audit_iterative_boundary.py \
+  --prepared "$run/DAGR-01/prepared" --evidence "$run/replay-dagr-01-audit" \
+  --out "$run/replay-dagr-01-audit/BOUNDARY_AUDIT.json"
 ```
 
 使用原冻结配方及采样文件可以复核训练。一轮经过独立闭环门槛后才可以晋升。

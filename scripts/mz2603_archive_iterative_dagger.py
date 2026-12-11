@@ -170,20 +170,7 @@ def bundle(args):
       if row["split"] != "train":
         raise ValueError("Capture references an evaluation-only input")
       include(f"{kind}-stimuli", Path(row["input"]), row["input_sha256"], reuse=True)
-  elif kind == "final":
-    for folder in ("onnx", "held-response-final", "post-analysis"):
-      for file in regular_files(root / folder):
-        include(folder, file)
-    for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):
-      include("verification-logs", root / "logs" / name)
-    include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
-    include("boundary-coverage", root / "IK_BOUNDARY_TRAIN_SOURCE_RANKING.json")
-    include(
-      "winner",
-      Path(
-        read(args.reports / "BEST_MODEL_SELECTION.json")["winner_checkpoint"]["path"]
-      ),
-    )
+  elif kind == "dependencies":
     for file in frozen["physics_assets"]:
       path = Path(file)
       if path.suffix == ".so":
@@ -221,6 +208,21 @@ def bundle(args):
     bc = read(args.prior / "bc/manifest.json")
     for key in ("frozen", "normalization", "packs"):
       include("dependency-indexes", Path(bc[key]), bc[key + "_sha256"], reuse=True)
+  elif kind == "final":
+    for folder in ("onnx", "held-response-final", "post-analysis"):
+      for file in regular_files(root / folder):
+        include(folder, file)
+    for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):
+      include("verification-logs", root / "logs" / name)
+    include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
+    include("boundary-coverage", root / "IK_BOUNDARY_TRAIN_SOURCE_RANKING.json")
+    include(
+      "winner",
+      Path(
+        read(args.reports / "BEST_MODEL_SELECTION.json")["winner_checkpoint"]["path"]
+      ),
+    )
+    bc = read(args.prior / "bc/manifest.json")
     final_state = read(root / "LIVE_STATE.json")
     used_bc = set()
     for entry in final_state["completed_rounds"]:
@@ -246,7 +248,9 @@ def bundle(args):
       for name in (*COLUMNS, "state_q", "target_origin_ns"):
         include("bc-replay", folder / f"{name}.npy", columns[name], reuse=True)
   else:
-    raise ValueError("Choose phase-a, original-j0, a finished DAGR-NN round or final")
+    raise ValueError(
+      "Choose phase-a, original-j0, dependencies, a finished DAGR-NN round or final"
+    )
   parts = [
     item
     for group, entries in groups.items()
