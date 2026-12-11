@@ -1,0 +1,560 @@
+{
+  "rounds": [
+    {
+      "round": "DAGR-01",
+      "parent": {
+        "name": "D6-000128",
+        "record": {
+          "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+          "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+          "step": 128,
+          "bytes": 47383833,
+          "frozen_buffers_verified": [
+            "a_scale",
+            "pose_mean",
+            "pose_scale",
+            "q_max",
+            "q_mean",
+            "q_min",
+            "q_scale",
+            "v_max",
+            "v_scale"
+          ],
+          "adamw_parameter_tensors": 36,
+          "parameter_changes": {
+            "kinematic": {
+              "l2_from_parent": 0.03361143883642064,
+              "l2_from_previous": 0.019861083463600836
+            },
+            "reference": {
+              "l2_from_parent": 0.12848651352573465,
+              "l2_from_previous": 0.0656245047737514
+            },
+            "control": {
+              "l2_from_parent": 0.033506944938137447,
+              "l2_from_previous": 0.016824072094511134
+            }
+          }
+        },
+        "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+        "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+        "prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared"
+      },
+      "start": "2026-12-11T23:41:26+08:00",
+      "finished": "2026-12-12T00:49:38+08:00",
+      "conclusion": "rolled_back",
+      "primary_change": "new_student_state_coverage",
+      "reason": "D6 loss, 5% DAgger and unchanged optimizer rates. Refresh the selected parent's Train visits.",
+      "stopped_before_full_budget": null,
+      "updates": 128,
+      "selected": null,
+      "training_audit": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-01/through-000128/audit/TRAINING_AUDIT.json",
+      "training_configuration": {
+        "group": "DAGR-01",
+        "updates": 128,
+        "maximum_initial_updates": 192,
+        "checkpoint_period": 32,
+        "bc_bptt": 64,
+        "kinematic_bptt": 4,
+        "dagger_fraction": 0.05,
+        "dagger_loss_multiplier": 1.0,
+        "dagger_module_gradient_cap": 0.5,
+        "bc_gradient_zero_floor": 1e-12,
+        "ik_limit_scale_rad": 0.03,
+        "ik_limit_calibration_fraction": 0.05,
+        "learning_rates": {
+          "kinematic": 3e-06,
+          "reference": 9e-06,
+          "control": 3e-06
+        },
+        "weight_decay": 0.0001,
+        "gradient_clip": 1.0,
+        "base_weights": {
+          "action": 1.0,
+          "ik": 0.3,
+          "elbow": 0.1,
+          "elbow_unit": 0.01,
+          "fk_position": 0.1,
+          "fk_rotation": 0.1,
+          "ref_q": 0.5,
+          "ref_v": 0.3,
+          "validity": 0.05
+        },
+        "ik_limit_weight": 0.16014119494175627
+      },
+      "new_effective_minutes": 7.845583333333333,
+      "reviewed_stages": [
+        {
+          "through": 64,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-01/through-000064/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-01-000032": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.357146825131473,
+                "sentinel": 32.69771399975554
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 2.8231108088816868,
+                "sentinel": 5.656154571482375
+              },
+              "parent_safety_gates": {
+                "diagnostic": [],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-01-000064": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.481063005545273,
+                "sentinel": 64.16572844291137
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 2.9470269892954875,
+                "sentinel": 37.124169014638206
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "long_rejection_or_hold_over_7_11_s",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            }
+          }
+        },
+        {
+          "through": 128,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-01/through-000128/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-01-000096": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.842045604626033,
+                "sentinel": 42.15529567096705
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 3.3080095883762475,
+                "sentinel": 15.113736242693882
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-01-000128": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.144100791273587,
+                "sentinel": 27.254427149631006
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 2.610064775023801,
+                "sentinel": 0.2128677213578385
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": []
+              },
+              "promotion_pass": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": "DAGR-02",
+      "parent": {
+        "name": "D6-000128",
+        "record": {
+          "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+          "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+          "step": 128,
+          "bytes": 47383833,
+          "frozen_buffers_verified": [
+            "a_scale",
+            "pose_mean",
+            "pose_scale",
+            "q_max",
+            "q_mean",
+            "q_min",
+            "q_scale",
+            "v_max",
+            "v_scale"
+          ],
+          "adamw_parameter_tensors": 36,
+          "parameter_changes": {
+            "kinematic": {
+              "l2_from_parent": 0.03361143883642064,
+              "l2_from_previous": 0.019861083463600836
+            },
+            "reference": {
+              "l2_from_parent": 0.12848651352573465,
+              "l2_from_previous": 0.0656245047737514
+            },
+            "control": {
+              "l2_from_parent": 0.033506944938137447,
+              "l2_from_previous": 0.016824072094511134
+            }
+          }
+        },
+        "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+        "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+        "prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared"
+      },
+      "start": "2026-12-12T00:49:39+08:00",
+      "finished": "2026-12-12T01:46:08+08:00",
+      "conclusion": "rolled_back",
+      "primary_change": "larger_fresh_capture",
+      "reason": "Expand fresh Train coverage after the previous short round did not pass both cohorts.",
+      "stopped_before_full_budget": null,
+      "updates": 128,
+      "selected": null,
+      "training_audit": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/through-000128/audit/TRAINING_AUDIT.json",
+      "training_configuration": {
+        "group": "DAGR-02",
+        "updates": 128,
+        "maximum_initial_updates": 192,
+        "checkpoint_period": 32,
+        "bc_bptt": 64,
+        "kinematic_bptt": 4,
+        "dagger_fraction": 0.05,
+        "dagger_loss_multiplier": 1.0,
+        "dagger_module_gradient_cap": 0.5,
+        "bc_gradient_zero_floor": 1e-12,
+        "ik_limit_scale_rad": 0.03,
+        "ik_limit_calibration_fraction": 0.05,
+        "learning_rates": {
+          "kinematic": 3e-06,
+          "reference": 9e-06,
+          "control": 3e-06
+        },
+        "weight_decay": 0.0001,
+        "gradient_clip": 1.0,
+        "base_weights": {
+          "action": 1.0,
+          "ik": 0.3,
+          "elbow": 0.1,
+          "elbow_unit": 0.01,
+          "fk_position": 0.1,
+          "fk_rotation": 0.1,
+          "ref_q": 0.5,
+          "ref_v": 0.3,
+          "validity": 0.05
+        },
+        "ik_limit_weight": 0.16014119494175627
+      },
+      "new_effective_minutes": 8.862583333333333,
+      "reviewed_stages": [
+        {
+          "through": 64,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/through-000064/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-02-000032": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 34.62819308439201,
+                "sentinel": 34.10443696097704
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 9.094157068142223,
+                "sentinel": 7.062877532703872
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-02-000064": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 29.984148821515838,
+                "sentinel": 31.40841662910671
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 4.450112805266052,
+                "sentinel": 4.366857200833543
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            }
+          }
+        },
+        {
+          "through": 128,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/through-000128/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-02-000096": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 29.010237949319027,
+                "sentinel": 28.064301142107226
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 3.476201933069241,
+                "sentinel": 1.0227417138340584
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-02-000128": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 27.056360609759068,
+                "sentinel": 27.242959729402763
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 1.522324593509282,
+                "sentinel": 0.2014003011295955
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact"
+                ],
+                "sentinel": []
+              },
+              "promotion_pass": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": "DAGR-03",
+      "parent": {
+        "name": "D6-000128",
+        "record": {
+          "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+          "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+          "step": 128,
+          "bytes": 47383833,
+          "frozen_buffers_verified": [
+            "a_scale",
+            "pose_mean",
+            "pose_scale",
+            "q_max",
+            "q_mean",
+            "q_min",
+            "q_scale",
+            "v_max",
+            "v_scale"
+          ],
+          "adamw_parameter_tensors": 36,
+          "parameter_changes": {
+            "kinematic": {
+              "l2_from_parent": 0.03361143883642064,
+              "l2_from_previous": 0.019861083463600836
+            },
+            "reference": {
+              "l2_from_parent": 0.12848651352573465,
+              "l2_from_previous": 0.0656245047737514
+            },
+            "control": {
+              "l2_from_parent": 0.033506944938137447,
+              "l2_from_previous": 0.016824072094511134
+            }
+          }
+        },
+        "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+        "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+        "prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared"
+      },
+      "start": "2026-12-12T01:46:09+08:00",
+      "finished": "2026-12-12T02:49:50+08:00",
+      "conclusion": "rolled_back",
+      "primary_change": "reduced_learning_rate",
+      "reason": "Use 70% of the current parent's learning rates after two attempts without reliable E3 gains.",
+      "stopped_before_full_budget": null,
+      "updates": 128,
+      "selected": null,
+      "training_audit": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/through-000128/audit/TRAINING_AUDIT.json",
+      "training_configuration": {
+        "group": "DAGR-03",
+        "updates": 128,
+        "maximum_initial_updates": 192,
+        "checkpoint_period": 32,
+        "bc_bptt": 64,
+        "kinematic_bptt": 4,
+        "dagger_fraction": 0.05,
+        "dagger_loss_multiplier": 1.0,
+        "dagger_module_gradient_cap": 0.5,
+        "bc_gradient_zero_floor": 1e-12,
+        "ik_limit_scale_rad": 0.03,
+        "ik_limit_calibration_fraction": 0.05,
+        "learning_rates": {
+          "kinematic": 2.1e-06,
+          "reference": 6.3e-06,
+          "control": 2.1e-06
+        },
+        "weight_decay": 0.0001,
+        "gradient_clip": 1.0,
+        "base_weights": {
+          "action": 1.0,
+          "ik": 0.3,
+          "elbow": 0.1,
+          "elbow_unit": 0.01,
+          "fk_position": 0.1,
+          "fk_rotation": 0.1,
+          "ref_q": 0.5,
+          "ref_v": 0.3,
+          "validity": 0.05
+        },
+        "ik_limit_weight": 0.16014119494175627
+      },
+      "new_effective_minutes": 9.7325,
+      "reviewed_stages": [
+        {
+          "through": 64,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/through-000064/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-03-000032": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 32.85879018838878,
+                "sentinel": 27.42615988236187
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 7.324754172138995,
+                "sentinel": 0.3846004540887016
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "increased_self_contact"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-03-000064": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 29.81196364163494,
+                "sentinel": 41.72836378019174
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 4.2779276253851535,
+                "sentinel": 14.686804351918575
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            }
+          }
+        },
+        {
+          "through": 128,
+          "selection": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/through-000128/STAGE_SELECTION.json",
+          "candidates": {
+            "DAGR-03-000096": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.78563550893024,
+                "sentinel": 29.970019052595077
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 3.2515994926804552,
+                "sentinel": 2.92845962432191
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": [
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ]
+              },
+              "promotion_pass": null
+            },
+            "DAGR-03-000128": {
+              "quick_advance": false,
+              "position_mm": {
+                "diagnostic": 28.500047642104995,
+                "sentinel": 26.37847606266771
+              },
+              "parent_deltas_mm": {
+                "diagnostic": 2.9660116258552094,
+                "sentinel": -0.6630833656054591
+              },
+              "parent_safety_gates": {
+                "diagnostic": [
+                  "increased_self_contact",
+                  "tracking_fraction_decreased",
+                  "admission_fraction_decreased"
+                ],
+                "sentinel": []
+              },
+              "promotion_pass": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "test_episodes": 0
+}

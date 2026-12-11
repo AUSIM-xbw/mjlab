@@ -1,0 +1,153 @@
+{
+  "winner": "D6-000128",
+  "winner_checkpoint": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    }
+  },
+  "winner_prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared",
+  "initial_anchor": {
+    "name": "D6-000128",
+    "record": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "step": 128,
+      "bytes": 47383833,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.03361143883642064,
+          "l2_from_previous": 0.019861083463600836
+        },
+        "reference": {
+          "l2_from_parent": 0.12848651352573465,
+          "l2_from_previous": 0.0656245047737514
+        },
+        "control": {
+          "l2_from_parent": 0.033506944938137447,
+          "l2_from_previous": 0.016824072094511134
+        }
+      }
+    },
+    "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+    "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students"
+  },
+  "mechanism": "R2-0.5mrad",
+  "requires_new_validation": [],
+  "test_episodes": 0,
+  "stop_reason": "Three successive Short DAgger rounds had no verifiable promotion after broader Train coverage and a lower learning rate",
+  "independent_fixed_e3": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+  "independent_business_e3": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+  "fixed_position_mm": 26.115020467252606,
+  "business_position_mm": 40.28503874340883,
+  "control_response": {
+    "checkpoint": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "step": 128,
+      "bytes": 47383833,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.03361143883642064,
+          "l2_from_previous": 0.019861083463600836
+        },
+        "reference": {
+          "l2_from_parent": 0.12848651352573465,
+          "l2_from_previous": 0.0656245047737514
+        },
+        "control": {
+          "l2_from_parent": 0.033506944938137447,
+          "l2_from_previous": 0.016824072094511134
+        }
+      }
+    },
+    "q_all": {
+      "channels": 2047,
+      "predicted_mean_signed": -1.5340033769607544,
+      "native_mean_signed": -1.5336854457855225,
+      "error_rmse": 0.06519928574562073
+    },
+    "q_same_axis": {
+      "channels": 128,
+      "predicted_mean_signed": -24.48424530029297,
+      "native_mean_signed": -24.5269832611084,
+      "error_rmse": 0.06441815197467804
+    },
+    "q_cross_axis": {
+      "channels": 1919,
+      "predicted_mean_signed": -0.00318984710611403,
+      "native_mean_signed": 0.0,
+      "error_rmse": 0.06525105237960815
+    },
+    "v_all": {
+      "channels": 2047,
+      "predicted_mean_signed": -0.44103091955184937,
+      "native_mean_signed": -0.4466632902622223,
+      "error_rmse": 0.08692055195569992
+    },
+    "v_same_axis": {
+      "channels": 128,
+      "predicted_mean_signed": -7.133265495300293,
+      "native_mean_signed": -7.143123626708984,
+      "error_rmse": 0.04245675355195999
+    },
+    "v_cross_axis": {
+      "channels": 1919,
+      "predicted_mean_signed": 0.005350533872842789,
+      "native_mean_signed": 0.0,
+      "error_rmse": 0.0891004428267479
+    }
+  },
+  "evaluated_rounds": 3,
+  "promotions": []
+}

@@ -29,6 +29,7 @@ sha256sum review/data/mz2603_unified_dagger_iterative_20261211/DAGR-*/run/step-*
 对应原始根目录。复现环境需要还原路径或按清单调整配置中的输入路径，并核对
 同一 SHA-256。Linux x86-64 原生库链接 YAML-CPP、Pinocchio、URDFDOM、OSQP
 和团队日志库。使用兼容 CUDA 的 PyTorch、MuJoCo Warp 和该分支源码。
+[实际运行版本](RUNTIME_VERSIONS.json)
 
 ```bash
 run=/data/mz2603_unified_dagger_iterative_20261211

@@ -1,0 +1,359 @@
+{
+  "scope": "Frozen Train held out of derivative fitting, identical Teacher Reference and MPC receipt",
+  "bank_sha256": "d1f550f22b1f518b0bce43a9579f9142940b82bd83f2f8bf80843307f4721c64",
+  "held_source_sha256": "fff15d0fe29e9ca4b966096d6231d3b58691d7c0a741be2c07454eb3ff84339a",
+  "vectors": 256,
+  "runs": {
+    "D6-000128": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        }
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5340033769607544,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.06519928574562073
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.48424530029297,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.06441815197467804
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.00318984710611403,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06525105237960815
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44103091955184937,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08692055195569992
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.133265495300293,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.04245675355195999
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.005350533872842789,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.0891004428267479
+      }
+    },
+    "DAGR-03-000032": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/run/step-000032.pt",
+        "sha256": "d08586e9cbee3a447c2255688876264a8870b3278519854b9f30adbea6529f0d",
+        "step": 32,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.01485310068110324,
+            "l2_from_previous": 0.01485310068110324
+          },
+          "reference": {
+            "l2_from_parent": 0.05403685709837054,
+            "l2_from_previous": 0.05403685709837054
+          },
+          "control": {
+            "l2_from_parent": 0.009384555010130958,
+            "l2_from_previous": 0.009384555010130958
+          }
+        }
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5335396528244019,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.06761569529771805
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.471141815185547,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.07449933141469955
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.003569256281480193,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06713143736124039
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44131726026535034,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08488260954618454
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.129632949829102,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.04498298466205597
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.004802832845598459,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08689463883638382
+      }
+    },
+    "DAGR-03-000064": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/run/step-000064.pt",
+        "sha256": "86cd8f08d53f48cf273b0e2765edf64b2f24aa805d8a37259a097aeab27ab12d",
+        "step": 64,
+        "bytes": 47384025,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.018035341332220952,
+            "l2_from_previous": 0.010928886411963474
+          },
+          "reference": {
+            "l2_from_parent": 0.06541177474725696,
+            "l2_from_previous": 0.03182578833157404
+          },
+          "control": {
+            "l2_from_parent": 0.013222000082047958,
+            "l2_from_previous": 0.006875784771096254
+          }
+        }
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.533151388168335,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.06857215613126755
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.462993621826172,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.08233558386564255
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0036987653002142906,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06755443662405014
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4412885308265686,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08399249613285065
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.127282619476318,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.0487726591527462
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.004676649812608957,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08582908660173416
+      }
+    },
+    "DAGR-03-000096": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/run/step-000096.pt",
+        "sha256": "00820e82a04461f230a21e690287fc194506df24945d3f2e0b10ab3b842b7f9b",
+        "step": 96,
+        "bytes": 47384153,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.0199174750363836,
+            "l2_from_previous": 0.009043581311689787
+          },
+          "reference": {
+            "l2_from_parent": 0.07379863619972014,
+            "l2_from_previous": 0.028162478438820897
+          },
+          "control": {
+            "l2_from_parent": 0.016493132706220263,
+            "l2_from_previous": 0.006226578105117728
+          }
+        }
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.532682180404663,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.0690855011343956
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.456539154052734,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.08865426480770111
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.003628696082159877,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06757894903421402
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4410831034183502,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08408834785223007
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.12659215927124,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.051392246037721634
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0048497524112463,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08582724630832672
+      }
+    },
+    "DAGR-03-000128": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/run/step-000128.pt",
+        "sha256": "bf7722b5e368968d2fdb21471c85ef1ee0e4d7333f52d598096a5bf58de3283e",
+        "step": 128,
+        "bytes": 47384281,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.021177288468393698,
+            "l2_from_previous": 0.009378822106143622
+          },
+          "reference": {
+            "l2_from_parent": 0.0787199203581388,
+            "l2_from_previous": 0.027885065362059532
+          },
+          "control": {
+            "l2_from_parent": 0.01947422638248612,
+            "l2_from_previous": 0.006284713700664977
+          }
+        }
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5324593782424927,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.06980745494365692
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.448505401611328,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.09683717042207718
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.003926844336092472,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06762124598026276
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44098225235939026,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08378181606531143
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.125214576721191,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.05465942248702049
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.004865433555096388,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08537162840366364
+      }
+    }
+  },
+  "raw_sha256": "f4e7874cb47d6f8c734a7288ccf784291674c2b297295bfc653c27c641d6e55c"
+}

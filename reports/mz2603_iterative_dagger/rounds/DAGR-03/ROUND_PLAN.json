@@ -1,0 +1,57 @@
+{
+  "round": "DAGR-03",
+  "number": 3,
+  "parent": {
+    "name": "D6-000128",
+    "record": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "step": 128,
+      "bytes": 47383833,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.03361143883642064,
+          "l2_from_previous": 0.019861083463600836
+        },
+        "reference": {
+          "l2_from_parent": 0.12848651352573465,
+          "l2_from_previous": 0.0656245047737514
+        },
+        "control": {
+          "l2_from_parent": 0.033506944938137447,
+          "l2_from_previous": 0.016824072094511134
+        }
+      }
+    },
+    "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+    "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+    "prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared"
+  },
+  "start": "2026-12-12T01:46:09+08:00",
+  "reason": "Use 70% of the current parent's learning rates after two attempts without reliable E3 gains.",
+  "primary_change": "reduced_learning_rate",
+  "config_sha256": "74b7564776afe1693c74c4e81a3471c47208f874f2c85ec2e4f18859ae1c69d1",
+  "train_plan": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-03/stimuli/TRAIN_INPUTS.json",
+  "train_plan_sha256": "7642e61859cb6e1d97b4398de594cb11bd2cecab1c876d883ea495d99c43ef7c",
+  "historical_captures": [
+    "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/capture/manifest.json",
+    "/data/mz2603_unified_dagger_iterative_20261211/DAGR-01/capture/manifest.json",
+    "/data/mz2603_unified_dagger_corrected_20261211/capture/manifest.json"
+  ],
+  "checkpoint_period": 32,
+  "first_stage": 64,
+  "maximum_updates": 128,
+  "minimum_fresh_supervised_ticks": 98147
+}

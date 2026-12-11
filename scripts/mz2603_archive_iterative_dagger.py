@@ -140,17 +140,37 @@ def bundle(args):
       include("phase-a-original-j0-log", file)
   elif kind.startswith("dagr-"):
     round_root = root / args.scope.upper()
-    finished = read(round_root / "ROUND_RESULT.json")
-    capture = read(round_root / "capture/manifest.json")
-    if finished["capture_sha256"] != digest(round_root / "capture/manifest.json"):
-      raise ValueError("Round and original capture fingerprints disagree")
-    audit = read(Path(finished["training_audit"]))
-    milestones = {
-      Path(row["path"]): row["sha256"] for row in audit["checkpoints"].values()
-    }
-    if set(round_root.glob("run/step-*.pt")) != milestones.keys():
-      raise ValueError("Optimizer milestones differ from the verified round")
+    source = round_root / "capture/manifest.json"
+    capture = read(source)
+    pre_staged = (out / f"{kind}.capture.index.json").is_file()
+    staged_inputs = (
+      {Path(entry["source"]["input"]) for entry in capture["recordings"]}
+      if pre_staged
+      else set()
+    )
+    milestones = {}
+    if args.capture_only:
+      captured = read(round_root / "CAPTURE_AUDIT.json")
+      prepared = read(round_root / "logs/prepare.json")
+      if (
+        not capture["train_ready"]
+        or captured["capture_sha256"] != digest(source)
+        or prepared["exit_code"] != 0
+      ):
+        raise ValueError("Capture and training preparation are still in progress")
+    else:
+      finished = read(round_root / "ROUND_RESULT.json")
+      if finished["capture_sha256"] != digest(source):
+        raise ValueError("Round and original capture fingerprints disagree")
+      audit = read(Path(finished["training_audit"]))
+      milestones = {
+        Path(row["path"]): row["sha256"] for row in audit["checkpoints"].values()
+      }
+      if set(round_root.glob("run/step-*.pt")) != milestones.keys():
+        raise ValueError("Optimizer milestones differ from the verified round")
     for file in regular_files(round_root):
+      if file in staged_inputs:
+        continue
       key = file.relative_to(round_root).parts
       group = (
         "weights"
@@ -165,6 +185,8 @@ def bundle(args):
         if key[0] == "run"
         else "reproduction"
       )
+      if args.capture_only and group not in ("capture", "replay"):
+        continue
       include(f"{kind}-{group}", file, milestones.get(file))
     for entry in capture["recordings"]:
       row = entry["source"]
@@ -223,6 +245,12 @@ def bundle(args):
       "onnx-environment.log",
       "runtime_versions.json",
       "supervisor.log",
+      "final-summary.log",
+      "final-onnx.log",
+      "final-ctest.log",
+      "final-pytest-verified.log",
+      "pack-dagr-03.log",
+      "pack-dagr-03.retry.log",
     ):
       include("verification-logs", root / "logs" / name)
     include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
@@ -287,7 +315,8 @@ def bundle(args):
     archives = list(
       pool.map(lambda item: pack.verify_or_write(out, *item, prefix=TAG), parts)
     )
-  write_json(out / f"{kind}.index.json", {"parts": archives, "inherited": references})
+  index = f"{kind}.capture.index.json" if args.capture_only else f"{kind}.index.json"
+  write_json(out / index, {"parts": archives, "inherited": references})
 
 
 def build_manifest(args):
@@ -451,7 +480,12 @@ def main():
     parser.add_argument(f"--{name}", type=Path, required=True)
   parser.add_argument("--reports", type=Path, default=REPORTS)
   parser.add_argument("--scope")
+  parser.add_argument("--capture-only", action="store_true")
   args = parser.parse_args()
+  if args.capture_only and (
+    args.mode != "bundle" or not (args.scope or "").lower().startswith("dagr-")
+  ):
+    parser.error("--capture-only requires a DAGR-NN bundle scope")
   {"bundle": bundle, "manifest": build_manifest, "verify": verify}[args.mode](args)
 
 
