@@ -1,0 +1,588 @@
+{
+  "real_terms": {
+    "bc": 0.025288624402951324,
+    "dagger": 0.35474019722289585
+  },
+  "actual_loss": 0.10765152621539531,
+  "gradient_before_clip": 1.3762445449829102,
+  "gradient_after_clip": 0.9999992847442627,
+  "clip_factor": 0.726614522855671,
+  "actual_modules": {
+    "kinematic": {
+      "norm": 0.4779970943927765,
+      "cosine_vs_formal": null
+    },
+    "reference": {
+      "norm": 0.9074276685714722,
+      "cosine_vs_formal": null
+    },
+    "control": {
+      "norm": 0.917683482170105,
+      "cosine_vs_formal": null
+    }
+  },
+  "sources": {
+    "bc": {
+      "kinematic": {
+        "norm": 0.371273010969162,
+        "cosine_vs_formal": 0.15350481867790222
+      },
+      "reference": {
+        "norm": 0.7834171056747437,
+        "cosine_vs_formal": 0.5985180139541626
+      },
+      "control": {
+        "norm": 1.1626439094543457,
+        "cosine_vs_formal": 0.764229953289032
+      }
+    },
+    "dagger": {
+      "kinematic": {
+        "norm": 2.0597286224365234,
+        "cosine_vs_formal": 0.8452627062797546
+      },
+      "reference": {
+        "norm": 2.9132261276245117,
+        "cosine_vs_formal": 0.7630863785743713
+      },
+      "control": {
+        "norm": 2.4638733863830566,
+        "cosine_vs_formal": 0.40795594453811646
+      }
+    }
+  },
+  "source_raw_norms": {
+    "bc": 1.4502850770950317,
+    "dagger": 4.335901260375977
+  },
+  "before_after_by_module": {
+    "kinematic": {
+      "norm": 0.34731966257095337,
+      "cosine_vs_formal": 1.0
+    },
+    "reference": {
+      "norm": 0.6593501567840576,
+      "cosine_vs_formal": 1.0000001192092896
+    },
+    "control": {
+      "norm": 0.6668021082878113,
+      "cosine_vs_formal": 0.9999999403953552
+    }
+  },
+  "admitted": 1684,
+  "can_track": 1745,
+  "gradient_sum_reconciliation": 2.4828528921716497e-07,
+  "sources_after_mixture": {
+    "bc": {
+      "kinematic": {
+        "norm": 0.2784547805786133,
+        "cosine_vs_formal": 0.15350480377674103
+      },
+      "reference": {
+        "norm": 0.5875627994537354,
+        "cosine_vs_formal": 0.5985180139541626
+      },
+      "control": {
+        "norm": 0.8719829320907593,
+        "cosine_vs_formal": 0.7642298936843872
+      }
+    },
+    "dagger": {
+      "kinematic": {
+        "norm": 0.5149321556091309,
+        "cosine_vs_formal": 0.8452627062797546
+      },
+      "reference": {
+        "norm": 0.7283065319061279,
+        "cosine_vs_formal": 0.7630863785743713
+      },
+      "control": {
+        "norm": 0.6159683465957642,
+        "cosine_vs_formal": 0.40795594453811646
+      }
+    }
+  },
+  "cosine_bc_dagger": {
+    "kinematic": -0.3982658386230469,
+    "reference": -0.06103342026472092,
+    "control": -0.2770625948905945,
+    "global": -0.19679948687553406
+  },
+  "source_label_counts": {
+    "bc": {
+      "ticks": 1383,
+      "action_mask": 20704,
+      "ik_mask": 19788,
+      "elbow_mask": 4944,
+      "reference_valid": 81232,
+      "reference_supervise": 1383
+    },
+    "dagger": {
+      "ticks": 461,
+      "action_mask": 7248,
+      "ik_mask": 1536,
+      "elbow_mask": 384,
+      "reference_valid": 28992,
+      "reference_supervise": 453
+    }
+  },
+  "state_attributions": {
+    "normal_track": {
+      "counts": {
+        "ticks": 71,
+        "action_mask": 1136,
+        "ik_mask": 1024,
+        "elbow_mask": 256,
+        "reference_valid": 4544,
+        "reference_supervise": 71
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.16093173623085022,
+          "cosine_vs_formal": 0.2181110829114914
+        },
+        "reference": {
+          "norm": 0.0973377674818039,
+          "cosine_vs_formal": 0.1605881005525589
+        },
+        "control": {
+          "norm": 0.10902047902345657,
+          "cosine_vs_formal": 0.07314176857471466
+        }
+      },
+      "unweighted_norm": 0.8695666193962097,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3655577898025513,
+      "cosine_with_source_bc": -0.035242389887571335
+    },
+    "near_limits": {
+      "counts": {
+        "ticks": 0,
+        "action_mask": 0,
+        "ik_mask": 0,
+        "elbow_mask": 0,
+        "reference_valid": 0,
+        "reference_supervise": 0
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        },
+        "reference": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        },
+        "control": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        }
+      },
+      "unweighted_norm": 0.0,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3762445449829102,
+      "cosine_with_source_bc": null
+    },
+    "outside_nominal": {
+      "counts": {
+        "ticks": 0,
+        "action_mask": 0,
+        "ik_mask": 0,
+        "elbow_mask": 0,
+        "reference_valid": 0,
+        "reference_supervise": 0
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        },
+        "reference": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        },
+        "control": {
+          "norm": 0.0,
+          "cosine_vs_formal": null
+        }
+      },
+      "unweighted_norm": 0.0,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3762445449829102,
+      "cosine_with_source_bc": null
+    },
+    "ik_rejected": {
+      "counts": {
+        "ticks": 73,
+        "action_mask": 1040,
+        "ik_mask": 512,
+        "elbow_mask": 128,
+        "reference_valid": 4160,
+        "reference_supervise": 65
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.4585162401199341,
+          "cosine_vs_formal": 0.6012485027313232
+        },
+        "reference": {
+          "norm": 0.4584730267524719,
+          "cosine_vs_formal": 0.39298996329307556
+        },
+        "control": {
+          "norm": 0.26020148396492004,
+          "cosine_vs_formal": -0.22719839215278625
+        }
+      },
+      "unweighted_norm": 2.7946791648864746,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3784586191177368,
+      "cosine_with_source_bc": -0.28891459107398987
+    },
+    "brake_or_hold": {
+      "counts": {
+        "ticks": 76,
+        "action_mask": 1088,
+        "ik_mask": 512,
+        "elbow_mask": 128,
+        "reference_valid": 4352,
+        "reference_supervise": 68
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.4585162401199341,
+          "cosine_vs_formal": 0.6012485027313232
+        },
+        "reference": {
+          "norm": 0.47972890734672546,
+          "cosine_vs_formal": 0.3937206566333771
+        },
+        "control": {
+          "norm": 0.27330195903778076,
+          "cosine_vs_formal": -0.21895994246006012
+        }
+      },
+      "unweighted_norm": 2.8707375526428223,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3829725980758667,
+      "cosine_with_source_bc": -0.2903428375720978
+    },
+    "long_hold": {
+      "counts": {
+        "ticks": 56,
+        "action_mask": 896,
+        "ik_mask": 240,
+        "elbow_mask": 60,
+        "reference_valid": 3584,
+        "reference_supervise": 56
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.19736094772815704,
+          "cosine_vs_formal": 0.39252370595932007
+        },
+        "reference": {
+          "norm": 0.46406903862953186,
+          "cosine_vs_formal": 0.4223973751068115
+        },
+        "control": {
+          "norm": 0.2611934244632721,
+          "cosine_vs_formal": -0.015310833230614662
+        }
+      },
+      "unweighted_norm": 2.271681070327759,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.339444637298584,
+      "cosine_with_source_bc": -0.21300597488880157
+    },
+    "prior_targets": {
+      "counts": {
+        "ticks": 64,
+        "action_mask": 1024,
+        "ik_mask": 1008,
+        "elbow_mask": 252,
+        "reference_valid": 4096,
+        "reference_supervise": 64
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.16004477441310883,
+          "cosine_vs_formal": 0.21005892753601074
+        },
+        "reference": {
+          "norm": 0.09421855211257935,
+          "cosine_vs_formal": 0.10369855910539627
+        },
+        "control": {
+          "norm": 0.10521996021270752,
+          "cosine_vs_formal": -0.00012535322457551956
+        }
+      },
+      "unweighted_norm": 0.85381680727005,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3746871948242188,
+      "cosine_with_source_bc": -0.10011249780654907
+    },
+    "new_targets": {
+      "counts": {
+        "ticks": 397,
+        "action_mask": 6224,
+        "ik_mask": 528,
+        "elbow_mask": 132,
+        "reference_valid": 24896,
+        "reference_supervise": 389
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.5105780363082886,
+          "cosine_vs_formal": 0.7866263389587402
+        },
+        "reference": {
+          "norm": 0.7233407497406006,
+          "cosine_vs_formal": 0.7548179030418396
+        },
+        "control": {
+          "norm": 0.5833686590194702,
+          "cosine_vs_formal": 0.43077585101127625
+        }
+      },
+      "unweighted_norm": 4.241189956665039,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.0872886180877686,
+      "cosine_with_source_bc": -0.18104009330272675
+    },
+    "ik_label_valid": {
+      "counts": {
+        "ticks": 96,
+        "action_mask": 1408,
+        "ik_mask": 1536,
+        "elbow_mask": 384,
+        "reference_valid": 5632,
+        "reference_supervise": 88
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.4550783932209015,
+          "cosine_vs_formal": 0.6801998615264893
+        },
+        "reference": {
+          "norm": 0.17538201808929443,
+          "cosine_vs_formal": 0.3116953372955322
+        },
+        "control": {
+          "norm": 0.14069750905036926,
+          "cosine_vs_formal": -0.23610271513462067
+        }
+      },
+      "unweighted_norm": 2.0303733348846436,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.3481602668762207,
+      "cosine_with_source_bc": -0.24913114309310913
+    },
+    "ik_label_invalid": {
+      "counts": {
+        "ticks": 365,
+        "action_mask": 5840,
+        "ik_mask": 0,
+        "elbow_mask": 0,
+        "reference_valid": 23360,
+        "reference_supervise": 365
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.2606865465641022,
+          "cosine_vs_formal": 0.48222166299819946
+        },
+        "reference": {
+          "norm": 0.6685692667961121,
+          "cosine_vs_formal": 0.7495035529136658
+        },
+        "control": {
+          "norm": 0.5553816556930542,
+          "cosine_vs_formal": 0.5122729539871216
+        }
+      },
+      "unweighted_norm": 3.62963604927063,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.079663634300232,
+      "cosine_with_source_bc": -0.09573245048522949
+    },
+    "history_label_incompatible": {
+      "counts": {
+        "ticks": 355,
+        "action_mask": 5680,
+        "ik_mask": 0,
+        "elbow_mask": 0,
+        "reference_valid": 22720,
+        "reference_supervise": 355
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.25845950841903687,
+          "cosine_vs_formal": 0.48022934794425964
+        },
+        "reference": {
+          "norm": 0.655593752861023,
+          "cosine_vs_formal": 0.7434334754943848
+        },
+        "control": {
+          "norm": 0.5512180924415588,
+          "cosine_vs_formal": 0.5075997710227966
+        }
+      },
+      "unweighted_norm": 3.5787057876586914,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.0852473974227905,
+      "cosine_with_source_bc": -0.09922714531421661
+    },
+    "history_label_compatible": {
+      "counts": {
+        "ticks": 106,
+        "action_mask": 1568,
+        "ik_mask": 1536,
+        "elbow_mask": 384,
+        "reference_valid": 6272,
+        "reference_supervise": 98
+      },
+      "weighted": {
+        "kinematic": {
+          "norm": 0.45475250482559204,
+          "cosine_vs_formal": 0.6841812133789062
+        },
+        "reference": {
+          "norm": 0.19067896902561188,
+          "cosine_vs_formal": 0.358563095331192
+        },
+        "control": {
+          "norm": 0.14976942539215088,
+          "cosine_vs_formal": -0.1903606504201889
+        }
+      },
+      "unweighted_norm": 2.0614140033721924,
+      "actual_total_excluding_these_derivatives_without_renormalization": 1.33807373046875,
+      "cosine_with_source_bc": -0.24167801439762115
+    }
+  },
+  "alternatives": {
+    "common_per_channel_labels": {
+      "norm": 1.3592966794967651,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.9685367345809937,
+      "modules": {
+        "kinematic": {
+          "norm": 0.3805399537086487,
+          "cosine_vs_formal": 0.7066241502761841
+        },
+        "reference": {
+          "norm": 0.926263153553009,
+          "cosine_vs_formal": 0.9996162056922913
+        },
+        "control": {
+          "norm": 0.9191917181015015,
+          "cosine_vs_formal": 0.9995392560958862
+        }
+      }
+    },
+    "common_with_action_pooled_labels": {
+      "norm": 1.3592966794967651,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.9685367345809937,
+      "modules": {
+        "kinematic": {
+          "norm": 0.3805399537086487,
+          "cosine_vs_formal": 0.7066241502761841
+        },
+        "reference": {
+          "norm": 0.926263153553009,
+          "cosine_vs_formal": 0.9996162056922913
+        },
+        "control": {
+          "norm": 0.9191917181015015,
+          "cosine_vs_formal": 0.9995392560958862
+        }
+      }
+    },
+    "dagger_action_only": {
+      "norm": 3.421052932739258,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.5405376553535461,
+      "modules": {
+        "kinematic": {
+          "norm": 0.8395710587501526,
+          "cosine_vs_formal": 0.48023805022239685
+        },
+        "reference": {
+          "norm": 2.219921827316284,
+          "cosine_vs_formal": 0.7097957730293274
+        },
+        "control": {
+          "norm": 2.4638733863830566,
+          "cosine_vs_formal": 0.40795594453811646
+        }
+      }
+    },
+    "dagger_action_plus_matched_intermediate": {
+      "norm": 4.223559856414795,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.6111392974853516,
+      "modules": {
+        "kinematic": {
+          "norm": 2.0416741371154785,
+          "cosine_vs_formal": 0.8327229022979736
+        },
+        "reference": {
+          "norm": 2.756692409515381,
+          "cosine_vs_formal": 0.7264692783355713
+        },
+        "control": {
+          "norm": 2.4638733863830566,
+          "cosine_vs_formal": 0.40795594453811646
+        }
+      }
+    },
+    "recorded_observation_75_25": {
+      "norm": 1.3521476984024048,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.966546356678009,
+      "modules": {
+        "kinematic": {
+          "norm": 0.5003796219825745,
+          "cosine_vs_formal": 0.860575258731842
+        },
+        "reference": {
+          "norm": 0.900018572807312,
+          "cosine_vs_formal": 0.9814733266830444
+        },
+        "control": {
+          "norm": 0.8762935400009155,
+          "cosine_vs_formal": 0.9839197993278503
+        }
+      }
+    },
+    "module_specific_dagger_0_10_25_pct": {
+      "norm": 1.2397232055664062,
+      "clipped_norm": 1,
+      "cosine_vs_formal": 0.8522312641143799,
+      "modules": {
+        "kinematic": {
+          "norm": 0.371273010969162,
+          "cosine_vs_formal": 0.15350481867790222
+        },
+        "reference": {
+          "norm": 0.7462754845619202,
+          "cosine_vs_formal": 0.8633602857589722
+        },
+        "control": {
+          "norm": 0.917683482170105,
+          "cosine_vs_formal": 0.9999999403953552
+        }
+      }
+    }
+  },
+  "admission_and_padding": {
+    "inactive_tail": 0,
+    "inactive_admitted": 0,
+    "inactive_tracks": 0,
+    "reseed_active": 2
+  },
+  "local_reference_action_gradient_to_current_ik": {
+    "rejected_event_count": 205,
+    "max_abs_ik_when_rejected": 0.0,
+    "max_abs_elbow_when_rejected": 0.0,
+    "admitted_event_count": 1684,
+    "max_abs_ik_when_admitted": 190.00692749023438
+  },
+  "case": "D1-000256/D1-000257-restored",
+  "reference_gradient_norm": 1.3762445449829102,
+  "reference_raw_gradient_sha256": "e59e82fbc1c85ad4ac3cede784ddf55ea8e20f0c73b77864c98dab6ab1b904d4",
+  "optimizer_updates": 0
+}

@@ -1,0 +1,90 @@
+{
+  "scope": "冻结 J0 及历史 Checkpoint，无参数更新。物理失效机制与训练退化来源分别判定。",
+  "hypotheses": [
+    {
+      "issue": "零更新时采集与训练使用了不同的可执行输入语义",
+      "status": "已排除",
+      "scope": "512,289 拍 J0 的离散准入和跟踪状态",
+      "result": "A/B 的目标、实测反馈和名义 q/v/a 相同，准入与跟踪零差异。锁定原候选后，八条定位轨迹的历史 q 逐位一致。",
+      "caveat": "更新后重建历史发生分歧。有限精度误差在腰速差分中可放大。",
+      "evidence": ["OBSERVATION_PARITY.json", "OBSERVATION_PARITY_ATTRIBUTION.json"]
+    },
+    {
+      "issue": "独立 Teacher IK 历史与 Student 历史不兼容",
+      "status": "已确认",
+      "result": "下游监督仍参与训练的 1,460,901 次优化访问同时缺少可接纳的同事件 Teacher IK。主要过滤条件是短步连续性。",
+      "caveat": "不能据此把独立 Teacher 的输出判定为物理错误。需要单变量监督配对确定其训练贡献。",
+      "evidence": ["TEACHER_LABEL_COMPATIBILITY.json", "TEACHER_LABEL_REBUILT_HISTORY.json"]
+    },
+    {
+      "issue": "名义积分越限是持续闭环失效的放大机制",
+      "status": "有直接干预证据支持",
+      "result": "0162 在首次越限前可由原生有界恢复把越限从 399 拍降为 0 拍，但跟踪仍只有 101/400 拍。最早的 IK 拒绝发生在越限前。",
+      "evidence": ["NATIVE_LIMITS.json", "FIRST_FAILURE_TRACE.json", "COUNTERFACTUAL_RECOVERY.json"]
+    },
+    {
+      "issue": "硬 IK 准入可锁住自行恢复，也切断本拍候选梯度",
+      "status": "有直接干预证据支持",
+      "result": "0162 持续保持后，单换 Reference 无法落到执行器。单换合法 IK 恢复 399/400 拍跟踪。局部 Action/Reference 对被拒绝本拍候选的梯度为零。",
+      "evidence": ["COUNTERFACTUAL_RECOVERY.json", "SOURCE_GRADIENT_AUDIT.json"]
+    },
+    {
+      "issue": "旧严重脱离规则无法覆盖本轮轻幅长时保持",
+      "status": "已确认",
+      "result": "512,289 拍在旧规则下确认次数为零。长时保持包含小幅越限且名义速度归零的状态。纯 Student 采集实际通过事后质量掩码筛选。",
+      "evidence": ["NATIVE_LIMITS.json", "NOMINAL_FAILURE_AUDIT.json", "DAGGER_DATA_AUDIT.json", "COUNTERFACTUAL_RECOVERY.json"]
+    },
+    {
+      "issue": "长期异常样本进入监督并重复优化",
+      "status": "已确认",
+      "result": "名义越限 10,239 次优化曝光，持续保持至少 250 ms 有 101,998 次，IK 拒绝有 188,503 次。状态分解保留交集及实际重复次数。",
+      "caveat": "这一观察只确认曝光。移除单个异常类别的导数无法解释所有裁剪，独立训练污染效应仍需配对验证。",
+      "evidence": ["DAGGER_DATA_AUDIT.json", "SOURCE_GRADIENT_AUDIT.json"]
+    },
+    {
+      "issue": "DAgger 梯度压过同批 BC 监督",
+      "status": "已确认",
+      "result": "D1 Step 256 的 10 个诊断实批次中 8 个、最终权重中 9 个的 DAgger 加权范数更大。原混合梯度可用归档回放复算。",
+      "caveat": "结论适用于取样批次和模块。全训练的加权梯度分布未知，方向和裁剪效应随批次变化。",
+      "evidence": ["SOURCE_GRADIENT_AUDIT.json", "GRADIENT_REPLAY.json"]
+    },
+    {
+      "issue": "稀疏中间标签独立归一化导致有效监督权重失衡",
+      "status": "已确认",
+      "result": "DAgger 的实际 IK 轴标签有效率 21.29%。分别归一化与共同归约、分模块权重的无更新梯度对照得到不同方向及范数。",
+      "caveat": "闭环退化能否通过单独调整归一化修复尚无配对优化证据。",
+      "evidence": ["DAGGER_DATA_AUDIT.json", "SOURCE_GRADIENT_AUDIT.json"]
+    },
+    {
+      "issue": "新增业务目标分布是退化的主要原因",
+      "status": "尚无法确认",
+      "result": "6 条相同 Train 目标的 Teacher/J0 物理配对显示，新旧两类均存在状态偏移和加速度标签变化。新旧与设备来源部分共线。",
+      "evidence": ["PAIRED_TRAIN_DISTRIBUTION.json", "DAGGER_DATA_AUDIT.json"]
+    },
+    {
+      "issue": "固定 DAgger 数据重复过多是初始退化原因",
+      "status": "仅存在相关性",
+      "result": "DAgger 重复曝光 78.92%，而闭环退化至迟 Step 256 已出现。现有学习曲线没有固定首次退化所需的最少重复数。",
+      "evidence": ["CHECKPOINT_SWEEP.json", "DAGGER_DATA_AUDIT.json"]
+    },
+    {
+      "issue": "Control Response 退化可以独立解释闭环失败",
+      "status": "已排除",
+      "scope": "作为全部 DAgger 退化的充分解释",
+      "result": "D4 保住了留出 q/v 导数拟合，历史物理闭环仍出现退化。局部响应和合法运动学跟踪是不同观测。",
+      "evidence": ["CHECKPOINT_HELD_RESPONSE.json", "CHECKPOINT_SWEEP.json"]
+    },
+    {
+      "issue": "Reference 预测退化影响首轮闭环错误",
+      "status": "有直接干预证据支持",
+      "result": "0162 首次越限前换同状态 Reference q/v 使跟踪从 76/400 恢复到 382/400。保持后原门已关，响应不再进入执行。",
+      "evidence": ["CHECKPOINT_REFERENCE_E1.json", "COUNTERFACTUAL_RECOVERY.json"]
+    },
+    {
+      "issue": "联合 BC 的残余问题是小幅名义越限无法及时退出",
+      "status": "已确认",
+      "result": "0595 的 Waist2 峰值 1.53 mrad，持续 4.91 s，961/982 拍名义速度为零。物理腰未越限，随后有目标事件重新通过准入并返回合法。B1 Step 512 减少了全量名义越限，但在 0726 有 11.35 s 连续拒绝，2,183 个候选事件均触发右臂位置准入，整条录制无名义越限。",
+      "evidence": ["NOMINAL_FAILURE_AUDIT.json", "FIRST_FAILURE_TRACE.json", "B1_SELECTION.json", "COUNTERFACTUAL_RECOVERY.json"]
+    }
+  ]
+}

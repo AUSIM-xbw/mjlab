@@ -1,0 +1,720 @@
+{
+  "frozen_source_sha256": {
+    "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+    "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+    "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+    "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20"
+  },
+  "joint_limits": {
+    "Waist1_Joint": {
+      "policy_candidate_position_rad": [
+        -0.5,
+        0.5
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -0.5,
+        0.5
+      ],
+      "urdf_rad": [
+        -0.5,
+        0.5
+      ],
+      "scene_position_range_rad": [
+        -0.5,
+        0.5
+      ],
+      "detachment_position_rad": [
+        -0.5,
+        0.5
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 4.0,
+      "acceleration_cap_rad_s2": 30.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -0.5,
+        "q_max": 0.5,
+        "dq_max": 0.3,
+        "ddq_max": 0.5
+      }
+    },
+    "Waist2_Joint": {
+      "policy_candidate_position_rad": [
+        0.0,
+        0.800000011920929
+      ],
+      "policy_analytic_input_bounds_rad": [
+        0.0,
+        0.8
+      ],
+      "urdf_rad": [
+        0.0,
+        1.0472
+      ],
+      "scene_position_range_rad": [
+        0.0,
+        0.8
+      ],
+      "detachment_position_rad": [
+        0.0,
+        0.8
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 4.0,
+      "acceleration_cap_rad_s2": 30.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": 0.0,
+        "q_max": 0.8,
+        "dq_max": 1.5,
+        "ddq_max": 40.0
+      }
+    },
+    "Larm1_Joint": {
+      "policy_candidate_position_rad": [
+        -2.3038346767425537,
+        2.3038346767425537
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.303834612632515,
+        2.303834612632515
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.361,
+        "q_max": 2.361,
+        "dq_max": 5.0,
+        "ddq_max": 10.0
+      }
+    },
+    "Larm2_Joint": {
+      "policy_candidate_position_rad": [
+        -0.20943951606750488,
+        2.0420353412628174
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -0.20943951023931956,
+        2.0420352248333655
+      ],
+      "urdf_rad": [
+        -0.2618,
+        2.0944
+      ],
+      "scene_position_range_rad": [
+        -0.2618,
+        2.0944
+      ],
+      "detachment_position_rad": [
+        -0.2618,
+        2.0944
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -0.261,
+        "q_max": 2.091,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Larm3_Joint": {
+      "policy_candidate_position_rad": [
+        -2.56563401222229,
+        2.56563401222229
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.5656340004316642,
+        2.5656340004316642
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.621,
+        "q_max": 2.621,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Larm4_Joint": {
+      "policy_candidate_position_rad": [
+        -2.1293017864227295,
+        0.12217304855585098
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.129301687433082,
+        0.12217304763960307
+      ],
+      "urdf_rad": [
+        -2.1817,
+        0.17453
+      ],
+      "scene_position_range_rad": [
+        -2.1817,
+        0.17453
+      ],
+      "detachment_position_rad": [
+        -2.1817,
+        0.17453
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.181,
+        "q_max": 0.101,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Larm5_Joint": {
+      "policy_candidate_position_rad": [
+        -2.56563401222229,
+        2.56563401222229
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.5656340004316642,
+        2.5656340004316642
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.621,
+        "q_max": 2.621,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Larm6_Joint": {
+      "policy_candidate_position_rad": [
+        -0.7330383062362671,
+        0.7330383062362671
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -0.7330382858376184,
+        0.7330382858376184
+      ],
+      "urdf_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "scene_position_range_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "detachment_position_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 8.0,
+      "acceleration_cap_rad_s2": 80.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -0.791,
+        "q_max": 0.791,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Larm7_Joint": {
+      "policy_candidate_position_rad": [
+        -1.5184364318847656,
+        1.5184364318847656
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -1.5184364492350666,
+        1.5184364492350666
+      ],
+      "urdf_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "scene_position_range_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "detachment_position_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 8.0,
+      "acceleration_cap_rad_s2": 80.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -1.571,
+        "q_max": 1.571,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm1_Joint": {
+      "policy_candidate_position_rad": [
+        -2.3038346767425537,
+        2.3038346767425537
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.303834612632515,
+        2.303834612632515
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.361,
+        "q_max": 2.361,
+        "dq_max": 5.0,
+        "ddq_max": 10.0
+      }
+    },
+    "Rarm2_Joint": {
+      "policy_candidate_position_rad": [
+        -2.0420353412628174,
+        0.22689279913902283
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.0420352248333655,
+        0.22689280275926285
+      ],
+      "urdf_rad": [
+        -2.0944,
+        0.2618
+      ],
+      "scene_position_range_rad": [
+        -2.0944,
+        0.2618
+      ],
+      "detachment_position_rad": [
+        -2.0944,
+        0.2618
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.091,
+        "q_max": 0.261,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm3_Joint": {
+      "policy_candidate_position_rad": [
+        -2.56563401222229,
+        2.56563401222229
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.5656340004316642,
+        2.5656340004316642
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.621,
+        "q_max": 2.621,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm4_Joint": {
+      "policy_candidate_position_rad": [
+        -0.12217304855585098,
+        2.1293017864227295
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -0.12217304763960307,
+        2.129301687433082
+      ],
+      "urdf_rad": [
+        -0.17453,
+        2.1817
+      ],
+      "scene_position_range_rad": [
+        -0.17453,
+        2.1817
+      ],
+      "detachment_position_rad": [
+        -0.17453,
+        2.1817
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -0.101,
+        "q_max": 2.181,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm5_Joint": {
+      "policy_candidate_position_rad": [
+        -2.56563401222229,
+        2.56563401222229
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -2.5656340004316642,
+        2.5656340004316642
+      ],
+      "urdf_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "scene_position_range_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "detachment_position_rad": [
+        -2.8798,
+        2.8798
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 6.0,
+      "acceleration_cap_rad_s2": 60.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -2.621,
+        "q_max": 2.621,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm6_Joint": {
+      "policy_candidate_position_rad": [
+        -0.7330383062362671,
+        0.7330383062362671
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -0.7330382858376184,
+        0.7330382858376184
+      ],
+      "urdf_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "scene_position_range_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "detachment_position_rad": [
+        -1.0472,
+        1.0472
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 8.0,
+      "acceleration_cap_rad_s2": 80.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -0.791,
+        "q_max": 0.791,
+        "dq_max": 2.0,
+        "ddq_max": 5.0
+      }
+    },
+    "Rarm7_Joint": {
+      "policy_candidate_position_rad": [
+        -1.5184364318847656,
+        1.5184364318847656
+      ],
+      "policy_analytic_input_bounds_rad": [
+        -1.5184364492350666,
+        1.5184364492350666
+      ],
+      "urdf_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "scene_position_range_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "detachment_position_rad": [
+        -1.5708,
+        1.5708
+      ],
+      "teleop_mpc_and_executor_active_position_bounds_rad": null,
+      "velocity_cap_rad_s": 8.0,
+      "acceleration_cap_rad_s2": 80.0,
+      "stopping_distance_enabled": false,
+      "separate_whole_body_mpc_legacy_profile": {
+        "q_min": -1.571,
+        "q_max": 1.571,
+        "dq_max": 5.0,
+        "ddq_max": 5.0
+      }
+    }
+  },
+  "effective_parallel_faces": {
+    "A": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        -0.89,
+        1.0
+      ],
+      [
+        -0.89,
+        -1.0
+      ],
+      [
+        0.62,
+        1.0
+      ],
+      [
+        0.62,
+        -1.0
+      ]
+    ],
+    "b": [
+      0.8,
+      0.52,
+      -0.0,
+      0.52,
+      0.008,
+      0.008,
+      0.8094,
+      0.8094
+    ]
+  },
+  "simulation_waist": {
+    "command_uses_all_faces": true,
+    "state_pitch_lower_hard": true,
+    "state_pitch_upper_xml_soft": true,
+    "state_coupled_and_roll_faces_hard": true,
+    "receipt_is_not_modified_by_actuator_projection": true
+  },
+  "detachment_rule": {
+    "overshoot_rad": 0.15,
+    "boundary_band_rad": 0.03,
+    "ticks": 10,
+    "requires_outward_nonzero_velocity": true
+  },
+  "native_pitch_receipt_probes": {
+    "0": {
+      "initial_pitch_q_v_a": [
+        0.0001,
+        -0.2,
+        0.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        -0.0009,
+        -0.2,
+        0.0
+      ],
+      "native_effort_nm": -21.586150102952654,
+      "pitch_projected_inside_simulation_command_rad": 0.0,
+      "pitch_projected_inside_simulation_command_rad_s": 0.0,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "1": {
+      "initial_pitch_q_v_a": [
+        -0.03,
+        0.0,
+        0.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        -0.03,
+        0.0,
+        0.0
+      ],
+      "native_effort_nm": -20.000246628771,
+      "pitch_projected_inside_simulation_command_rad": 0.0,
+      "pitch_projected_inside_simulation_command_rad_s": 0.0,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "2": {
+      "initial_pitch_q_v_a": [
+        -0.03,
+        0.0,
+        5.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        -0.0299375,
+        0.025,
+        5.0
+      ],
+      "native_effort_nm": -7.900376017830533,
+      "pitch_projected_inside_simulation_command_rad": 0.0,
+      "pitch_projected_inside_simulation_command_rad_s": 0.025,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "3": {
+      "initial_pitch_q_v_a": [
+        0.551,
+        0.0,
+        0.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        0.551,
+        0.0,
+        0.0
+      ],
+      "native_effort_nm": 4.784762847694097,
+      "pitch_projected_inside_simulation_command_rad": 0.551,
+      "pitch_projected_inside_simulation_command_rad_s": 0.0,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "4": {
+      "initial_pitch_q_v_a": [
+        0.549,
+        0.0,
+        100.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        0.5493750000000001,
+        0.15,
+        30.0
+      ],
+      "native_effort_nm": 77.46389427131884,
+      "pitch_projected_inside_simulation_command_rad": 0.5493750000000001,
+      "pitch_projected_inside_simulation_command_rad_s": 0.15,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "5": {
+      "initial_pitch_q_v_a": [
+        0.2,
+        3.95,
+        100.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        0.219875,
+        4.0,
+        9.999999999999964
+      ],
+      "native_effort_nm": 40.76439489853976,
+      "pitch_projected_inside_simulation_command_rad": 0.219875,
+      "pitch_projected_inside_simulation_command_rad_s": 4.0,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "6": {
+      "initial_pitch_q_v_a": [
+        0.2,
+        0.0,
+        -100.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        0.19962500000000002,
+        -0.15,
+        -30.0
+      ],
+      "native_effort_nm": -55.36405709459348,
+      "pitch_projected_inside_simulation_command_rad": 0.19962500000000002,
+      "pitch_projected_inside_simulation_command_rad_s": -0.15,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    },
+    "7": {
+      "initial_pitch_q_v_a": [
+        0.549,
+        0.4,
+        0.0
+      ],
+      "native_receipt_pitch_q_v_a": [
+        0.551,
+        0.4,
+        0.0
+      ],
+      "native_effort_nm": 4.78476284769409,
+      "pitch_projected_inside_simulation_command_rad": 0.551,
+      "pitch_projected_inside_simulation_command_rad_s": 0.4,
+      "formula_q_error": 0.0,
+      "formula_v_error": 0.0
+    }
+  }
+}

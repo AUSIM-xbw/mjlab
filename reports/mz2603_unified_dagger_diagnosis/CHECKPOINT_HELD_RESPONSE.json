@@ -1,0 +1,802 @@
+{
+  "scope": "Frozen Train held out of derivative fitting, identical Teacher Reference and MPC receipt",
+  "bank_sha256": "d1f550f22b1f518b0bce43a9579f9142940b82bd83f2f8bf80843307f4721c64",
+  "held_source_sha256": "fff15d0fe29e9ca4b966096d6231d3b58691d7c0a741be2c07454eb3ff84339a",
+  "vectors": 256,
+  "runs": {
+    "J0-000000": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_full_bc_20261209/phase1/c1-response/checkpoint_0035832.pt",
+        "sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+        "step": 0
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5369921922683716,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.06330236047506332
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.547439575195312,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.05544653534889221
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.00216283043846488,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06379194557666779
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4414472281932831,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.09183111786842346
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.148442268371582,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.03563009202480316
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.00591879989951849,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.09439684450626373
+      }
+    },
+    "B1-000256": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-000256-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "d29d1e8e6430724eb24f95878cad904a070adf124351b6964739897a18f3e0a0",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.001585603369307764,
+          "reference": 0.0026301624341454996,
+          "control": 0.0016254927992191534
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5295391082763672,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.0760633572936058
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.394092559814453,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.1452845185995102
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.00444125896319747,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.06901911646127701
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4408852159976959,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08648758381605148
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.104004859924316,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.07313913851976395
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0035542245022952557,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08730536699295044
+      }
+    },
+    "B1-000512": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-000512-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "58663dd2c3cbdc4babecdcd4af63d4e1536fff8494d63d1fa70027e91b6052aa",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0021432610083736425,
+          "reference": 0.0032512188065108075,
+          "control": 0.0028010484901514012
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5238990783691406,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.10071095079183578
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.280752182006836,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.2641022205352783
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.005985099822282791,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.0785290002822876
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.439685583114624,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.09222827851772308
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.072161674499512,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.12125802785158157
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0027098823338747025,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08995930105447769
+      }
+    },
+    "B1-001024": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-001024-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "656b0c153806c6d9df5be07d420410884fa9668af82ccafdad87f277b1bcbb0d",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.0036275518887617614,
+          "reference": 0.0046472939750808375,
+          "control": 0.005432559006114774
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5092980861663818,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.17215313017368317
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.011564254760742,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.5456634163856506
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.008365183137357235,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.10841245949268341
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4387403428554535,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.11425884068012238
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -6.98843240737915,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.23153263330459595
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0018666700925678015,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.10173588246107101
+      }
+    },
+    "B1-002048": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-002048-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "ee5d8e9a4e7b2332a383ac3952f801b1d63fe068a56713aebfb6e40d0957a252",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.007912599646474143,
+          "reference": 0.008125659848478357,
+          "control": 0.01040793199228354
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.4929672479629517,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.38902774453163147
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -23.49563217163086,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 1.073540210723877
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.02535867504775524,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.29080018401145935
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4367047846317291,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.16749122738838196
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -6.880570888519287,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.38073596358299255
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.006889825686812401,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.14232173562049866
+      }
+    },
+    "B1-004687": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/final-004687-7b13d6889f30.pt",
+        "bytes": 48245051,
+        "sha256": "0d07c057e8e38762e862a776bdf426a67ed525ed404054c5a7a1bafcbde2412d",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.015976052322078757,
+          "reference": 0.01048695914444326,
+          "control": 0.01810328321523163
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.4487394094467163,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.5976517796516418
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -22.71417999267578,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 1.890734076499939
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.030304530635476112,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.3775755763053894
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4391235113143921,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.23905979096889496
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -6.781991958618164,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.5907458066940308
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.01604526676237583,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.1941237896680832
+      }
+    },
+    "D1-000256": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-000256-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "ef7c6047e1859673ea57c81487e53aa7ca97174eac0daf10ab939450aa93e350",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.0031516323212284797,
+          "reference": 0.004137491670622771,
+          "control": 0.0013644208202983614
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.537282109260559,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.07045061886310577
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.53192710876465,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.05558472499251366
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.003506856271997094,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.07133206725120544
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.43914398550987244,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.09021532535552979
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.147521018981934,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.04595852643251419
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.008314229547977448,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.09241638332605362
+      }
+    },
+    "D1-000512": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-000512-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "f971746d241c2f682e61017eb2997e6abc8541ea1119cd83968c328f1cd6d2db",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0040783475507008915,
+          "reference": 0.005608957109555741,
+          "control": 0.00215784772261867
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5349693298339844,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.08663967996835709
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.519210815429688,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.08471255004405975
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0018881234573200345,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08676669746637344
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4375147223472595,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08926582336425781
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.1532182693481445,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.052810635417699814
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.010432097129523754,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.09118038415908813
+      }
+    },
+    "D1-001024": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-001024-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "8981864673bb0a346e82de5981074f3e8a03ee2d69e08ebae5ab982f90b56089",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.005718838509701198,
+          "reference": 0.0071774590416902985,
+          "control": 0.003521736084251576
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5372285842895508,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.12685126066207886
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.448692321777344,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.1544518768787384
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.009001828730106354,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.12479329109191895
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44001391530036926,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.08770733326673508
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.139615058898926,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.0675211250782013
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0068589067086577415,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.08889085054397583
+      }
+    },
+    "D1-002048": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-002048-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "61ba2c0bb9ad51222e9e92334e2c8a65714c417e0db5001066c4e5bfdce04054",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.00881494247280061,
+          "reference": 0.010740554883567737,
+          "control": 0.005982207945954937
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5387943983078003,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.20178033411502838
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.348758697509766,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.2885300815105438
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.017337415367364883,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.19462324678897858
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44152602553367615,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.09425348788499832
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.130701541900635,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.08614210039377213
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.004651396535336971,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.09476983547210693
+      }
+    },
+    "D1-004687": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/final-004687-3928187d5e17.pt",
+        "bytes": 48245051,
+        "sha256": "4b9563d9b9c8985e53eac397cbf16f3c6d1422bc0e70b1910f3d177e7a00039b",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.015967194077736297,
+          "reference": 0.018728318112174996,
+          "control": 0.011487540042932601
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.543106198310852,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.37513434886932373
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.087360382080078,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.6196425557136536
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.03937268257141113,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.3528482913970947
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44839975237846375,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.12170256674289703
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.111893653869629,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.12647317349910736
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0039353216998279095,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.12137769162654877
+      }
+    },
+    "D4-000256": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-000256-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "414373f4ccb3485e6fce1dba347b1262a3bfa4dd28011af093eb64322979219c",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.0031323777899358307,
+          "reference": 0.004118054607889053,
+          "control": 0.0013062384529070434
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5350075960159302,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.04275473207235336
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.52423858642578,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.027958987280726433
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0015937060816213489,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.04356322064995766
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.4460168778896332,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.031363923102617264
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.141461372375488,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.016089117154479027
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0005787095287814736,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.03212542459368706
+      }
+    },
+    "D4-000512": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-000512-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "78db579896a9d9d176d48b0b55472c9216e01a72caaaca3bddc3581351584434",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0040554055226111555,
+          "reference": 0.005600975066746165,
+          "control": 0.0018075688166438605
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5341212749481201,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.042930968105793
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.52545166015625,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.029658643528819084
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.000567208684515208,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.043672993779182434
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44636499881744385,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.030583085492253304
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.144930839538574,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.014064434915781021
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.00043874935363419354,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.03137703612446785
+      }
+    },
+    "D4-001024": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-001024-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "9343e46c3e40eca39dfb333202c5af1bc055c41c84bb47c6dbdfc72159138b47",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.005701775012708641,
+          "reference": 0.007191791822664423,
+          "control": 0.002686288506566245
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5338555574417114,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.04418628290295601
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.519073486328125,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.0296873040497303
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.0007092345040291548,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.044987451285123825
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44669070839881897,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.03081168234348297
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.141558647155762,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.01442304253578186
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -0.00013358275464270264,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.031603921204805374
+      }
+    },
+    "D4-002048": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-002048-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "76a295ff697d7b936a947efbb892d429fdab69877a6d5916913fbe878cb16ac6",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.008794061553489494,
+          "reference": 0.010744859578232993,
+          "control": 0.004142007192044877
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5336556434631348,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.0425625741481781
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.52643585205078,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.030442696064710617
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": -4.804331638297299e-06,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.04325033351778984
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44575783610343933,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.029897011816501617
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.143577575683594,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.011996240355074406
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0009961845353245735,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.030722176656126976
+      }
+    },
+    "D4-004687": {
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/final-004687-b4fdaee83293.pt",
+        "bytes": 48245051,
+        "sha256": "522fc2145820990f3498ee34b355c5295ddabdb4c06d101cb3a4270a9299282a",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.01584812030053669,
+          "reference": 0.01875081956464031,
+          "control": 0.007766234091928892
+        },
+        "adamw_tensors": 36
+      },
+      "q_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -1.5333893299102783,
+        "native_mean_signed": -1.5336854457855225,
+        "error_rmse": 0.04269906133413315
+      },
+      "q_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -24.528423309326172,
+        "native_mean_signed": -24.5269832611084,
+        "error_rmse": 0.03512086346745491
+      },
+      "q_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0004118210054002702,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.043157223612070084
+      },
+      "v_all": {
+        "channels": 2047,
+        "predicted_mean_signed": -0.44576314091682434,
+        "native_mean_signed": -0.4466632902622223,
+        "error_rmse": 0.030018089339137077
+      },
+      "v_same_axis": {
+        "channels": 128,
+        "predicted_mean_signed": -7.142058372497559,
+        "native_mean_signed": -7.143123626708984,
+        "error_rmse": 0.012627407908439636
+      },
+      "v_cross_axis": {
+        "channels": 1919,
+        "predicted_mean_signed": 0.0008891247562132776,
+        "native_mean_signed": 0.0,
+        "error_rmse": 0.030831050127744675
+      }
+    }
+  },
+  "raw_sha256": "2b05c4a7cb8d8e4593e51ad8a488281f5102477b3ece54192573fb8617e2d15b"
+}

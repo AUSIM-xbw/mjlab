@@ -1,0 +1,543 @@
+{
+  "pack_manifest_sha256": "565fa37c6b3f71f31b4476e56d974d4ea7f0ef73eb21d5af3651e26483d296cc",
+  "optimizer_updates": 0,
+  "runs": {
+    "J0-000000": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93654,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.03923077177797127
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.033311251458780194
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2755896784446578
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.5484483703255358
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_full_bc_20261209/phase1/c1-response/checkpoint_0035832.pt",
+        "sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+        "step": 0
+      }
+    },
+    "B1-000256": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93328,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.03481615987944104
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.023897578207615313
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2658964812708692
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.3380379577635455
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-000256-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "d29d1e8e6430724eb24f95878cad904a070adf124351b6964739897a18f3e0a0",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.001585603369307764,
+          "reference": 0.0026301624341454996,
+          "control": 0.0016254927992191534
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "B1-000512": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 92696,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.036632660155307854
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.025390283777879732
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2656516609050689
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.3428288688462686
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-000512-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "58663dd2c3cbdc4babecdcd4af63d4e1536fff8494d63d1fa70027e91b6052aa",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0021432610083736425,
+          "reference": 0.0032512188065108075,
+          "control": 0.0028010484901514012
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "B1-001024": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93474,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.03342966617245905
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.024592711880673496
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.26450004563414586
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.3158823522764005
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-001024-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "656b0c153806c6d9df5be07d420410884fa9668af82ccafdad87f277b1bcbb0d",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.0036275518887617614,
+          "reference": 0.0046472939750808375,
+          "control": 0.005432559006114774
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "B1-002048": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93700,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.03276826165167346
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.02844348437902797
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.26604270016398207
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.3320679629606633
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-002048-7b13d6889f30.pt",
+        "bytes": 48245886,
+        "sha256": "ee5d8e9a4e7b2332a383ac3952f801b1d63fe068a56713aebfb6e40d0957a252",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.007912599646474143,
+          "reference": 0.008125659848478357,
+          "control": 0.01040793199228354
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "B1-004687": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 94739,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.029071032169624526
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.026534159818969952
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2646456843056164
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.2790586735612568
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/final-004687-7b13d6889f30.pt",
+        "bytes": 48245051,
+        "sha256": "0d07c057e8e38762e862a776bdf426a67ed525ed404054c5a7a1bafcbde2412d",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.015976052322078757,
+          "reference": 0.01048695914444326,
+          "control": 0.01810328321523163
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D1-000256": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93667,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.039169990295256425
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.04179160316134199
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.27249364519297514
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.6216574042831602
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-000256-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "ef7c6047e1859673ea57c81487e53aa7ca97174eac0daf10ab939450aa93e350",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.0031516323212284797,
+          "reference": 0.004137491670622771,
+          "control": 0.0013644208202983614
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D1-000512": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 96381,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.022998756662773387
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.029971556872229924
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2711851272344557
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.5003889554121832
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-000512-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "f971746d241c2f682e61017eb2997e6abc8541ea1119cd83968c328f1cd6d2db",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0040783475507008915,
+          "reference": 0.005608957109555741,
+          "control": 0.00215784772261867
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D1-001024": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 92227,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.037471199362522085
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.04108690949331629
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2740311770379624
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.6094588993117795
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-001024-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "8981864673bb0a346e82de5981074f3e8a03ee2d69e08ebae5ab982f90b56089",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.005718838509701198,
+          "reference": 0.0071774590416902985,
+          "control": 0.003521736084251576
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D1-002048": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93420,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.030564845836757844
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.033592554463814976
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.27092838890444915
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.4871747191552311
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-002048-3928187d5e17.pt",
+        "bytes": 48245886,
+        "sha256": "61ba2c0bb9ad51222e9e92334e2c8a65714c417e0db5001066c4e5bfdce04054",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.00881494247280061,
+          "reference": 0.010740554883567737,
+          "control": 0.005982207945954937
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D1-004687": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93904,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.02774666021201105
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.02978356819125857
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2712139136905795
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.4429709721848547
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/final-004687-3928187d5e17.pt",
+        "bytes": 48245051,
+        "sha256": "4b9563d9b9c8985e53eac397cbf16f3c6d1422bc0e70b1910f3d177e7a00039b",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.015967194077736297,
+          "reference": 0.018728318112174996,
+          "control": 0.011487540042932601
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D4-000256": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93683,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.035566786488733196
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.036358560434792325
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2711246044755685
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.5480136946404375
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-000256-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "414373f4ccb3485e6fce1dba347b1262a3bfa4dd28011af093eb64322979219c",
+        "step": 256,
+        "relative_parameter_shift": {
+          "kinematic": 0.0031323777899358307,
+          "reference": 0.004118054607889053,
+          "control": 0.0013062384529070434
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D4-000512": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 96245,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.02353043848832964
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.03005427398205054
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2712901407178782
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.5019588651130011
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-000512-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "78db579896a9d9d176d48b0b55472c9216e01a72caaaca3bddc3581351584434",
+        "step": 512,
+        "relative_parameter_shift": {
+          "kinematic": 0.0040554055226111555,
+          "reference": 0.005600975066746165,
+          "control": 0.0018075688166438605
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D4-001024": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 92120,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.03856420084151241
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.041586644426803335
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.27448610881519325
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.6188934001478485
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-001024-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "9343e46c3e40eca39dfb333202c5af1bc055c41c84bb47c6dbdfc72159138b47",
+        "step": 1024,
+        "relative_parameter_shift": {
+          "kinematic": 0.005701775012708641,
+          "reference": 0.007191791822664423,
+          "control": 0.002686288506566245
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D4-002048": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 92629,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.037263069873329266
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.03585931674778275
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.2711955147296207
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.514952217093924
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/checkpoint-002048-b4fdaee83293.pt",
+        "bytes": 48245886,
+        "sha256": "76a295ff697d7b936a947efbb892d429fdab69877a6d5916913fbe878cb16ac6",
+        "step": 2048,
+        "relative_parameter_shift": {
+          "kinematic": 0.008794061553489494,
+          "reference": 0.010744859578232993,
+          "control": 0.004142007192044877
+        },
+        "adamw_tensors": 36
+      }
+    },
+    "D4-004687": {
+      "kind": "recorded_feedback_and_nominal_receipts_student_ik_e1",
+      "student_admitted": 93664,
+      "physical_units": {
+        "ik_rad": {
+          "count": 1571642,
+          "rmse": 0.02889175895167609
+        },
+        "ref_q_rad": {
+          "count": 6451056,
+          "rmse": 0.03002728974789315
+        },
+        "ref_v_rad_s": {
+          "count": 6451056,
+          "rmse": 0.27171293861030515
+        },
+        "action_rad_s2": {
+          "count": 1632640,
+          "rmse": 1.455431985774809
+        }
+      },
+      "checkpoint": {
+        "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D4/final-004687-b4fdaee83293.pt",
+        "bytes": 48245051,
+        "sha256": "522fc2145820990f3498ee34b355c5295ddabdb4c06d101cb3a4270a9299282a",
+        "step": 4687,
+        "relative_parameter_shift": {
+          "kinematic": 0.01584812030053669,
+          "reference": 0.01875081956464031,
+          "control": 0.007766234091928892
+        },
+        "adamw_tensors": 36
+      }
+    }
+  }
+}
