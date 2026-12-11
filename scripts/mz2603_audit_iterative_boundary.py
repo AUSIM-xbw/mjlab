@@ -13,15 +13,27 @@ from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, SLICES, N
 
 MARGIN_RAD = 0.030
+COVERAGE_FIELDS = (
+  "observations",
+  "valid_ik_labels",
+  "valid_action_labels",
+  "valid_ik_targets_near_bound",
+  "valid_ik_state_and_target_near_same_bound",
+)
 
 
-def summarize(q, action, ik, bounds):
+def summarize(q, action, ik, ik_target, bounds):
   near = np.abs(q[:, :, None] - bounds[None, :, :]) <= MARGIN_RAD
+  target_near = (np.abs(ik_target[:, :, None] - bounds[None, :, :]) <= MARGIN_RAD) & ik[
+    :, :, None
+  ]
   return np.stack(
     [
       near.sum(axis=0),
       (near & ik[:, :, None]).sum(axis=0),
       (near & action[:, :, None]).sum(axis=0),
+      target_near.sum(axis=0),
+      (near & target_near).sum(axis=0),
     ]
   )
 
@@ -30,9 +42,7 @@ def name_axes(totals):
   return {
     joint: {
       kind: dict(zip(("lower", "upper"), totals[j, i].tolist(), strict=True))
-      for j, kind in enumerate(
-        ("observations", "valid_ik_labels", "valid_action_labels")
-      )
+      for j, kind in enumerate(COVERAGE_FIELDS)
     }
     for i, joint in enumerate(JOINT_NAMES)
   }
@@ -66,7 +76,7 @@ def audit(prepared, evidence, path):
     return np.load(source, mmap_mode="r", allow_pickle=False)
 
   q = replay("observation")[:, SLICES["state_q"]][:, -N:]
-  action, ik = replay("action_mask"), replay("ik_mask")
+  action, ik, ik_target = replay("action_mask"), replay("ik_mask"), replay("ik_q")
   offsets, valid = replay("episode_offsets"), replay("eligible")
   groups = np.array([row["capture_index"] for row in manifest["recordings"]])
   provenance = groups[np.searchsorted(offsets, np.arange(len(q)), side="right") - 1]
@@ -79,12 +89,16 @@ def audit(prepared, evidence, path):
       "available_ticks": len(available),
       "sampled_ticks": len(sampled),
       "available": name_axes(
-        summarize(q[available], action[available], ik[available], bounds)
+        summarize(
+          q[available], action[available], ik[available], ik_target[available], bounds
+        )
       ),
-      "sampled": name_axes(summarize(q[sampled], action[sampled], ik[sampled], bounds)),
+      "sampled": name_axes(
+        summarize(q[sampled], action[sampled], ik[sampled], ik_target[sampled], bounds)
+      ),
     }
   bc_doc = read(check_file(Path(recipe["bc_manifest"]), recipe["bc_manifest_sha256"]))
-  bc = np.zeros((3, N, 2), dtype=np.int64)
+  bc = np.zeros((len(COVERAGE_FIELDS), N, 2), dtype=np.int64)
   for i in set(actual_bc[:, 0]):
     root = Path(bc_doc["episodes"][i]["arrays"])
     ticks = actual_bc[actual_bc[:, 0] == i, 1]
@@ -95,13 +109,13 @@ def audit(prepared, evidence, path):
       np.load(
         check_file(root / f"{key}.npy", hashes[key]), mmap_mode="r", allow_pickle=False
       )[ticks]
-      for key in ("state_q", "action_mask", "ik_mask")
+      for key in ("state_q", "action_mask", "ik_mask", "ik_q")
     ]
     bc += summarize(*values, bounds)
   write_json(
     path,
     {
-      "scope": "Actual measured q in frozen Train visits and original supervision masks",
+      "scope": "Measured q and compatible IK target q in frozen Train visits",
       "margin_rad": MARGIN_RAD,
       "effective_ik_bounds_rad": dict(zip(JOINT_NAMES, bounds.tolist(), strict=True)),
       "actual_sampling_sha256": digest(index),

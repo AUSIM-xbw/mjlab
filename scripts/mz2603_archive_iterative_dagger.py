@@ -221,11 +221,18 @@ def bundle(args):
       "d6-baseline-recheck.log",
       "frozen-remote-dependencies.log",
       "onnx-environment.log",
+      "runtime_versions.json",
       "supervisor.log",
     ):
       include("verification-logs", root / "logs" / name)
     include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
     include("boundary-coverage", root / "IK_BOUNDARY_TRAIN_SOURCE_RANKING.json")
+    historic = args.d6 / "post-training/e3-diagnostic/D6-000256"
+    include(
+      "historical-waist2-trace",
+      historic / "0788_202612030637_3A9F5573_0_0/waveform.npz",
+      reuse=True,
+    )
     include(
       "winner",
       Path(
