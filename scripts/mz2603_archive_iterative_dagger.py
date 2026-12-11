@@ -171,7 +171,7 @@ def bundle(args):
         raise ValueError("Capture references an evaluation-only input")
       include(f"{kind}-stimuli", Path(row["input"]), row["input_sha256"], reuse=True)
   elif kind == "final":
-    for folder in ("onnx", "held-response-final"):
+    for folder in ("onnx", "held-response-final", "post-analysis"):
       for file in regular_files(root / folder):
         include(folder, file)
     for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):

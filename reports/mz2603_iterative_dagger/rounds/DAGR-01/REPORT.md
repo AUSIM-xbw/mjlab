@@ -33,6 +33,15 @@ DAgger 使用 12,075 个不同控制拍，其中 9,660 个来自最新 D6 状态
 `Waist2_Joint` 下限附近的有效标签为 706 个新 DAgger 及 34,870 个 BC。
 这组覆盖统计区分了双臂边界和腰部边界的监督量。 [实际边界监督](BOUNDARY_SUPERVISION_BY_AXIS.json)
 
+在来自同一批 Train 录制、实际优化未抽中的 4,096 个固定观测上，Step 128
+的有效动作轴 RMSE 从父模型的 3.326 降至 3.174 rad/s²，有效 IK 轴 RMSE
+从 53.861 降至 53.753 mrad。该结果与独立闭环误差上升同时出现，选型依据
+实际物理跟踪。 [固定 Train 观测诊断](TRAIN_RECORDED_STATE_PROBE.json)
+
+冻结的 Control Response 留出扰动中，D6 的 q/v 导数 RMSE 为
+0.06520 / 0.08692，Step 128 为 0.07197 / 0.08300。扰动结果使用相同
+Reference 和 MPC 回执，q 导数误差上升，v 导数误差下降。 [响应复核](HELD_RESPONSE.json)
+
 保留 D6 Step 128 作为父模型。第二轮从其他 Train 会话重新采集，将有效新状态
 预算下限从 42,000 拍提高到 98,147 拍。Loss、优化器学习率和 R2 控制约束沿用
 首轮设置。Test 保持封存。

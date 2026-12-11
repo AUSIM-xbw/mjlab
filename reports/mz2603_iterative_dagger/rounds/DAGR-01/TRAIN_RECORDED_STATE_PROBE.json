@@ -1,0 +1,68 @@
+{
+  "scope": "Fixed recorded latest-Student Train observations only, no physics rollout",
+  "training_recipe_sha256": "98df00582aa03d92313d6130f9314c1137ba01cc9569fb1fe991eba7d4f0cfc1",
+  "partitions": {
+    "seen_train": {
+      "action_axes": 53316,
+      "ik_axes": 14224,
+      "models": {
+        "D6-000128": {
+          "action_rmse_rad_s2": 3.442161798477173,
+          "ik_rmse_mrad": 53.84292221069336,
+          "fixed_observation_ik_admitted": 3901
+        },
+        "DAGR-01-000032": {
+          "action_rmse_rad_s2": 3.3472535610198975,
+          "ik_rmse_mrad": 53.53601837158203,
+          "fixed_observation_ik_admitted": 3905
+        },
+        "DAGR-01-000064": {
+          "action_rmse_rad_s2": 3.2931418418884277,
+          "ik_rmse_mrad": 53.65562438964844,
+          "fixed_observation_ik_admitted": 3900
+        },
+        "DAGR-01-000096": {
+          "action_rmse_rad_s2": 3.291282892227173,
+          "ik_rmse_mrad": 53.66035842895508,
+          "fixed_observation_ik_admitted": 3897
+        },
+        "DAGR-01-000128": {
+          "action_rmse_rad_s2": 3.291348934173584,
+          "ik_rmse_mrad": 53.7698974609375,
+          "fixed_observation_ik_admitted": 3883
+        }
+      }
+    },
+    "unexposed_train": {
+      "action_axes": 53048,
+      "ik_axes": 14464,
+      "models": {
+        "D6-000128": {
+          "action_rmse_rad_s2": 3.3263204097747803,
+          "ik_rmse_mrad": 53.861324310302734,
+          "fixed_observation_ik_admitted": 3873
+        },
+        "DAGR-01-000032": {
+          "action_rmse_rad_s2": 3.2254765033721924,
+          "ik_rmse_mrad": 53.544620513916016,
+          "fixed_observation_ik_admitted": 3878
+        },
+        "DAGR-01-000064": {
+          "action_rmse_rad_s2": 3.1742184162139893,
+          "ik_rmse_mrad": 53.65098571777344,
+          "fixed_observation_ik_admitted": 3868
+        },
+        "DAGR-01-000096": {
+          "action_rmse_rad_s2": 3.172419786453247,
+          "ik_rmse_mrad": 53.667030334472656,
+          "fixed_observation_ik_admitted": 3858
+        },
+        "DAGR-01-000128": {
+          "action_rmse_rad_s2": 3.1736905574798584,
+          "ik_rmse_mrad": 53.75293731689453,
+          "fixed_observation_ik_admitted": 3850
+        }
+      }
+    }
+  }
+}
