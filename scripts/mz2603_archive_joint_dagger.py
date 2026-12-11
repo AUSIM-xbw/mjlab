@@ -45,9 +45,9 @@ def check_entries(entries):
     names.add(path.as_posix())
 
 
-def write_tar(output, group, parts):
+def write_tar(output, group, parts, *, prefix: str | None = None):
   check_entries(parts)
-  destination = output / f"{PREFIX}-{group}.tar.zst"
+  destination = output / f"{prefix or PREFIX}-{group}.tar.zst"
   temporary = destination.with_suffix(".zst.partial")
   inventory = {}
   with temporary.open("xb") as out:
@@ -92,7 +92,10 @@ def write_tar(output, group, parts):
         if data is None or info.name in seen or info.size != row["bytes"]:
           raise ValueError(f"Archive directory entry changed at {info.name}")
         with data:
-          if hashlib.file_digest(data, "sha256").hexdigest() != row["sha256"]:
+          checksum = hashlib.sha256()
+          while block := data.read(1024 * 1024):
+            checksum.update(block)
+          if checksum.hexdigest() != row["sha256"]:
             raise ValueError(f"Archive read-back SHA-256 differs for {info.name}")
         seen.add(info.name)
     process.stdout.read()
@@ -114,7 +117,7 @@ def write_tar(output, group, parts):
   return item, list(inventory.values())
 
 
-def verify_or_write(output, group, entries):
+def verify_or_write(output, group, entries, *, prefix: str | None = None):
   index = output / f"{group}.verified.json"
   if index.exists():
     old = read(index)
@@ -136,7 +139,7 @@ def verify_or_write(output, group, entries):
         f"A finalized archive changed or has different members for {group}"
       )
     return old
-  asset, files = write_tar(output, group, entries)
+  asset, files = write_tar(output, group, entries, prefix=prefix)
   result = {"asset": asset, "files": files}
   write_json(index, result)
   return result

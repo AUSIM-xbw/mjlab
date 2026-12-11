@@ -1,0 +1,1445 @@
+{
+  "protocol_sha256": "bab7fe547271f71056301fea5891c5d68b1fa718cc747f63508c61d2652123d7",
+  "training_audit_sha256": "d14fa9feb1b23beaa980fd83694833751bbe19da20999adf37a995a73c21072f",
+  "frozen_parent_selection_sha256": "12b668a4f20a8dee3daf8d5fa237ae50594ef3a4f4e0e8f96f3fb6340c69b925",
+  "parent_checkpoint_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "mechanism": "R2-0.5mrad",
+  "diagnostic": {
+    "J0-000000": {
+      "metrics_sha256": "d554367dda044b41cd024eb2a96591ebb25d4de33514a2e7736ae434685ada1b",
+      "completed": 8,
+      "expected": 8,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 49.5,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 32.477660848182474,
+            "orientation": 5.086235421254247,
+            "samples": 25554
+          },
+          "fixed_50_ms": {
+            "position": 23.633041491815145,
+            "orientation": 3.550643334100944,
+            "samples": 25554
+          },
+          "fitted": {
+            "position": 23.63315428078612,
+            "orientation": 3.5550799917848774,
+            "samples": 25554
+          },
+          "fitted_interior": {
+            "position": 23.63315428078612,
+            "orientation": 3.5550799917848774,
+            "samples": 25554
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 48.0,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 30.68422040607806,
+            "orientation": 4.227523849818118,
+            "samples": 25567
+          },
+          "fixed_50_ms": {
+            "position": 19.66147426090182,
+            "orientation": 2.6660606174019215,
+            "samples": 25567
+          },
+          "fitted": {
+            "position": 19.617552123391278,
+            "orientation": 2.6689656719800574,
+            "samples": 25567
+          },
+          "fitted_interior": {
+            "position": 19.617552123391278,
+            "orientation": 2.6689656719800574,
+            "samples": 25567
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 31.580940627130268,
+            "orientation": 4.656879635536182
+          },
+          "fixed_50_ms": {
+            "position": 21.64725787635848,
+            "orientation": 3.1083519757514324
+          },
+          "fitted": {
+            "position": 21.625353202088696,
+            "orientation": 3.1120228318824674
+          },
+          "fitted_interior": {
+            "position": 21.625353202088696,
+            "orientation": 3.1120228318824674
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 95982,
+        "ik_eligible_events": 98267,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 212,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.1620283126831055,
+        "nominal_limit_peak_rad": 6.500222582417337e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 2.18,
+        "longest_ik_rejection_events": 417,
+        "longest_hold_s": 2.08,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9730029585798816,
+        "ik_admission_fraction": 0.9767470259598848,
+        "mode_ticks": {
+          "tracking": 99978,
+          "braking": 398,
+          "hold": 2376
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 25565,
+            "scored": 25554,
+            "before_first_physical_feedback": 11
+          },
+          "right": {
+            "valid_original": 25575,
+            "before_first_physical_feedback": 8,
+            "scored": 25567
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 1015,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 95903,
+        "NO_EVENT": 4485,
+        "PROJECTED": 79,
+        "OUTSIDE_REPAIR": 2233,
+        "CONTINUITY_OR_ELBOW": 52
+      },
+      "max_accepted_shift_rad": 0.000497281551361084
+    },
+    "D6-000064": {
+      "metrics_sha256": "3d41bdc978ff2a94adac1d53d26ba7cc4aa890d7e91d6c3d51cea10f4b7bc872",
+      "completed": 8,
+      "expected": 8,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 49.0,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 29.359112714685402,
+            "orientation": 4.269556371120019,
+            "samples": 25554
+          },
+          "fixed_50_ms": {
+            "position": 17.953559694409446,
+            "orientation": 2.4489502090567163,
+            "samples": 25554
+          },
+          "fitted": {
+            "position": 17.980860513038625,
+            "orientation": 2.4650725290063598,
+            "samples": 25554
+          },
+          "fitted_interior": {
+            "position": 17.980860513038625,
+            "orientation": 2.4650725290063598,
+            "samples": 25554
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 50.5,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 28.2182210529392,
+            "orientation": 3.880629933591232,
+            "samples": 25567
+          },
+          "fixed_50_ms": {
+            "position": 14.35858162423159,
+            "orientation": 2.0749945347004495,
+            "samples": 25567
+          },
+          "fitted": {
+            "position": 14.361111612341228,
+            "orientation": 2.0754516870527944,
+            "samples": 25567
+          },
+          "fitted_interior": {
+            "position": 14.361111612341228,
+            "orientation": 2.0754516870527944,
+            "samples": 25567
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 28.7886668838123,
+            "orientation": 4.075093152355626
+          },
+          "fixed_50_ms": {
+            "position": 16.15607065932052,
+            "orientation": 2.261972371878583
+          },
+          "fitted": {
+            "position": 16.170986062689927,
+            "orientation": 2.270262108029577
+          },
+          "fitted_interior": {
+            "position": 16.170986062689927,
+            "orientation": 2.270262108029577
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 95661,
+        "ik_eligible_events": 98267,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 104,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.283756256103516,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 2.21,
+        "longest_ik_rejection_events": 423,
+        "longest_hold_s": 2.13,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9700346465275616,
+        "ik_admission_fraction": 0.9734804156023894,
+        "mode_ticks": {
+          "tracking": 99673,
+          "braking": 461,
+          "hold": 2618
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 25565,
+            "scored": 25554,
+            "before_first_physical_feedback": 11
+          },
+          "right": {
+            "valid_original": 25575,
+            "before_first_physical_feedback": 8,
+            "scored": 25567
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 1273,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 95556,
+        "NO_EVENT": 4485,
+        "OUTSIDE_REPAIR": 2598,
+        "PROJECTED": 105,
+        "CONTINUITY_OR_ELBOW": 6,
+        "COLLISION": 2
+      },
+      "max_accepted_shift_rad": 0.0004899501800537109,
+      "same_time_position_delta_mm": -2.792273743317967,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": -2.792273743317966,
+          "paired_95_interval": [
+            -3.988225641931279,
+            -1.531165864205564
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -0.5817864831805563,
+          "paired_95_interval": [
+            -0.7158442440417839,
+            -0.4524862746573493
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [
+        "increased_self_contact"
+      ],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-diagnostic/D6-000064"
+    },
+    "D6-000128": {
+      "metrics_sha256": "951755d538f00b8c985248c2bec11c7f85937df847414018d1cc037c789e8604",
+      "completed": 8,
+      "expected": 8,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 47.0,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 24.830786598243197,
+            "orientation": 3.6754131473576535,
+            "samples": 25554
+          },
+          "fixed_50_ms": {
+            "position": 12.995869699083325,
+            "orientation": 1.7702599853439414,
+            "samples": 25554
+          },
+          "fitted": {
+            "position": 12.887707118217277,
+            "orientation": 1.7814550634744493,
+            "samples": 25554
+          },
+          "fitted_interior": {
+            "position": 12.887707118217277,
+            "orientation": 1.7814550634744493,
+            "samples": 25554
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 50.0,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 26.16259948971639,
+            "orientation": 3.6279364665521205,
+            "samples": 25567
+          },
+          "fixed_50_ms": {
+            "position": 12.207922811815697,
+            "orientation": 1.8186025869334905,
+            "samples": 25567
+          },
+          "fitted": {
+            "position": 12.18420720218536,
+            "orientation": 1.8206930210187442,
+            "samples": 25567
+          },
+          "fitted_interior": {
+            "position": 12.18420720218536,
+            "orientation": 1.8206930210187442,
+            "samples": 25567
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 25.496693043979793,
+            "orientation": 3.6516748069548868
+          },
+          "fixed_50_ms": {
+            "position": 12.60189625544951,
+            "orientation": 1.794431286138716
+          },
+          "fitted": {
+            "position": 12.535957160201319,
+            "orientation": 1.8010740422465967
+          },
+          "fitted_interior": {
+            "position": 12.535957160201319,
+            "orientation": 1.8010740422465967
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 97375,
+        "ik_eligible_events": 98267,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 89,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 3.888934850692749,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 0.325,
+        "longest_ik_rejection_events": 62,
+        "longest_hold_s": 0.32,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9871146060417315,
+        "ik_admission_fraction": 0.9909226902215392,
+        "mode_ticks": {
+          "tracking": 101428,
+          "braking": 230,
+          "hold": 1094
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 25565,
+            "scored": 25554,
+            "before_first_physical_feedback": 11
+          },
+          "right": {
+            "valid_original": 25575,
+            "before_first_physical_feedback": 8,
+            "scored": 25567
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 994,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 97296,
+        "NO_EVENT": 4485,
+        "PROJECTED": 79,
+        "OUTSIDE_REPAIR": 891,
+        "COLLISION": 1
+      },
+      "max_accepted_shift_rad": 0.0004944205284118652,
+      "same_time_position_delta_mm": -6.084247583150475,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": -6.084247583150475,
+          "paired_95_interval": [
+            -7.802426743783368,
+            -4.621990752613331
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -1.0052048285812956,
+          "paired_95_interval": [
+            -1.2595092428994472,
+            -0.8210048546538771
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-diagnostic/D6-000128"
+    },
+    "D6-000192": {
+      "metrics_sha256": "b67c43ca064ec472ed09dac09e38ccd85d60ed966bd3a626b7d703b78d2fe63d",
+      "completed": 8,
+      "expected": 8,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 48.0,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 28.652622792947557,
+            "orientation": 4.073304415783287,
+            "samples": 25554
+          },
+          "fixed_50_ms": {
+            "position": 16.66595556731887,
+            "orientation": 2.2198445126543738,
+            "samples": 25554
+          },
+          "fitted": {
+            "position": 16.63031531447848,
+            "orientation": 2.22046979537004,
+            "samples": 25554
+          },
+          "fitted_interior": {
+            "position": 16.63031531447848,
+            "orientation": 2.22046979537004,
+            "samples": 25554
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 49.5,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 27.935604007844738,
+            "orientation": 3.9058636482038316,
+            "samples": 25567
+          },
+          "fixed_50_ms": {
+            "position": 14.578691834198304,
+            "orientation": 2.2193758327361177,
+            "samples": 25567
+          },
+          "fitted": {
+            "position": 14.536579514819397,
+            "orientation": 2.222392766507804,
+            "samples": 25567
+          },
+          "fitted_interior": {
+            "position": 14.536579514819397,
+            "orientation": 2.222392766507804,
+            "samples": 25567
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 28.29411340039615,
+            "orientation": 3.9895840319935596
+          },
+          "fixed_50_ms": {
+            "position": 15.622323700758589,
+            "orientation": 2.219610172695246
+          },
+          "fitted": {
+            "position": 15.583447414648939,
+            "orientation": 2.221431280938922
+          },
+          "fitted_interior": {
+            "position": 15.583447414648939,
+            "orientation": 2.221431280938922
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 95903,
+        "ik_eligible_events": 98267,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 93,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.008918762207031,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 3.72,
+        "longest_ik_rejection_events": 715,
+        "longest_hold_s": 3.63,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9722730457801309,
+        "ik_admission_fraction": 0.9759430938158283,
+        "mode_ticks": {
+          "tracking": 99903,
+          "braking": 341,
+          "hold": 2508
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 25565,
+            "scored": 25554,
+            "before_first_physical_feedback": 11
+          },
+          "right": {
+            "valid_original": 25575,
+            "before_first_physical_feedback": 8,
+            "scored": 25567
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 1085,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 95820,
+        "NO_EVENT": 4485,
+        "PROJECTED": 83,
+        "OUTSIDE_REPAIR": 2340,
+        "CONTINUITY_OR_ELBOW": 18,
+        "COLLISION": 6
+      },
+      "max_accepted_shift_rad": 0.0004994869232177734,
+      "same_time_position_delta_mm": -3.2868272267341183,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": -3.28682722673412,
+          "paired_95_interval": [
+            -5.097845700772192,
+            -0.8703051463183461
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -0.667295603542623,
+          "paired_95_interval": [
+            -0.8152074743690314,
+            -0.5036264605957945
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-diagnostic/D6-000192"
+    },
+    "D6-000256": {
+      "metrics_sha256": "68074a4af1d633311d0eb2543d6402fae427b1a4130e0984ab9e78be0871e227",
+      "completed": 8,
+      "expected": 8,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 49.5,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 31.319612113831585,
+            "orientation": 4.590713428576614,
+            "samples": 25554
+          },
+          "fixed_50_ms": {
+            "position": 20.14629798989455,
+            "orientation": 2.8277663350541284,
+            "samples": 25554
+          },
+          "fitted": {
+            "position": 20.10214047428234,
+            "orientation": 2.8295735553935466,
+            "samples": 25554
+          },
+          "fitted_interior": {
+            "position": 20.10214047428234,
+            "orientation": 2.8295735553935466,
+            "samples": 25554
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 51.5,
+          "fitted_interior_episodes": 8,
+          "paired_fitted_episodes": 8,
+          "fit_status": {
+            "interior": 8
+          },
+          "source_clock": {
+            "position": 32.713829216816734,
+            "orientation": 4.397206350535861,
+            "samples": 25567
+          },
+          "fixed_50_ms": {
+            "position": 19.655805948544412,
+            "orientation": 2.721123502416182,
+            "samples": 25567
+          },
+          "fitted": {
+            "position": 19.696440687501305,
+            "orientation": 2.7276587300849364,
+            "samples": 25567
+          },
+          "fitted_interior": {
+            "position": 19.696440687501305,
+            "orientation": 2.7276587300849364,
+            "samples": 25567
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 32.01672066532416,
+            "orientation": 4.493959889556238
+          },
+          "fixed_50_ms": {
+            "position": 19.90105196921948,
+            "orientation": 2.7744449187351554
+          },
+          "fitted": {
+            "position": 19.899290580891822,
+            "orientation": 2.7786161427392413
+          },
+          "fitted_interior": {
+            "position": 19.899290580891822,
+            "orientation": 2.7786161427392413
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 93005,
+        "ik_eligible_events": 98267,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 100,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.431098937988281,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 8.505,
+        "longest_ik_rejection_events": 1605,
+        "longest_hold_s": 8.5,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9426483182809093,
+        "ik_admission_fraction": 0.9464520133920848,
+        "mode_ticks": {
+          "tracking": 96859,
+          "braking": 567,
+          "hold": 5326
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 25565,
+            "scored": 25554,
+            "before_first_physical_feedback": 11
+          },
+          "right": {
+            "valid_original": 25575,
+            "before_first_physical_feedback": 8,
+            "scored": 25567
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 1290,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 92726,
+        "NO_EVENT": 4485,
+        "PROJECTED": 279,
+        "OUTSIDE_REPAIR": 5225,
+        "COLLISION": 33,
+        "CONTINUITY_OR_ELBOW": 4
+      },
+      "max_accepted_shift_rad": 0.0004954338073730469,
+      "same_time_position_delta_mm": 0.4357800381938901,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": 0.43578003819388955,
+          "paired_95_interval": [
+            -4.552731227063863,
+            6.621942391350428
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -0.16291974597994435,
+          "paired_95_interval": [
+            -0.8599656826977081,
+            0.7035054048496971
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [
+        "increased_self_contact",
+        "long_rejection_or_hold_over_7_11_s",
+        "tracking_fraction_decreased",
+        "admission_fraction_decreased",
+        "no_same_time_position_improvement"
+      ],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-diagnostic/D6-000256"
+    }
+  },
+  "advance_to_fixed": [
+    "D6-000128",
+    "D6-000192"
+  ],
+  "test_episodes": 0,
+  "post_training_optimizer_updates": 0,
+  "fixed_baseline_old_execution": {
+    "J0-000000": {
+      "metrics_sha256": "4dcf4b5116b4fabc1e17679fa7a8ca1c2eac6828f6804dc0cc6b732cfaa6fa7d",
+      "completed": 31,
+      "expected": 31,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 50,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 34.283438608949275,
+            "orientation": 5.291764531834328,
+            "samples": 100491
+          },
+          "fixed_50_ms": {
+            "position": 25.117714424573922,
+            "orientation": 3.8130752047445386,
+            "samples": 100491
+          },
+          "fitted": {
+            "position": 25.130824899168573,
+            "orientation": 3.8108530607386784,
+            "samples": 100491
+          },
+          "fitted_interior": {
+            "position": 25.130824899168573,
+            "orientation": 3.8108530607386784,
+            "samples": 100491
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 49,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 30.117331661949837,
+            "orientation": 4.252460215014724,
+            "samples": 100528
+          },
+          "fixed_50_ms": {
+            "position": 19.146712523336088,
+            "orientation": 2.7691386126411084,
+            "samples": 100528
+          },
+          "fitted": {
+            "position": 19.114621866714554,
+            "orientation": 2.7704387759133877,
+            "samples": 100528
+          },
+          "fitted_interior": {
+            "position": 19.114621866714554,
+            "orientation": 2.7704387759133877,
+            "samples": 100528
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 32.20038513544956,
+            "orientation": 4.772112373424527
+          },
+          "fixed_50_ms": {
+            "position": 22.132213473955005,
+            "orientation": 3.2911069086928233
+          },
+          "fitted": {
+            "position": 22.122723382941565,
+            "orientation": 3.290645918326033
+          },
+          "fitted_interior": {
+            "position": 22.122723382941565,
+            "orientation": 3.290645918326033
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 373761,
+        "ik_eligible_events": 386185,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 570,
+        "nominal_limit_ticks": 204,
+        "nominal_limit_excursions": 7,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 5.526825904846191,
+        "nominal_limit_peak_rad": 0.07919923605792012,
+        "nominal_limit_longest_s": 0.39,
+        "longest_ik_rejection_s": 5.925,
+        "longest_ik_rejection_events": 1117,
+        "longest_hold_s": 6.305,
+        "nominal_limit_total_s": 1.02,
+        "tracking_fraction": 0.9612061177157821,
+        "ik_admission_fraction": 0.967828890298691,
+        "mode_ticks": {
+          "tracking": 388334,
+          "braking": 1905,
+          "hold": 13768
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 100529,
+            "before_first_physical_feedback": 38,
+            "scored": 100491
+          },
+          "right": {
+            "valid_original": 100551,
+            "before_first_physical_feedback": 23,
+            "scored": 100528
+          }
+        }
+      }
+    },
+    "B1-000512": {
+      "metrics_sha256": "12f963dd9138fd8e6cc4c8a1ca48e9f8e76ae1165abcbca6eb6be796aca421b0",
+      "completed": 31,
+      "expected": 31,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 48,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 29.516687878568522,
+            "orientation": 4.206917673302305,
+            "samples": 100491
+          },
+          "fixed_50_ms": {
+            "position": 17.348102802044476,
+            "orientation": 2.3262082507319843,
+            "samples": 100491
+          },
+          "fitted": {
+            "position": 17.30605251875741,
+            "orientation": 2.331278411852078,
+            "samples": 100491
+          },
+          "fitted_interior": {
+            "position": 17.30605251875741,
+            "orientation": 2.331278411852078,
+            "samples": 100491
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 50,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 28.71359697663551,
+            "orientation": 3.8760025770599067,
+            "samples": 100528
+          },
+          "fixed_50_ms": {
+            "position": 15.476189705824044,
+            "orientation": 2.1404566097852267,
+            "samples": 100528
+          },
+          "fitted": {
+            "position": 15.461390282025233,
+            "orientation": 2.1412042543187257,
+            "samples": 100528
+          },
+          "fitted_interior": {
+            "position": 15.461390282025233,
+            "orientation": 2.1412042543187257,
+            "samples": 100528
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 29.115142427602017,
+            "orientation": 4.041460125181106
+          },
+          "fixed_50_ms": {
+            "position": 16.41214625393426,
+            "orientation": 2.2333324302586055
+          },
+          "fitted": {
+            "position": 16.383721400391323,
+            "orientation": 2.2362413330854016
+          },
+          "fitted_interior": {
+            "position": 16.383721400391323,
+            "orientation": 2.2362413330854016
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 373988,
+        "ik_eligible_events": 386185,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 312,
+        "nominal_limit_ticks": 80,
+        "nominal_limit_excursions": 4,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.620492458343506,
+        "nominal_limit_peak_rad": 0.032823163449212656,
+        "nominal_limit_longest_s": 0.165,
+        "longest_ik_rejection_s": 11.35,
+        "longest_ik_rejection_events": 2183,
+        "longest_hold_s": 11.325,
+        "nominal_limit_total_s": 0.4,
+        "tracking_fraction": 0.961879373377194,
+        "ik_admission_fraction": 0.9684166914820617,
+        "mode_ticks": {
+          "tracking": 388606,
+          "braking": 1522,
+          "hold": 13879
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 100529,
+            "before_first_physical_feedback": 38,
+            "scored": 100491
+          },
+          "right": {
+            "valid_original": 100551,
+            "before_first_physical_feedback": 23,
+            "scored": 100528
+          }
+        }
+      }
+    }
+  },
+  "fixed": {
+    "J0-000000": {
+      "metrics_sha256": "58d8ab074a28883fd40aba0faa120bc72d1ee80732e15276a80e7c50ef59d80b",
+      "completed": 31,
+      "expected": 31,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 50,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 33.126880461130334,
+            "orientation": 5.109548278853748,
+            "samples": 100491
+          },
+          "fixed_50_ms": {
+            "position": 23.89998123721666,
+            "orientation": 3.620407373301527,
+            "samples": 100491
+          },
+          "fitted": {
+            "position": 23.914731890825596,
+            "orientation": 3.6193657841723876,
+            "samples": 100491
+          },
+          "fitted_interior": {
+            "position": 23.914731890825596,
+            "orientation": 3.6193657841723876,
+            "samples": 100491
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 49,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 29.46401694678757,
+            "orientation": 4.1374389725428555,
+            "samples": 100528
+          },
+          "fixed_50_ms": {
+            "position": 18.452436245337587,
+            "orientation": 2.647619928254576,
+            "samples": 100528
+          },
+          "fitted": {
+            "position": 18.413083885565747,
+            "orientation": 2.6493755130644634,
+            "samples": 100528
+          },
+          "fitted_interior": {
+            "position": 18.413083885565747,
+            "orientation": 2.6493755130644634,
+            "samples": 100528
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 31.295448703958954,
+            "orientation": 4.623493625698302
+          },
+          "fixed_50_ms": {
+            "position": 21.176208741277122,
+            "orientation": 3.1340136507780514
+          },
+          "fitted": {
+            "position": 21.163907888195673,
+            "orientation": 3.1343706486184253
+          },
+          "fitted_interior": {
+            "position": 21.163907888195673,
+            "orientation": 3.1343706486184253
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 376182,
+        "ik_eligible_events": 386185,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 558,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 5.464613437652588,
+        "nominal_limit_peak_rad": 8.250133909371016e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 2.18,
+        "longest_ik_rejection_events": 417,
+        "longest_hold_s": 6.305,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9674782862673171,
+        "ik_admission_fraction": 0.9740979064438028,
+        "mode_ticks": {
+          "tracking": 390868,
+          "braking": 1891,
+          "hold": 11248
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 100529,
+            "before_first_physical_feedback": 38,
+            "scored": 100491
+          },
+          "right": {
+            "valid_original": 100551,
+            "before_first_physical_feedback": 23,
+            "scored": 100528
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 3512,
+        "nominal_recovery_ticks": 0,
+        "PROJECTED": 502,
+        "OUTSIDE_REPAIR": 9788,
+        "ORIGINAL": 375680,
+        "NO_EVENT": 17822,
+        "CONTINUITY_OR_ELBOW": 200,
+        "COLLISION": 15
+      },
+      "max_accepted_shift_rad": 0.0004980564117431641
+    },
+    "D6-000128": {
+      "metrics_sha256": "2538469960bf361182de0ca6dfaf2aedd6f17bd5daf644be64f70a63e9af4fc5",
+      "completed": 31,
+      "expected": 31,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 47,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 26.046620653746647,
+            "orientation": 3.785780143283963,
+            "samples": 100491
+          },
+          "fixed_50_ms": {
+            "position": 14.0098618430719,
+            "orientation": 1.917857927367065,
+            "samples": 100491
+          },
+          "fitted": {
+            "position": 13.946981150169465,
+            "orientation": 1.9291234125967032,
+            "samples": 100491
+          },
+          "fitted_interior": {
+            "position": 13.946981150169465,
+            "orientation": 1.9291234125967032,
+            "samples": 100491
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 50,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 26.183420280758565,
+            "orientation": 3.670487998923813,
+            "samples": 100528
+          },
+          "fixed_50_ms": {
+            "position": 12.739668056253882,
+            "orientation": 1.9572482884498041,
+            "samples": 100528
+          },
+          "fitted": {
+            "position": 12.761384192470288,
+            "orientation": 1.96010528395285,
+            "samples": 100528
+          },
+          "fitted_interior": {
+            "position": 12.761384192470288,
+            "orientation": 1.96010528395285,
+            "samples": 100528
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 26.115020467252606,
+            "orientation": 3.728134071103888
+          },
+          "fixed_50_ms": {
+            "position": 13.37476494966289,
+            "orientation": 1.9375531079084345
+          },
+          "fitted": {
+            "position": 13.354182671319876,
+            "orientation": 1.9446143482747766
+          },
+          "fitted_interior": {
+            "position": 13.354182671319876,
+            "orientation": 1.9446143482747766
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 381385,
+        "ik_eligible_events": 386185,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 225,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 3.8889050483703613,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 1.39,
+        "longest_ik_rejection_events": 255,
+        "longest_hold_s": 6.305,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9807750855802003,
+        "ik_admission_fraction": 0.9875707238758626,
+        "mode_ticks": {
+          "tracking": 396240,
+          "braking": 1128,
+          "hold": 6639
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 100529,
+            "before_first_physical_feedback": 38,
+            "scored": 100491
+          },
+          "right": {
+            "valid_original": 100551,
+            "before_first_physical_feedback": 23,
+            "scored": 100528
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 3511,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 380793,
+        "PROJECTED": 592,
+        "OUTSIDE_REPAIR": 4783,
+        "NO_EVENT": 17822,
+        "CONTINUITY_OR_ELBOW": 13,
+        "COLLISION": 4
+      },
+      "max_accepted_shift_rad": 0.0004992485046386719,
+      "same_time_position_delta_mm": -5.180428236706348,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": -5.180428236706349,
+          "paired_95_interval": [
+            -6.129769899684934,
+            -4.334252162076108
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -0.895359554594414,
+          "paired_95_interval": [
+            -1.0315476580902774,
+            -0.7769566321938003
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed/D6-000128"
+    },
+    "D6-000192": {
+      "metrics_sha256": "50699995aeab8f441887f670578e51b0a6bec1db17ccc6c81d7f64c2c2ec74e3",
+      "completed": 31,
+      "expected": 31,
+      "endpoint": {
+        "left": {
+          "median_fitted_delay_ms": 48,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 27.113723150919366,
+            "orientation": 3.8973320193762904,
+            "samples": 100491
+          },
+          "fixed_50_ms": {
+            "position": 14.76313993494327,
+            "orientation": 2.0487219915886037,
+            "samples": 100491
+          },
+          "fitted": {
+            "position": 14.737597652950125,
+            "orientation": 2.052563177548698,
+            "samples": 100491
+          },
+          "fitted_interior": {
+            "position": 14.737597652950125,
+            "orientation": 2.052563177548698,
+            "samples": 100491
+          }
+        },
+        "right": {
+          "median_fitted_delay_ms": 49,
+          "fitted_interior_episodes": 31,
+          "paired_fitted_episodes": 31,
+          "fit_status": {
+            "interior": 31
+          },
+          "source_clock": {
+            "position": 26.10051939029264,
+            "orientation": 3.72063765598264,
+            "samples": 100528
+          },
+          "fixed_50_ms": {
+            "position": 12.95418187939079,
+            "orientation": 2.091809887207177,
+            "samples": 100528
+          },
+          "fitted": {
+            "position": 12.932338123007975,
+            "orientation": 2.0932913855149216,
+            "samples": 100528
+          },
+          "fitted_interior": {
+            "position": 12.932338123007975,
+            "orientation": 2.0932913855149216,
+            "samples": 100528
+          }
+        },
+        "bilateral_equal_hand": {
+          "source_clock": {
+            "position": 26.607121270606,
+            "orientation": 3.808984837679465
+          },
+          "fixed_50_ms": {
+            "position": 13.85866090716703,
+            "orientation": 2.07026593939789
+          },
+          "fitted": {
+            "position": 13.834967887979051,
+            "orientation": 2.07292728153181
+          },
+          "fitted_interior": {
+            "position": 13.834967887979051,
+            "orientation": 2.07292728153181
+          }
+        }
+      },
+      "health": {
+        "ik_admitted": 379688,
+        "ik_eligible_events": 386185,
+        "physical_limit_ticks": 0,
+        "severe_integral_detachment_axis_ticks": 0,
+        "contact_ticks_gt_1_mm": 217,
+        "nominal_limit_ticks": 0,
+        "nominal_limit_excursions": 0,
+        "physical_limit_peak_rad": 0,
+        "contact_peak_mm": 4.008918762207031,
+        "nominal_limit_peak_rad": 9.750011908948863e-11,
+        "nominal_limit_longest_s": 0,
+        "longest_ik_rejection_s": 3.72,
+        "longest_ik_rejection_events": 715,
+        "longest_hold_s": 6.305,
+        "nominal_limit_total_s": 0.0,
+        "tracking_fraction": 0.9764410022598619,
+        "ik_admission_fraction": 0.9831764568794749,
+        "mode_ticks": {
+          "tracking": 394489,
+          "braking": 1216,
+          "hold": 8302
+        },
+        "original_score_support": {
+          "left": {
+            "valid_original": 100529,
+            "before_first_physical_feedback": 38,
+            "scored": 100491
+          },
+          "right": {
+            "valid_original": 100551,
+            "before_first_physical_feedback": 23,
+            "scored": 100528
+          }
+        }
+      },
+      "counts": {
+        "nominal_limited_ticks": 3498,
+        "nominal_recovery_ticks": 0,
+        "ORIGINAL": 379245,
+        "OUTSIDE_REPAIR": 6455,
+        "PROJECTED": 443,
+        "NO_EVENT": 17822,
+        "CONTINUITY_OR_ELBOW": 30,
+        "COLLISION": 12
+      },
+      "max_accepted_shift_rad": 0.0004994869232177734,
+      "same_time_position_delta_mm": -4.688327433352953,
+      "paired_difference": {
+        "position_mm": {
+          "candidate_minus_baseline": -4.688327433352951,
+          "paired_95_interval": [
+            -5.6903590617208355,
+            -3.660932695556161
+          ],
+          "replicates": 10000
+        },
+        "orientation_deg": {
+          "candidate_minus_baseline": -0.8145087880188367,
+          "paired_95_interval": [
+            -0.9418910612524695,
+            -0.703408484663809
+          ],
+          "replicates": 10000
+        }
+      },
+      "disqualifications": [],
+      "basis": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed/D6-000192"
+    }
+  },
+  "requires_new_validation": [],
+  "new_validation": {},
+  "winner": "D6-000128",
+  "winner_checkpoint": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    }
+  },
+  "best_d6_diagnostic_by_primary": "D6-000128"
+}

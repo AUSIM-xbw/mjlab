@@ -1,0 +1,63 @@
+{
+  "J0-000000": {
+    "archive_wave": "post-training/e3-diagnostic/J0-000000/0788_202612030637_3A9F5573_0_0/waveform.npz",
+    "sha256": "56c3e97b4d06248e02ab7dd6bba4217e5744fd48b0d5b3a6b612bf1176b4f00e",
+    "decision_s": 14.81,
+    "target_available": true,
+    "waist2_raw_ik_rad": 0.11148007959127426,
+    "waist2_command_rad": 0.11128819226810037,
+    "waist2_command_endpoint_s": 14.815,
+    "waist2_measured_rad": 0.11155327409505844,
+    "projection_decision": 1,
+    "ik_admitted": true,
+    "mode": "tracking"
+  },
+  "D6-000128": {
+    "archive_wave": "post-training/e3-diagnostic/D6-000128/0788_202612030637_3A9F5573_0_0/waveform.npz",
+    "sha256": "2df5b89f0d579e8f96d6e6f2be276bccc17271f578b82919ada67d900e480f10",
+    "decision_s": 14.81,
+    "target_available": true,
+    "waist2_raw_ik_rad": 0.04234299063682556,
+    "waist2_command_rad": 0.04197221458570197,
+    "waist2_command_endpoint_s": 14.815,
+    "waist2_measured_rad": 0.042142026126384735,
+    "projection_decision": 1,
+    "ik_admitted": true,
+    "mode": "tracking"
+  },
+  "D6-000192": {
+    "archive_wave": "post-training/e3-diagnostic/D6-000192/0788_202612030637_3A9F5573_0_0/waveform.npz",
+    "sha256": "ee631bfdddde7b9eb2f1d2ee91505deeafc41571686ed2b705dce21d1f8ae5a6",
+    "decision_s": 14.81,
+    "target_available": true,
+    "waist2_raw_ik_rad": 0.10088995099067688,
+    "waist2_command_rad": 0.10053009818862314,
+    "waist2_command_endpoint_s": 14.815,
+    "waist2_measured_rad": 0.10054241120815277,
+    "projection_decision": 1,
+    "ik_admitted": true,
+    "mode": "tracking"
+  },
+  "D6-000256": {
+    "archive_wave": "post-training/e3-diagnostic/D6-000256/0788_202612030637_3A9F5573_0_0/waveform.npz",
+    "sha256": "c7dcc5b99e5c53e5b010cff73e350ad3e0330b4b9744c723dcfeedd506043d35",
+    "decision_s": 14.81,
+    "target_available": true,
+    "waist2_raw_ik_rad": -0.0039028972387313843,
+    "waist2_command_rad": 0.0021644438149347727,
+    "waist2_command_endpoint_s": 14.815,
+    "waist2_measured_rad": 0.0021634765435010195,
+    "projection_decision": 3,
+    "ik_admitted": false,
+    "mode": "braking",
+    "longest_rejection": {
+      "first_and_last_event_s": [
+        14.81,
+        23.31
+      ],
+      "rejected_events": 1605,
+      "waist2_max_lower_overrun_rad": 0.016986742615699768,
+      "reason": "OUTSIDE_REPAIR on every rejected target event in this span"
+    }
+  }
+}

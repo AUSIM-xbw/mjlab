@@ -1,0 +1,17 @@
+{
+  "mechanism": "R2-0.5mrad",
+  "mechanism_profile_sha256": "abc44d551d39dbe3091a5e57c42a7b63bffe68b8ded8558c90adc511d01613de",
+  "baseline": "J0-000000",
+  "diagnostic_recording_ids": [162, 467, 673, 595, 1069, 788, 1028, 934],
+  "fixed_recording_count": 31,
+  "new_recording_count_if_needed": 29,
+  "checkpoint_steps": [64, 128, 192, 256],
+  "primary": "Equal-hand position MAE on the original target timestamps, with all valid physical body_state FK score points",
+  "ranking": "Lower primary MAE once stability gates pass, then lower same-time rotation MAE and lower step for exact ties",
+  "diagnostic_progression": "Run all four D6 checkpoints alongside the frozen J0. Advance when the measured primary improves and the existing safety and stability gates pass on the matched diagnostic cohort.",
+  "promotion": "Require an improvement on the full fixed cohort and the existing stability gates relative to the corrected full J0 baseline. Where a real fixed-cohort improvement has an inconclusive paired interval, confirm its direction on the 29 new Validation recordings. Retain corrected J0 if no D6 checkpoint qualifies.",
+  "stability_gate": "Reuse the corrected selection's safety and stability: full physical completion, zero actual or nominal limit ticks over 1 mrad and zero severe detachment, contact peak tolerance 0.1 mm and contact tick tolerance 10, rejection and hold at most 7.110 s, and at most 1 percentage point loss of tracking or admission.",
+  "paired_interval": {"seed": 26031211, "replicates": 10000},
+  "teacher_actuation": false,
+  "test_cases": 0
+}

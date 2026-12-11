@@ -1,0 +1,125 @@
+{
+  "selected_model": "D6-000128",
+  "checkpoint_sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+  "selection_sha256": "e0f32e5b236fd77ae99ecfdc3dd71a39c24c14cbed03076337120c86933d0d79",
+  "test_cases": 0,
+  "real_captured_cases": 539,
+  "engineered_host_probes": 2,
+  "capture_observation_array_sha256": "7606aa05ae9ceb40196f7a743912a3be7a908d32cede8bc5dbd842bbe23b5718",
+  "parity_sha256": "f815c5eb6405b82949f19b227c4de00d47eec7ff891cab9ff9d7c71133994837",
+  "policy_sha256": "7667e53df5f89142b99ae793da80d81781e6062e3d5af737dc2faa86bbbc5b46",
+  "conditioned_sha256": "9a3edb5b2ae7cc23d2a99b207043f45c7c75bc49bcaf2baba9475f6df448df92",
+  "policy_operators": {
+    "Add": 25,
+    "Cast": 1,
+    "Concat": 6,
+    "Constant": 124,
+    "Div": 24,
+    "Flatten": 9,
+    "Gather": 13,
+    "Gemm": 18,
+    "Greater": 1,
+    "Mul": 19,
+    "Relu": 15,
+    "Reshape": 6,
+    "Sigmoid": 1,
+    "Slice": 22,
+    "Sub": 16,
+    "Unsqueeze": 10,
+    "Where": 2
+  },
+  "torch_version": "2.14.0+cpu",
+  "onnx_version": "1.22.0",
+  "onnxruntime_version": "1.30.0",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "unconditioned_fp32_batch_1": {
+    "acceleration": {
+      "max_absolute_error": 6.103515625e-05,
+      "rmse": 9.635761671233922e-06,
+      "strict_1e_5_mismatches": 21,
+      "absolute_tolerance": 0.0001,
+      "passed": true
+    },
+    "ik_position": {
+      "max_absolute_error": 5.364418029785156e-07,
+      "rmse": 7.976736071668711e-08,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "elbow": {
+      "max_absolute_error": 5.960464477539062e-07,
+      "rmse": 1.5744537051887164e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_position": {
+      "max_absolute_error": 1.1399388313293457e-06,
+      "rmse": 1.694134112995016e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_absolute_error": 1.0013580322265625e-05,
+      "rmse": 1.0549372291279724e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_absolute_error": 1.9073486328125e-05,
+      "rmse": 4.622841970558511e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    }
+  },
+  "host_conditioned_fp32_batch_1": {
+    "acceleration": {
+      "max_absolute_error": 6.0558319091796875e-05,
+      "rmse": 9.53087965172017e-06,
+      "strict_1e_5_mismatches": 19,
+      "absolute_tolerance": 0.0001,
+      "passed": true
+    },
+    "reference_position": {
+      "max_absolute_error": 1.1399388313293457e-06,
+      "rmse": 1.6833683957884205e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_absolute_error": 1.0013580322265625e-05,
+      "rmse": 1.043584006765741e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_absolute_error": 1.9073486328125e-05,
+      "rmse": 4.638928203348769e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    }
+  },
+  "host_decisions": {
+    "ORIGINAL": 345,
+    "NO_EVENT": 121,
+    "PROJECTED": 13,
+    "OUTSIDE_REPAIR": 56,
+    "COLLISION": 1,
+    "CONTINUITY_OR_ELBOW": 3
+  },
+  "host_decision_mismatch_rows": [],
+  "probe_results": [
+    "PROJECTED",
+    "OUTSIDE_REPAIR"
+  ],
+  "passed": true
+}

@@ -1,0 +1,233 @@
+{
+  "group": "D6-Corrected-Joint-DAgger",
+  "verified_updates": 256,
+  "parent_sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "recipe_sha256": "162c7fc49ba218ba8cb999e24e77b02dbf32079e4db0f9b26f5c84e27513f686",
+  "training_metrics_sha256": "00eccb9940f755e3eeb4176c5891c6b4902b62cb1257571cd88f68ae69d3bb7b",
+  "sampling": {
+    "actual_sampling_sha256": "0d9a4f7363da8929f3a873c300e724ea4d6e50701ca6a43f6846bc864199e3b5",
+    "sample_plan_sha256": "d88981f79da875cb928ca375717748a1a64dcce4e1afb0150c04e41fb5cc5d1a",
+    "verified_update_rows": 256,
+    "bc_presentations": 454384,
+    "dagger_presentations": 23915,
+    "dagger_fraction": 0.05000010453712009,
+    "bc_sources": 53,
+    "dagger_sources": 22,
+    "dagger_supervised_axes_or_nodes": {
+      "action": 311157,
+      "ik": 117616,
+      "elbow": 29404,
+      "ref_q": 0,
+      "ref_v": 0,
+      "validity": 0
+    }
+  },
+  "gradient": {
+    "kinematic": {
+      "dagger_to_bc_norm_ratio_after_cap": {
+        "count": 256,
+        "mean": 0.052620833110166174,
+        "median": 0.05111855886168245,
+        "min": 0.0161892242870498,
+        "max": 0.13228497287117214
+      },
+      "dagger_cap_activated_updates": 0,
+      "ik_limit_weighted_norm": {
+        "count": 256,
+        "mean": 0.016708461894807236,
+        "median": 0.005022231065851056,
+        "min": 0.0,
+        "max": 0.1902673777246508
+      },
+      "actual_parameter_update_norm": {
+        "count": 256,
+        "mean": 0.0008440118308499223,
+        "median": 0.0007806774228811264,
+        "min": 0.0005976087995804846,
+        "max": 0.002999420277774334
+      },
+      "negative_bc_dagger_cosines": 95
+    },
+    "reference": {
+      "dagger_to_bc_norm_ratio_after_cap": {
+        "count": 256,
+        "mean": 0.127286735855616,
+        "median": 0.1257989474245999,
+        "min": 0.03407278213264866,
+        "max": 0.21823041338640953
+      },
+      "dagger_cap_activated_updates": 0,
+      "ik_limit_weighted_norm": {
+        "count": 256,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "actual_parameter_update_norm": {
+        "count": 256,
+        "mean": 0.002596004144379549,
+        "median": 0.002422047429718077,
+        "min": 0.0018591488478705287,
+        "max": 0.009813847951591015
+      },
+      "negative_bc_dagger_cosines": 124
+    },
+    "control": {
+      "dagger_to_bc_norm_ratio_after_cap": {
+        "count": 256,
+        "mean": 0.1567159924959347,
+        "median": 0.14486697683402333,
+        "min": 0.04462150412810749,
+        "max": 0.42818464110568666
+      },
+      "dagger_cap_activated_updates": 0,
+      "ik_limit_weighted_norm": {
+        "count": 256,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "actual_parameter_update_norm": {
+        "count": 256,
+        "mean": 0.0005145516565789876,
+        "median": 0.0004913451266475022,
+        "min": 0.0003915744018740952,
+        "max": 0.0016708248294889927
+      },
+      "negative_bc_dagger_cosines": 95
+    },
+    "globally_clipped_updates": 15
+  },
+  "checkpoints": {
+    "D6-000064": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000064.pt",
+      "sha256": "7a1f1e5c4c8ba864c12cd515ff4f603cd67e790fbffac93e0f2bc01483ab62dd",
+      "step": 64,
+      "bytes": 47383705,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.026307541839025596,
+          "l2_from_previous": 0.026307541839025596
+        },
+        "reference": {
+          "l2_from_parent": 0.09389298216293293,
+          "l2_from_previous": 0.09389298216293293
+        },
+        "control": {
+          "l2_from_parent": 0.020850973477251435,
+          "l2_from_previous": 0.020850973477251435
+        }
+      }
+    },
+    "D6-000128": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "step": 128,
+      "bytes": 47383833,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.03361143883642064,
+          "l2_from_previous": 0.019861083463600836
+        },
+        "reference": {
+          "l2_from_parent": 0.12848651352573465,
+          "l2_from_previous": 0.0656245047737514
+        },
+        "control": {
+          "l2_from_parent": 0.033506944938137447,
+          "l2_from_previous": 0.016824072094511134
+        }
+      }
+    },
+    "D6-000192": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000192.pt",
+      "sha256": "b3ea76cad54f82bf48067e874a192addf7346797b46d9acc1d7cbbdac33ee619",
+      "step": 192,
+      "bytes": 47383961,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.04106788529040676,
+          "l2_from_previous": 0.019896130117335133
+        },
+        "reference": {
+          "l2_from_parent": 0.1602255290231608,
+          "l2_from_previous": 0.06735216260579044
+        },
+        "control": {
+          "l2_from_parent": 0.04718673904228794,
+          "l2_from_previous": 0.017687083883400987
+        }
+      }
+    },
+    "D6-000256": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000256.pt",
+      "sha256": "13c6c17fd78d333257bec5669e038d873e048d6655f7830323af9900e173b110",
+      "step": 256,
+      "bytes": 47384089,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.04882867395679148,
+          "l2_from_previous": 0.020949209838765935
+        },
+        "reference": {
+          "l2_from_parent": 0.18532152860990717,
+          "l2_from_previous": 0.06837276051169897
+        },
+        "control": {
+          "l2_from_parent": 0.06152413699053188,
+          "l2_from_previous": 0.018947931753327176
+        }
+      }
+    }
+  }
+}

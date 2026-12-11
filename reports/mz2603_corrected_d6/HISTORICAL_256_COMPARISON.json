@@ -1,0 +1,3206 @@
+{
+  "J0-000000": {
+    "metrics_sha256": "7815b96836ae8a3682e927b6fd2b9213954b8eb4b400c2c7eaaa7f674a0e47c1",
+    "completed": 8,
+    "expected": 8,
+    "endpoint": {
+      "left": {
+        "median_fitted_delay_ms": 48.5,
+        "fitted_interior_episodes": 8,
+        "paired_fitted_episodes": 8,
+        "fit_status": {
+          "interior": 8
+        },
+        "source_clock": {
+          "position": 34.558492492990865,
+          "orientation": 5.4643295059966315,
+          "samples": 25554
+        },
+        "fixed_50_ms": {
+          "position": 25.935011523898595,
+          "orientation": 3.9632052139968525,
+          "samples": 25554
+        },
+        "fitted": {
+          "position": 25.932273505377918,
+          "orientation": 3.9692282124225953,
+          "samples": 25554
+        },
+        "fitted_interior": {
+          "position": 25.932273505377918,
+          "orientation": 3.9692282124225953,
+          "samples": 25554
+        }
+      },
+      "right": {
+        "median_fitted_delay_ms": 48.0,
+        "fitted_interior_episodes": 8,
+        "paired_fitted_episodes": 8,
+        "fit_status": {
+          "interior": 8
+        },
+        "source_clock": {
+          "position": 31.84396026322396,
+          "orientation": 4.509341527786884,
+          "samples": 25567
+        },
+        "fixed_50_ms": {
+          "position": 20.923331470355173,
+          "orientation": 2.9625604509541272,
+          "samples": 25567
+        },
+        "fitted": {
+          "position": 20.880898911953718,
+          "orientation": 2.9659405674489325,
+          "samples": 25567
+        },
+        "fitted_interior": {
+          "position": 20.880898911953718,
+          "orientation": 2.9659405674489325,
+          "samples": 25567
+        }
+      },
+      "bilateral_equal_hand": {
+        "source_clock": {
+          "position": 33.201226378107414,
+          "orientation": 4.986835516891757
+        },
+        "fixed_50_ms": {
+          "position": 23.429171497126884,
+          "orientation": 3.46288283247549
+        },
+        "fitted": {
+          "position": 23.406586208665818,
+          "orientation": 3.467584389935764
+        },
+        "fitted_interior": {
+          "position": 23.406586208665818,
+          "orientation": 3.467584389935764
+        }
+      }
+    },
+    "health": {
+      "ik_admitted": 94993,
+      "ik_eligible_events": 98267,
+      "physical_limit_ticks": 0,
+      "severe_integral_detachment_axis_ticks": 0,
+      "contact_ticks_gt_1_mm": 217,
+      "nominal_limit_ticks": 91,
+      "nominal_limit_excursions": 3,
+      "physical_limit_peak_rad": 0,
+      "contact_peak_mm": 4.227936267852783,
+      "nominal_limit_peak_rad": 0.004187815953911045,
+      "nominal_limit_longest_s": 0.39,
+      "longest_ik_rejection_s": 5.925,
+      "longest_ik_rejection_events": 1117,
+      "longest_hold_s": 5.905,
+      "nominal_limit_total_s": 0.455,
+      "tracking_fraction": 0.9628036437246964,
+      "ik_admission_fraction": 0.9666826096247978,
+      "mode_ticks": {
+        "tracking": 98930,
+        "braking": 378,
+        "hold": 3444
+      },
+      "original_score_support": {
+        "left": {
+          "valid_original": 25565,
+          "scored": 25554,
+          "before_first_physical_feedback": 11
+        },
+        "right": {
+          "valid_original": 25575,
+          "before_first_physical_feedback": 8,
+          "scored": 25567
+        }
+      },
+      "episodes": {
+        "0162_202612012231_33BC369B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 1,
+          "nominal_limit_ticks_gt_1_mrad": 5,
+          "nominal_limit_total_ns": 25000000,
+          "nominal_limit_longest_ns": 25000000,
+          "nominal_limit_max_rad": 0.004187815953911045,
+          "longest_contiguous_hold_ns": 225000000,
+          "longest_consecutive_ik_rejected_events": 49,
+          "longest_ik_rejection_event_run_ns": 265000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 5,
+            "nominal_limit_max_rad": 0.004187815953911045,
+            "nominal_measured_max_gap_rad": 0.09312094812846539,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 0,
+            "self_collision_peak_mm": 0.28477609157562256,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              1,
+              0,
+              12,
+              5,
+              11,
+              15,
+              45,
+              31,
+              13,
+              9,
+              6,
+              6,
+              47,
+              14,
+              10,
+              20
+            ]
+          },
+          "modes": {
+            "tracking": 12360,
+            "braking": 74,
+            "hold": 385
+          }
+        },
+        "0467_202612021655_37AE8421_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 235000000,
+          "longest_consecutive_ik_rejected_events": 15,
+          "longest_ik_rejection_event_run_ns": 75000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.10051178031004868,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 66,
+            "self_collision_peak_mm": 4.1620283126831055,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              1,
+              0,
+              3,
+              11,
+              9,
+              44,
+              43,
+              13,
+              6,
+              6,
+              18,
+              15,
+              20,
+              41,
+              6,
+              7
+            ]
+          },
+          "modes": {
+            "tracking": 12188,
+            "braking": 39,
+            "hold": 101
+          }
+        },
+        "0673_202612030121_397E092B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 240000000,
+          "longest_consecutive_ik_rejected_events": 0,
+          "longest_ik_rejection_event_run_ns": 0,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.12052103966605397,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 81,
+            "self_collision_peak_mm": 3.491476058959961,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              0,
+              13,
+              0,
+              0,
+              13,
+              9,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0
+            ]
+          },
+          "modes": {
+            "tracking": 13089,
+            "braking": 3,
+            "hold": 48
+          }
+        },
+        "0595_202612022139_38B2B56B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 2080000000,
+          "longest_consecutive_ik_rejected_events": 417,
+          "longest_ik_rejection_event_run_ns": 2180000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.12747215138347945,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 11,
+            "self_collision_peak_mm": 2.571716785430908,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              0,
+              26,
+              11,
+              24,
+              17,
+              41,
+              17,
+              23,
+              7,
+              10,
+              3,
+              22,
+              11,
+              8,
+              7
+            ]
+          },
+          "modes": {
+            "tracking": 12964,
+            "braking": 68,
+            "hold": 551
+          }
+        },
+        "1069_202612032046_3DA8989B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 1,
+          "nominal_limit_ticks_gt_1_mrad": 78,
+          "nominal_limit_total_ns": 390000000,
+          "nominal_limit_longest_ns": 390000000,
+          "nominal_limit_max_rad": 0.0015698462701810006,
+          "longest_contiguous_hold_ns": 765000000,
+          "longest_consecutive_ik_rejected_events": 146,
+          "longest_ik_rejection_event_run_ns": 770000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 78,
+            "nominal_limit_max_rad": 0.0015698462701810006,
+            "nominal_measured_max_gap_rad": 0.09919857355840078,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 20,
+            "self_collision_peak_mm": 4.227936267852783,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              1,
+              0,
+              24,
+              8,
+              8,
+              67,
+              45,
+              47,
+              51,
+              23,
+              7,
+              5,
+              64,
+              65,
+              4,
+              51
+            ]
+          },
+          "modes": {
+            "hold": 564,
+            "tracking": 11976,
+            "braking": 79
+          }
+        },
+        "0788_202612030637_3A9F5573_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 350000000,
+          "longest_consecutive_ik_rejected_events": 66,
+          "longest_ik_rejection_event_run_ns": 345000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.07502476150236204,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 0,
+            "self_collision_peak_mm": 0.9643435478210449,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              0,
+              7,
+              7,
+              6,
+              9,
+              8,
+              4,
+              7,
+              0,
+              0,
+              0,
+              12,
+              4,
+              0,
+              0
+            ]
+          },
+          "modes": {
+            "hold": 202,
+            "tracking": 12843,
+            "braking": 27
+          }
+        },
+        "1028_202612031953_3D786B30_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 5905000000,
+          "longest_consecutive_ik_rejected_events": 1117,
+          "longest_ik_rejection_event_run_ns": 5925000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.07394459602021741,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 16,
+            "self_collision_peak_mm": 3.917858123779297,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              0,
+              2,
+              9,
+              4,
+              8,
+              18,
+              3,
+              23,
+              5,
+              8,
+              6,
+              17,
+              14,
+              3,
+              16
+            ]
+          },
+          "modes": {
+            "tracking": 11085,
+            "braking": 39,
+            "hold": 1256
+          }
+        },
+        "0934_202612031653_3CD38193_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 1,
+          "nominal_limit_ticks_gt_1_mrad": 8,
+          "nominal_limit_total_ns": 40000000,
+          "nominal_limit_longest_ns": 40000000,
+          "nominal_limit_max_rad": 0.003352987321586731,
+          "longest_contiguous_hold_ns": 450000000,
+          "longest_consecutive_ik_rejected_events": 86,
+          "longest_ik_rejection_event_run_ns": 455000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 8,
+            "nominal_limit_max_rad": 0.003352987321586731,
+            "nominal_measured_max_gap_rad": 0.08174340259493401,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 23,
+            "self_collision_peak_mm": 2.277761697769165,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              2,
+              3,
+              8,
+              9,
+              4,
+              13,
+              31,
+              10,
+              4,
+              30,
+              22,
+              12,
+              45,
+              30,
+              20,
+              22
+            ]
+          },
+          "modes": {
+            "tracking": 12425,
+            "braking": 49,
+            "hold": 337
+          }
+        }
+      }
+    },
+    "episode_primary": {
+      "0162_202612012231_33BC369B_0_0.npz": {
+        "left": {
+          "raw_rows": 3191,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3189,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 32.21948355366487,
+              "rmse": 40.5724839656202,
+              "p95": 68.12336637773832,
+              "max": 271.7486375092715
+            },
+            "orientation_deg": {
+              "mean": 5.387314830443919,
+              "rmse": 6.436452077212378,
+              "p95": 12.580676606544513,
+              "max": 30.375353351346405
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 23.86271580078308,
+              "rmse": 32.6325592870841,
+              "p95": 56.45872049871097,
+              "max": 227.40210676905605
+            },
+            "orientation_deg": {
+              "mean": 3.570712946162627,
+              "rmse": 4.473150995970089,
+              "p95": 8.290875577799401,
+              "max": 24.33546939727865
+            }
+          },
+          "fitted": {
+            "delay_ms": 49,
+            "position_mm": {
+              "mean": 23.847758267044195,
+              "rmse": 32.63057823643859,
+              "p95": 55.992360388497666,
+              "max": 228.23134034195706
+            },
+            "orientation_deg": {
+              "mean": 3.5760706434256098,
+              "rmse": 4.480121959469221,
+              "p95": 8.279769808089585,
+              "max": 24.47461720513052
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3191,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3190,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 26.355886336285455,
+              "rmse": 33.965747474197514,
+              "p95": 69.14854444314014,
+              "max": 156.76008471506236
+            },
+            "orientation_deg": {
+              "mean": 3.7293056724438913,
+              "rmse": 4.7793926326388085,
+              "p95": 8.834955420826716,
+              "max": 24.9350791240686
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 15.703352126999182,
+              "rmse": 23.880235010447127,
+              "p95": 44.91288414078022,
+              "max": 123.40369862113643
+            },
+            "orientation_deg": {
+              "mean": 2.2078089077872947,
+              "rmse": 3.0448088297807674,
+              "p95": 4.668004186501922,
+              "max": 23.182780788496416
+            }
+          },
+          "fitted": {
+            "delay_ms": 47,
+            "position_mm": {
+              "mean": 15.602501563086006,
+              "rmse": 23.83716466667691,
+              "p95": 45.71631416556251,
+              "max": 126.07278195893828
+            },
+            "orientation_deg": {
+              "mean": 2.211932680479028,
+              "rmse": 3.0585198604689383,
+              "p95": 4.821419066916364,
+              "max": 23.18280493485308
+            }
+          }
+        }
+      },
+      "0467_202612021655_37AE8421_0_0.npz": {
+        "left": {
+          "raw_rows": 3068,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3067,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 32.63396464797077,
+              "rmse": 36.98628013842498,
+              "p95": 61.97504678354216,
+              "max": 152.0951239424293
+            },
+            "orientation_deg": {
+              "mean": 5.323331908996605,
+              "rmse": 5.9062001845806975,
+              "p95": 9.449038428207214,
+              "max": 22.656580653211943
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 25.356119435035012,
+              "rmse": 29.709987480819464,
+              "p95": 52.029845434536284,
+              "max": 149.10563453922933
+            },
+            "orientation_deg": {
+              "mean": 4.167162490505763,
+              "rmse": 4.658911909156334,
+              "p95": 7.614653318451699,
+              "max": 22.306933542016555
+            }
+          },
+          "fitted": {
+            "delay_ms": 43,
+            "position_mm": {
+              "mean": 25.36102938042634,
+              "rmse": 29.489589480026453,
+              "p95": 49.842006256473276,
+              "max": 149.08510281307417
+            },
+            "orientation_deg": {
+              "mean": 4.206802816203216,
+              "rmse": 4.693512317915837,
+              "p95": 7.599048565745584,
+              "max": 22.29988945923041
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3068,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3066,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 30.272656207916977,
+              "rmse": 36.806049503647216,
+              "p95": 69.8635497315037,
+              "max": 150.64420880487086
+            },
+            "orientation_deg": {
+              "mean": 3.536172879504159,
+              "rmse": 4.360313458788193,
+              "p95": 8.260935106723405,
+              "max": 19.345089517400584
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 21.14272308412991,
+              "rmse": 27.061003604834525,
+              "p95": 53.96683837062755,
+              "max": 142.66650312875316
+            },
+            "orientation_deg": {
+              "mean": 1.9631898988131449,
+              "rmse": 2.510180437138423,
+              "p95": 4.817273278145955,
+              "max": 15.586805820230808
+            }
+          },
+          "fitted": {
+            "delay_ms": 49,
+            "position_mm": {
+              "mean": 21.146641638540995,
+              "rmse": 27.0555476131124,
+              "p95": 54.15153432452875,
+              "max": 142.82296644479158
+            },
+            "orientation_deg": {
+              "mean": 1.9640737566892372,
+              "rmse": 2.51215460332068,
+              "p95": 4.815417997459495,
+              "max": 15.601385399956014
+            }
+          }
+        }
+      },
+      "0673_202612030121_397E092B_0_0.npz": {
+        "left": {
+          "raw_rows": 3271,
+          "original_missing": 6,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3264,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 33.49245526911486,
+              "rmse": 41.35105573591188,
+              "p95": 76.57465321290988,
+              "max": 246.98412114972908
+            },
+            "orientation_deg": {
+              "mean": 4.639476671550273,
+              "rmse": 5.458684469786559,
+              "p95": 9.351333316487521,
+              "max": 31.982804406522476
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 28.02542175395276,
+              "rmse": 36.11883741518549,
+              "p95": 71.17091654269109,
+              "max": 229.6785889858454
+            },
+            "orientation_deg": {
+              "mean": 4.027299715832957,
+              "rmse": 4.720027306945599,
+              "p95": 7.754745348266913,
+              "max": 29.50975479226471
+            }
+          },
+          "fitted": {
+            "delay_ms": 43,
+            "position_mm": {
+              "mean": 27.91147695301105,
+              "rmse": 35.944684263671924,
+              "p95": 70.82803899758261,
+              "max": 229.36473939519888
+            },
+            "orientation_deg": {
+              "mean": 4.027144347002034,
+              "rmse": 4.726722931767132,
+              "p95": 7.7607126037828245,
+              "max": 29.951184528145355
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3271,
+          "original_missing": 1,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3270,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 24.054662370543443,
+              "rmse": 27.494044457502298,
+              "p95": 49.42033716914466,
+              "max": 81.8414346818792
+            },
+            "orientation_deg": {
+              "mean": 2.7708427750941564,
+              "rmse": 3.2842455049465937,
+              "p95": 6.23339228703972,
+              "max": 10.839911400014367
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 17.952871404847713,
+              "rmse": 20.316135173477676,
+              "p95": 38.137741446564775,
+              "max": 56.22667254292588
+            },
+            "orientation_deg": {
+              "mean": 1.8942705997902165,
+              "rmse": 2.166587680792751,
+              "p95": 4.007561366229394,
+              "max": 5.841665364937588
+            }
+          },
+          "fitted": {
+            "delay_ms": 42,
+            "position_mm": {
+              "mean": 17.8982767449646,
+              "rmse": 20.023845476239384,
+              "p95": 36.22639910944544,
+              "max": 56.81605263803826
+            },
+            "orientation_deg": {
+              "mean": 1.8979185428892547,
+              "rmse": 2.1681697942854017,
+              "p95": 3.9307018682206505,
+              "max": 6.135550195085568
+            }
+          }
+        }
+      },
+      "0595_202612022139_38B2B56B_0_0.npz": {
+        "left": {
+          "raw_rows": 3382,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3381,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 40.42210398365501,
+              "rmse": 72.15308584042064,
+              "p95": 131.62462596306452,
+              "max": 525.0711506666178
+            },
+            "orientation_deg": {
+              "mean": 6.470007527843207,
+              "rmse": 9.624876863706275,
+              "p95": 14.521121310350042,
+              "max": 54.841141748483345
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 29.298894418203723,
+              "rmse": 66.5526585046048,
+              "p95": 99.29907531342454,
+              "max": 525.0709421449072
+            },
+            "orientation_deg": {
+              "mean": 4.308134924848213,
+              "rmse": 8.386759152007869,
+              "p95": 10.827646291357684,
+              "max": 54.841057251909966
+            }
+          },
+          "fitted": {
+            "delay_ms": 52,
+            "position_mm": {
+              "mean": 29.438898183251997,
+              "rmse": 66.54157791729621,
+              "p95": 99.29769185290647,
+              "max": 525.0709477118207
+            },
+            "orientation_deg": {
+              "mean": 4.297350661523893,
+              "rmse": 8.380351915550106,
+              "p95": 10.578129149999608,
+              "max": 54.841052504529415
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3382,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3381,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 35.49672524233702,
+              "rmse": 59.63522517692711,
+              "p95": 88.81828288297999,
+              "max": 410.5391019237393
+            },
+            "orientation_deg": {
+              "mean": 5.074764082476566,
+              "rmse": 7.2575147162633105,
+              "p95": 10.754921366828249,
+              "max": 42.51936592986984
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 24.896686836947428,
+              "rmse": 53.93220011724006,
+              "p95": 79.38961492426841,
+              "max": 410.605196891935
+            },
+            "orientation_deg": {
+              "mean": 3.5403748964218504,
+              "rmse": 6.0575563208263,
+              "p95": 6.152731357229669,
+              "max": 42.52967602091229
+            }
+          },
+          "fitted": {
+            "delay_ms": 49,
+            "position_mm": {
+              "mean": 24.863405920663322,
+              "rmse": 53.92739372024488,
+              "p95": 79.64902426755495,
+              "max": 410.6032552813254
+            },
+            "orientation_deg": {
+              "mean": 3.5450517549044616,
+              "rmse": 6.0614840814588575,
+              "p95": 6.150059772675456,
+              "max": 42.52944324184315
+            }
+          }
+        }
+      },
+      "1069_202612032046_3DA8989B_0_0.npz": {
+        "left": {
+          "raw_rows": 3145,
+          "original_missing": 3,
+          "valid_outside_common_window": 5,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3137,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 35.83518377335507,
+              "rmse": 46.81686144587964,
+              "p95": 88.98626284209223,
+              "max": 235.91007073830852
+            },
+            "orientation_deg": {
+              "mean": 6.101637764282275,
+              "rmse": 7.836398244152581,
+              "p95": 15.435495763478343,
+              "max": 45.066107829293124
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 24.13194371470979,
+              "rmse": 36.996207410160906,
+              "p95": 78.54604397979004,
+              "max": 234.77846163839249
+            },
+            "orientation_deg": {
+              "mean": 3.7933931684548043,
+              "rmse": 5.54040075001797,
+              "p95": 12.165474438460773,
+              "max": 42.27230431294647
+            }
+          },
+          "fitted": {
+            "delay_ms": 51,
+            "position_mm": {
+              "mean": 24.15195605739256,
+              "rmse": 36.99147293742859,
+              "p95": 78.55099353629593,
+              "max": 234.7470841992293
+            },
+            "orientation_deg": {
+              "mean": 3.784087624058446,
+              "rmse": 5.53003244148505,
+              "p95": 12.164742586265781,
+              "max": 42.15025546170429
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3145,
+          "original_missing": 0,
+          "valid_outside_common_window": 5,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3140,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 43.545750508188,
+              "rmse": 62.52888743017075,
+              "p95": 103.76747708793066,
+              "max": 392.05431576291693
+            },
+            "orientation_deg": {
+              "mean": 6.528066062272016,
+              "rmse": 9.820554291963811,
+              "p95": 18.01658948270008,
+              "max": 67.25491182011957
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 28.377877110569596,
+              "rmse": 52.76840320559243,
+              "p95": 97.31812999931743,
+              "max": 392.084961691877
+            },
+            "orientation_deg": {
+              "mean": 4.286503359219575,
+              "rmse": 8.28739642229334,
+              "p95": 15.675327580417875,
+              "max": 67.26442235706146
+            }
+          },
+          "fitted": {
+            "delay_ms": 52,
+            "position_mm": {
+              "mean": 28.437181663292883,
+              "rmse": 52.75767715558132,
+              "p95": 97.36427499421077,
+              "max": 392.0849622229656
+            },
+            "orientation_deg": {
+              "mean": 4.285567490125812,
+              "rmse": 8.278384441314095,
+              "p95": 15.674750427450322,
+              "max": 67.26488685845254
+            }
+          }
+        }
+      },
+      "0788_202612030637_3A9F5573_0_0.npz": {
+        "left": {
+          "raw_rows": 3254,
+          "original_missing": 4,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3249,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 28.529622166879196,
+              "rmse": 32.69369705392053,
+              "p95": 54.89063474783919,
+              "max": 182.262288125616
+            },
+            "orientation_deg": {
+              "mean": 3.9941565703946207,
+              "rmse": 4.766212834404422,
+              "p95": 7.226084525086226,
+              "max": 33.56186090801339
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 21.451353686017224,
+              "rmse": 24.57438793654628,
+              "p95": 38.02503894935216,
+              "max": 153.0789723132293
+            },
+            "orientation_deg": {
+              "mean": 3.147324626260844,
+              "rmse": 3.8294258234750247,
+              "p95": 5.366824626071837,
+              "max": 30.543441638841106
+            }
+          },
+          "fitted": {
+            "delay_ms": 53,
+            "position_mm": {
+              "mean": 21.445808571501317,
+              "rmse": 24.55220906402213,
+              "p95": 38.16318641996569,
+              "max": 150.79381860101194
+            },
+            "orientation_deg": {
+              "mean": 3.144618640038429,
+              "rmse": 3.8233890663230463,
+              "p95": 5.3825700832079795,
+              "max": 30.37601079360858
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3254,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3253,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 23.55389045610519,
+              "rmse": 27.145965794145724,
+              "p95": 48.50716589833791,
+              "max": 92.02385326675596
+            },
+            "orientation_deg": {
+              "mean": 3.4080045791322524,
+              "rmse": 4.180236039649192,
+              "p95": 7.928278471991447,
+              "max": 22.819640749654436
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 12.136622182455712,
+              "rmse": 13.555277267408458,
+              "p95": 22.49973181082004,
+              "max": 59.789025878273236
+            },
+            "orientation_deg": {
+              "mean": 1.980320445821206,
+              "rmse": 2.191064902716399,
+              "p95": 3.555003164879475,
+              "max": 10.154493471838686
+            }
+          },
+          "fitted": {
+            "delay_ms": 47,
+            "position_mm": {
+              "mean": 12.038800705049713,
+              "rmse": 13.454589612721607,
+              "p95": 22.27912542552398,
+              "max": 60.3259445218617
+            },
+            "orientation_deg": {
+              "mean": 1.985637996798468,
+              "rmse": 2.2057155393285184,
+              "p95": 3.594358107554527,
+              "max": 10.237359105984508
+            }
+          }
+        }
+      },
+      "1028_202612031953_3D786B30_0_0.npz": {
+        "left": {
+          "raw_rows": 3081,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3080,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 46.06183404068061,
+              "rmse": 71.72931668625696,
+              "p95": 188.1448629474093,
+              "max": 327.990559915255
+            },
+            "orientation_deg": {
+              "mean": 7.864474523203983,
+              "rmse": 12.497448157047794,
+              "p95": 37.273341082012294,
+              "max": 52.24368851020527
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 38.451740082488556,
+              "rmse": 68.31145928978144,
+              "p95": 188.11707721831363,
+              "max": 327.990559915255
+            },
+            "orientation_deg": {
+              "mean": 6.132259388957693,
+              "rmse": 11.754217416572095,
+              "p95": 37.228374214667326,
+              "max": 52.24369959263716
+            }
+          },
+          "fitted": {
+            "delay_ms": 48,
+            "position_mm": {
+              "mean": 38.4348141753628,
+              "rmse": 68.30495556485761,
+              "p95": 188.11808560449848,
+              "max": 327.990559915255
+            },
+            "orientation_deg": {
+              "mean": 6.149725787727948,
+              "rmse": 11.760955148441154,
+              "p95": 37.24521107918788,
+              "max": 52.24370155233775
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3081,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3079,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 37.80643498453823,
+              "rmse": 54.161987640469356,
+              "p95": 123.19626646483815,
+              "max": 324.40737568421787
+            },
+            "orientation_deg": {
+              "mean": 6.462091051132313,
+              "rmse": 11.070113935458323,
+              "p95": 22.693594633707306,
+              "max": 66.0641413406217
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 26.044667785695815,
+              "rmse": 47.33857019932,
+              "p95": 122.93020595369863,
+              "max": 324.40737568421787
+            },
+            "orientation_deg": {
+              "mean": 4.589927955601407,
+              "rmse": 10.319265187232457,
+              "p95": 23.380281794444272,
+              "max": 66.0641413406217
+            }
+          },
+          "fitted": {
+            "delay_ms": 47,
+            "position_mm": {
+              "mean": 25.9303027569961,
+              "rmse": 47.31286408995377,
+              "p95": 122.93020595369863,
+              "max": 324.40737568421787
+            },
+            "orientation_deg": {
+              "mean": 4.599169299690326,
+              "rmse": 10.320641756801036,
+              "p95": 23.38016065982942,
+              "max": 66.0641413406217
+            }
+          }
+        }
+      },
+      "0934_202612031653_3CD38193_0_0.npz": {
+        "left": {
+          "raw_rows": 3189,
+          "original_missing": 1,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3187,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 27.394648323908022,
+              "rmse": 31.10717844533329,
+              "p95": 54.2247939666699,
+              "max": 99.87111227887812
+            },
+            "orientation_deg": {
+              "mean": 4.006868225368006,
+              "rmse": 4.6745851381487356,
+              "p95": 7.9814439952827,
+              "max": 22.8654687808231
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 17.10530650766461,
+              "rmse": 21.157484843319114,
+              "p95": 39.507027764197815,
+              "max": 99.8076674839693
+            },
+            "orientation_deg": {
+              "mean": 2.6307667534475385,
+              "rmse": 3.3654537561449387,
+              "p95": 5.063484463721632,
+              "max": 22.77777923876783
+            }
+          },
+          "fitted": {
+            "delay_ms": 48,
+            "position_mm": {
+              "mean": 17.06407829930562,
+              "rmse": 21.138055124957813,
+              "p95": 39.56339995388803,
+              "max": 99.81205182688684
+            },
+            "orientation_deg": {
+              "mean": 2.642189589420227,
+              "rmse": 3.377291386170244,
+              "p95": 5.067190749927255,
+              "max": 22.77655129861347
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3189,
+          "original_missing": 1,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3188,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 34.13727764767588,
+              "rmse": 45.48378107436301,
+              "p95": 85.77664785829268,
+              "max": 304.32860012023167
+            },
+            "orientation_deg": {
+              "mean": 4.658834937883492,
+              "rmse": 7.207417312717638,
+              "p95": 13.228084851669633,
+              "max": 53.69621611847459
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 21.445874389289635,
+              "rmse": 34.17576978819896,
+              "p95": 68.60856333904182,
+              "max": 289.9018302579592
+            },
+            "orientation_deg": {
+              "mean": 3.2884155847938312,
+              "rmse": 6.208304686386717,
+              "p95": 10.144317070485364,
+              "max": 53.66984993025816
+            }
+          },
+          "fitted": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 21.445874389289635,
+              "rmse": 34.17576978819896,
+              "p95": 68.60856333904182,
+              "max": 289.9018302579592
+            },
+            "orientation_deg": {
+              "mean": 3.2884155847938312,
+              "rmse": 6.208304686386717,
+              "p95": 10.144317070485364,
+              "max": 53.66984993025816
+            }
+          }
+        }
+      }
+    }
+  },
+  "D1-000256": {
+    "metrics_sha256": "592d7440c378ac64b16aa2d73fecb238c1e685c6572132ec440c7a7104641ce2",
+    "completed": 8,
+    "expected": 8,
+    "endpoint": {
+      "left": {
+        "median_fitted_delay_ms": 57.0,
+        "fitted_interior_episodes": 8,
+        "paired_fitted_episodes": 8,
+        "fit_status": {
+          "interior": 8
+        },
+        "source_clock": {
+          "position": 51.73442765051146,
+          "orientation": 7.3039388786100865,
+          "samples": 25554
+        },
+        "fixed_50_ms": {
+          "position": 43.14077955711033,
+          "orientation": 5.880163206250849,
+          "samples": 25554
+        },
+        "fitted": {
+          "position": 43.668273018621726,
+          "orientation": 5.947106456213741,
+          "samples": 25554
+        },
+        "fitted_interior": {
+          "position": 43.668273018621726,
+          "orientation": 5.947106456213741,
+          "samples": 25554
+        }
+      },
+      "right": {
+        "median_fitted_delay_ms": 53.0,
+        "fitted_interior_episodes": 8,
+        "paired_fitted_episodes": 8,
+        "fit_status": {
+          "interior": 8
+        },
+        "source_clock": {
+          "position": 47.936468617881985,
+          "orientation": 7.88879908464287,
+          "samples": 25567
+        },
+        "fixed_50_ms": {
+          "position": 38.33500866733457,
+          "orientation": 6.802635113612879,
+          "samples": 25567
+        },
+        "fitted": {
+          "position": 38.3801565151578,
+          "orientation": 6.800618003829323,
+          "samples": 25567
+        },
+        "fitted_interior": {
+          "position": 38.3801565151578,
+          "orientation": 6.800618003829323,
+          "samples": 25567
+        }
+      },
+      "bilateral_equal_hand": {
+        "source_clock": {
+          "position": 49.835448134196724,
+          "orientation": 7.596368981626478
+        },
+        "fixed_50_ms": {
+          "position": 40.73789411222245,
+          "orientation": 6.341399159931864
+        },
+        "fitted": {
+          "position": 41.02421476688976,
+          "orientation": 6.3738622300215315
+        },
+        "fitted_interior": {
+          "position": 41.02421476688976,
+          "orientation": 6.3738622300215315
+        }
+      }
+    },
+    "health": {
+      "ik_admitted": 85735,
+      "ik_eligible_events": 98267,
+      "physical_limit_ticks": 0,
+      "severe_integral_detachment_axis_ticks": 0,
+      "contact_ticks_gt_1_mm": 162,
+      "nominal_limit_ticks": 4031,
+      "nominal_limit_excursions": 17,
+      "physical_limit_peak_rad": 0,
+      "contact_peak_mm": 4.820585250854492,
+      "nominal_limit_peak_rad": 0.12743995478954506,
+      "nominal_limit_longest_s": 5.495,
+      "longest_ik_rejection_s": 5.15,
+      "longest_ik_rejection_events": 981,
+      "longest_hold_s": 5.145,
+      "nominal_limit_total_s": 20.155,
+      "tracking_fraction": 0.8700073964497042,
+      "ik_admission_fraction": 0.8724699034263792,
+      "mode_ticks": {
+        "tracking": 89395,
+        "braking": 1379,
+        "hold": 11978
+      },
+      "original_score_support": {
+        "left": {
+          "valid_original": 25565,
+          "scored": 25554,
+          "before_first_physical_feedback": 11
+        },
+        "right": {
+          "valid_original": 25575,
+          "before_first_physical_feedback": 8,
+          "scored": 25567
+        }
+      },
+      "episodes": {
+        "0162_202612012231_33BC369B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 3,
+          "nominal_limit_ticks_gt_1_mrad": 45,
+          "nominal_limit_total_ns": 225000000,
+          "nominal_limit_longest_ns": 110000000,
+          "nominal_limit_max_rad": 0.01781413554540956,
+          "longest_contiguous_hold_ns": 1765000000,
+          "longest_consecutive_ik_rejected_events": 344,
+          "longest_ik_rejection_event_run_ns": 1770000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 45,
+            "nominal_limit_max_rad": 0.01781413554540956,
+            "nominal_measured_max_gap_rad": 0.0890224190152274,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 7,
+            "self_collision_peak_mm": 1.3907700777053833,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              1,
+              35,
+              32,
+              16,
+              28,
+              47,
+              36,
+              48,
+              31,
+              20,
+              18,
+              40,
+              31,
+              21,
+              38
+            ]
+          },
+          "modes": {
+            "tracking": 11763,
+            "braking": 126,
+            "hold": 930
+          }
+        },
+        "0467_202612021655_37AE8421_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 1,
+          "nominal_limit_ticks_gt_1_mrad": 41,
+          "nominal_limit_total_ns": 205000000,
+          "nominal_limit_longest_ns": 205000000,
+          "nominal_limit_max_rad": 0.015599733581007635,
+          "longest_contiguous_hold_ns": 1155000000,
+          "longest_consecutive_ik_rejected_events": 232,
+          "longest_ik_rejection_event_run_ns": 1160000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 41,
+            "nominal_limit_max_rad": 0.015599733581007635,
+            "nominal_measured_max_gap_rad": 0.06896682969776458,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 86,
+            "self_collision_peak_mm": 4.820585250854492,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              1,
+              2,
+              59,
+              44,
+              36,
+              36,
+              65,
+              43,
+              12,
+              12,
+              23,
+              3,
+              32,
+              21,
+              13,
+              13
+            ]
+          },
+          "modes": {
+            "tracking": 10617,
+            "braking": 224,
+            "hold": 1487
+          }
+        },
+        "0673_202612030121_397E092B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 3,
+          "nominal_limit_ticks_gt_1_mrad": 1871,
+          "nominal_limit_total_ns": 9355000000,
+          "nominal_limit_longest_ns": 5495000000,
+          "nominal_limit_max_rad": 0.033537634622117674,
+          "longest_contiguous_hold_ns": 5145000000,
+          "longest_consecutive_ik_rejected_events": 981,
+          "longest_ik_rejection_event_run_ns": 5150000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 1871,
+            "nominal_limit_max_rad": 0.033537634622117674,
+            "nominal_measured_max_gap_rad": 0.07539184614285965,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 41,
+            "self_collision_peak_mm": 4.136383533477783,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              6,
+              1,
+              27,
+              16,
+              17,
+              58,
+              45,
+              13,
+              14,
+              15,
+              14,
+              9,
+              10,
+              18,
+              17,
+              13
+            ]
+          },
+          "modes": {
+            "tracking": 10051,
+            "braking": 238,
+            "hold": 2851
+          }
+        },
+        "0595_202612022139_38B2B56B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 4,
+          "nominal_limit_ticks_gt_1_mrad": 1624,
+          "nominal_limit_total_ns": 8120000000,
+          "nominal_limit_longest_ns": 4715000000,
+          "nominal_limit_max_rad": 0.12743995478954506,
+          "longest_contiguous_hold_ns": 4580000000,
+          "longest_consecutive_ik_rejected_events": 874,
+          "longest_ik_rejection_event_run_ns": 4610000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 1624,
+            "nominal_limit_max_rad": 0.12743995478954506,
+            "nominal_measured_max_gap_rad": 0.1274400080045719,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 7,
+            "self_collision_peak_mm": 1.821562647819519,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              13,
+              10,
+              70,
+              90,
+              54,
+              54,
+              71,
+              58,
+              66,
+              81,
+              56,
+              30,
+              35,
+              36,
+              29,
+              50
+            ]
+          },
+          "modes": {
+            "tracking": 8590,
+            "braking": 466,
+            "hold": 4527
+          }
+        },
+        "1069_202612032046_3DA8989B_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0003053002530961635,
+          "longest_contiguous_hold_ns": 465000000,
+          "longest_consecutive_ik_rejected_events": 94,
+          "longest_ik_rejection_event_run_ns": 480000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0003053002530961635,
+            "nominal_measured_max_gap_rad": 0.09010048951741256,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 0,
+            "self_collision_peak_mm": -0.0,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              6,
+              0,
+              33,
+              28,
+              9,
+              80,
+              59,
+              45,
+              47,
+              59,
+              52,
+              51,
+              126,
+              58,
+              27,
+              26
+            ]
+          },
+          "modes": {
+            "hold": 450,
+            "tracking": 12049,
+            "braking": 120
+          }
+        },
+        "0788_202612030637_3A9F5573_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 1,
+          "nominal_limit_ticks_gt_1_mrad": 84,
+          "nominal_limit_total_ns": 420000000,
+          "nominal_limit_longest_ns": 420000000,
+          "nominal_limit_max_rad": 0.024680410710205214,
+          "longest_contiguous_hold_ns": 565000000,
+          "longest_consecutive_ik_rejected_events": 114,
+          "longest_ik_rejection_event_run_ns": 600000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 84,
+            "nominal_limit_max_rad": 0.024680410710205214,
+            "nominal_measured_max_gap_rad": 0.07123604699214203,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 0,
+            "self_collision_peak_mm": -0.0,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              3,
+              1,
+              3,
+              6,
+              7,
+              19,
+              15,
+              6,
+              7,
+              2,
+              7,
+              3,
+              41,
+              64,
+              1,
+              6
+            ]
+          },
+          "modes": {
+            "hold": 399,
+            "tracking": 12581,
+            "braking": 92
+          }
+        },
+        "1028_202612031953_3D786B30_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 5,
+          "nominal_limit_ticks_gt_1_mrad": 366,
+          "nominal_limit_total_ns": 1830000000,
+          "nominal_limit_longest_ns": 670000000,
+          "nominal_limit_max_rad": 0.0763132863010525,
+          "longest_contiguous_hold_ns": 4465000000,
+          "longest_consecutive_ik_rejected_events": 845,
+          "longest_ik_rejection_event_run_ns": 4490000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 366,
+            "nominal_limit_max_rad": 0.0763132863010525,
+            "nominal_measured_max_gap_rad": 0.09439978252991466,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 0,
+            "self_collision_peak_mm": 0.3116428852081299,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              1,
+              0,
+              16,
+              3,
+              0,
+              22,
+              37,
+              14,
+              40,
+              9,
+              11,
+              6,
+              34,
+              18,
+              10,
+              30
+            ]
+          },
+          "modes": {
+            "tracking": 11209,
+            "braking": 77,
+            "hold": 1094
+          }
+        },
+        "0934_202612031653_3CD38193_0_0.npz": {
+          "nominal_limit_contiguous_intervals_gt_1_mrad": 0,
+          "nominal_limit_ticks_gt_1_mrad": 0,
+          "nominal_limit_total_ns": 0,
+          "nominal_limit_longest_ns": 0,
+          "nominal_limit_max_rad": 0.0,
+          "longest_contiguous_hold_ns": 730000000,
+          "longest_consecutive_ik_rejected_events": 141,
+          "longest_ik_rejection_event_run_ns": 745000000,
+          "health": {
+            "physical_limit_gt_1_mrad_ticks": 0,
+            "physical_limit_max_rad": 0.0,
+            "nominal_limit_gt_1_mrad_ticks": 0,
+            "nominal_limit_max_rad": 0.0,
+            "nominal_measured_max_gap_rad": 0.07627428363296246,
+            "severe_detachment_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "self_collision_gt_1_mm_ticks": 21,
+            "self_collision_peak_mm": 4.130512237548828,
+            "velocity_saturated_axis_ticks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0
+            ],
+            "acceleration_saturated_axis_ticks": [
+              0,
+              3,
+              10,
+              9,
+              5,
+              16,
+              12,
+              8,
+              4,
+              6,
+              20,
+              1,
+              44,
+              49,
+              19,
+              23
+            ]
+          },
+          "modes": {
+            "tracking": 12535,
+            "braking": 36,
+            "hold": 240
+          }
+        }
+      }
+    },
+    "episode_primary": {
+      "0162_202612012231_33BC369B_0_0.npz": {
+        "left": {
+          "raw_rows": 3191,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3189,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 44.02722647164019,
+              "rmse": 65.44763558828043,
+              "p95": 133.16878432098054,
+              "max": 455.339934575539
+            },
+            "orientation_deg": {
+              "mean": 6.665824833596107,
+              "rmse": 9.792282388005969,
+              "p95": 20.376083720279237,
+              "max": 54.84708914134199
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 38.17710406812082,
+              "rmse": 59.62215472290518,
+              "p95": 121.51837989954915,
+              "max": 431.2004854553471
+            },
+            "orientation_deg": {
+              "mean": 5.12369825434302,
+              "rmse": 8.531722594812338,
+              "p95": 18.968344831181035,
+              "max": 52.79627149476638
+            }
+          },
+          "fitted": {
+            "delay_ms": 59,
+            "position_mm": {
+              "mean": 38.61524844076575,
+              "rmse": 59.46703313810584,
+              "p95": 119.03887824526157,
+              "max": 425.947844377901
+            },
+            "orientation_deg": {
+              "mean": 5.1848190462398,
+              "rmse": 8.504692808614118,
+              "p95": 18.86958717110479,
+              "max": 52.65062783454489
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3191,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3190,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 45.17731119349561,
+              "rmse": 78.29840578209436,
+              "p95": 137.503164304396,
+              "max": 542.9503981328075
+            },
+            "orientation_deg": {
+              "mean": 8.257970617933463,
+              "rmse": 11.11662999096677,
+              "p95": 20.883596554771806,
+              "max": 60.20496571465976
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 37.492587475542706,
+              "rmse": 73.77983917908749,
+              "p95": 122.44934669156355,
+              "max": 542.9562553425809
+            },
+            "orientation_deg": {
+              "mean": 7.3384276668643205,
+              "rmse": 10.388820605125598,
+              "p95": 19.213934920101142,
+              "max": 60.205414699827486
+            }
+          },
+          "fitted": {
+            "delay_ms": 54,
+            "position_mm": {
+              "mean": 37.63143587597798,
+              "rmse": 73.74822737428676,
+              "p95": 122.32453558935784,
+              "max": 542.9565921664632
+            },
+            "orientation_deg": {
+              "mean": 7.3350725475389655,
+              "rmse": 10.378331689515553,
+              "p95": 19.135678714776727,
+              "max": 60.20541680977296
+            }
+          }
+        }
+      },
+      "0467_202612021655_37AE8421_0_0.npz": {
+        "left": {
+          "raw_rows": 3068,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3067,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 53.04509314622767,
+              "rmse": 83.2470642138453,
+              "p95": 219.51096268282788,
+              "max": 414.3631929397851
+            },
+            "orientation_deg": {
+              "mean": 7.653860895332055,
+              "rmse": 12.240732830928726,
+              "p95": 28.357179521894125,
+              "max": 57.457325715908425
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 43.19998628536541,
+              "rmse": 78.58960678880972,
+              "p95": 213.52289524288219,
+              "max": 414.23744929067266
+            },
+            "orientation_deg": {
+              "mean": 6.2092529879242635,
+              "rmse": 11.552590190876261,
+              "p95": 27.929006779683927,
+              "max": 57.457325715908425
+            }
+          },
+          "fitted": {
+            "delay_ms": 59,
+            "position_mm": {
+              "mean": 43.88781959569894,
+              "rmse": 78.48427622284893,
+              "p95": 213.52429559293574,
+              "max": 414.2384151227818
+            },
+            "orientation_deg": {
+              "mean": 6.2508423622387586,
+              "rmse": 11.52622139573404,
+              "p95": 27.87794505129831,
+              "max": 57.457325715908425
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3068,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3066,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 47.63835657210059,
+              "rmse": 63.05700290953948,
+              "p95": 146.69827625944544,
+              "max": 230.18991840259358
+            },
+            "orientation_deg": {
+              "mean": 8.859676439198346,
+              "rmse": 14.6030669705574,
+              "p95": 33.41932626317719,
+              "max": 73.52031327980721
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 39.72874122992773,
+              "rmse": 57.85198633152092,
+              "p95": 143.44833559701925,
+              "max": 230.189442683425
+            },
+            "orientation_deg": {
+              "mean": 7.915433608709454,
+              "rmse": 13.983319561326136,
+              "p95": 31.74515459063693,
+              "max": 73.52748378079748
+            }
+          },
+          "fitted": {
+            "delay_ms": 52,
+            "position_mm": {
+              "mean": 39.71368763377784,
+              "rmse": 57.84465638229419,
+              "p95": 143.41100406971557,
+              "max": 230.18943389520055
+            },
+            "orientation_deg": {
+              "mean": 7.9083797055587155,
+              "rmse": 13.973245616566174,
+              "p95": 31.510714279978025,
+              "max": 73.52757113770507
+            }
+          }
+        }
+      },
+      "0673_202612030121_397E092B_0_0.npz": {
+        "left": {
+          "raw_rows": 3271,
+          "original_missing": 6,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3264,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 65.53733432107445,
+              "rmse": 101.21065580698041,
+              "p95": 222.090957809124,
+              "max": 516.1443309690342
+            },
+            "orientation_deg": {
+              "mean": 8.16173554466804,
+              "rmse": 12.132650173714387,
+              "p95": 28.939231655418418,
+              "max": 42.68437138776701
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 58.67290989385995,
+              "rmse": 97.87943985921304,
+              "p95": 218.53864150698342,
+              "max": 516.1443309690342
+            },
+            "orientation_deg": {
+              "mean": 7.438395138275237,
+              "rmse": 11.700445358135163,
+              "p95": 28.69436811474836,
+              "max": 42.68437138776701
+            }
+          },
+          "fitted": {
+            "delay_ms": 63,
+            "position_mm": {
+              "mean": 59.277091052210736,
+              "rmse": 97.73583259691922,
+              "p95": 218.55620608493913,
+              "max": 516.1443309690342
+            },
+            "orientation_deg": {
+              "mean": 7.4956746384131945,
+              "rmse": 11.680899096835363,
+              "p95": 28.640006619461776,
+              "max": 42.68437138776701
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3271,
+          "original_missing": 1,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3270,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 55.14278647171311,
+              "rmse": 87.07084709258102,
+              "p95": 211.51839989042784,
+              "max": 333.4423121387276
+            },
+            "orientation_deg": {
+              "mean": 7.311442221234718,
+              "rmse": 10.222058634929406,
+              "p95": 25.61094708573295,
+              "max": 36.81868150977138
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 50.585512685242186,
+              "rmse": 84.9574011216872,
+              "p95": 211.1612248790123,
+              "max": 333.4423121387276
+            },
+            "orientation_deg": {
+              "mean": 6.813605010514438,
+              "rmse": 9.912003502012517,
+              "p95": 25.594796933484492,
+              "max": 36.81909595594395
+            }
+          },
+          "fitted": {
+            "delay_ms": 49,
+            "position_mm": {
+              "mean": 50.55727938789532,
+              "rmse": 84.95687107848346,
+              "p95": 211.16130031596217,
+              "max": 333.4423121387276
+            },
+            "orientation_deg": {
+              "mean": 6.812180190835281,
+              "rmse": 9.912218243661538,
+              "p95": 25.59476180252627,
+              "max": 36.81908639599106
+            }
+          }
+        }
+      },
+      "0595_202612022139_38B2B56B_0_0.npz": {
+        "left": {
+          "raw_rows": 3382,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3381,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 115.58436928752404,
+              "rmse": 166.78212298980557,
+              "p95": 337.2343632276414,
+              "max": 633.8671052686734
+            },
+            "orientation_deg": {
+              "mean": 15.1181985375088,
+              "rmse": 21.904751370232596,
+              "p95": 47.613658471326204,
+              "max": 85.79469214970912
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 109.23408556329878,
+              "rmse": 163.98088782453496,
+              "p95": 329.15784353039766,
+              "max": 633.8671474989823
+            },
+            "orientation_deg": {
+              "mean": 13.707773143237398,
+              "rmse": 21.43722361853499,
+              "p95": 47.504199462730654,
+              "max": 85.79469158332218
+            }
+          },
+          "fitted": {
+            "delay_ms": 80,
+            "position_mm": {
+              "mean": 111.37553227151008,
+              "rmse": 163.5012423094879,
+              "p95": 328.83397457308166,
+              "max": 633.8671474989823
+            },
+            "orientation_deg": {
+              "mean": 14.094383238744985,
+              "rmse": 21.43410594522316,
+              "p95": 47.39769708845868,
+              "max": 85.79470614305353
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3382,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3381,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 86.65367226019293,
+              "rmse": 120.1155128155104,
+              "p95": 234.82314224282703,
+              "max": 511.2318557038177
+            },
+            "orientation_deg": {
+              "mean": 13.149976345493366,
+              "rmse": 17.777555209127858,
+              "p95": 37.66603796613769,
+              "max": 67.21846725500602
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 80.77188204630788,
+              "rmse": 117.57867348184213,
+              "p95": 230.4374049525387,
+              "max": 511.2318557038177
+            },
+            "orientation_deg": {
+              "mean": 12.38781734521383,
+              "rmse": 17.337244904467664,
+              "p95": 36.79926783776128,
+              "max": 67.10698713037341
+            }
+          },
+          "fitted": {
+            "delay_ms": 61,
+            "position_mm": {
+              "mean": 80.90443795806316,
+              "rmse": 117.48974611030935,
+              "p95": 230.13427338269605,
+              "max": 511.2318557038177
+            },
+            "orientation_deg": {
+              "mean": 12.402937205269616,
+              "rmse": 17.30971035815826,
+              "p95": 36.679908133563785,
+              "max": 66.94122403460638
+            }
+          }
+        }
+      },
+      "1069_202612032046_3DA8989B_0_0.npz": {
+        "left": {
+          "raw_rows": 3145,
+          "original_missing": 3,
+          "valid_outside_common_window": 5,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3137,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 35.07537666262999,
+              "rmse": 42.1363916131125,
+              "p95": 80.83830265667581,
+              "max": 188.90519172520075
+            },
+            "orientation_deg": {
+              "mean": 5.601597885905805,
+              "rmse": 7.026494934091499,
+              "p95": 14.094230300286865,
+              "max": 27.68801863319983
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 21.239960965006382,
+              "rmse": 28.488435652803318,
+              "p95": 55.31590297785317,
+              "max": 144.52022586904758
+            },
+            "orientation_deg": {
+              "mean": 3.053011539500284,
+              "rmse": 4.31529894584646,
+              "p95": 9.299230105644876,
+              "max": 24.50924994205281
+            }
+          },
+          "fitted": {
+            "delay_ms": 55,
+            "position_mm": {
+              "mean": 21.33530553396986,
+              "rmse": 28.34549388844773,
+              "p95": 55.25744752133315,
+              "max": 140.5803779348048
+            },
+            "orientation_deg": {
+              "mean": 3.031270942677887,
+              "rmse": 4.272816584978201,
+              "p95": 9.267290858839283,
+              "max": 24.28554880736393
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3145,
+          "original_missing": 0,
+          "valid_outside_common_window": 5,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3140,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 44.15332853932584,
+              "rmse": 62.24378974027708,
+              "p95": 115.78832677536273,
+              "max": 418.57470770717885
+            },
+            "orientation_deg": {
+              "mean": 7.287645170852061,
+              "rmse": 9.234958928965472,
+              "p95": 18.42908517230637,
+              "max": 41.41658531286445
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 28.412884579410054,
+              "rmse": 51.59981757243378,
+              "p95": 102.55797229742215,
+              "max": 418.24018968917284
+            },
+            "orientation_deg": {
+              "mean": 5.156960296757042,
+              "rmse": 7.419380267953171,
+              "p95": 15.88731314249543,
+              "max": 41.4202715968264
+            }
+          },
+          "fitted": {
+            "delay_ms": 54,
+            "position_mm": {
+              "mean": 28.460926051480648,
+              "rmse": 51.542076603603505,
+              "p95": 101.8344647061044,
+              "max": 418.05988099419244
+            },
+            "orientation_deg": {
+              "mean": 5.139033107075012,
+              "rmse": 7.3947914579942235,
+              "p95": 15.82558785440669,
+              "max": 41.42145353799251
+            }
+          }
+        }
+      },
+      "0788_202612030637_3A9F5573_0_0.npz": {
+        "left": {
+          "raw_rows": 3254,
+          "original_missing": 4,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3249,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 26.869386976378948,
+              "rmse": 32.67082704127092,
+              "p95": 59.61970411159916,
+              "max": 170.46220638912956
+            },
+            "orientation_deg": {
+              "mean": 3.7987490306720684,
+              "rmse": 4.5733026156465275,
+              "p95": 8.346213269183002,
+              "max": 22.291480186438292
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 19.409154860623314,
+              "rmse": 25.094221605430263,
+              "p95": 40.48459262592403,
+              "max": 166.32657439603142
+            },
+            "orientation_deg": {
+              "mean": 2.8812448236182284,
+              "rmse": 3.6325648246136786,
+              "p95": 6.639596350421569,
+              "max": 22.295567901875682
+            }
+          },
+          "fitted": {
+            "delay_ms": 52,
+            "position_mm": {
+              "mean": 19.405920588447117,
+              "rmse": 25.077777201378584,
+              "p95": 40.52371320593365,
+              "max": 166.1114884338238
+            },
+            "orientation_deg": {
+              "mean": 2.879589526312818,
+              "rmse": 3.6280007644120693,
+              "p95": 6.560948364209574,
+              "max": 22.295498413289945
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3254,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3253,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 27.81086717106532,
+              "rmse": 34.02460904060794,
+              "p95": 60.956145741784724,
+              "max": 215.84506838831987
+            },
+            "orientation_deg": {
+              "mean": 5.652725154174792,
+              "rmse": 6.738220574917909,
+              "p95": 9.761968916565857,
+              "max": 54.53654284420636
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 18.32528180556996,
+              "rmse": 23.154974461175904,
+              "p95": 35.65508845661584,
+              "max": 191.99024895936768
+            },
+            "orientation_deg": {
+              "mean": 4.726703735923599,
+              "rmse": 5.3415357197738125,
+              "p95": 6.964527489832929,
+              "max": 39.89180597276711
+            }
+          },
+          "fitted": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 18.32528180556996,
+              "rmse": 23.154974461175904,
+              "p95": 35.65508845661584,
+              "max": 191.99024895936768
+            },
+            "orientation_deg": {
+              "mean": 4.726703735923599,
+              "rmse": 5.3415357197738125,
+              "p95": 6.964527489832929,
+              "max": 39.89180597276711
+            }
+          }
+        }
+      },
+      "1028_202612031953_3D786B30_0_0.npz": {
+        "left": {
+          "raw_rows": 3081,
+          "original_missing": 0,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3080,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 41.87348551338623,
+              "rmse": 66.624620492107,
+              "p95": 178.99166311555442,
+              "max": 321.86004326530815
+            },
+            "orientation_deg": {
+              "mean": 6.841398285846097,
+              "rmse": 10.220218602714588,
+              "p95": 25.704332318319207,
+              "max": 45.08874474764082
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 33.42179080327623,
+              "rmse": 61.92060163118942,
+              "p95": 172.49321530920105,
+              "max": 316.8519392110701
+            },
+            "orientation_deg": {
+              "mean": 5.1348078292575865,
+              "rmse": 9.209852507310021,
+              "p95": 25.384481180169633,
+              "max": 45.08874474764082
+            }
+          },
+          "fitted": {
+            "delay_ms": 54,
+            "position_mm": {
+              "mean": 33.61258208651668,
+              "rmse": 61.8864534923932,
+              "p95": 172.49321530920105,
+              "max": 315.9483063720128
+            },
+            "orientation_deg": {
+              "mean": 5.118460309451031,
+              "rmse": 9.192621118806516,
+              "p95": 25.312516898394698,
+              "max": 45.08874474764082
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3081,
+          "original_missing": 2,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3079,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 41.824016996471975,
+              "rmse": 61.29256359947241,
+              "p95": 141.60710937356626,
+              "max": 356.6787499014955
+            },
+            "orientation_deg": {
+              "mean": 6.870139700261266,
+              "rmse": 8.93936861768482,
+              "p95": 18.00400415073518,
+              "max": 45.41128665799079
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 29.557359475647768,
+              "rmse": 53.352293251656,
+              "p95": 139.4747601427035,
+              "max": 356.6787499014955
+            },
+            "orientation_deg": {
+              "mean": 5.300526032597068,
+              "rmse": 7.654939724081906,
+              "p95": 17.69475444660197,
+              "max": 45.411294592199035
+            }
+          },
+          "fitted": {
+            "delay_ms": 54,
+            "position_mm": {
+              "mean": 29.671575616202173,
+              "rmse": 53.30017958670922,
+              "p95": 139.07847479855434,
+              "max": 356.67873112281757
+            },
+            "orientation_deg": {
+              "mean": 5.29810369479639,
+              "rmse": 7.642574258710764,
+              "p95": 17.69475444660197,
+              "max": 45.411294592199035
+            }
+          }
+        }
+      },
+      "0934_202612031653_3CD38193_0_0.npz": {
+        "left": {
+          "raw_rows": 3189,
+          "original_missing": 1,
+          "valid_outside_common_window": 1,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3187,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 27.58845191100356,
+              "rmse": 31.46589180193877,
+              "p95": 56.14676256107791,
+              "max": 106.56077850823534
+            },
+            "orientation_deg": {
+              "mean": 4.13327843784781,
+              "rmse": 5.030905719249523,
+              "p95": 8.271424274106865,
+              "max": 27.962197337123072
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 17.169846076370046,
+              "rmse": 21.91694314419956,
+              "p95": 47.732876301770425,
+              "max": 86.4475324426922
+            },
+            "orientation_deg": {
+              "mean": 2.9808175247546833,
+              "rmse": 3.9456237796397238,
+              "p95": 5.668148450341126,
+              "max": 27.86739885344429
+            }
+          },
+          "fitted": {
+            "delay_ms": 48,
+            "position_mm": {
+              "mean": 17.133522641185472,
+              "rmse": 21.89236267367543,
+              "p95": 47.68299930493956,
+              "max": 86.91479380528077
+            },
+            "orientation_deg": {
+              "mean": 2.986477595664715,
+              "rmse": 3.9521050005757967,
+              "p95": 5.626812455751663,
+              "max": 27.87572627510808
+            }
+          }
+        },
+        "right": {
+          "raw_rows": 3189,
+          "original_missing": 1,
+          "valid_outside_common_window": 0,
+          "fitted_delay_status": "interior_minimum",
+          "samples": 3188,
+          "source_clock": {
+            "delay_ms": 0,
+            "position_mm": {
+              "mean": 32.69684462633856,
+              "rmse": 40.09068820351532,
+              "p95": 77.42779725707493,
+              "max": 154.01399431552696
+            },
+            "orientation_deg": {
+              "mean": 5.455792024972797,
+              "rmse": 7.288906287706738,
+              "p95": 12.371410841157381,
+              "max": 38.569724843898335
+            }
+          },
+          "fixed_50_ms": {
+            "delay_ms": 50,
+            "position_mm": {
+              "mean": 18.933947033283637,
+              "rmse": 26.68932822583324,
+              "p95": 50.40697193030358,
+              "max": 151.551570218085
+            },
+            "orientation_deg": {
+              "mean": 4.4516396425492415,
+              "rmse": 6.295425085238697,
+              "p95": 8.891853081304488,
+              "max": 38.14599174801304
+            }
+          },
+          "fitted": {
+            "delay_ms": 49,
+            "position_mm": {
+              "mean": 18.902313588903056,
+              "rmse": 26.688437369399452,
+              "p95": 50.93091162991082,
+              "max": 151.37164955843178
+            },
+            "orientation_deg": {
+              "mean": 4.451027132845337,
+              "rmse": 6.297572650209715,
+              "p95": 8.926239790694632,
+              "max": 38.14625523897646
+            }
+          }
+        }
+      }
+    }
+  },
+  "D1_step256_minus_J0": {
+    "position_mm": {
+      "candidate_minus_baseline": 16.63422175608931,
+      "paired_95_interval": [
+        3.964697268119439,
+        32.66818965450477
+      ],
+      "replicates": 10000
+    },
+    "orientation_deg": {
+      "candidate_minus_baseline": 2.6095334647347204,
+      "paired_95_interval": [
+        0.889419992897332,
+        4.665937010922547
+      ],
+      "replicates": 10000
+    }
+  }
+}

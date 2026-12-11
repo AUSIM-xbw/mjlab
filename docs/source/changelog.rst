@@ -10,6 +10,8 @@ Added
 
 - Added opt-in MZ2603 IK projection and native stopping constraints, with
   independent Validation and a single manually launched corrected DAgger study.
+- Added static FP32 Batch-1 graphs and parity evidence for the corrected MZ2603
+  host, including Reference and Control inference on the projected IK.
 - Added artifact verification, independent source-clock Validation scoring and
   static Batch-1 export evidence for the MZ2603 joint DAgger ablations.
 - Added a resumable MZ2603 joint DAgger study with paired rehearsal samples,

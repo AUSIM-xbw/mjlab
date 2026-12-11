@@ -153,3 +153,82 @@ study scripts/mz2603_train_corrected_d6.py train --manual --resume \
 原始配方及输出目录。完整性信息写入 `result.json`，逐更新数据写入
 `training_metrics.jsonl`，实际采样写入 `actual_sampling_indexes.npz`。
 正式评测等到用户确认这组训练完成后开展。
+
+## 核对已完成的正式训练
+
+```bash
+post="$run/post-training"
+study scripts/mz2603_audit_corrected_d6_run.py \
+  --prepared "$run/prepared" --run "$run/D6-Corrected-Joint-DAgger" \
+  --out "$run/D6_TRAINING_AUDIT.json"
+study - "$run/D6_TRAINING_AUDIT.json" "$post/D6_WEIGHTS.json" <<'PY'
+import json
+from pathlib import Path
+from sys import argv
+
+audit = json.loads(Path(argv[1]).read_bytes())
+assert audit["verified_updates"] == 256
+with Path(argv[2]).open("x") as stream:
+    json.dump(audit["checkpoints"], stream, indent=2)
+    stream.write("\n")
+PY
+```
+
+审计交叉核对逐步采样掩码、有效标签数和三模块梯度。四个完整优化器状态分别绑定
+截至相应更新的日志前缀。冻结归一化、输出限位和父模型的文件哈希也参与校验。
+
+## 诊断 E3、正式选型与 ONNX
+
+```bash
+profiles=configs/mz2603_unified_contact_screen.yaml
+mechanism=R2-0.5mrad
+e3() {
+  study scripts/mz2603_corrected_e3.py --prior "$prior" --profiles "$profiles" \
+    --executor "$run/native/libmz2603_acceleration_executor.so" \
+    --mechanism "$mechanism" --additional-weights "$post/D6_WEIGHTS.json" "$@"
+}
+rank_d6() {
+  study scripts/mz2603_rank_corrected_d6.py "$@" --study "$run" --prior "$prior"
+}
+
+e3 --out "$post/e3-diagnostic" --cohort diagnostic --models \
+  J0-000000 D6-000064 D6-000128 D6-000192 D6-000256
+rank_d6 diagnostic --out "$post/D6_DIAGNOSTIC_SELECTION.json"
+advanced=$(study -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["advance_to_fixed"]))' \
+  "$post/D6_DIAGNOSTIC_SELECTION.json")
+if [ -n "$advanced" ]; then
+  read -r -a checkpoints <<< "$advanced"
+  e3 --out "$post/e3-fixed" --cohort fixed --models "${checkpoints[@]}"
+fi
+rank_d6 final --out "$post/D6_FINAL_SELECTION.json"
+```
+
+若选型记录的 `requires_new_validation` 含候选，使用原冻结配置和单独生成的
+Teacher 物理波形，运行 `e3 --out "$post/e3-new" --cohort new --teacher-run
+"$teacher_new" --models J0-000000` 并附加这些候选，再复算选型。末端误差
+由原 Target Pose 时间戳和实测 FK 评分，候选各自推进物理环境。
+
+```bash
+# CPU PyTorch 及 ONNX Runtime 环境。归档中记录了实际验证的版本。
+study scripts/mz2603_export_corrected_d6.py --selection "$post/D6_FINAL_SELECTION.json" \
+  --prepared "$run/prepared" --profiles "$profiles" --out "$post/onnx"
+```
+
+`policy.onnx` 为静态 FP32 Batch-1 图，接收 `[1, 482]` 观测并输出六个张量。
+R2 宿主读取其中的原始 IK 与臂型角，用实际事件时序、历史、FK 和自碰撞判定
+可接纳构型。随后把该拍投影结果和准入位交给 `conditioned.onnx`，重算
+Reference 与加速度。宿主按跟踪、制动或保持状态选择动作，由原生执行器完成
+积分和前馈力矩，并以执行回执和接纳的 IK 更新下一拍历史。
+`host_profile.json` 固定对应的约束、有效边界和执行器指纹。
+
+## 读取发布归档
+
+原件存放在本实验分支对应的 GitHub Release 中，归档清单记录包内相对路径、
+原始文件大小、用途和 SHA-256。每个 `.tar.zst` 都可独立解包。清单内
+`storage.release_tag` 指向已发布的历史证据时，从相应附件的
+`storage.archive_member` 读取源文件，再按清单 `path` 还原位置。
+`data/` 和 `home/admins/mjlab_mz2603/artifacts/` 对应原系统路径布局。
+复查时可从任意临时目录读取包内成员。需要运行使用绝对路径的原配方时，
+在独立复现环境挂载该布局。
+
+[远程实验归档](https://github.com/AUSIM-xbw/mjlab/releases/tag/mz2603-corrected-d6-20261211) · [文件清单](ARTIFACT_MANIFEST.json)
