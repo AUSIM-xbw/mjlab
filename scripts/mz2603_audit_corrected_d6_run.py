@@ -228,7 +228,7 @@ def verify_gradients(rows, settings):
 
 def verify_weights(run, recipe, result, log, payload, *, preflight=None):
   settings = recipe["settings"]
-  group = settings["group"]
+  group_name = settings["group"]
   milestones = list(
     range(settings["checkpoint_period"], len(log) + 1, settings["checkpoint_period"])
   )
@@ -269,7 +269,7 @@ def verify_weights(run, recipe, result, log, payload, *, preflight=None):
     length = int(lengths[step - 1])
     check(
       checkpoint["step"] == step
-      and checkpoint["group"] == group
+      and checkpoint["group"] == group_name
       and checkpoint["policy_contract"] == CONTRACT
       and tuple(checkpoint["joint_names"]) == JOINT_NAMES
       and checkpoint["test_only"] is False
@@ -346,7 +346,7 @@ def verify_weights(run, recipe, result, log, payload, *, preflight=None):
       and all(bool(torch.isfinite(value).all()) for value in history["state"].values()),
       f"Invalid saved causal history at {step}",
     )
-    name = "D6" if group == GROUP else group
+    name = "D6" if group_name == GROUP else group_name
     evidence[f"{name}-{step:06d}"] = item | {
       "path": str(path.resolve()),
       "bytes": path.stat().st_size,

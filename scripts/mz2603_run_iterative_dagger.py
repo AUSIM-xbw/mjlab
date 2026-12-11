@@ -50,7 +50,11 @@ def run_command(log_root, label, section, script, *args):
   cmd = [sys.executable, "-u", str(HERE / script), *map(str, args)]
   if receipt.exists():
     previous = read(receipt)
-    if previous["exit_code"] == 0 and previous["argv"] == cmd:
+    if (
+      previous["exit_code"] == 0
+      and previous["cwd"] == str(REPO)
+      and previous["argv"][1:] == cmd[1:]
+    ):
       return previous
     raise RuntimeError(f"Review the previous command before retrying: {receipt}")
   started = monotonic()
@@ -241,14 +245,17 @@ class Research:
     policy_change = "new_student_state_coverage"
     minimum = 42000
     if previous_failures == 1:
-      minimum = 60000
+      last_capture = self.root / history[-1]["round"] / "capture/manifest.json"
+      last_effective = read(last_capture)["retained"]["supervised_ticks"]
+      minimum = min(112000, max(60000, last_effective + 4000))
       reasons = "Expand fresh Train coverage after the previous short round did not pass both cohorts."
       policy_change = "larger_fresh_capture"
     if previous_failures >= 2:
       settings["learning_rates"] = {
         k: v * 0.7 for k, v in settings["learning_rates"].items()
       }
-      minimum = 60000
+      last_plan = self.root / history[-1]["round"] / "ROUND_PLAN.json"
+      minimum = read(last_plan)["minimum_fresh_supervised_ticks"]
       reasons = "Use 70% of the current parent's learning rates after two attempts without reliable E3 gains."
       policy_change = "reduced_learning_rate"
     settings.update(
@@ -470,17 +477,22 @@ class Research:
       stage.mkdir(exist_ok=True)
       self.save(phase="optimize", through=budget)
       if not (stage / "audit/TRAINING_AUDIT.json").exists():
-        train = ["--recipe", recipe, "--out", run, "--through", budget]
-        if (run / "latest.json").exists():
-          train.append("--resume")
-        run_command(
-          logs,
-          f"optimize-{budget}",
-          "optimization",
-          "mz2603_train_corrected_d6.py",
-          "train-round",
-          *train,
-        )
+        latest = run / "latest.json"
+        current = read(latest)["step"] if latest.exists() else 0
+        if current < budget:
+          train = ["--recipe", recipe, "--out", run, "--through", budget]
+          if latest.exists():
+            train.append("--resume")
+          run_command(
+            logs,
+            f"optimize-{budget}",
+            "optimization",
+            "mz2603_train_corrected_d6.py",
+            "train-round",
+            *train,
+          )
+        elif current != budget:
+          raise ValueError("The optimizer ran beyond this unaudited validation gate")
         audit_stage(prepared, run, stage / "audit", budget)
       audit = read(stage / "audit/TRAINING_AUDIT.json")
       candidates = {

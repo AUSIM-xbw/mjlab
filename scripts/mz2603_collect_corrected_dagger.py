@@ -135,7 +135,9 @@ def planned_sources(prior, path):
       if digest(Path(part["path"])) != part["sha256"]:
         raise ValueError(f"Train source part changed for {row['id']}")
     seen.update(hashes)
-  return picked, {str(file): digest(file) for file in (base, new, path)}
+  return [
+    row | {"family": row.get("family", row.get("device", "prior"))} for row in picked
+  ], {str(file): digest(file) for file in (base, new, path)}
 
 
 @dataclass

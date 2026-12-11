@@ -74,7 +74,7 @@ def audit(path, out):
     entire.update(row["counts"])
     record = {
       "source_id": source["id"],
-      "family": source["family"],
+      "family": source.get("family", source.get("device", "prior")),
       "failure": row["failure"],
       "complete_stimulus": row["complete_stimulus"],
       "retained_for_optimization": row.get("train_retained", False),

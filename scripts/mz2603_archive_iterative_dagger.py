@@ -132,6 +132,11 @@ def bundle(args):
         include(f"{run}-{actor.lower()}", file)
     for row in [*frozen["new_validation"], *frozen["fixed_validation"]]:
       include("validation-stimuli", Path(row["input"]), row["sha256"], reuse=True)
+  elif kind == "original-j0":
+    for file in regular_files(root / "phase-a-original-j0"):
+      include("phase-a-original-j0", file)
+    for file in (root / "logs").glob("phase-a-original-j0.*"):
+      include("phase-a-original-j0-log", file)
   elif kind.startswith("dagr-"):
     round_root = root / args.scope.upper()
     finished = read(round_root / "ROUND_RESULT.json")
@@ -166,9 +171,11 @@ def bundle(args):
         raise ValueError("Capture references an evaluation-only input")
       include(f"{kind}-stimuli", Path(row["input"]), row["input_sha256"], reuse=True)
   elif kind == "final":
-    for folder in ("onnx", "held-response-final", "phase-a-original-j0"):
+    for folder in ("onnx", "held-response-final"):
       for file in regular_files(root / folder):
         include(folder, file)
+    for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):
+      include("verification-logs", root / "logs" / name)
     include(
       "winner",
       Path(
@@ -195,11 +202,14 @@ def bundle(args):
       args.prior / "recipe.json",
       args.prior / "training-plan/manifest.json",
       args.prior / "training-plan/draws.npz",
-      args.prior / "response-bank/manifest.json",
+      args.prior / "validation-inputs/selection.json",
+      args.prior / "post-training/e3-fixed/plan.json",
       args.d6 / "capture/manifest.json",
     ):
       if path.is_file():
         include("dependency-indexes", path, reuse=True)
+    for path in regular_files(args.prior / "response-bank"):
+      include("response-bank-dependencies", path, reuse=True)
     for path in (
       args.prior / "sources/train_and_fixed_evaluation.json",
       args.prior / "sources/new_frozen.json",
@@ -215,6 +225,16 @@ def bundle(args):
       round_root = root / entry["round"]
       recipe = read(round_root / "prepared/recipe.json")
       used_bc.update(recipe["bc_array_indexes"])
+      d6_capture = args.d6 / "capture/manifest.json"
+      for recording in read(Path(recipe["capture"]))["recordings"]:
+        if Path(recording["capture_manifest"]) == d6_capture:
+          for item in recording["files"].values():
+            include(
+              "historical-d6-capture",
+              d6_capture.parent / item["path"],
+              item["sha256"],
+              reuse=True,
+            )
     for index in sorted(used_bc):
       row = bc["episodes"][index]
       folder = Path(row["arrays"])
@@ -224,7 +244,7 @@ def bundle(args):
       for name in (*COLUMNS, "state_q", "target_origin_ns"):
         include("bc-replay", folder / f"{name}.npy", columns[name], reuse=True)
   else:
-    raise ValueError("Choose phase-a, a finished DAGR-NN round or final")
+    raise ValueError("Choose phase-a, original-j0, a finished DAGR-NN round or final")
   parts = [
     item
     for group, entries in groups.items()
