@@ -107,6 +107,37 @@ def sources(prior, seed):
   return order, {str(path): digest(path) for path in (base, new, draw)}
 
 
+def planned_sources(prior, path):
+  base = prior / "sources/train_and_fixed_evaluation.json"
+  new = prior / "sources/new_frozen.json"
+  rows = read(base)["episodes"] + read(new)["episodes"]
+  held_out, train = set(), {}
+  for row in rows:
+    parts = {p["sha256"] for p in row["source_parts"]}
+    if row["split"] == "train":
+      train[row["id"]] = row
+    else:
+      held_out.update(parts | {row["source_sha256"]})
+  picked = read(path)
+  if not picked:
+    raise ValueError("Train plan contains no prepared recordings")
+  seen = set()
+  for row in picked:
+    frozen = train.get(row["id"], {})
+    hashes = {row["source_sha256"], *(part["sha256"] for part in row["source_parts"])}
+    if (
+      not frozen
+      or any(row.get(key) != value for key, value in frozen.items())
+      or hashes & (seen | held_out)
+    ):
+      raise ValueError(f"Repeated, unfrozen or held-out recording {row['id']}")
+    for part in row["source_parts"]:
+      if digest(Path(part["path"])) != part["sha256"]:
+        raise ValueError(f"Train source part changed for {row['id']}")
+    seen.update(hashes)
+  return picked, {str(file): digest(file) for file in (base, new, path)}
+
+
 @dataclass
 class Lane:
   source: dict
@@ -491,7 +522,17 @@ def run(args):
   config = yaml.safe_load(args.config.read_text())
   rules = CaptureRules(**config["capture"])
   budget = config["sampling"]
-  candidates, membership = sources(args.prior, budget["seed"])
+  if args.additional_weights:
+    additions = read(args.additional_weights)
+    if records.keys() & additions.keys():
+      raise ValueError("Cannot replace a frozen checkpoint record")
+    records.update(additions)
+  if args.train_plan:
+    if not args.parent:
+      raise ValueError("A prepared Train plan requires an approved parent")
+    candidates, membership = planned_sources(args.prior, args.train_plan)
+  else:
+    candidates, membership = sources(args.prior, budget["seed"])
   if args.parent:
     approved = read(args.parent)
     if not approved["freeze_passed"] or approved["executor_sha256"] != digest(
@@ -599,9 +640,7 @@ def run(args):
     if args.parent and counts["supervised_ticks"] >= budget["minimum_supervised_ticks"]:
       break
   if args.parent and not manifest["train_ready"]:
-    raise ValueError(
-      "Fresh capture did not meet the frozen 10–20 min supervision budget"
-    )
+    raise ValueError("Fresh capture did not meet the frozen supervision budget")
   if digest(Path(checkpoint["path"])) != checkpoint["sha256"]:
     raise ValueError("Parent checkpoint changed during capture")
 
@@ -613,6 +652,8 @@ def main():
   parser.add_argument("--config", default=CONFIG_PATH, type=Path)
   parser.add_argument("--profiles", default=PROFILES, type=Path)
   parser.add_argument("--parent", type=Path)
+  parser.add_argument("--additional-weights", type=Path)
+  parser.add_argument("--train-plan", type=Path)
   parser.add_argument("--pilot-model")
   parser.add_argument("--pilot-mechanism")
   parser.add_argument("--pilot-ids", type=int, nargs="+")

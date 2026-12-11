@@ -53,6 +53,7 @@ from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, SLI
 from mjlab.tasks.mz2603_distillation.unified.storage import MappedArrays
 
 GROUP = "D6-Corrected-Joint-DAgger"
+ITERATIVE_CONTRACT = "mz2603-iterative-dagger-v1"
 DAGGER_COLUMNS = (
   "observation",
   "action",
@@ -80,14 +81,26 @@ class Study:
   def __init__(self, path, device):
     self.root, self.recipe, self.device = path.parent, read(path), device
     self.settings = self.recipe["settings"]
-    if any(
-      self.settings[key] != expected
-      for key, expected in (
-        ("group", GROUP),
-        ("updates", 256),
-        ("checkpoint_period", 64),
-        ("bc_bptt", 64),
-        ("kinematic_bptt", 4),
+    iterative = self.recipe.get("study_contract") == ITERATIVE_CONTRACT
+    expected = (
+      (("checkpoint_period", 32),)
+      if iterative
+      else (("group", GROUP), ("updates", 256), ("checkpoint_period", 64))
+    )
+    if (
+      any(
+        self.settings[key] != expected
+        for key, expected in (
+          *expected,
+          ("bc_bptt", 64),
+          ("kinematic_bptt", 4),
+        )
+      )
+      or iterative
+      and (
+        self.settings["updates"] not in (32, 64, 96, 128, 160, 192)
+        or not self.settings["group"].startswith("DAGR-")
+        or self.recipe["optimizer_initialization"] != "fresh_adamw_per_round"
       )
     ):
       raise ValueError("Unexpected D6 recipe or budget")
@@ -407,6 +420,16 @@ def materialize_run(out, study, recipe_sha):
 def execute(args, study):
   out = args.out
   settings = study.settings
+  group_name = settings.get("group", GROUP)
+  through = getattr(args, "through", None)
+  if through is None:
+    through = settings["updates"]
+  if (
+    through < 1
+    or through > settings["updates"]
+    or through % settings["checkpoint_period"]
+  ):
+    raise ValueError("Requested stop must be a milestone within the frozen budget")
   recipe_sha = digest(args.recipe)
   materialize_run(out, study, recipe_sha)
   optimizer = torch.optim.AdamW(
@@ -426,11 +449,13 @@ def execute(args, study):
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if (
       saved["recipe_sha256"] != recipe_sha
-      or saved["group"] != GROUP
+      or saved["group"] != group_name
       or saved["step"] != pointer["step"]
     ):
       raise ValueError("Checkpoint belongs to a different D6 execution")
     current, totals = saved["step"], saved["training_exposure"]
+    if current > through:
+      raise ValueError("Requested stop is earlier than the recoverable checkpoint")
     study.policy.load_state_dict(saved["policy_state_dict"])
     optimizer.load_state_dict(saved["optimizer_state_dict"])
     history = restore_history(saved["causal_history"], args.device)
@@ -458,7 +483,7 @@ def execute(args, study):
       "joint_names": JOINT_NAMES,
       "policy_state_dict": study.policy.state_dict(),
       "optimizer_state_dict": optimizer.state_dict(),
-      "group": GROUP,
+      "group": group_name,
       "stage": "dagger_supervised",
       "test_only": False,
       "expanded_config": study.recipe,
@@ -472,6 +497,14 @@ def execute(args, study):
     }
 
   stopped = False
+  measure_cuda = (
+    study.recipe.get("study_contract") == ITERATIVE_CONTRACT
+    and torch.device(args.device).type == "cuda"
+  )
+  if measure_cuda:
+    frame_start, frame_end, step_start, step_end = (
+      torch.cuda.Event(enable_timing=True) for _ in range(4)
+    )
 
   def stop(signum, frame):
     nonlocal stopped
@@ -486,9 +519,11 @@ def execute(args, study):
       ) as arm,
     ):
       store = SequenceStore(study.records, arm)
-      for update in range(current, settings["updates"]):
+      for update in range(current, through):
         started = perf_counter()
         number = update + 1
+        if measure_cuda:
+          frame_start.record()
         objectives, info, history = study.forward(update, store, history)
         gradient = protect(*objectives, study.modules, settings, assign=True)
         for key, evidence in gradient.items():
@@ -510,7 +545,12 @@ def execute(args, study):
           key: gradient_norm(p.grad for p in group)
           for key, group in study.modules.items()
         }
+        if measure_cuda:
+          step_start.record()
         optimizer.step()
+        if measure_cuda:
+          step_end.record()
+          frame_end.record()
         for key, group in study.modules.items():
           gradient[key] |= {
             "after_global_clip": clipped[key],
@@ -534,9 +574,15 @@ def execute(args, study):
           "sampled": study.sampling(update),
           "wall_s": perf_counter() - started,
         }
+        if measure_cuda:
+          frame_end.synchronize()
+          row.update(
+            cuda_training_stream_ms=frame_start.elapsed_time(frame_end),
+            cuda_adamw_stream_ms=step_start.elapsed_time(step_end),
+          )
         stream.write((json.dumps(row, allow_nan=False) + "\n").encode())
         print(
-          f"D6 update {number}/{settings['updates']} BC {info['bc_samples']} DAgger {info['dagger_samples']}",
+          f"{group_name} update {number}/{settings['updates']} BC {info['bc_samples']} DAgger {info['dagger_samples']}",
           flush=True,
         )
         if number % settings["checkpoint_period"] == 0 or stopped:
@@ -553,6 +599,8 @@ def execute(args, study):
   finally:
     for sig, handler in handlers.items():
       signal.signal(sig, handler)
+  if through < settings["updates"]:
+    return
   expected = list(
     range(
       settings["checkpoint_period"],
@@ -600,7 +648,7 @@ def execute(args, study):
   write_json(
     out / "result.json",
     {
-      "group": GROUP,
+      "group": group_name,
       "updates": settings["updates"],
       "checkpoints": staged,
       "training_metrics_sha256": digest(log),
@@ -627,6 +675,21 @@ def train(args):
     execute(args, study)
 
 
+def train_round(args):
+  study = Study(args.recipe, args.device)
+  if study.recipe.get("study_contract") != ITERATIVE_CONTRACT:
+    raise ValueError("Autonomous training requires a frozen iterative-round recipe")
+  check_file(
+    study.root / "GRADIENT_PREFLIGHT.json", study.recipe["gradient_preflight_sha256"]
+  )
+  args.out.mkdir(parents=True, exist_ok=True)
+  with (args.out / ".D6.lock").open("a") as lock:
+    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if (args.out / "result.json").exists():
+      raise FileExistsError("This round already completed its planned updates")
+    execute(args, study)
+
+
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   command = parser.add_subparsers(dest="command", required=True)
@@ -639,6 +702,13 @@ def main():
       run.add_argument("--manual", action="store_true")
       run.add_argument("--resume", action="store_true")
     run.set_defaults(function=audit if name == "audit" else train)
+  round_run = command.add_parser("train-round")
+  round_run.add_argument("--recipe", required=True, type=Path)
+  round_run.add_argument("--out", required=True, type=Path)
+  round_run.add_argument("--device", default="cuda:0")
+  round_run.add_argument("--through", type=int)
+  round_run.add_argument("--resume", action="store_true")
+  round_run.set_defaults(function=train_round)
   args = parser.parse_args()
   args.function(args)
 

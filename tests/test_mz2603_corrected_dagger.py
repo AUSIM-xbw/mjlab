@@ -287,7 +287,12 @@ def test_d6_checkpoint_resume_roundtrip_on_isolated_model(tmp_path):
   assert (tmp_path / "interrupted-audit.jsonl").read_bytes() == tail
 
 
-def test_manual_driver_restores_committed_milestones(tmp_path, monkeypatch):
+@pytest.mark.parametrize("controlled_checkpoint", [False, True])
+def test_manual_driver_restores_committed_milestones(
+  tmp_path,
+  monkeypatch,
+  controlled_checkpoint,
+):
   learning_rates = {"kinematic": 3e-6, "reference": 9e-6, "control": 3e-6}
   settings = {
     "updates": 4,
@@ -363,17 +368,25 @@ def test_manual_driver_restores_committed_milestones(tmp_path, monkeypatch):
   complete, pending = tmp_path / "uninterrupted", tmp_path / "resumed"
   complete.mkdir()
   pending.mkdir()
-  original, interrupted, restored = instance(), instance(pause=True), instance()
+  original = instance()
+  interrupted = instance(pause=not controlled_checkpoint)
+  restored = instance()
 
-  def run(study, out, resume=False):
+  def run(study, out, resume=False, through=None):
     d6.execute(
-      SimpleNamespace(out=out, recipe=recipe_file, resume=resume, device="cpu"),
+      SimpleNamespace(
+        out=out, recipe=recipe_file, resume=resume, device="cpu", through=through
+      ),
       study,
     )
 
   run(original, complete)
-  run(interrupted, pending)
+  run(interrupted, pending, through=2 if controlled_checkpoint else None)
   assert not (pending / "result.json").exists()
+  if controlled_checkpoint:
+    pointer = d6.read(pending / "latest.json")
+    assert pointer["step"] == 2
+    assert pointer["path"] == "step-000002.pt"
   run(restored, pending, resume=True)
   result = d6.read(pending / "result.json")
   assert [item["step"] for item in result["checkpoints"]] == [2, 4]

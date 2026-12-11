@@ -46,6 +46,12 @@ def verify_samples(prepared, run, recipe, exposure, log):
   )
   with np.load(sample, allow_pickle=False) as planned:
     draw = dict(planned)
+  if len(log) < len(draw["bc_windows"]):
+    stop = draw["dagger_offsets"][len(log)]
+    for name in ("dagger_rows", "dagger_recording_id", "dagger_tick"):
+      draw[name] = draw[name][:stop]
+    draw["dagger_offsets"] = draw["dagger_offsets"][: len(log) + 1]
+    draw["bc_index"] = draw["bc_index"][draw["bc_index"][:, 0] <= len(log)]
   with np.load(actual, allow_pickle=False) as observed:
     check(set(observed.files) == set(INDEX_FIELDS), "Unexpected realized index fields")
     for name in INDEX_FIELDS:
@@ -220,9 +226,14 @@ def verify_gradients(rows, settings):
   return result | {"globally_clipped_updates": clipped}
 
 
-def verify_weights(run, recipe, result, log, payload):
+def verify_weights(run, recipe, result, log, payload, *, preflight=None):
+  settings = recipe["settings"]
+  group = settings["group"]
+  milestones = list(
+    range(settings["checkpoint_period"], len(log) + 1, settings["checkpoint_period"])
+  )
   check(
-    [item["step"] for item in result["checkpoints"]] == list(STEPS)
+    [item["step"] for item in result["checkpoints"]] == milestones
     and read(run / "latest.json") == result["checkpoints"][-1],
     "Checkpoint milestones or final pointer differ",
   )
@@ -234,7 +245,8 @@ def verify_weights(run, recipe, result, log, payload):
     weight_fingerprint(approved)
     == read(
       check_file(
-        Path(recipe["parent_selection"]).parent / "prepared/GRADIENT_PREFLIGHT.json",
+        preflight
+        or Path(recipe["parent_selection"]).parent / "prepared/GRADIENT_PREFLIGHT.json",
         recipe["gradient_preflight_sha256"],
       )
     )["parent_parameter_fingerprint_before_and_after"],
@@ -257,14 +269,14 @@ def verify_weights(run, recipe, result, log, payload):
     length = int(lengths[step - 1])
     check(
       checkpoint["step"] == step
-      and checkpoint["group"] == GROUP
+      and checkpoint["group"] == group
       and checkpoint["policy_contract"] == CONTRACT
       and tuple(checkpoint["joint_names"]) == JOINT_NAMES
       and checkpoint["test_only"] is False
       and checkpoint["recipe_sha256"] == result["recipe_sha256"]
       and checkpoint["expanded_config"] == recipe
       and checkpoint["published_checkpoints"]
-      == result["checkpoints"][: STEPS.index(step)]
+      == result["checkpoints"][: milestones.index(step)]
       and checkpoint["log_length"] == length
       and checkpoint["log_sha256"] == hashlib.sha256(payload[:length]).hexdigest()
       and checkpoint["training_exposure"]
@@ -334,7 +346,8 @@ def verify_weights(run, recipe, result, log, payload):
       and all(bool(torch.isfinite(value).all()) for value in history["state"].values()),
       f"Invalid saved causal history at {step}",
     )
-    evidence[f"D6-{step:06d}"] = item | {
+    name = "D6" if group == GROUP else group
+    evidence[f"{name}-{step:06d}"] = item | {
       "path": str(path.resolve()),
       "bytes": path.stat().st_size,
       "frozen_buffers_verified": sorted(set(parent) - set(param)),
