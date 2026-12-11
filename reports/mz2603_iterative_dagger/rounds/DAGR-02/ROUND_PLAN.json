@@ -1,0 +1,56 @@
+{
+  "round": "DAGR-02",
+  "number": 2,
+  "parent": {
+    "name": "D6-000128",
+    "record": {
+      "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "step": 128,
+      "bytes": 47383833,
+      "frozen_buffers_verified": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_max",
+        "q_mean",
+        "q_min",
+        "q_scale",
+        "v_max",
+        "v_scale"
+      ],
+      "adamw_parameter_tensors": 36,
+      "parameter_changes": {
+        "kinematic": {
+          "l2_from_parent": 0.03361143883642064,
+          "l2_from_previous": 0.019861083463600836
+        },
+        "reference": {
+          "l2_from_parent": 0.12848651352573465,
+          "l2_from_previous": 0.0656245047737514
+        },
+        "control": {
+          "l2_from_parent": 0.033506944938137447,
+          "l2_from_previous": 0.016824072094511134
+        }
+      }
+    },
+    "fixed": "/data/mz2603_unified_dagger_corrected_20261211/post-training/e3-fixed",
+    "new": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-students",
+    "prepared": "/data/mz2603_unified_dagger_corrected_20261211/prepared"
+  },
+  "start": "2026-12-12T00:49:39+08:00",
+  "reason": "Expand fresh Train coverage after the previous short round did not pass both cohorts.",
+  "primary_change": "larger_fresh_capture",
+  "config_sha256": "0bfd350205f7fcf37ddbd1c7ced2170124e3518b627f74f9ec3650b2c4647f94",
+  "train_plan": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/TRAIN_INPUTS.json",
+  "train_plan_sha256": "7228688330be498d7c2ead8eb6b447075dc30130d2369497ff30b9e48469a18c",
+  "historical_captures": [
+    "/data/mz2603_unified_dagger_iterative_20261211/DAGR-01/capture/manifest.json",
+    "/data/mz2603_unified_dagger_corrected_20261211/capture/manifest.json"
+  ],
+  "checkpoint_period": 32,
+  "first_stage": 64,
+  "maximum_updates": 128,
+  "minimum_fresh_supervised_ticks": 98147
+}

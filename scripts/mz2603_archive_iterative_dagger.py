@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -212,7 +213,16 @@ def bundle(args):
     for folder in ("onnx", "held-response-final", "post-analysis"):
       for file in regular_files(root / folder):
         include(folder, file)
-    for name in ("native-ctest.log", "native-test-build.log", "targeted-pytest.log"):
+    for name in (
+      "native-ctest.log",
+      "native-test-build.log",
+      "targeted-pytest.log",
+      "D6_BASELINE_AUDIT_RECHECK.json",
+      "d6-baseline-recheck.log",
+      "frozen-remote-dependencies.log",
+      "onnx-environment.log",
+      "supervisor.log",
+    ):
       include("verification-logs", root / "logs" / name)
     include("boundary-coverage", root / "BC_BOUNDARY_SOURCE_COVERAGE.json")
     include("boundary-coverage", root / "IK_BOUNDARY_TRAIN_SOURCE_RANKING.json")
@@ -224,6 +234,12 @@ def bundle(args):
     )
     bc = read(args.prior / "bc/manifest.json")
     final_state = read(root / "LIVE_STATE.json")
+    if final_state["phase"] != "rounds_finished" or final_state["test_episodes"]:
+      raise ValueError(
+        "Final archive requires completed research and a sealed Test set"
+      )
+    for name in ("LIVE_STATE.json", "CURRENT_BEST.json"):
+      include("round-closure", root / name)
     used_bc = set()
     for entry in final_state["completed_rounds"]:
       round_root = root / entry["round"]
@@ -269,8 +285,19 @@ def bundle(args):
 
 def build_manifest(args):
   frozen = read(args.study / "FROZEN_STUDY.json")
+  state = read(args.study / "LIVE_STATE.json")
+  scopes = {
+    "phase-a",
+    "original-j0",
+    "dependencies",
+    "final",
+    *(entry["round"].lower() for entry in state["completed_rounds"]),
+  }
+  if state["phase"] != "rounds_finished" or state["test_episodes"]:
+    raise ValueError("Archive manifest requires a completed Validation-only study")
   files, assets = {}, {}
-  for path in sorted(args.out.glob("*.index.json")):
+  for scope in sorted(scopes):
+    path = args.out / f"{scope}.index.json"
     stage = read(path)
     for part in stage["parts"]:
       asset = part["asset"]
@@ -317,26 +344,25 @@ def build_manifest(args):
   )
 
 
-def verify(args):
-  manifest_path = args.reports / "ARTIFACT_MANIFEST.json"
-  manifest = read(manifest_path)
-  release, uploaded = assets_for(TAG)
-  expected = {row["name"]: row for row in manifest["assets"]}
-  expected[manifest_path.name] = {
-    "name": manifest_path.name,
-    "bytes": manifest_path.stat().st_size,
-    "sha256": digest(manifest_path),
-    "download_url": f"{URL}/download/{TAG}/{manifest_path.name}",
-  }
-  if expected.keys() != uploaded.keys():
-    raise ValueError(f"Release asset set differs: {expected.keys() ^ uploaded.keys()}")
+def retry_http(operation, *args, **kwargs):
+  for attempt in range(3):
+    try:
+      return operation(*args, **kwargs)
+    except (URLError, TimeoutError):
+      if attempt == 2:
+        raise
+      time.sleep(attempt + 1)
+  raise AssertionError("Unreachable")
+
+
+def verify_inherited(files):
   known = {}
-  for row in manifest["files"]:
+  for row in files:
     storage = row["storage"]
     if "release_tag" in storage:
       known.setdefault(storage["release_tag"], {})[storage["asset"]] = storage
   for tag, assets in known.items():
-    _, received = assets_for(tag)
+    _, received = retry_http(assets_for, tag)
     for name, row in assets.items():
       verify_metadata(
         received[name],
@@ -346,9 +372,28 @@ def verify(args):
           "download_url": row["download_url"],
         },
       )
-      status, payload = remote_bytes(row["download_url"], byte_range="bytes=0-4095")
+      status, payload = retry_http(
+        remote_bytes, row["download_url"], byte_range="bytes=0-4095"
+      )
       if status != 206 or len(payload) != min(4096, row["asset_bytes"]):
         raise ValueError(f"Inherited release asset is not readable: {name}")
+  return sum(map(len, known.values()))
+
+
+def verify(args):
+  manifest_path = args.reports / "ARTIFACT_MANIFEST.json"
+  manifest = read(manifest_path)
+  release, uploaded = retry_http(assets_for, TAG)
+  expected = {row["name"]: row for row in manifest["assets"]}
+  expected[manifest_path.name] = {
+    "name": manifest_path.name,
+    "bytes": manifest_path.stat().st_size,
+    "sha256": digest(manifest_path),
+    "download_url": f"{URL}/download/{TAG}/{manifest_path.name}",
+  }
+  if expected.keys() != uploaded.keys():
+    raise ValueError(f"Release asset set differs: {expected.keys() ^ uploaded.keys()}")
+  inherited_count = verify_inherited(manifest["files"])
   winner_path = read(args.reports / "BEST_MODEL_SELECTION.json")["winner_checkpoint"][
     "path"
   ]
@@ -378,17 +423,8 @@ def verify(args):
       length = len(payload)
     return {"name": name, "bytes_read": length, "server_sha256": row["sha256"]}
 
-  def retry(row):
-    for attempt in range(3):
-      try:
-        return one(row)
-      except (URLError, TimeoutError):
-        if attempt == 2:
-          raise
-    raise AssertionError("Unreachable")
-
   with ThreadPoolExecutor(max_workers=5) as pool:
-    verified = list(pool.map(retry, expected.values()))
+    verified = list(pool.map(lambda row: retry_http(one, row), expected.values()))
   write_json(
     args.out / "VERIFIED_RELEASE.json",
     {
@@ -396,7 +432,7 @@ def verify(args):
       "release_api": API,
       "manifest_sha256": digest(manifest_path),
       "uploaded_assets": verified,
-      "inherited_assets_read": sum(map(len, known.values())),
+      "inherited_assets_read": inherited_count,
     },
   )
 

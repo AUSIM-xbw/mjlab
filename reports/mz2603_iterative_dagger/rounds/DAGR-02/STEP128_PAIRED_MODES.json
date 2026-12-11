@@ -1,0 +1,80 @@
+{
+  "baseline": {
+    "checkpoint": "D6-000128",
+    "metrics_sha256": "2538469960bf361182de0ca6dfaf2aedd6f17bd5daf644be64f70a63e9af4fc5"
+  },
+  "candidate": {
+    "checkpoint": "DAGR-02-000128",
+    "metrics_sha256": "dd5603c233a07b0547da6a27846fd4ee4f6dd7dd94bcc22aca769d7676ccd945"
+  },
+  "episode_ids": [
+    162,
+    467,
+    673,
+    595,
+    1069,
+    788,
+    1028,
+    934
+  ],
+  "clock": "original target timestamp and preceding physical integration interval",
+  "position_equal_hand_mae_mm": {
+    "baseline": 25.53403601624977,
+    "candidate": 27.056360609759075,
+    "candidate_minus_baseline": 1.5223245935093033
+  },
+  "hands": {
+    "left": {
+      "both_tracking": {
+        "samples": 25003,
+        "baseline_mae_mm": 24.371672218348124,
+        "candidate_mae_mm": 24.50792861856007,
+        "delta_contribution_mm": 0.13331841490565985
+      },
+      "only_baseline_nontracking": {
+        "samples": 93,
+        "baseline_mae_mm": 78.31502795505206,
+        "candidate_mae_mm": 38.35799115292458,
+        "delta_contribution_mm": -0.1454177202237558
+      },
+      "only_candidate_nontracking": {
+        "samples": 318,
+        "baseline_mae_mm": 35.02588843751711,
+        "candidate_mae_mm": 132.03133149440237,
+        "delta_contribution_mm": 1.2071586010835684
+      },
+      "both_nontracking": {
+        "samples": 140,
+        "baseline_mae_mm": 57.638251166501675,
+        "candidate_mae_mm": 83.20397469297913,
+        "delta_contribution_mm": 0.14006422844591238
+      }
+    },
+    "right": {
+      "both_tracking": {
+        "samples": 25016,
+        "baseline_mae_mm": 25.42588570209658,
+        "candidate_mae_mm": 25.988121313386024,
+        "delta_contribution_mm": 0.5501187488566023
+      },
+      "only_baseline_nontracking": {
+        "samples": 93,
+        "baseline_mae_mm": 100.74252887048377,
+        "candidate_mae_mm": 38.1906601181958,
+        "delta_contribution_mm": -0.22753251433342905
+      },
+      "only_candidate_nontracking": {
+        "samples": 318,
+        "baseline_mae_mm": 47.48971462894592,
+        "candidate_mae_mm": 146.32626766219917,
+        "delta_contribution_mm": 1.2293199774934305
+      },
+      "both_nontracking": {
+        "samples": 140,
+        "baseline_mae_mm": 63.95267113570226,
+        "candidate_mae_mm": 92.7373604097275,
+        "delta_contribution_mm": 0.1576194507906103
+      }
+    }
+  }
+}

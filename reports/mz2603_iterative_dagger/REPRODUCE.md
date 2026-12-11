@@ -77,5 +77,34 @@ study scripts/mz2603_audit_iterative_boundary.py \
 ```
 
 使用原冻结配方及采样文件可以复核训练。一轮经过独立闭环门槛后才可以晋升。
+
+## 复核闭环误差变化
+
+用同一条目标轨迹上的相同原始时间戳，从两版的独立物理波形取出 FK 及当时
+的追踪模式。四类误差贡献按各自样本数加权，合计可复算双手同时间戳 MAE
+的变化。
+
+~~~bash
+study scripts/mz2603_diagnose_iterative_modes.py \
+  --baseline "$d6/post-training/e3-fixed/D6-000128" \
+  --candidate "$run/DAGR-01/through-000128/e3-diagnostic/DAGR-01-000128" \
+  --episode-ids 162 467 673 595 1069 788 1028 934 \
+  --out "$run/replay-dagr-01-audit/STEP128_PAIRED_MODES.json"
+~~~
+
+## 复验 ONNX
+
 正式 E3 使用当时的 PyTorch Checkpoint，导出阶段另外验证 ONNX 和宿主判定。
 [数值证据](ONNX_VERIFICATION.json) · [最终选型](BEST_MODEL_SELECTION.json)
+
+在可导入 CPU PyTorch、ONNX 和 ONNX Runtime 的环境中执行。以下命令使用
+已核对的选型权重和对应冻结数据，并生成新目录中的验证报告。
+
+~~~bash
+selection=reports/mz2603_iterative_dagger/BEST_MODEL_SELECTION.json
+prepared=$(jq -r .winner_prepared "$selection")
+PYTHONPATH="$PWD/src:$PWD/scripts" python scripts/mz2603_export_corrected_d6.py \
+  --selection "$selection" --prepared "$prepared" \
+  --profiles configs/mz2603_unified_contact_screen.yaml \
+  --out "$run/replay-onnx"
+~~~

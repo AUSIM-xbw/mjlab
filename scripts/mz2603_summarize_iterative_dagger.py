@@ -2,7 +2,7 @@
 
 import argparse
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,22 +16,52 @@ ANCHOR = "D6-000128"
 J0 = "J0-000000"
 
 
-def timing(root, frozen, audits):
-  elapsed = datetime.now().astimezone() - datetime.fromisoformat(frozen["started_at"])
+def timing(root, frozen, state, audits):
+  began = datetime.fromisoformat(frozen["started_at"])
+  finished = datetime.fromisoformat(state["last_updated"])
+  measured = datetime.now().astimezone()
   pipeline: dict[str, float] = defaultdict(float)
+  intervals = []
+
+  def record(section, start, seconds):
+    pipeline[section] += seconds
+    intervals.append(
+      (max(began, start), min(start + timedelta(seconds=seconds), finished))
+    )
+
+  def legacy_elapsed(section, file):
+    seconds = float(file.read_text().splitlines()[-1])
+    end = datetime.fromtimestamp(file.stat().st_mtime, tz=began.tzinfo)
+    record(section, end - timedelta(seconds=seconds), seconds)
+
   for file in root.glob("DAGR-*/**/logs/*.json"):
     item = read(file)
     if item["exit_code"] is not None:
-      pipeline[item["section"]] += item["wall_seconds"]
+      record(
+        item["section"], datetime.fromisoformat(item["begin"]), item["wall_seconds"]
+      )
   for stage in ("phase-a-teacher", "phase-a-students", "phase-a-original-j0"):
     file = root / "logs" / f"{stage}.time"
     if file.is_file():
-      pipeline["physical_evaluation"] += float(file.read_text().splitlines()[-1])
+      legacy_elapsed("physical_evaluation", file)
   for file in root.glob("DAGR-*/logs/round-preprocess.time"):
-    pipeline["dagger_data"] += float(file.read_text().splitlines()[-1])
+    legacy_elapsed("dagger_data", file)
+  occupied, previous_end = 0.0, began
+  for start, end in sorted(intervals):
+    occupied += max(0.0, (end - max(start, previous_end)).total_seconds())
+    previous_end = max(end, previous_end)
   actual = sum(row["optimization_wall_seconds"] for row in audits)
   return {
-    "wall_clock_seconds_at_report": elapsed.total_seconds(),
+    "started_at": began.isoformat(),
+    "rounds_finished_at": finished.isoformat(),
+    "reported_at": measured.isoformat(),
+    "wall_clock_seconds_at_report": (measured - began).total_seconds(),
+    "research_wall_seconds_through_last_round": (finished - began).total_seconds(),
+    "measured_stage_wall_union_seconds": occupied,
+    "engineering_diagnostics_and_other_wall_seconds_estimate": max(
+      0.0, (finished - began).total_seconds() - occupied
+    ),
+    "post_round_report_assembly_seconds": (measured - finished).total_seconds(),
     "update_loop_wall_seconds": actual,
     "cuda_training_stream_seconds": sum(
       row["cuda_timing"]["cuda_training_stream_ms"] or 0 for row in audits
@@ -308,7 +338,7 @@ def finalize(args):
     verify_isolation(args.prior, root, frozen, rounds, audits),
   )
   write_json(report / "CONTROL_RESPONSE.json", held)
-  write_json(report / "TIMING.json", timing(root, frozen, audits))
+  write_json(report / "TIMING.json", timing(root, frozen, state, audits))
   print(
     f"Selected {winner['name']} from {len(rounds)} fully audited rounds", flush=True
   )
