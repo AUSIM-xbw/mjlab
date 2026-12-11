@@ -1,0 +1,29 @@
+version: mz2603-unified-constraints-v1
+ik_projection:
+  max_fk_translation_m: 0.005
+  max_fk_rotation_rad: 0.017453292519943295
+  min_elbow_norm: 0.5
+  max_elbow_norm: 1.5
+  max_penetration_m: 0.0
+recovery_limit_rad: 0.030
+mechanisms:
+  R0:
+    stopping_constraints: false
+  R1-1mrad:
+    max_overrun_rad: 0.001
+    stopping_constraints: false
+  R1-3mrad:
+    max_overrun_rad: 0.003
+    stopping_constraints: false
+  R1-5mrad:
+    max_overrun_rad: 0.005
+    stopping_constraints: false
+  R2-1mrad:
+    max_overrun_rad: 0.001
+    stopping_constraints: true
+  R2-3mrad:
+    max_overrun_rad: 0.003
+    stopping_constraints: true
+  R2-5mrad:
+    max_overrun_rad: 0.005
+    stopping_constraints: true

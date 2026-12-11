@@ -1,0 +1,136 @@
+{
+  "capture_sha256": "4381c01f2ebbbc02e62320ab9ab28e82b8e3634f9075395c80e267eb4397b34c",
+  "retained_recordings": 0,
+  "recordings": [
+    {
+      "source_id": 101024,
+      "family": "TEST-047",
+      "failure": "repeated_teacher_takeover_limit after decision 4420000000",
+      "complete_stimulus": false,
+      "retained_for_optimization": false,
+      "recovery_windows": [
+        {
+          "start_ns": 495000000,
+          "duration_s": 1.06,
+          "owner_ticks": 212,
+          "teacher_executed_axes": 3392,
+          "teacher_fallback_ticks": 0,
+          "handed_back": true,
+          "last_recovery_decision_target_position_mm": [
+            6.137521743774414,
+            5.310410499572754
+          ],
+          "last_recovery_decision_target_orientation_deg": [
+            1.1886136531829834,
+            3.66900372505188
+          ]
+        },
+        {
+          "start_ns": 1810000000,
+          "duration_s": 0.38,
+          "owner_ticks": 76,
+          "teacher_executed_axes": 1216,
+          "teacher_fallback_ticks": 0,
+          "handed_back": true,
+          "last_recovery_decision_target_position_mm": [
+            14.057849884033203,
+            5.09180212020874
+          ],
+          "last_recovery_decision_target_orientation_deg": [
+            2.470395803451538,
+            1.3243592977523804
+          ]
+        },
+        {
+          "start_ns": 2575000000,
+          "duration_s": 1.34,
+          "owner_ticks": 268,
+          "teacher_executed_axes": 4288,
+          "teacher_fallback_ticks": 0,
+          "handed_back": true,
+          "last_recovery_decision_target_position_mm": [
+            10.606542587280273,
+            19.14756202697754
+          ],
+          "last_recovery_decision_target_orientation_deg": [
+            0.8056503534317017,
+            5.042016983032227
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": 708,
+      "family": "prior",
+      "failure": null,
+      "complete_stimulus": false,
+      "retained_for_optimization": false,
+      "recovery_windows": []
+    }
+  ],
+  "physical_counts_all_recordings": {
+    "visits": 1885,
+    "supervised_ticks": 1325,
+    "action_ticks": 1324,
+    "action_axes": 17486,
+    "action_axes_without_compatible_current_ik": 1561,
+    "raw_native_ik_axes": 28660,
+    "compatible_ik_axes": 19312,
+    "elbow_elements": 4828,
+    "raw_reference_nodes": 120512,
+    "compatible_reference_nodes": 0,
+    "compatible_validity_elements": 0,
+    "executed_recovery_axes": 8896,
+    "takeovers": 3,
+    "handbacks": 3,
+    "quick_retakes": 2
+  },
+  "retained_supervision_counts": {},
+  "retained_owner_ticks": {},
+  "effective_minutes": 0.0,
+  "action_label_axes": {
+    "Waist1_Joint": 0,
+    "Waist2_Joint": 0,
+    "Larm1_Joint": 0,
+    "Larm2_Joint": 0,
+    "Larm3_Joint": 0,
+    "Larm4_Joint": 0,
+    "Larm5_Joint": 0,
+    "Larm6_Joint": 0,
+    "Larm7_Joint": 0,
+    "Rarm1_Joint": 0,
+    "Rarm2_Joint": 0,
+    "Rarm3_Joint": 0,
+    "Rarm4_Joint": 0,
+    "Rarm5_Joint": 0,
+    "Rarm6_Joint": 0,
+    "Rarm7_Joint": 0
+  },
+  "ik_label_axes": {
+    "Waist1_Joint": 0,
+    "Waist2_Joint": 0,
+    "Larm1_Joint": 0,
+    "Larm2_Joint": 0,
+    "Larm3_Joint": 0,
+    "Larm4_Joint": 0,
+    "Larm5_Joint": 0,
+    "Larm6_Joint": 0,
+    "Larm7_Joint": 0,
+    "Rarm1_Joint": 0,
+    "Rarm2_Joint": 0,
+    "Rarm3_Joint": 0,
+    "Rarm4_Joint": 0,
+    "Rarm5_Joint": 0,
+    "Rarm6_Joint": 0,
+    "Rarm7_Joint": 0
+  },
+  "raw_to_executable_teacher_action_abs_delta_rad_s2": {
+    "count": 0
+  },
+  "actual_constrained_action_labels": 0,
+  "positive_qv_cost_improvement_of_action_labels": {
+    "count": 0
+  },
+  "corrected_observation_source": "actual Student input saved before applying the receipt",
+  "optimization_updates": 0
+}

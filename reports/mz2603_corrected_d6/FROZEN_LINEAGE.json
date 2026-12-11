@@ -1,0 +1,107 @@
+{
+  "base_commit": "11f9bf0950e48892d5d6cfddd529603864adda69",
+  "checkpoints": {
+    "J0-000000": {
+      "step": 0,
+      "sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+      "path": "/data/mz2603_unified_full_bc_20261209/phase1/c1-response/checkpoint_0035832.pt",
+      "bytes": 28612205,
+      "parameters_by_module": {
+        "kinematic": 1110036,
+        "reference": 1303232,
+        "control": 1529360
+      },
+      "normalization_and_bounds_digest": "5b3c672244b8b6df11e3c3b48862c56acd569409daebe3fd485916ce77e5e8fb",
+      "optimizer_state_present": true
+    },
+    "B1-000512": {
+      "step": 512,
+      "sha256": "58663dd2c3cbdc4babecdcd4af63d4e1536fff8494d63d1fa70027e91b6052aa",
+      "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/checkpoint-000512-7b13d6889f30.pt",
+      "bytes": 48245886,
+      "parameters_by_module": {
+        "kinematic": 1110036,
+        "reference": 1303232,
+        "control": 1529360
+      },
+      "normalization_and_bounds_digest": "5b3c672244b8b6df11e3c3b48862c56acd569409daebe3fd485916ce77e5e8fb",
+      "optimizer_state_present": true
+    },
+    "B1-004687": {
+      "step": 4687,
+      "sha256": "0d07c057e8e38762e862a776bdf426a67ed525ed404054c5a7a1bafcbde2412d",
+      "path": "/data/mz2603_unified_joint_dagger_20261210/runs/B1/final-004687-7b13d6889f30.pt",
+      "bytes": 48245051,
+      "parameters_by_module": {
+        "kinematic": 1110036,
+        "reference": 1303232,
+        "control": 1529360
+      },
+      "normalization_and_bounds_digest": "5b3c672244b8b6df11e3c3b48862c56acd569409daebe3fd485916ce77e5e8fb",
+      "optimizer_state_present": true
+    },
+    "D1-000512": {
+      "step": 512,
+      "sha256": "f971746d241c2f682e61017eb2997e6abc8541ea1119cd83968c328f1cd6d2db",
+      "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/checkpoint-000512-3928187d5e17.pt",
+      "bytes": 48245886,
+      "parameters_by_module": {
+        "kinematic": 1110036,
+        "reference": 1303232,
+        "control": 1529360
+      },
+      "normalization_and_bounds_digest": "5b3c672244b8b6df11e3c3b48862c56acd569409daebe3fd485916ce77e5e8fb",
+      "optimizer_state_present": true
+    },
+    "D1-004687": {
+      "step": 4687,
+      "sha256": "4b9563d9b9c8985e53eac397cbf16f3c6d1422bc0e70b1910f3d177e7a00039b",
+      "path": "/data/mz2603_unified_joint_dagger_20261210/runs/D1/final-004687-3928187d5e17.pt",
+      "bytes": 48245051,
+      "parameters_by_module": {
+        "kinematic": 1110036,
+        "reference": 1303232,
+        "control": 1529360
+      },
+      "normalization_and_bounds_digest": "5b3c672244b8b6df11e3c3b48862c56acd569409daebe3fd485916ce77e5e8fb",
+      "optimizer_state_present": true
+    }
+  },
+  "observation_dim": 482,
+  "controlled_axes": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "controls_ns": 5000000,
+  "physics_ns": 1000000,
+  "teacher_original_assets": {
+    "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+    "sha256": {
+      "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+      "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+      "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+      "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+      "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+      "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+      "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+    }
+  },
+  "original_executor_sha256": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+  "new_executor_sha256": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+  "optimizer_updates": 0,
+  "test_episodes": 0
+}

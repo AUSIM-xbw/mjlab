@@ -1,0 +1,849 @@
+{
+  "optimizer_updates": 0,
+  "parent_sha256_before_and_after": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+  "parent_parameter_fingerprint_before_and_after": "afbfb048e010c09666531463b4f88aef6d309f50f4d3039e140a50273832b486",
+  "paths": {
+    "all_forced_40_mrad_candidates_rejected": true,
+    "test_rows": 107,
+    "rejected_ik_action_local_gradient_norm": 0.0,
+    "rejected_ik_limit_kinematic_gradient_norm": 13113.6669921875,
+    "masked_dagger_reference_gradient_norm": 0.0,
+    "unchanged_fixed_observation": true
+  },
+  "ik_limit_calibration": {
+    "median_bc_to_limit_norm": 3.202823898835125,
+    "weight": 0.16014119494175627
+  },
+  "calibrated_batches": [
+    {
+      "batch": 1,
+      "losses": {
+        "bc": {
+          "action": 0.006511899642646313,
+          "ik": 0.0018286342965438962,
+          "elbow": 0.00023036285710986704,
+          "elbow_unit": 0.001059186877682805,
+          "fk_position": 0.013270017948683653,
+          "fk_rotation": 0.003677717533041038,
+          "ref_q": 0.0009849021444097161,
+          "ref_v": 0.027471380308270454,
+          "validity": 0.024038443341851234
+        },
+        "dagger": {
+          "action": 0.004622636828571558,
+          "ik": 0.0002024829009314999,
+          "elbow": 2.5551304133841768e-05,
+          "elbow_unit": 3.246009873691946e-05,
+          "fk_position": 0.00019935215604409957,
+          "fk_rotation": 7.110858498676764e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0001964668626897037,
+        "ik_limit_source_sums": {
+          "bc": 5.351247787475586,
+          "dagger": 1.3474862575531006
+        },
+        "ik_limit_axes": {
+          "bc": 30429,
+          "dagger": 1712
+        },
+        "bc_valid": {
+          "action_mask": 31552,
+          "ik_mask": 30429,
+          "elbow_mask": 7586,
+          "reference_valid": 125872,
+          "reference_supervise": 2024
+        },
+        "dagger_valid": {
+          "action": 1380,
+          "ik": 640,
+          "elbow": 160,
+          "elbow_unit": 214,
+          "fk_position": 80,
+          "fk_rotation": 80,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 2024,
+        "dagger_samples": 107,
+        "bc_admitted": 1406,
+        "bc_tracking": 1477,
+        "dagger_admitted": 103,
+        "dagger_projection_decisions": {
+          "1": 103,
+          "3": 4
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.4824617803096771,
+          "weighted_dagger_before_cap_norm": 0.012635260820388794,
+          "weighted_dagger_after_cap_norm": 0.012635260820388794,
+          "dagger_max_allowed_norm": 0.24123089015483856,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3695873161198757,
+          "ik_limit_raw_norm": 0.12841548025608063,
+          "ik_limit_weighted_norm": 0.02056460845722826,
+          "combined_before_global_clip": 0.4876649081707001
+        },
+        "reference": {
+          "bc_norm": 1.4090958833694458,
+          "weighted_dagger_before_cap_norm": 0.048011817038059235,
+          "weighted_dagger_after_cap_norm": 0.048011817038059235,
+          "dagger_max_allowed_norm": 0.7045479416847229,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.15967661339062547,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.4175548553466797
+        },
+        "control": {
+          "bc_norm": 1.1491066217422485,
+          "weighted_dagger_before_cap_norm": 0.0512748658657074,
+          "weighted_dagger_after_cap_norm": 0.0512748658657074,
+          "dagger_max_allowed_norm": 0.5745533108711243,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.1434427021883972,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.1575742959976196
+        }
+      }
+    },
+    {
+      "batch": 2,
+      "losses": {
+        "bc": {
+          "action": 0.008081053383648396,
+          "ik": 0.00824055541306734,
+          "elbow": 0.0005118583212606609,
+          "elbow_unit": 0.0019721798598766327,
+          "fk_position": 0.07931754865683138,
+          "fk_rotation": 0.016917872071956715,
+          "ref_q": 0.0013806609204038978,
+          "ref_v": 0.029759662225842476,
+          "validity": 0.01447965856641531
+        },
+        "dagger": {
+          "action": 0.005042319651693106,
+          "ik": 0.000167667240020819,
+          "elbow": 1.5541301763732918e-05,
+          "elbow_unit": 3.991826451965608e-05,
+          "fk_position": 0.00021490818683497271,
+          "fk_rotation": 5.491798040768715e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0007624465506523848,
+        "ik_limit_source_sums": {
+          "bc": 25.21563148498535,
+          "dagger": 0.0
+        },
+        "ik_limit_axes": {
+          "bc": 30128,
+          "dagger": 1584
+        },
+        "bc_valid": {
+          "action_mask": 31312,
+          "ik_mask": 30128,
+          "elbow_mask": 7532,
+          "reference_valid": 124784,
+          "reference_supervise": 1964
+        },
+        "dagger_valid": {
+          "action": 1356,
+          "ik": 576,
+          "elbow": 144,
+          "elbow_unit": 198,
+          "fk_position": 72,
+          "fk_rotation": 72,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1964,
+        "dagger_samples": 103,
+        "bc_admitted": 1303,
+        "bc_tracking": 1375,
+        "dagger_admitted": 98,
+        "dagger_projection_decisions": {
+          "1": 98,
+          "0": 4,
+          "4": 1
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.7550715804100037,
+          "weighted_dagger_before_cap_norm": 0.015134703367948532,
+          "weighted_dagger_after_cap_norm": 0.015134703367948532,
+          "dagger_max_allowed_norm": 0.37753579020500183,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3848333259971399,
+          "ik_limit_raw_norm": 0.29017215967178345,
+          "ik_limit_weighted_norm": 0.0464685163886695,
+          "combined_before_global_clip": 0.760688066482544
+        },
+        "reference": {
+          "bc_norm": 1.3181867599487305,
+          "weighted_dagger_before_cap_norm": 0.06050774082541466,
+          "weighted_dagger_after_cap_norm": 0.06050774082541466,
+          "dagger_max_allowed_norm": 0.6590933799743652,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.2219226118567044,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.3329211473464966
+        },
+        "control": {
+          "bc_norm": 1.0522438287734985,
+          "weighted_dagger_before_cap_norm": 0.07720847427845001,
+          "weighted_dagger_after_cap_norm": 0.07720847427845001,
+          "dagger_max_allowed_norm": 0.5261219143867493,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3237115396310202,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.0797113180160522
+        }
+      }
+    },
+    {
+      "batch": 3,
+      "losses": {
+        "bc": {
+          "action": 0.011605456471443176,
+          "ik": 0.00793530885130167,
+          "elbow": 0.00041902283555828035,
+          "elbow_unit": 0.0015363750280812383,
+          "fk_position": 0.06815762610800455,
+          "fk_rotation": 0.02090640671238768,
+          "ref_q": 0.0017721810145303607,
+          "ref_v": 0.04038344323635101,
+          "validity": 0.014876430854201317
+        },
+        "dagger": {
+          "action": 0.008085482753813267,
+          "ik": 0.00014065827417653054,
+          "elbow": 1.3823803783452604e-05,
+          "elbow_unit": 3.7088779208716005e-05,
+          "fk_position": 0.00017631090248959748,
+          "fk_rotation": 4.7447817382334e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0003675558546092361,
+        "ik_limit_source_sums": {
+          "bc": 9.110451698303223,
+          "dagger": 1.5868940353393555
+        },
+        "ik_limit_axes": {
+          "bc": 26784,
+          "dagger": 1392
+        },
+        "bc_valid": {
+          "action_mask": 27648,
+          "ik_mask": 26784,
+          "elbow_mask": 6696,
+          "reference_valid": 110128,
+          "reference_supervise": 1728
+        },
+        "dagger_valid": {
+          "action": 1193,
+          "ik": 368,
+          "elbow": 92,
+          "elbow_unit": 174,
+          "fk_position": 46,
+          "fk_rotation": 46,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1728,
+        "dagger_samples": 91,
+        "bc_admitted": 1306,
+        "bc_tracking": 1348,
+        "dagger_admitted": 84,
+        "dagger_projection_decisions": {
+          "1": 84,
+          "0": 4,
+          "3": 3
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 1.135033369064331,
+          "weighted_dagger_before_cap_norm": 0.01628560572862625,
+          "weighted_dagger_after_cap_norm": 0.01628560572862625,
+          "dagger_max_allowed_norm": 0.5675166845321655,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.28788543122375737,
+          "ik_limit_raw_norm": 0.1825057864189148,
+          "ik_limit_weighted_norm": 0.029226694720909968,
+          "combined_before_global_clip": 1.1403815746307373
+        },
+        "reference": {
+          "bc_norm": 1.6451786756515503,
+          "weighted_dagger_before_cap_norm": 0.057206589728593826,
+          "weighted_dagger_after_cap_norm": 0.057206589728593826,
+          "dagger_max_allowed_norm": 0.8225893378257751,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.14566177359473162,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.654479742050171
+        },
+        "control": {
+          "bc_norm": 1.009224772453308,
+          "weighted_dagger_before_cap_norm": 0.060514215379953384,
+          "weighted_dagger_after_cap_norm": 0.060514215379953384,
+          "dagger_max_allowed_norm": 0.504612386226654,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.2456497572233243,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.025768756866455
+        }
+      }
+    },
+    {
+      "batch": 4,
+      "losses": {
+        "bc": {
+          "action": 0.012361793778836727,
+          "ik": 0.014466347172856331,
+          "elbow": 0.00037307149614207447,
+          "elbow_unit": 0.001294317771680653,
+          "fk_position": 0.11880772571244874,
+          "fk_rotation": 0.03181115408830393,
+          "ref_q": 0.001858350122347474,
+          "ref_v": 0.04790768027305603,
+          "validity": 0.013952215202152729
+        },
+        "dagger": {
+          "action": 0.005433219484984875,
+          "ik": 0.0002366831322433427,
+          "elbow": 2.4996486899908632e-05,
+          "elbow_unit": 3.755709622055292e-05,
+          "fk_position": 0.00033597049766191975,
+          "fk_rotation": 0.00010639837388067956,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0009120764443650842,
+        "ik_limit_source_sums": {
+          "bc": 27.139442443847656,
+          "dagger": 0.01854451186954975
+        },
+        "ik_limit_axes": {
+          "bc": 27168,
+          "dagger": 1472
+        },
+        "bc_valid": {
+          "action_mask": 28272,
+          "ik_mask": 27168,
+          "elbow_mask": 6792,
+          "reference_valid": 112576,
+          "reference_supervise": 1768
+        },
+        "dagger_valid": {
+          "action": 1218,
+          "ik": 432,
+          "elbow": 108,
+          "elbow_unit": 184,
+          "fk_position": 54,
+          "fk_rotation": 54,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1768,
+        "dagger_samples": 93,
+        "bc_admitted": 1347,
+        "bc_tracking": 1410,
+        "dagger_admitted": 91,
+        "dagger_projection_decisions": {
+          "1": 91,
+          "3": 1,
+          "0": 1
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.7434804439544678,
+          "weighted_dagger_before_cap_norm": 0.016959836706519127,
+          "weighted_dagger_after_cap_norm": 0.016959836706519127,
+          "dagger_max_allowed_norm": 0.3717402219772339,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.36683618167753934,
+          "ik_limit_raw_norm": 0.28070586919784546,
+          "ik_limit_weighted_norm": 0.044952573320507304,
+          "combined_before_global_clip": 0.7514247298240662
+        },
+        "reference": {
+          "bc_norm": 1.3977717161178589,
+          "weighted_dagger_before_cap_norm": 0.06285711377859116,
+          "weighted_dagger_after_cap_norm": 0.06285711377859116,
+          "dagger_max_allowed_norm": 0.6988858580589294,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.08044386719577047,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.404226541519165
+        },
+        "control": {
+          "bc_norm": 1.0914716720581055,
+          "weighted_dagger_before_cap_norm": 0.07132332026958466,
+          "weighted_dagger_after_cap_norm": 0.07132332026958466,
+          "dagger_max_allowed_norm": 0.5457358360290527,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.12059979903459518,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.1023494005203247
+        }
+      }
+    }
+  ],
+  "uncalibrated_batches": [
+    {
+      "batch": 1,
+      "losses": {
+        "bc": {
+          "action": 0.006511899642646313,
+          "ik": 0.0018286342965438962,
+          "elbow": 0.00023036285710986704,
+          "elbow_unit": 0.001059186877682805,
+          "fk_position": 0.013270017948683653,
+          "fk_rotation": 0.003677717533041038,
+          "ref_q": 0.0009849021444097161,
+          "ref_v": 0.027471380308270454,
+          "validity": 0.024038443341851234
+        },
+        "dagger": {
+          "action": 0.004622636828571558,
+          "ik": 0.0002024829009314999,
+          "elbow": 2.5551304133841768e-05,
+          "elbow_unit": 3.246009873691946e-05,
+          "fk_position": 0.00019935215604409957,
+          "fk_rotation": 7.110858498676764e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0001964668626897037,
+        "ik_limit_source_sums": {
+          "bc": 5.351247787475586,
+          "dagger": 1.3474862575531006
+        },
+        "ik_limit_axes": {
+          "bc": 30429,
+          "dagger": 1712
+        },
+        "bc_valid": {
+          "action_mask": 31552,
+          "ik_mask": 30429,
+          "elbow_mask": 7586,
+          "reference_valid": 125872,
+          "reference_supervise": 2024
+        },
+        "dagger_valid": {
+          "action": 1380,
+          "ik": 640,
+          "elbow": 160,
+          "elbow_unit": 214,
+          "fk_position": 80,
+          "fk_rotation": 80,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 2024,
+        "dagger_samples": 107,
+        "bc_admitted": 1406,
+        "bc_tracking": 1477,
+        "dagger_admitted": 103,
+        "dagger_projection_decisions": {
+          "1": 103,
+          "3": 4
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.4824617803096771,
+          "weighted_dagger_before_cap_norm": 0.012635260820388794,
+          "weighted_dagger_after_cap_norm": 0.012635260820388794,
+          "dagger_max_allowed_norm": 0.24123089015483856,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3695873161198757,
+          "ik_limit_raw_norm": 0.12841548025608063,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 0.48727309703826904
+        },
+        "reference": {
+          "bc_norm": 1.4090958833694458,
+          "weighted_dagger_before_cap_norm": 0.048011817038059235,
+          "weighted_dagger_after_cap_norm": 0.048011817038059235,
+          "dagger_max_allowed_norm": 0.7045479416847229,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.15967661339062547,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.4175548553466797
+        },
+        "control": {
+          "bc_norm": 1.1491066217422485,
+          "weighted_dagger_before_cap_norm": 0.0512748658657074,
+          "weighted_dagger_after_cap_norm": 0.0512748658657074,
+          "dagger_max_allowed_norm": 0.5745533108711243,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.1434427021883972,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.1575742959976196
+        }
+      }
+    },
+    {
+      "batch": 2,
+      "losses": {
+        "bc": {
+          "action": 0.008081053383648396,
+          "ik": 0.00824055541306734,
+          "elbow": 0.0005118583212606609,
+          "elbow_unit": 0.0019721798598766327,
+          "fk_position": 0.07931754865683138,
+          "fk_rotation": 0.016917872071956715,
+          "ref_q": 0.0013806609204038978,
+          "ref_v": 0.029759662225842476,
+          "validity": 0.01447965856641531
+        },
+        "dagger": {
+          "action": 0.005042319651693106,
+          "ik": 0.000167667240020819,
+          "elbow": 1.5541301763732918e-05,
+          "elbow_unit": 3.991826451965608e-05,
+          "fk_position": 0.00021490818683497271,
+          "fk_rotation": 5.491798040768715e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0007624465506523848,
+        "ik_limit_source_sums": {
+          "bc": 25.21563148498535,
+          "dagger": 0.0
+        },
+        "ik_limit_axes": {
+          "bc": 30128,
+          "dagger": 1584
+        },
+        "bc_valid": {
+          "action_mask": 31312,
+          "ik_mask": 30128,
+          "elbow_mask": 7532,
+          "reference_valid": 124784,
+          "reference_supervise": 1964
+        },
+        "dagger_valid": {
+          "action": 1356,
+          "ik": 576,
+          "elbow": 144,
+          "elbow_unit": 198,
+          "fk_position": 72,
+          "fk_rotation": 72,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1964,
+        "dagger_samples": 103,
+        "bc_admitted": 1303,
+        "bc_tracking": 1375,
+        "dagger_admitted": 98,
+        "dagger_projection_decisions": {
+          "1": 98,
+          "0": 4,
+          "4": 1
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.7550715804100037,
+          "weighted_dagger_before_cap_norm": 0.015134703367948532,
+          "weighted_dagger_after_cap_norm": 0.015134703367948532,
+          "dagger_max_allowed_norm": 0.37753579020500183,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3848333259971399,
+          "ik_limit_raw_norm": 0.29017215967178345,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 0.7610241770744324
+        },
+        "reference": {
+          "bc_norm": 1.3181867599487305,
+          "weighted_dagger_before_cap_norm": 0.06050774082541466,
+          "weighted_dagger_after_cap_norm": 0.06050774082541466,
+          "dagger_max_allowed_norm": 0.6590933799743652,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.2219226118567044,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.3329211473464966
+        },
+        "control": {
+          "bc_norm": 1.0522438287734985,
+          "weighted_dagger_before_cap_norm": 0.07720847427845001,
+          "weighted_dagger_after_cap_norm": 0.07720847427845001,
+          "dagger_max_allowed_norm": 0.5261219143867493,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.3237115396310202,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.0797113180160522
+        }
+      }
+    },
+    {
+      "batch": 3,
+      "losses": {
+        "bc": {
+          "action": 0.011605456471443176,
+          "ik": 0.00793530885130167,
+          "elbow": 0.00041902283555828035,
+          "elbow_unit": 0.0015363750280812383,
+          "fk_position": 0.06815762610800455,
+          "fk_rotation": 0.02090640671238768,
+          "ref_q": 0.0017721810145303607,
+          "ref_v": 0.04038344323635101,
+          "validity": 0.014876430854201317
+        },
+        "dagger": {
+          "action": 0.008085482753813267,
+          "ik": 0.00014065827417653054,
+          "elbow": 1.3823803783452604e-05,
+          "elbow_unit": 3.7088779208716005e-05,
+          "fk_position": 0.00017631090248959748,
+          "fk_rotation": 4.7447817382334e-05,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0003675558546092361,
+        "ik_limit_source_sums": {
+          "bc": 9.110451698303223,
+          "dagger": 1.5868940353393555
+        },
+        "ik_limit_axes": {
+          "bc": 26784,
+          "dagger": 1392
+        },
+        "bc_valid": {
+          "action_mask": 27648,
+          "ik_mask": 26784,
+          "elbow_mask": 6696,
+          "reference_valid": 110128,
+          "reference_supervise": 1728
+        },
+        "dagger_valid": {
+          "action": 1193,
+          "ik": 368,
+          "elbow": 92,
+          "elbow_unit": 174,
+          "fk_position": 46,
+          "fk_rotation": 46,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1728,
+        "dagger_samples": 91,
+        "bc_admitted": 1306,
+        "bc_tracking": 1348,
+        "dagger_admitted": 84,
+        "dagger_projection_decisions": {
+          "1": 84,
+          "0": 4,
+          "3": 3
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 1.135033369064331,
+          "weighted_dagger_before_cap_norm": 0.01628560572862625,
+          "weighted_dagger_after_cap_norm": 0.01628560572862625,
+          "dagger_max_allowed_norm": 0.5675166845321655,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.28788543122375737,
+          "ik_limit_raw_norm": 0.1825057864189148,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.1398284435272217
+        },
+        "reference": {
+          "bc_norm": 1.6451786756515503,
+          "weighted_dagger_before_cap_norm": 0.057206589728593826,
+          "weighted_dagger_after_cap_norm": 0.057206589728593826,
+          "dagger_max_allowed_norm": 0.8225893378257751,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.14566177359473162,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.654479742050171
+        },
+        "control": {
+          "bc_norm": 1.009224772453308,
+          "weighted_dagger_before_cap_norm": 0.060514215379953384,
+          "weighted_dagger_after_cap_norm": 0.060514215379953384,
+          "dagger_max_allowed_norm": 0.504612386226654,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.2456497572233243,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.025768756866455
+        }
+      }
+    },
+    {
+      "batch": 4,
+      "losses": {
+        "bc": {
+          "action": 0.012361793778836727,
+          "ik": 0.014466347172856331,
+          "elbow": 0.00037307149614207447,
+          "elbow_unit": 0.001294317771680653,
+          "fk_position": 0.11880772571244874,
+          "fk_rotation": 0.03181115408830393,
+          "ref_q": 0.001858350122347474,
+          "ref_v": 0.04790768027305603,
+          "validity": 0.013952215202152729
+        },
+        "dagger": {
+          "action": 0.005433219484984875,
+          "ik": 0.0002366831322433427,
+          "elbow": 2.4996486899908632e-05,
+          "elbow_unit": 3.755709622055292e-05,
+          "fk_position": 0.00033597049766191975,
+          "fk_rotation": 0.00010639837388067956,
+          "ref_q": 0.0,
+          "ref_v": 0.0,
+          "validity": 0.0
+        },
+        "ik_limit": 0.0009120764443650842,
+        "ik_limit_source_sums": {
+          "bc": 27.139442443847656,
+          "dagger": 0.01854451186954975
+        },
+        "ik_limit_axes": {
+          "bc": 27168,
+          "dagger": 1472
+        },
+        "bc_valid": {
+          "action_mask": 28272,
+          "ik_mask": 27168,
+          "elbow_mask": 6792,
+          "reference_valid": 112576,
+          "reference_supervise": 1768
+        },
+        "dagger_valid": {
+          "action": 1218,
+          "ik": 432,
+          "elbow": 108,
+          "elbow_unit": 184,
+          "fk_position": 54,
+          "fk_rotation": 54,
+          "ref_q": 0,
+          "ref_v": 0,
+          "validity": 0
+        },
+        "bc_samples": 1768,
+        "dagger_samples": 93,
+        "bc_admitted": 1347,
+        "bc_tracking": 1410,
+        "dagger_admitted": 91,
+        "dagger_projection_decisions": {
+          "1": 91,
+          "3": 1,
+          "0": 1
+        }
+      },
+      "gradient": {
+        "kinematic": {
+          "bc_norm": 0.7434804439544678,
+          "weighted_dagger_before_cap_norm": 0.016959836706519127,
+          "weighted_dagger_after_cap_norm": 0.016959836706519127,
+          "dagger_max_allowed_norm": 0.3717402219772339,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.36683618167753934,
+          "ik_limit_raw_norm": 0.28070586919784546,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 0.7498679161071777
+        },
+        "reference": {
+          "bc_norm": 1.3977717161178589,
+          "weighted_dagger_before_cap_norm": 0.06285711377859116,
+          "weighted_dagger_after_cap_norm": 0.06285711377859116,
+          "dagger_max_allowed_norm": 0.6988858580589294,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.08044386719577047,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.404226541519165
+        },
+        "control": {
+          "bc_norm": 1.0914716720581055,
+          "weighted_dagger_before_cap_norm": 0.07132332026958466,
+          "weighted_dagger_after_cap_norm": 0.07132332026958466,
+          "dagger_max_allowed_norm": 0.5457358360290527,
+          "dagger_scale": 1.0,
+          "bc_dagger_cosine": 0.12059979903459518,
+          "ik_limit_raw_norm": 0.0,
+          "ik_limit_weighted_norm": 0.0,
+          "combined_before_global_clip": 1.1023494005203247
+        }
+      }
+    }
+  ],
+  "engineered_cap_stress": {
+    "dagger_gradient_multiplier_for_this_probe_only": 100.0,
+    "gradient": {
+      "kinematic": {
+        "bc_norm": 0.4824617803096771,
+        "weighted_dagger_before_cap_norm": 1.2635260820388794,
+        "weighted_dagger_after_cap_norm": 0.24123089015483856,
+        "dagger_max_allowed_norm": 0.24123089015483856,
+        "dagger_scale": 0.19091880538435593,
+        "bc_dagger_cosine": 0.36958738334098584,
+        "ik_limit_raw_norm": 0.12841548025608063,
+        "ik_limit_weighted_norm": 0.02056460845722826,
+        "combined_before_global_clip": 0.6154524087905884
+      },
+      "reference": {
+        "bc_norm": 1.4090958833694458,
+        "weighted_dagger_before_cap_norm": 4.801181793212891,
+        "weighted_dagger_after_cap_norm": 0.7045479416847229,
+        "dagger_max_allowed_norm": 0.7045479416847229,
+        "dagger_scale": 0.1467446916258608,
+        "bc_dagger_cosine": 0.15967660546134702,
+        "ik_limit_raw_norm": 0.0,
+        "ik_limit_weighted_norm": 0.0,
+        "combined_before_global_clip": 1.6730167865753174
+      },
+      "control": {
+        "bc_norm": 1.1491066217422485,
+        "weighted_dagger_before_cap_norm": 5.127486705780029,
+        "weighted_dagger_after_cap_norm": 0.574553370475769,
+        "dagger_max_allowed_norm": 0.5745533108711243,
+        "dagger_scale": 0.11205359347367029,
+        "bc_dagger_cosine": 0.14344270896963737,
+        "ik_limit_raw_norm": 0.0,
+        "ik_limit_weighted_norm": 0.0,
+        "combined_before_global_clip": 1.3564534187316895
+      }
+    }
+  }
+}

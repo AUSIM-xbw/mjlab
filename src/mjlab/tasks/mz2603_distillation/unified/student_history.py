@@ -38,6 +38,7 @@ class CausalHistory:
     reseed,
     measured_elbow,
     active,
+    projection=None,
   ):
     """Use observed packets and independent candidate checks at one decision.
 
@@ -71,10 +72,24 @@ class CausalHistory:
     start = S["ik_dt"].start
     obs = torch.cat((obs[:, :start], interval[:, None], obs[:, start + 1 :]), dim=-1)
     ik, elbow = policy.predict_ik(obs)
-    admitted = (
-      event
-      & forward
-      & candidate_admissible(
+    if projection is None:
+      candidate = ik
+      admitted = (
+        event
+        & forward
+        & candidate_admissible(
+          ik,
+          elbow,
+          state.q[:, -1],
+          policy.q_min,
+          policy.q_max,
+          policy.v_max,
+          interval,
+          initializing=state.initializing,
+        )
+      )
+    else:
+      candidate, admitted, _ = projection.assess(
         ik,
         elbow,
         state.q[:, -1],
@@ -83,10 +98,10 @@ class CausalHistory:
         policy.v_max,
         interval,
         initializing=state.initializing,
+        incoming=event & forward,
       )
-    )
     next_state = state.advance(
-      ik, elbow, admitted, interval, active=active, check=False
+      candidate, elbow, admitted, interval, active=active, check=False
     )
     following = CausalHistory(
       next_state,

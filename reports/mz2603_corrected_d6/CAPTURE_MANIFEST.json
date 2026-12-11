@@ -1,0 +1,4459 @@
+{
+  "contract": "mz2603-corrected-dagger-fixed-observation-v1",
+  "split": "train",
+  "pilot": false,
+  "parent_selection_sha256": "12b668a4f20a8dee3daf8d5fa237ae50594ef3a4f4e0e8f96f3fb6340c69b925",
+  "parent": {
+    "path": "/data/mz2603_unified_full_bc_20261209/phase1/c1-response/checkpoint_0035832.pt",
+    "sha256": "ac533b61a78d4dae848109f6f6366d38d60418e1f8c315d8709615067d5f83ce",
+    "step": 0,
+    "name": "J0-000000"
+  },
+  "mechanism": {
+    "name": "R2-0.5mrad",
+    "projection": {
+      "max_overrun_rad": 0.0005,
+      "max_fk_translation_m": 0.005,
+      "max_fk_rotation_rad": 0.017453292519943295,
+      "min_elbow_norm": 0.5,
+      "max_elbow_norm": 1.5,
+      "max_penetration_m": 0.0
+    },
+    "stopping_constraints": true,
+    "recovery_limit_rad": 0.03
+  },
+  "profiles_sha256": "abc44d551d39dbe3091a5e57c42a7b63bffe68b8ded8558c90adc511d01613de",
+  "capture_config_sha256": "aa67ad8ebddc58388df2c6708c33056cd2e63421de6c8c44a7ec280aa91701ba",
+  "train_membership": {
+    "/data/mz2603_unified_joint_dagger_20261210/sources/train_and_fixed_evaluation.json": "22f957c33ebc36408846de2b87345ae7def9253121034d5c83a7540fd67963ee",
+    "/data/mz2603_unified_joint_dagger_20261210/sources/new_frozen.json": "e9ffe865b766edd35c30d056353d0a2d90b43ed00a0cd9182e844782e24f65ff",
+    "/data/mz2603_unified_joint_dagger_20261210/draw/selection.json": "b8723643c3d23a35c4d62788607be121c724091f345c71d27e93ab118a588a4c"
+  },
+  "ordered_source_candidates": [
+    102979,
+    100922,
+    101197,
+    33,
+    101080,
+    102237,
+    102288,
+    176,
+    100856,
+    101911,
+    102325,
+    100479,
+    101715,
+    215,
+    103092,
+    13,
+    100997,
+    102203,
+    103097,
+    101024,
+    101243,
+    336,
+    102437,
+    827,
+    101084,
+    101939,
+    102270,
+    100688,
+    101593,
+    708,
+    103147,
+    560,
+    100172,
+    101421,
+    100749,
+    102174,
+    761,
+    102972,
+    409,
+    100316,
+    101491,
+    102217,
+    102945,
+    527,
+    100010,
+    101410,
+    101790,
+    102418,
+    1062,
+    100412,
+    101276,
+    102216,
+    102725,
+    101040,
+    101249,
+    100857,
+    102082,
+    100075,
+    101540,
+    100156,
+    102185,
+    100003,
+    102167,
+    102187,
+    101863,
+    101787
+  ],
+  "teacher": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_teacher_20261208/artifacts/mz2603_teacher_20261208/native/libmz2603_distillation_native.so",
+    "sha256": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+    "frozen": {
+      "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+      "sha256": {
+        "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+        "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+        "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+        "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+        "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+        "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+        "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+      }
+    }
+  },
+  "executor": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so",
+    "sha256": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3"
+  },
+  "arm_angles": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/arm-angle-build/libmz2603_measured_arm_angles.so",
+    "sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "control_period_ns": 5000000,
+  "physics_step_ns": 1000000,
+  "physics_device": "cuda:0",
+  "policy_device": "cuda:0",
+  "batch_size": 12,
+  "teacher_workers": 8,
+  "optimizer_updates": 0,
+  "recordings": [
+    {
+      "source": {
+        "id": 102979,
+        "split": "train",
+        "source_duration_ns": 16541344035,
+        "device": "TEST-050",
+        "capture": "202612100151_5DA61F77",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100151_5DA61F77/TEST-050/202612100151_5DA61F77_0_0.mcap",
+        "source_sha256": "93f5089117b1fe0e738bb8573460ea8551e77fc4e11b485d748792a0db225c5d",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100151_5DA61F77/TEST-050/202612100151_5DA61F77_0_0.mcap",
+            "sha256": "93f5089117b1fe0e738bb8573460ea8551e77fc4e11b485d748792a0db225c5d"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102979_202612100151_5DA61F77_0_0.npz",
+        "input_sha256": "2b1cb198b72a77fcf578c37ae4c130e42dab5c272d7026994beee08609bad156",
+        "input_audit": {
+          "target_events": 794,
+          "resampled_events": 3184,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.2940571698775591,
+          "missing_hands": [
+            2,
+            3
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102979/student.npz",
+          "sha256": "ddd6c3093097ecddbf60ad53d0177ef5ef5e4f905810aa164361b8de472db397",
+          "bytes": 8300274
+        },
+        "teacher": {
+          "path": "recordings/102979/teacher.npz",
+          "sha256": "b42ffcaa3c3e04dd8549963a1aedb5edd66e4195f168588ff5548f4df622bea0",
+          "bytes": 7357549
+        },
+        "ik_events": {
+          "path": "recordings/102979/ik_events.npz",
+          "sha256": "cab7e1900ad22adba0cbf4abb54f5787ca9b3acec6e11aa4090f572a8e4fefbc",
+          "bytes": 233223
+        }
+      },
+      "expected_ticks": 3251,
+      "executed_ticks": 3251,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3251,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3251,
+        "supervised_ticks": 3160,
+        "action_ticks": 3160,
+        "action_axes": 42131,
+        "action_axes_without_compatible_current_ik": 34515,
+        "raw_native_ik_axes": 50587,
+        "compatible_ik_axes": 9632,
+        "elbow_elements": 2408,
+        "raw_reference_nodes": 203872,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 240,
+        "takeovers": 1,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3183,
+        "teacher_recovery": 18,
+        "recovery_brake": 50
+      },
+      "compatibility": {
+        "missing_full_ik_event": 100,
+        "compatible": 607,
+        "collision_ik": 54,
+        "continuous_ik": 2490
+      },
+      "transitions": [
+        {
+          "decision_ns": 15910000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 100922,
+        "split": "train",
+        "source_duration_ns": 40214520102,
+        "device": "TEST-047",
+        "capture": "202612100242_5DD49305",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100242_5DD49305/TEST-047/202612100242_5DD49305_0_0.mcap",
+        "source_sha256": "e25c7d4fe13a035f68b03182cd2d822b4bebb93647bffd6d8d575f16c95d40b8",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100242_5DD49305/TEST-047/202612100242_5DD49305_0_0.mcap",
+            "sha256": "e25c7d4fe13a035f68b03182cd2d822b4bebb93647bffd6d8d575f16c95d40b8"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100922_202612100242_5DD49305_0_0.npz",
+        "input_sha256": "613c83b126fbb758cc44222bf3014dc41d1daced7feda4dd9e365414af3d9175",
+        "input_audit": {
+          "target_events": 1995,
+          "resampled_events": 7977,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.055002370488604,
+          "missing_hands": [
+            3,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100922/student.npz",
+          "sha256": "f77a7f5a2e682d926dd4174f0e644443f6142bf2761ac4d4afde6d035a0fe4f0",
+          "bytes": 7298096
+        },
+        "teacher": {
+          "path": "recordings/100922/teacher.npz",
+          "sha256": "4cccc94d4d1016c1946b6ec5a816350858ec5648af4fd224f56a86845af63027",
+          "bytes": 5711163
+        },
+        "ik_events": {
+          "path": "recordings/100922/ik_events.npz",
+          "sha256": "f79ed0d57340e91010e14ef7d72bebda088eb78275ae23d67f38ef68decf8710",
+          "bytes": 188260
+        }
+      },
+      "expected_ticks": 8036,
+      "executed_ticks": 2538,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 12685000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2538,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2538,
+        "supervised_ticks": 2026,
+        "action_ticks": 2026,
+        "action_axes": 27168,
+        "action_axes_without_compatible_current_ik": 14527,
+        "raw_native_ik_axes": 38056,
+        "compatible_ik_axes": 15136,
+        "elbow_elements": 3784,
+        "raw_reference_nodes": 162368,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 7568,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 2065,
+        "teacher_recovery": 473
+      },
+      "compatibility": {
+        "missing_full_ik_event": 164,
+        "compatible": 1228,
+        "collision_ik": 181,
+        "continuous_ik": 965
+      },
+      "transitions": [
+        {
+          "decision_ns": 420000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 1995000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 6820000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 7420000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 10200000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 10390000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 12685000000,
+          "from": "student",
+          "to": "student",
+          "reason": "physical_limit_or_contact"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101197,
+        "split": "train",
+        "source_duration_ns": 45321831977,
+        "device": "TEST-048",
+        "capture": "202612080314_53A5B8FE",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080314_53A5B8FE/TEST-048/202612080314_53A5B8FE_0_0.mcap",
+        "source_sha256": "9d755d33db72dc7b0ea96aee8defc52d00714f4484b359f99a0d51f8374d6aa9",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080314_53A5B8FE/TEST-048/202612080314_53A5B8FE_0_0.mcap",
+            "sha256": "9d755d33db72dc7b0ea96aee8defc52d00714f4484b359f99a0d51f8374d6aa9"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101197_202612080314_53A5B8FE_0_0.npz",
+        "input_sha256": "0b91a509f00ea0d8563fba786ab1950ada94da36f3ffa2003e2ae2a6dbe62ba2",
+        "input_audit": {
+          "target_events": 2210,
+          "resampled_events": 8836,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8758075691065204,
+          "missing_hands": [
+            2,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101197/student.npz",
+          "sha256": "415ce479294af8149b498abd7f045a18b4a6d764d6a0921ec9c4cda4349aaf4e",
+          "bytes": 22326575
+        },
+        "teacher": {
+          "path": "recordings/101197/teacher.npz",
+          "sha256": "3c4be879322c71bc8fae29bc67e07e896aa7fa4ac7fa7b8c6332078daf67d992",
+          "bytes": 20212263
+        },
+        "ik_events": {
+          "path": "recordings/101197/ik_events.npz",
+          "sha256": "c219506edefbe0610ef88f4900463d45a4b87321fd2a4769df0a62077d84e47d",
+          "bytes": 641090
+        }
+      },
+      "expected_ticks": 8895,
+      "executed_ticks": 8895,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 8895,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 8895,
+        "supervised_ticks": 8506,
+        "action_ticks": 8506,
+        "action_axes": 108147,
+        "action_axes_without_compatible_current_ik": 79593,
+        "raw_native_ik_axes": 138451,
+        "compatible_ik_axes": 33968,
+        "elbow_elements": 8492,
+        "raw_reference_nodes": 565520,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5216,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 8569,
+        "teacher_recovery": 326
+      },
+      "compatibility": {
+        "missing_full_ik_event": 248,
+        "compatible": 2302,
+        "collision_ik": 97,
+        "continuous_ik": 6248
+      },
+      "transitions": [
+        {
+          "decision_ns": 17430000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 18545000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 38970000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 39485000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 33,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011915_3308F6CE/TEST-044/202612011915_3308F6CE_0_0.mcap",
+        "source_sha256": "8b01db99ad271ed2deb702df7dad012a4bdf176e1510b050fec2e9e91c6b7ef8",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011915_3308F6CE/TEST-044/202612011915_3308F6CE_0_0.mcap",
+            "sha256": "8b01db99ad271ed2deb702df7dad012a4bdf176e1510b050fec2e9e91c6b7ef8"
+          }
+        ],
+        "source_duration_ns": 67984301297,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0033_202612011915_3308F6CE_0_0.npz",
+        "input_sha256": "0f7da74c947e2f8e4e16522e6e74aca5e16214bb0d17cdbfa9db9c3602d5d41f",
+        "input_audit": {
+          "target_events": 3403,
+          "resampled_events": 13609,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9551928196063133,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/33/student.npz",
+          "sha256": "fbf92d2700dfab5ca9621038ad08cd7dc2ea3de066b850aa5df74568353d0965",
+          "bytes": 35019203
+        },
+        "teacher": {
+          "path": "recordings/33/teacher.npz",
+          "sha256": "e613743ff55f705c708f4a4d24b6ddbdb98a4f63623e54f6bc1ac49871235620",
+          "bytes": 31012071
+        },
+        "ik_events": {
+          "path": "recordings/33/ik_events.npz",
+          "sha256": "3b841fc64d32337d54f7fed172a2ef74758283ebbbce354c7fc82abaec139a01",
+          "bytes": 958965
+        }
+      },
+      "expected_ticks": 13656,
+      "executed_ticks": 13656,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 13656,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 13656,
+        "supervised_ticks": 13331,
+        "action_ticks": 13317,
+        "action_axes": 179471,
+        "action_axes_without_compatible_current_ik": 94086,
+        "raw_native_ik_axes": 208400,
+        "compatible_ik_axes": 100208,
+        "elbow_elements": 25052,
+        "raw_reference_nodes": 864544,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3943,
+        "takeovers": 1,
+        "handbacks": 1,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 13409,
+        "teacher_recovery": 247
+      },
+      "compatibility": {
+        "compatible": 6455,
+        "missing_full_ik_event": 631,
+        "continuous_ik": 6570
+      },
+      "transitions": [
+        {
+          "decision_ns": 33590000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 34825000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 101080,
+        "split": "train",
+        "source_duration_ns": 13268919245,
+        "device": "TEST-047",
+        "capture": "202612100714_5ECD74DD",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100714_5ECD74DD/TEST-047/202612100714_5ECD74DD_0_0.mcap",
+        "source_sha256": "51c679fa0931bb7dfba4a62d872ead42eaeeee7a1a71cd6801a344f33a56c465",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100714_5ECD74DD/TEST-047/202612100714_5ECD74DD_0_0.mcap",
+            "sha256": "51c679fa0931bb7dfba4a62d872ead42eaeeee7a1a71cd6801a344f33a56c465"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101080_202612100714_5ECD74DD_0_0.npz",
+        "input_sha256": "b639bfbe5eb439e476f509bdcbc072a21f28fb467e4e029851dcec8988ee5fd7",
+        "input_audit": {
+          "target_events": 477,
+          "resampled_events": 1905,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.8399349157873797,
+          "missing_hands": [
+            0,
+            6
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101080/student.npz",
+          "sha256": "489b069dce910e1aa8afd3e9656a3c106756e247e91387dec0f43c9a419ac3cb",
+          "bytes": 4863256
+        },
+        "teacher": {
+          "path": "recordings/101080/teacher.npz",
+          "sha256": "ebc8520110e295567ad06c81a051acd05ee6f17e0cfce3736fe7d7a9af252455",
+          "bytes": 4383565
+        },
+        "ik_events": {
+          "path": "recordings/101080/ik_events.npz",
+          "sha256": "d74784532bdb6f091056d0ae5f129547a1a2cfe60d7bea039f93981f4f4b549b",
+          "bytes": 139491
+        }
+      },
+      "expected_ticks": 1964,
+      "executed_ticks": 1964,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 1964,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 1964,
+        "supervised_ticks": 1618,
+        "action_ticks": 1618,
+        "action_axes": 20380,
+        "action_axes_without_compatible_current_ik": 6164,
+        "raw_native_ik_axes": 29521,
+        "compatible_ik_axes": 17600,
+        "elbow_elements": 4400,
+        "raw_reference_nodes": 122000,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 4256,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 1
+      },
+      "applied_ownership": {
+        "student": 1698,
+        "teacher_recovery": 266
+      },
+      "compatibility": {
+        "missing_full_ik_event": 133,
+        "compatible": 1235,
+        "continuous_ik": 596
+      },
+      "transitions": [
+        {
+          "decision_ns": 570000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 1000000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 1615000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 2515000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 102237,
+        "split": "train",
+        "source_duration_ns": 20264813572,
+        "device": "TEST-048",
+        "capture": "202612100741_5EE6401B",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100741_5EE6401B/TEST-048/202612100741_5EE6401B_0_0.mcap",
+        "source_sha256": "11eb28a5cc2856925be1ab53d076f41d81441dca56f9f8764fe6a2b9ee98db36",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100741_5EE6401B/TEST-048/202612100741_5EE6401B_0_0.mcap",
+            "sha256": "11eb28a5cc2856925be1ab53d076f41d81441dca56f9f8764fe6a2b9ee98db36"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102237_202612100741_5EE6401B_0_0.npz",
+        "input_sha256": "7fcc4a89919adfa358ee586be6381b8bf0787e215a392b0881cc2ffef4c32477",
+        "input_audit": {
+          "target_events": 916,
+          "resampled_events": 3657,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 2.5328840581894,
+          "missing_hands": [
+            0,
+            1
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 39
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102237/student.npz",
+          "sha256": "f58408e6f095b18b01da91daefdf80d95c847a5a4c4ae2896416f8da61f03986",
+          "bytes": 7015628
+        },
+        "teacher": {
+          "path": "recordings/102237/teacher.npz",
+          "sha256": "b652b65c39b136cfec317da3d23be717faf36f4d6245d53738ea55c252412e42",
+          "bytes": 6109590
+        },
+        "ik_events": {
+          "path": "recordings/102237/ik_events.npz",
+          "sha256": "26f9a87bb0eae318a9f9e1b260069c2049ca5a4c8aad6d52bdfd6066fc430bfb",
+          "bytes": 197532
+        }
+      },
+      "expected_ticks": 3992,
+      "executed_ticks": 2704,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 13515000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2704,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2704,
+        "supervised_ticks": 2284,
+        "action_ticks": 2283,
+        "action_axes": 30325,
+        "action_axes_without_compatible_current_ik": 9478,
+        "raw_native_ik_axes": 40608,
+        "compatible_ik_axes": 25536,
+        "elbow_elements": 6384,
+        "raw_reference_nodes": 172992,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 6464,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 1
+      },
+      "applied_ownership": {
+        "student": 2300,
+        "teacher_recovery": 404
+      },
+      "compatibility": {
+        "compatible": 1907,
+        "missing_full_ik_event": 166,
+        "continuous_ik": 616,
+        "collision_ik": 15
+      },
+      "transitions": [
+        {
+          "decision_ns": 300000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 930000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 1310000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 2430000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 8735000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 9005000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 13515000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 102288,
+        "split": "train",
+        "source_duration_ns": 19592695188,
+        "device": "TEST-050",
+        "capture": "202612090716_59A937F8",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090716_59A937F8/TEST-050/202612090716_59A937F8_0_0.mcap",
+        "source_sha256": "538053a88e53e77adbfabb831afe5fd13cd46c511107f7bc9c5c634b2a4d0b0c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090716_59A937F8/TEST-050/202612090716_59A937F8_0_0.mcap",
+            "sha256": "538053a88e53e77adbfabb831afe5fd13cd46c511107f7bc9c5c634b2a4d0b0c"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102288_202612090716_59A937F8_0_0.npz",
+        "input_sha256": "f145d87f4b6d668e0a07a042314818b497db1448994f6b939e0172143aeabfe4",
+        "input_audit": {
+          "target_events": 916,
+          "resampled_events": 3664,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9413017240817109,
+          "missing_hands": [
+            0,
+            3
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102288/student.npz",
+          "sha256": "131d506ff7ae57c32a8d04a6bd411545b5d193e5a99e2f2e2ad521555aac751f",
+          "bytes": 9516158
+        },
+        "teacher": {
+          "path": "recordings/102288/teacher.npz",
+          "sha256": "f46bc08be0aa253c718c8f0e9e87b14026b9499a3356533ae0f6a786f3a574c5",
+          "bytes": 8360584
+        },
+        "ik_events": {
+          "path": "recordings/102288/ik_events.npz",
+          "sha256": "c3ba6aee06130267536ad44278801b352782a69e0a4a5a175549bd36ff135236",
+          "bytes": 264568
+        }
+      },
+      "expected_ticks": 3731,
+      "executed_ticks": 3731,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3731,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3731,
+        "supervised_ticks": 3632,
+        "action_ticks": 3632,
+        "action_axes": 47184,
+        "action_axes_without_compatible_current_ik": 42584,
+        "raw_native_ik_axes": 56028,
+        "compatible_ik_axes": 5760,
+        "elbow_elements": 1440,
+        "raw_reference_nodes": 234592,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3731
+      },
+      "compatibility": {
+        "missing_full_ik_event": 236,
+        "compatible": 360,
+        "continuous_ik": 3106,
+        "collision_ik": 29
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 176,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012248_33CB6F4F/TEST-044/202612012248_33CB6F4F_0_0.mcap",
+        "source_sha256": "81efa53672885e5ed94d3ca6990d50865de2e487ea297e2aabb76429460a61a9",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012248_33CB6F4F/TEST-044/202612012248_33CB6F4F_0_0.mcap",
+            "sha256": "81efa53672885e5ed94d3ca6990d50865de2e487ea297e2aabb76429460a61a9"
+          }
+        ],
+        "source_duration_ns": 70451264060,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0176_202612012248_33CB6F4F_0_0.npz",
+        "input_sha256": "1fc79fef2c80cc47e50cabfc8f19077a20728a07d05b50cbea54dffed5edac95",
+        "input_audit": {
+          "target_events": 3450,
+          "resampled_events": 13793,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0745016561502818,
+          "missing_hands": [
+            71,
+            3
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/176/student.npz",
+          "sha256": "2a2fb275f5c7ebd8630858b1863330e9479bbe97e6ec3e34696c390969b82ac8",
+          "bytes": 20231134
+        },
+        "teacher": {
+          "path": "recordings/176/teacher.npz",
+          "sha256": "034f960d82b895c3bb6eaf7f6ce21949bf24b15fd28172bb2f34d54c4e869a21",
+          "bytes": 17003785
+        },
+        "ik_events": {
+          "path": "recordings/176/ik_events.npz",
+          "sha256": "a0df6adce38c6703514249e3f863eb79a05dd2b1f2dbd05c692b323ec93635af",
+          "bytes": 530544
+        }
+      },
+      "expected_ticks": 13984,
+      "executed_ticks": 7526,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 37625000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 7526,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 7526,
+        "supervised_ticks": 7217,
+        "action_ticks": 7215,
+        "action_axes": 96584,
+        "action_axes_without_compatible_current_ik": 68367,
+        "raw_native_ik_axes": 116005,
+        "compatible_ik_axes": 35520,
+        "elbow_elements": 8880,
+        "raw_reference_nodes": 478960,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 4224,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 7262,
+        "teacher_recovery": 264
+      },
+      "compatibility": {
+        "missing_full_ik_event": 283,
+        "compatible": 2387,
+        "continuous_ik": 4856
+      },
+      "transitions": [
+        {
+          "decision_ns": 1595000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "physical_limit_or_contact"
+        },
+        {
+          "decision_ns": 1775000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 18375000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 18895000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 32415000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 33035000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 37625000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 100856,
+        "split": "train",
+        "source_duration_ns": 30548362139,
+        "device": "TEST-047",
+        "capture": "202612100115_5D84BD81",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100115_5D84BD81/TEST-047/202612100115_5D84BD81_0_0.mcap",
+        "source_sha256": "00969e089f0e7ee06ec36afcbb20073fb514a193ce4edcf67ada1ae0a1abd800",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100115_5D84BD81/TEST-047/202612100115_5D84BD81_0_0.mcap",
+            "sha256": "00969e089f0e7ee06ec36afcbb20073fb514a193ce4edcf67ada1ae0a1abd800"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100856_202612100115_5D84BD81_0_0.npz",
+        "input_sha256": "46baeb1c592e15330ec9815182675efcc20f9c6c7c19c4ad9f98e3748e195ca9",
+        "input_audit": {
+          "target_events": 1501,
+          "resampled_events": 6000,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8138490776103983,
+          "missing_hands": [
+            2,
+            3
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100856/student.npz",
+          "sha256": "71e8faf35b991ac026cbcfb6ddb7d618d38cb133721ba066f1dd16743f25d437",
+          "bytes": 7895912
+        },
+        "teacher": {
+          "path": "recordings/100856/teacher.npz",
+          "sha256": "180c749b61a8835e84d0a05250e23d451973758489ec9f488657ab587bfdc2c4",
+          "bytes": 6587321
+        },
+        "ik_events": {
+          "path": "recordings/100856/ik_events.npz",
+          "sha256": "f92a8cba66c69740ae67f5db1c16b29d3ede2acfcf2305924d4ee6483a058959",
+          "bytes": 218141
+        }
+      },
+      "expected_ticks": 6059,
+      "executed_ticks": 2949,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 14740000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2949,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2949,
+        "supervised_ticks": 2689,
+        "action_ticks": 2689,
+        "action_axes": 33759,
+        "action_axes_without_compatible_current_ik": 22539,
+        "raw_native_ik_axes": 44547,
+        "compatible_ik_axes": 13600,
+        "elbow_elements": 3400,
+        "raw_reference_nodes": 188608,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3888,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 2706,
+        "teacher_recovery": 243
+      },
+      "compatibility": {
+        "missing_full_ik_event": 171,
+        "compatible": 1044,
+        "collision_ik": 163,
+        "continuous_ik": 1571
+      },
+      "transitions": [
+        {
+          "decision_ns": 585000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 940000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 9010000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 9465000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 13195000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 13600000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 14740000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101911,
+        "split": "train",
+        "source_duration_ns": 18852483995,
+        "device": "TEST-048",
+        "capture": "202612090314_58CB9085",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612090314_58CB9085/TEST-048/202612090314_58CB9085_0_0.mcap",
+        "source_sha256": "e30d2af90714b74b0203eb7af6cf46a54a96a480ba8b5be9fbe531af2a96a386",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612090314_58CB9085/TEST-048/202612090314_58CB9085_0_0.mcap",
+            "sha256": "e30d2af90714b74b0203eb7af6cf46a54a96a480ba8b5be9fbe531af2a96a386"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101911_202612090314_58CB9085_0_0.npz",
+        "input_sha256": "fc9c5de309aa1546690443af7a46c4c0cad4b8d8bdd69d9bfe382586f0ffbd5f",
+        "input_audit": {
+          "target_events": 918,
+          "resampled_events": 3668,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0305015448057588,
+          "missing_hands": [
+            5,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101911/student.npz",
+          "sha256": "ab41314b035119983b2800c7aac228f8a059684d039283c6a4aa9be206db9213",
+          "bytes": 5507019
+        },
+        "teacher": {
+          "path": "recordings/101911/teacher.npz",
+          "sha256": "94b0565d53c5299b5bf087b6e4be381d01fdebfc4a83388958ec01c3bc6535bf",
+          "bytes": 4741625
+        },
+        "ik_events": {
+          "path": "recordings/101911/ik_events.npz",
+          "sha256": "9213eff37f3c5c8810661dc4b3f5cd6444270524eff61d8ee90a468d13119847",
+          "bytes": 156916
+        }
+      },
+      "expected_ticks": 3727,
+      "executed_ticks": 2112,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 10555000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2112,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2112,
+        "supervised_ticks": 1789,
+        "action_ticks": 1789,
+        "action_axes": 22872,
+        "action_axes_without_compatible_current_ik": 13332,
+        "raw_native_ik_axes": 32756,
+        "compatible_ik_axes": 11792,
+        "elbow_elements": 2948,
+        "raw_reference_nodes": 135040,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5088,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 1
+      },
+      "applied_ownership": {
+        "student": 1794,
+        "teacher_recovery": 318
+      },
+      "compatibility": {
+        "missing_full_ik_event": 67,
+        "compatible": 879,
+        "continuous_ik": 1166
+      },
+      "transitions": [
+        {
+          "decision_ns": 1495000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 1980000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 2740000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 3330000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 8945000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 9460000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 10555000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 102325,
+        "split": "train",
+        "source_duration_ns": 18889466640,
+        "device": "TEST-050",
+        "capture": "202612090750_59C883D1",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090750_59C883D1/TEST-050/202612090750_59C883D1_0_0.mcap",
+        "source_sha256": "78eb04f997c2f65a2cc6d9322d476d4e9be4420a9af79a4c12afe391959b3737",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090750_59C883D1/TEST-050/202612090750_59C883D1_0_0.mcap",
+            "sha256": "78eb04f997c2f65a2cc6d9322d476d4e9be4420a9af79a4c12afe391959b3737"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102325_202612090750_59C883D1_0_0.npz",
+        "input_sha256": "9de2bf686bfdab45a7d90b7a40ef6d2bccdd120a2b67ac862159d78a9535da20",
+        "input_audit": {
+          "target_events": 890,
+          "resampled_events": 3568,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.213380847263903,
+          "missing_hands": [
+            1,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102325/student.npz",
+          "sha256": "2bd1f504735e422a8a2ff05116cd827d1aa56eb7cc51524dcac90a9d5d9948f8",
+          "bytes": 9287699
+        },
+        "teacher": {
+          "path": "recordings/102325/teacher.npz",
+          "sha256": "6fc09adc05912f2e8888ea53df1e30b4f79282ccbb400d5554976b2071393846",
+          "bytes": 8216342
+        },
+        "ik_events": {
+          "path": "recordings/102325/ik_events.npz",
+          "sha256": "0994bb4a347b0b55de6e538c8207d901bd60b73b868189100ec6738299e310b4",
+          "bytes": 261556
+        }
+      },
+      "expected_ticks": 3627,
+      "executed_ticks": 3627,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3627,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3627,
+        "supervised_ticks": 3570,
+        "action_ticks": 3569,
+        "action_axes": 48642,
+        "action_axes_without_compatible_current_ik": 41691,
+        "raw_native_ik_axes": 55700,
+        "compatible_ik_axes": 8160,
+        "elbow_elements": 2040,
+        "raw_reference_nodes": 228368,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3627
+      },
+      "compatibility": {
+        "compatible": 510,
+        "missing_full_ik_event": 148,
+        "continuous_ik": 2969
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 100479,
+        "split": "train",
+        "source_duration_ns": 61011581579,
+        "device": "TEST-047",
+        "capture": "202612091249_5ADA3DC4",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612091249_5ADA3DC4/TEST-047/202612091249_5ADA3DC4_0_0.mcap",
+        "source_sha256": "2d21af9e6f5a00ace4726fe418f494fe23d8e9ca97cb7519c218f19ed9b8a2c5",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612091249_5ADA3DC4/TEST-047/202612091249_5ADA3DC4_0_0.mcap",
+            "sha256": "2d21af9e6f5a00ace4726fe418f494fe23d8e9ca97cb7519c218f19ed9b8a2c5"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100479_202612091249_5ADA3DC4_0_0.npz",
+        "input_sha256": "1d5e695d4cf3216554e76f0d7537de7f11c1aa5d504561ffa770cd2122b9efc4",
+        "input_audit": {
+          "target_events": 3007,
+          "resampled_events": 12025,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.084469531147258,
+          "missing_hands": [
+            10,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100479/student.npz",
+          "sha256": "db4fcf811414c94c1f5890acdd684c71537f3cc230276e2728875f3f15f9b0f4",
+          "bytes": 18626788
+        },
+        "teacher": {
+          "path": "recordings/100479/teacher.npz",
+          "sha256": "63d9b07da93a96f3c5f5ae288edfd3c325e2ccaffe03c92d266b48ffe99268f6",
+          "bytes": 15893934
+        },
+        "ik_events": {
+          "path": "recordings/100479/ik_events.npz",
+          "sha256": "1068b5c7f36ae777974dc7467b08d12108cee4ba983f824f12b98c0d0fe23aa8",
+          "bytes": 512597
+        }
+      },
+      "expected_ticks": 12084,
+      "executed_ticks": 7055,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 35270000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 7055,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 7055,
+        "supervised_ticks": 6714,
+        "action_ticks": 6714,
+        "action_axes": 88635,
+        "action_axes_without_compatible_current_ik": 74719,
+        "raw_native_ik_axes": 107877,
+        "compatible_ik_axes": 17424,
+        "elbow_elements": 4356,
+        "raw_reference_nodes": 451392,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5232,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 1
+      },
+      "applied_ownership": {
+        "student": 6728,
+        "teacher_recovery": 327
+      },
+      "compatibility": {
+        "missing_full_ik_event": 320,
+        "compatible": 1275,
+        "continuous_ik": 5460
+      },
+      "transitions": [
+        {
+          "decision_ns": 8635000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 9570000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 9890000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 10165000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 33665000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 34090000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 35270000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101715,
+        "split": "train",
+        "source_duration_ns": 35819854037,
+        "device": "TEST-048",
+        "capture": "202612082050_576C7426",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612082050_576C7426/TEST-048/202612082050_576C7426_0_0.mcap",
+        "source_sha256": "06259e942141207e30efdef014fa21fb11441c1a999d00ecce03450e93600a3e",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612082050_576C7426/TEST-048/202612082050_576C7426_0_0.mcap",
+            "sha256": "06259e942141207e30efdef014fa21fb11441c1a999d00ecce03450e93600a3e"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101715_202612082050_576C7426_0_0.npz",
+        "input_sha256": "44f87a017f83ddbce9192df06e703c0dbecf5cd726d1076f7003d55d65ec5735",
+        "input_audit": {
+          "target_events": 1728,
+          "resampled_events": 6905,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7677005640392996,
+          "missing_hands": [
+            40,
+            2
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101715/student.npz",
+          "sha256": "bf7560a47a9efafe6aa088d12ead55c947905efb69317cd937f6fb0090138203",
+          "bytes": 6489644
+        },
+        "teacher": {
+          "path": "recordings/101715/teacher.npz",
+          "sha256": "0238cca26a70946107427ec4c3e06be35a3d8a5e45d6dcc7949c3b6ab5137d9f",
+          "bytes": 5068042
+        },
+        "ik_events": {
+          "path": "recordings/101715/ik_events.npz",
+          "sha256": "512d4036980eb954f4968ee9f8f464612a4f9a77919b530641aefa9876ad4228",
+          "bytes": 159140
+        }
+      },
+      "expected_ticks": 7004,
+      "executed_ticks": 2290,
+      "complete_stimulus": false,
+      "failure": "teacher_recovery_timeout after decision 11445000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2290,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2290,
+        "supervised_ticks": 1885,
+        "action_ticks": 1885,
+        "action_axes": 20595,
+        "action_axes_without_compatible_current_ik": 18439,
+        "raw_native_ik_axes": 33784,
+        "compatible_ik_axes": 2624,
+        "elbow_elements": 656,
+        "raw_reference_nodes": 143952,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5834,
+        "takeovers": 1,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 1890,
+        "teacher_recovery": 369,
+        "recovery_brake": 31
+      },
+      "compatibility": {
+        "missing_full_ik_event": 264,
+        "compatible": 338,
+        "continuous_ik": 1688
+      },
+      "transitions": [
+        {
+          "decision_ns": 9445000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 215,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012340_33FB5826/TEST-044/202612012340_33FB5826_0_0.mcap",
+        "source_sha256": "82b53471eb9566f7dc49952c3de0de67aa940e4b150a31d832776ad4279d9665",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012340_33FB5826/TEST-044/202612012340_33FB5826_0_0.mcap",
+            "sha256": "82b53471eb9566f7dc49952c3de0de67aa940e4b150a31d832776ad4279d9665"
+          }
+        ],
+        "source_duration_ns": 33484847833,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0215_202612012340_33FB5826_0_0.npz",
+        "input_sha256": "105a4d3f37e486b9745dcec9967d441c5ad42f0d543c37f4db30019ff071bca1",
+        "input_audit": {
+          "target_events": 1630,
+          "resampled_events": 6512,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9345689369912291,
+          "missing_hands": [
+            6,
+            6
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/215/student.npz",
+          "sha256": "b8649e9dacb226cd6e65babbb765b4477167f436dcc2fc5452676f9dba070998",
+          "bytes": 16808041
+        },
+        "teacher": {
+          "path": "recordings/215/teacher.npz",
+          "sha256": "6e403f0a930ea60b17591cd90756eeb5310726c746600c60736a51c668692276",
+          "bytes": 14848400
+        },
+        "ik_events": {
+          "path": "recordings/215/ik_events.npz",
+          "sha256": "5bd7412e6064c0408fac63b96d8b95e1b0f987d3a94c30ecc944de358f0fb846",
+          "bytes": 465759
+        }
+      },
+      "expected_ticks": 6757,
+      "executed_ticks": 6757,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 6757,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 6757,
+        "supervised_ticks": 6388,
+        "action_ticks": 6377,
+        "action_axes": 87457,
+        "action_axes_without_compatible_current_ik": 38609,
+        "raw_native_ik_axes": 100302,
+        "compatible_ik_axes": 58496,
+        "elbow_elements": 14624,
+        "raw_reference_nodes": 412368,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 960,
+        "takeovers": 1,
+        "handbacks": 1,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 6697,
+        "teacher_recovery": 60
+      },
+      "compatibility": {
+        "compatible": 3732,
+        "continuous_ik": 2511,
+        "missing_full_ik_event": 514
+      },
+      "transitions": [
+        {
+          "decision_ns": 340000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 640000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 103092,
+        "split": "train",
+        "source_duration_ns": 27198801628,
+        "device": "TEST-050",
+        "capture": "202612100441_5E41FF7A",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100441_5E41FF7A/TEST-050/202612100441_5E41FF7A_0_0.mcap",
+        "source_sha256": "dab1fe51737ef032b9ff9d3dce3c55035a376ae7173e18f9ac164e1e356eb97c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100441_5E41FF7A/TEST-050/202612100441_5E41FF7A_0_0.mcap",
+            "sha256": "dab1fe51737ef032b9ff9d3dce3c55035a376ae7173e18f9ac164e1e356eb97c"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/103092_202612100441_5E41FF7A_0_0.npz",
+        "input_sha256": "02321a91de2b50db58b6d396b69d00d76e86f89666e25f5fc461f251c5e56f93",
+        "input_audit": {
+          "target_events": 1325,
+          "resampled_events": 5288,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.944800834497153,
+          "missing_hands": [
+            3,
+            2
+          ],
+          "original_gaps_gt_40ms": 2,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/103092/student.npz",
+          "sha256": "672b01e04d01b853189a742da6f318dc306cb8f68153d6300b4f4fc923368192",
+          "bytes": 13753042
+        },
+        "teacher": {
+          "path": "recordings/103092/teacher.npz",
+          "sha256": "4f5de32bbd21c9fcac13618a928180201e71535d8b46d10cecb805d0ceaf842f",
+          "bytes": 12053888
+        },
+        "ik_events": {
+          "path": "recordings/103092/ik_events.npz",
+          "sha256": "47e0c3ded6d47b3d499b3c185b94c64fe841788ae9d56bdb420eea57d6f84e57",
+          "bytes": 384874
+        }
+      },
+      "expected_ticks": 5363,
+      "executed_ticks": 5363,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 5363,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 5363,
+        "supervised_ticks": 4980,
+        "action_ticks": 4980,
+        "action_axes": 67929,
+        "action_axes_without_compatible_current_ik": 60619,
+        "raw_native_ik_axes": 81252,
+        "compatible_ik_axes": 8752,
+        "elbow_elements": 2188,
+        "raw_reference_nodes": 338608,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 4512,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 5081,
+        "teacher_recovery": 282
+      },
+      "compatibility": {
+        "missing_full_ik_event": 296,
+        "compatible": 676,
+        "continuous_ik": 4287,
+        "collision_ik": 104
+      },
+      "transitions": [
+        {
+          "decision_ns": 3185000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "physical_limit_or_contact"
+        },
+        {
+          "decision_ns": 3595000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 13810000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 14430000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 26020000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 26400000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 13,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011851_32F26973/TEST-044/202612011851_32F26973_0_0.mcap",
+        "source_sha256": "0111168bf2e1201ed65599c530b5da294b33c679d62bbfe5c52aaa47f1d849c4",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011851_32F26973/TEST-044/202612011851_32F26973_0_0.mcap",
+            "sha256": "0111168bf2e1201ed65599c530b5da294b33c679d62bbfe5c52aaa47f1d849c4"
+          }
+        ],
+        "source_duration_ns": 63265979465,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0013_202612011851_32F26973_0_0.npz",
+        "input_sha256": "266df0deef2ad4e891be1e45a76e46aa7a71f81d8cb540a465c0df02ab0dd406",
+        "input_audit": {
+          "target_events": 3165,
+          "resampled_events": 12656,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.1087699987727992,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/13/student.npz",
+          "sha256": "cb60e2fb5cc9b3f9a372b3c9184eea04c9d2f053927aafab143cde40f9dfa20d",
+          "bytes": 31535336
+        },
+        "teacher": {
+          "path": "recordings/13/teacher.npz",
+          "sha256": "67dc0d0cea024b617bd9f5349f26c01c702dbf1b3724eaf7371f7883d98174ae",
+          "bytes": 28125642
+        },
+        "ik_events": {
+          "path": "recordings/13/ik_events.npz",
+          "sha256": "60ab112f972138b9037ed3ec7e6cb979caa18e3ea93334e12d0fc5a177b0666c",
+          "bytes": 876249
+        }
+      },
+      "expected_ticks": 12710,
+      "executed_ticks": 12300,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 61495000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 12300,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 12300,
+        "supervised_ticks": 11995,
+        "action_ticks": 11992,
+        "action_axes": 159103,
+        "action_axes_without_compatible_current_ik": 111808,
+        "raw_native_ik_axes": 194544,
+        "compatible_ik_axes": 58544,
+        "elbow_elements": 14636,
+        "raw_reference_nodes": 785712,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 4784,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 12001,
+        "teacher_recovery": 299
+      },
+      "compatibility": {
+        "compatible": 3737,
+        "missing_full_ik_event": 141,
+        "continuous_ik": 8422
+      },
+      "transitions": [
+        {
+          "decision_ns": 3465000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 3660000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 17570000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 18280000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 58470000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 59060000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 61495000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 100997,
+        "split": "train",
+        "source_duration_ns": 11683890651,
+        "device": "TEST-047",
+        "capture": "202612100449_5E491D26",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100449_5E491D26/TEST-047/202612100449_5E491D26_0_0.mcap",
+        "source_sha256": "96b38eef1b0cf25fc8f517e7d5410b60b01abbab640ac5ff046d817a454f026f",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100449_5E491D26/TEST-047/202612100449_5E491D26_0_0.mcap",
+            "sha256": "96b38eef1b0cf25fc8f517e7d5410b60b01abbab640ac5ff046d817a454f026f"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100997_202612100449_5E491D26_0_0.npz",
+        "input_sha256": "e612395c4fd9e0d7e945b9b81bd1538578658354ace9378a4ff8759e736a2edb",
+        "input_audit": {
+          "target_events": 562,
+          "resampled_events": 2244,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9054799697500955,
+          "missing_hands": [
+            2,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100997/student.npz",
+          "sha256": "da6c00d3a32e97465d9f3e71b6384db227443fd1e41a9060523b60af7c56c9cd",
+          "bytes": 5715030
+        },
+        "teacher": {
+          "path": "recordings/100997/teacher.npz",
+          "sha256": "6eb75ad16263e9fdfc4e6e530240cb43714e4331c4fffbaca52e4cd76891c1db",
+          "bytes": 5157752
+        },
+        "ik_events": {
+          "path": "recordings/100997/ik_events.npz",
+          "sha256": "88f444b7b8c9a936ab9f6ca309eec693a13ed58a9d1c6b8aa6c76f2f5bf779f9",
+          "bytes": 166266
+        }
+      },
+      "expected_ticks": 2303,
+      "executed_ticks": 2303,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2303,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2303,
+        "supervised_ticks": 2234,
+        "action_ticks": 2233,
+        "action_axes": 28901,
+        "action_axes_without_compatible_current_ik": 21101,
+        "raw_native_ik_axes": 35640,
+        "compatible_ik_axes": 9856,
+        "elbow_elements": 2464,
+        "raw_reference_nodes": 143696,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 2303
+      },
+      "compatibility": {
+        "compatible": 620,
+        "missing_full_ik_event": 80,
+        "continuous_ik": 1603
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 102203,
+        "split": "train",
+        "source_duration_ns": 17534868502,
+        "device": "TEST-048",
+        "capture": "202612100553_5E8399F2",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100553_5E8399F2/TEST-048/202612100553_5E8399F2_0_0.mcap",
+        "source_sha256": "7efde776fc931d617b98da4a225465cbd085e1c93e0cabdb90167162f8afba43",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100553_5E8399F2/TEST-048/202612100553_5E8399F2_0_0.mcap",
+            "sha256": "7efde776fc931d617b98da4a225465cbd085e1c93e0cabdb90167162f8afba43"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102203_202612100553_5E8399F2_0_0.npz",
+        "input_sha256": "ae45d676e3451f1704e2dcbb52cce8e7d40ce747f0daa32975dc3be22b59a259",
+        "input_audit": {
+          "target_events": 825,
+          "resampled_events": 3292,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0368245265588252,
+          "missing_hands": [
+            6,
+            2
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102203/student.npz",
+          "sha256": "802030f3d749108cf64d44bc770fc716de616ff76e9d48c5389e56448e7612ff",
+          "bytes": 7943089
+        },
+        "teacher": {
+          "path": "recordings/102203/teacher.npz",
+          "sha256": "8833d2352b471c265bb80e7212066d5ec83d969c6c4363da2223e6c7c2d756f1",
+          "bytes": 6854302
+        },
+        "ik_events": {
+          "path": "recordings/102203/ik_events.npz",
+          "sha256": "2c7dee29a9421cf6f2beffe6cbce033fae9a2a1a82f232bf7a323f5b6636cd58",
+          "bytes": 222457
+        }
+      },
+      "expected_ticks": 3383,
+      "executed_ticks": 3383,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3383,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3383,
+        "supervised_ticks": 2778,
+        "action_ticks": 2778,
+        "action_axes": 37461,
+        "action_axes_without_compatible_current_ik": 25168,
+        "raw_native_ik_axes": 47037,
+        "compatible_ik_axes": 15408,
+        "elbow_elements": 3852,
+        "raw_reference_nodes": 190992,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3088,
+        "takeovers": 1,
+        "handbacks": 1,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3190,
+        "teacher_recovery": 193
+      },
+      "compatibility": {
+        "missing_full_ik_event": 455,
+        "compatible": 1065,
+        "continuous_ik": 1863
+      },
+      "transitions": [
+        {
+          "decision_ns": 11860000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 12825000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 103097,
+        "split": "train",
+        "source_duration_ns": 18339813761,
+        "device": "TEST-050",
+        "capture": "202612100446_5E462760",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100446_5E462760/TEST-050/202612100446_5E462760_0_0.mcap",
+        "source_sha256": "fc288a6c02dd082732aa72c26b680002e385953687abb714a262822d0f586690",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100446_5E462760/TEST-050/202612100446_5E462760_0_0.mcap",
+            "sha256": "fc288a6c02dd082732aa72c26b680002e385953687abb714a262822d0f586690"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/103097_202612100446_5E462760_0_0.npz",
+        "input_sha256": "106fe5bf85a839dab2dd0a21a03ed6e8b7602a0577457d15a4e0bfe97648b85b",
+        "input_audit": {
+          "target_events": 880,
+          "resampled_events": 3508,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.3489869316238954,
+          "missing_hands": [
+            5,
+            1
+          ],
+          "original_gaps_gt_40ms": 2,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/103097/student.npz",
+          "sha256": "c479da693bac72dfe3b21c28d6d430a8fea9a623befb9a25bf91768655a63ca1",
+          "bytes": 9168776
+        },
+        "teacher": {
+          "path": "recordings/103097/teacher.npz",
+          "sha256": "e5354069bb2fb1733737100e067c6eb2c610b04d4206648d2fd4c17e6d2581fc",
+          "bytes": 8074122
+        },
+        "ik_events": {
+          "path": "recordings/103097/ik_events.npz",
+          "sha256": "e608668a8b5088c203db9afc2d23a48c9897ae0f9d9378c82e4e7faf6794d205",
+          "bytes": 259657
+        }
+      },
+      "expected_ticks": 3583,
+      "executed_ticks": 3583,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3583,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3583,
+        "supervised_ticks": 3467,
+        "action_ticks": 3467,
+        "action_axes": 44235,
+        "action_axes_without_compatible_current_ik": 37160,
+        "raw_native_ik_axes": 53503,
+        "compatible_ik_axes": 8736,
+        "elbow_elements": 2184,
+        "raw_reference_nodes": 224752,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3583
+      },
+      "compatibility": {
+        "missing_full_ik_event": 252,
+        "compatible": 546,
+        "continuous_ik": 2732,
+        "collision_ik": 53
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 101024,
+        "split": "train",
+        "source_duration_ns": 45512861287,
+        "device": "TEST-047",
+        "capture": "202612100524_5E696A18",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100524_5E696A18/TEST-047/202612100524_5E696A18_0_0.mcap",
+        "source_sha256": "4ec8e59a518617f1133a732a431e84c85106034794af17bae6563cd34f2c3a00",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100524_5E696A18/TEST-047/202612100524_5E696A18_0_0.mcap",
+            "sha256": "4ec8e59a518617f1133a732a431e84c85106034794af17bae6563cd34f2c3a00"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101024_202612100524_5E696A18_0_0.npz",
+        "input_sha256": "2d3f46bf2e90faa08d6103afa457638e5b21de60f8bfe29c81c3a387c5505d7a",
+        "input_audit": {
+          "target_events": 2256,
+          "resampled_events": 9020,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0160500574175233,
+          "missing_hands": [
+            1,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101024/student.npz",
+          "sha256": "bd4ed7aff5128008ea0cf46068f5a1e7a55e56da3e3d8ec0d9aeeb2e10fb53bc",
+          "bytes": 3406119
+        },
+        "teacher": {
+          "path": "recordings/101024/teacher.npz",
+          "sha256": "ed794b92de4358705a6790aba97518ebf1e3cbf182f441ab21c79484e417cb34",
+          "bytes": 1970166
+        },
+        "ik_events": {
+          "path": "recordings/101024/ik_events.npz",
+          "sha256": "c5d68a302f429d92d7b0aae405273816b709224db35967300b12505d971d38e9",
+          "bytes": 68838
+        }
+      },
+      "expected_ticks": 9079,
+      "executed_ticks": 885,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 4420000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 885,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 885,
+        "supervised_ticks": 348,
+        "action_ticks": 347,
+        "action_axes": 4266,
+        "action_axes_without_compatible_current_ik": 723,
+        "raw_native_ik_axes": 13392,
+        "compatible_ik_axes": 4656,
+        "elbow_elements": 1164,
+        "raw_reference_nodes": 56576,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 8592,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 2
+      },
+      "applied_ownership": {
+        "student": 348,
+        "teacher_recovery": 537
+      },
+      "compatibility": {
+        "compatible": 701,
+        "missing_full_ik_event": 48,
+        "continuous_ik": 136
+      },
+      "transitions": [
+        {
+          "decision_ns": 465000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 1385000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 1790000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 2215000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 2570000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 3910000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 4420000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101243,
+        "split": "train",
+        "source_duration_ns": 47059698811,
+        "device": "TEST-048",
+        "capture": "202612080350_53C66D65",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080350_53C66D65/TEST-048/202612080350_53C66D65_0_0.mcap",
+        "source_sha256": "912ad5354afc53b9bab758e2d6141cb747484600dd08b8df899bfe4703228ee4",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080350_53C66D65/TEST-048/202612080350_53C66D65_0_0.mcap",
+            "sha256": "912ad5354afc53b9bab758e2d6141cb747484600dd08b8df899bfe4703228ee4"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101243_202612080350_53C66D65_0_0.npz",
+        "input_sha256": "d806f1ede2c91844503d6d50ffa38dd310b1ed4d44d3857aae4eca1274b7ca29",
+        "input_audit": {
+          "target_events": 1586,
+          "resampled_events": 6336,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9403144448662238,
+          "missing_hands": [
+            7,
+            0
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 144
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101243/student.npz",
+          "sha256": "3671014d7840a81e1aea2362a353a7ba8470f150e9f30b06667ec956dbc1cfae",
+          "bytes": 16325359
+        },
+        "teacher": {
+          "path": "recordings/101243/teacher.npz",
+          "sha256": "ba3a5748ff4fbbfc58b64d9bf56ded40e83bd44690b5b0ef0b147546484a4d4b",
+          "bytes": 14352912
+        },
+        "ik_events": {
+          "path": "recordings/101243/ik_events.npz",
+          "sha256": "9988f5b57752277331d43687d1d91fdff32642eb2f137c01d7ae3b2f734f3869",
+          "bytes": 461226
+        }
+      },
+      "expected_ticks": 6559,
+      "executed_ticks": 6559,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 6559,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 6559,
+        "supervised_ticks": 5981,
+        "action_ticks": 5980,
+        "action_axes": 78911,
+        "action_axes_without_compatible_current_ik": 54431,
+        "raw_native_ik_axes": 97404,
+        "compatible_ik_axes": 30528,
+        "elbow_elements": 7632,
+        "raw_reference_nodes": 405600,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5392,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 6222,
+        "teacher_recovery": 337
+      },
+      "compatibility": {
+        "compatible": 2119,
+        "missing_full_ik_event": 487,
+        "collision_ik": 42,
+        "continuous_ik": 3911
+      },
+      "transitions": [
+        {
+          "decision_ns": 18505000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 19220000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 29770000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 30740000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 336,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020558_3554E9A0/TEST-044/202612020558_3554E9A0_0_0.mcap",
+        "source_sha256": "fd60fd3722c590a85dd2647f06ea0aa56fc42e43ce2f414253f9540cfb8802e5",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020558_3554E9A0/TEST-044/202612020558_3554E9A0_0_0.mcap",
+            "sha256": "fd60fd3722c590a85dd2647f06ea0aa56fc42e43ce2f414253f9540cfb8802e5"
+          }
+        ],
+        "source_duration_ns": 9639746219,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0336_202612020558_3554E9A0_0_0.npz",
+        "input_sha256": "17dd68798b0b34b1e100f9ba42a71e84e803baa9ee136d9c2cd79443daab07fb",
+        "input_audit": {
+          "target_events": 435,
+          "resampled_events": 1737,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9215929169753746,
+          "missing_hands": [
+            3,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/336/student.npz",
+          "sha256": "63ca2091f4eed911d0ec5cac0399e5fe5311a9bf13c8ea8952bb1b56091a52a4",
+          "bytes": 4547420
+        },
+        "teacher": {
+          "path": "recordings/336/teacher.npz",
+          "sha256": "7ab7b3c7e86090fb6f6310c6de562efe4f2608ba85d7ea5d7cb033fd66346232",
+          "bytes": 4001559
+        },
+        "ik_events": {
+          "path": "recordings/336/ik_events.npz",
+          "sha256": "7b11d8ded00fb6469da11398844c48c81752e8d3cdb20322c8c4065ea77000a7",
+          "bytes": 129361
+        }
+      },
+      "expected_ticks": 1796,
+      "executed_ticks": 1796,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 1796,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 1796,
+        "supervised_ticks": 1727,
+        "action_ticks": 1726,
+        "action_axes": 21930,
+        "action_axes_without_compatible_current_ik": 1248,
+        "raw_native_ik_axes": 26691,
+        "compatible_ik_axes": 25808,
+        "elbow_elements": 6452,
+        "raw_reference_nodes": 110768,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 1796
+      },
+      "compatibility": {
+        "compatible": 1618,
+        "missing_full_ik_event": 134,
+        "continuous_ik": 44
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 102437,
+        "split": "train",
+        "source_duration_ns": 48916448186,
+        "device": "TEST-050",
+        "capture": "202612091139_5A9A2234",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091139_5A9A2234/TEST-050/202612091139_5A9A2234_0_0.mcap",
+        "source_sha256": "8a7aca44ddddfc30eab83b9c33d055c62e0820a234f8ae31a242a04347ba87c2",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091139_5A9A2234/TEST-050/202612091139_5A9A2234_0_0.mcap",
+            "sha256": "8a7aca44ddddfc30eab83b9c33d055c62e0820a234f8ae31a242a04347ba87c2"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102437_202612091139_5A9A2234_0_0.npz",
+        "input_sha256": "a2536fd7eb69037d51815fa26c2b3738af5cead13ae0c824eda7db2b04e0e14b",
+        "input_audit": {
+          "target_events": 2435,
+          "resampled_events": 9728,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8144311133782787,
+          "missing_hands": [
+            2,
+            0
+          ],
+          "original_gaps_gt_40ms": 3,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102437/student.npz",
+          "sha256": "d55fcbe00dc5f7a6d14e2f55727e2fefb10dcb5a5c9e13e3702bd3a3c5e67d20",
+          "bytes": 24976044
+        },
+        "teacher": {
+          "path": "recordings/102437/teacher.npz",
+          "sha256": "ffc9a6f0f446682177894bd700438413fa77eac5661eaf7ffc33d4012ec8637e",
+          "bytes": 22577305
+        },
+        "ik_events": {
+          "path": "recordings/102437/ik_events.npz",
+          "sha256": "8c25a732b641412d2492aefb1ce386f4331fc55a409fc1c35df075975fa0dbe1",
+          "bytes": 691469
+        }
+      },
+      "expected_ticks": 9795,
+      "executed_ticks": 9795,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 9795,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 9795,
+        "supervised_ticks": 9579,
+        "action_ticks": 9578,
+        "action_axes": 117507,
+        "action_axes_without_compatible_current_ik": 106026,
+        "raw_native_ik_axes": 155272,
+        "compatible_ik_axes": 13232,
+        "elbow_elements": 3308,
+        "raw_reference_nodes": 622080,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 2272,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 9653,
+        "teacher_recovery": 142
+      },
+      "compatibility": {
+        "compatible": 872,
+        "continuous_ik": 8828,
+        "missing_full_ik_event": 95
+      },
+      "transitions": [
+        {
+          "decision_ns": 180000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 305000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 27425000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 28010000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 827,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030812_3AF67E97/TEST-044/202612030812_3AF67E97_0_0.mcap",
+        "source_sha256": "d4401217ea7782d97e6d0b943bfcd9196f8c8916ad453e1d3ef4b8955763ad65",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030812_3AF67E97/TEST-044/202612030812_3AF67E97_0_0.mcap",
+            "sha256": "d4401217ea7782d97e6d0b943bfcd9196f8c8916ad453e1d3ef4b8955763ad65"
+          }
+        ],
+        "source_duration_ns": 96891735471,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0827_202612030812_3AF67E97_0_0.npz",
+        "input_sha256": "e6375c01f182d446f7bcd1b473d4d35fecb3b4e1ea8f08b571c6b178f50769fe",
+        "input_audit": {
+          "target_events": 4797,
+          "resampled_events": 19181,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.074138507439658,
+          "missing_hands": [
+            3,
+            0
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 1
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/827/student.npz",
+          "sha256": "c1e579fd5814c40ecb32f58edad173073a370780f102d0aa7e26e1971f83dc71",
+          "bytes": 49364050
+        },
+        "teacher": {
+          "path": "recordings/827/teacher.npz",
+          "sha256": "8956117ebecc73c4ad139d42b80d8f21686fa96ff6ec77aef3a43fd697215dd8",
+          "bytes": 44144139
+        },
+        "ik_events": {
+          "path": "recordings/827/ik_events.npz",
+          "sha256": "b02da7b02d468bc67ee54b6ec66c48c363154c55d971490d702a8c8a275d403e",
+          "bytes": 1363186
+        }
+      },
+      "expected_ticks": 19240,
+      "executed_ticks": 19240,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 16000,
+          "physical_reset": false
+        },
+        {
+          "start": 16000,
+          "stop": 19240,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 19240,
+        "supervised_ticks": 18713,
+        "action_ticks": 18708,
+        "action_axes": 230069,
+        "action_axes_without_compatible_current_ik": 148931,
+        "raw_native_ik_axes": 301516,
+        "compatible_ik_axes": 97776,
+        "elbow_elements": 24444,
+        "raw_reference_nodes": 1224032,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 6880,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 18810,
+        "teacher_recovery": 430
+      },
+      "compatibility": {
+        "missing_full_ik_event": 402,
+        "compatible": 6383,
+        "continuous_ik": 12411,
+        "collision_ik": 44
+      },
+      "transitions": [
+        {
+          "decision_ns": 165000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 840000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 13080000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 13955000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 86310000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 86910000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 101084,
+        "split": "train",
+        "source_duration_ns": 47462941409,
+        "device": "TEST-047",
+        "capture": "202612100717_5ED0414E",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100717_5ED0414E/TEST-047/202612100717_5ED0414E_0_0.mcap",
+        "source_sha256": "ef664cdcc2fdcba4e95712f27c32e82bead48409c0eae88dd6ee858bb1b1f79c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100717_5ED0414E/TEST-047/202612100717_5ED0414E_0_0.mcap",
+            "sha256": "ef664cdcc2fdcba4e95712f27c32e82bead48409c0eae88dd6ee858bb1b1f79c"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101084_202612100717_5ED0414E_0_0.npz",
+        "input_sha256": "91509d5fed49f2af1ee5e35739f4375bf2094aca125b56959e2652f360c14616",
+        "input_audit": {
+          "target_events": 2352,
+          "resampled_events": 9404,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.9848458600532621,
+          "missing_hands": [
+            2,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101084/student.npz",
+          "sha256": "2c96f64912a17d3aab9f6b89f1497dd92154aed9b27f8ab4070864c6d6ccdbab",
+          "bytes": 13356017
+        },
+        "teacher": {
+          "path": "recordings/101084/teacher.npz",
+          "sha256": "cddb4ae2949467d1f6252834c95ad22ff0777058af337c172f09cd9c5a62bacd",
+          "bytes": 11376057
+        },
+        "ik_events": {
+          "path": "recordings/101084/ik_events.npz",
+          "sha256": "b54af767a23608f406e20c95d12d19efd3bf65d056de90342663cf8a88f7946c",
+          "bytes": 363802
+        }
+      },
+      "expected_ticks": 9463,
+      "executed_ticks": 4980,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 24895000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 4980,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 4980,
+        "supervised_ticks": 4420,
+        "action_ticks": 4420,
+        "action_axes": 58879,
+        "action_axes_without_compatible_current_ik": 39747,
+        "raw_native_ik_axes": 76056,
+        "compatible_ik_axes": 23200,
+        "elbow_elements": 5800,
+        "raw_reference_nodes": 318592,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 8656,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 4439,
+        "teacher_recovery": 541
+      },
+      "compatibility": {
+        "missing_full_ik_event": 231,
+        "compatible": 1788,
+        "continuous_ik": 2957,
+        "collision_ik": 4
+      },
+      "transitions": [
+        {
+          "decision_ns": 12680000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 13775000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 19405000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 19810000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 22295000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 23500000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 24895000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101939,
+        "split": "train",
+        "source_duration_ns": 30256503362,
+        "device": "TEST-048",
+        "capture": "202612090334_58DDBBBA",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612090334_58DDBBBA/TEST-048/202612090334_58DDBBBA_0_0.mcap",
+        "source_sha256": "f1443d302d873b2101a3de81053fe9f1eac526e500336c61f06a4a56bda580d6",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612090334_58DDBBBA/TEST-048/202612090334_58DDBBBA_0_0.mcap",
+            "sha256": "f1443d302d873b2101a3de81053fe9f1eac526e500336c61f06a4a56bda580d6"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101939_202612090334_58DDBBBA_0_0.npz",
+        "input_sha256": "9e02bd4bee8ba838c78a2e3b40d5c225f914cf3fa8910763f4b20b739f4d2178",
+        "input_audit": {
+          "target_events": 1479,
+          "resampled_events": 5913,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.023904291746392,
+          "missing_hands": [
+            1,
+            3
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101939/student.npz",
+          "sha256": "9df37a2e05693ac91b7975652d2bd6efdb40940712f516e8c69b960376a3ae2b",
+          "bytes": 14559475
+        },
+        "teacher": {
+          "path": "recordings/101939/teacher.npz",
+          "sha256": "821cc9c73fd307c56ad82b61e689d6147efb7c3181801ebb581d5be12e33e84f",
+          "bytes": 12897396
+        },
+        "ik_events": {
+          "path": "recordings/101939/ik_events.npz",
+          "sha256": "72364afd231bc77a604c44b35dd4d783ca3d1766b62cd83c5445eef7657b991e",
+          "bytes": 414269
+        }
+      },
+      "expected_ticks": 5972,
+      "executed_ticks": 5706,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 28525000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 5706,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 5706,
+        "supervised_ticks": 5473,
+        "action_ticks": 5473,
+        "action_axes": 77913,
+        "action_axes_without_compatible_current_ik": 51585,
+        "raw_native_ik_axes": 89196,
+        "compatible_ik_axes": 30576,
+        "elbow_elements": 7644,
+        "raw_reference_nodes": 365056,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3504,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 5487,
+        "teacher_recovery": 219
+      },
+      "compatibility": {
+        "missing_full_ik_event": 138,
+        "compatible": 2027,
+        "continuous_ik": 3540,
+        "collision_ik": 1
+      },
+      "transitions": [
+        {
+          "decision_ns": 7845000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 8205000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 10650000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 10815000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 15725000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 16295000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 28525000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 102270,
+        "split": "train",
+        "source_duration_ns": 18088125137,
+        "device": "TEST-050",
+        "capture": "202612090659_59993FC8",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090659_59993FC8/TEST-050/202612090659_59993FC8_0_0.mcap",
+        "source_sha256": "b15965e4f6228471e05f0a9591650472014d72d9f35893352c1dbff02ae325cb",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090659_59993FC8/TEST-050/202612090659_59993FC8_0_0.mcap",
+            "sha256": "b15965e4f6228471e05f0a9591650472014d72d9f35893352c1dbff02ae325cb"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102270_202612090659_59993FC8_0_0.npz",
+        "input_sha256": "1bfd2bce599421c94b57447e4351b35bc253921e0975868d7cf889816f0cbcfc",
+        "input_audit": {
+          "target_events": 847,
+          "resampled_events": 3404,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.3243251048022755,
+          "missing_hands": [
+            4,
+            3
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102270/student.npz",
+          "sha256": "f892e78ce07b5c578784581abe1d9bf0bf9261ed7c5dbc0da949b0c9dc09f8fd",
+          "bytes": 8869155
+        },
+        "teacher": {
+          "path": "recordings/102270/teacher.npz",
+          "sha256": "e1283eb19c39b2616b917555622e7fea7f94e1cf97d985f1fa820dd3afef0c27",
+          "bytes": 7829931
+        },
+        "ik_events": {
+          "path": "recordings/102270/ik_events.npz",
+          "sha256": "0c72a632c9ecea066f69684d6cbc25bd492c4748d6efa402ee6827a000a68cdf",
+          "bytes": 251588
+        }
+      },
+      "expected_ticks": 3463,
+      "executed_ticks": 3463,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3463,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3463,
+        "supervised_ticks": 3372,
+        "action_ticks": 3372,
+        "action_axes": 45863,
+        "action_axes_without_compatible_current_ik": 39797,
+        "raw_native_ik_axes": 52851,
+        "compatible_ik_axes": 7552,
+        "elbow_elements": 1888,
+        "raw_reference_nodes": 217936,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3463
+      },
+      "compatibility": {
+        "missing_full_ik_event": 175,
+        "compatible": 478,
+        "continuous_ik": 2810
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 100688,
+        "split": "train",
+        "source_duration_ns": 34553133529,
+        "device": "TEST-047",
+        "capture": "202612091858_5C2BDEB1",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612091858_5C2BDEB1/TEST-047/202612091858_5C2BDEB1_0_0.mcap",
+        "source_sha256": "b527a8a422f8e08f663ad2f87770da2bb16e5f07b42359ad8e77ce2373f1f3de",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612091858_5C2BDEB1/TEST-047/202612091858_5C2BDEB1_0_0.mcap",
+            "sha256": "b527a8a422f8e08f663ad2f87770da2bb16e5f07b42359ad8e77ce2373f1f3de"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100688_202612091858_5C2BDEB1_0_0.npz",
+        "input_sha256": "0954c078f7eba9cdda7411d7d4e1d51b8b9affdb2ffa94986b692839db3be37a",
+        "input_audit": {
+          "target_events": 1689,
+          "resampled_events": 6753,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.2087093721453612,
+          "missing_hands": [
+            1,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100688/student.npz",
+          "sha256": "8ddf3ac062f92b6a2f570b81c47fee9f9a377e7fb3e8ad558be4180a9a4fb94b",
+          "bytes": 8067338
+        },
+        "teacher": {
+          "path": "recordings/100688/teacher.npz",
+          "sha256": "c8d71c67cc9caef155b91ab00091c9fbb4315be6e03bfd5f4b6499e938e5268a",
+          "bytes": 6675101
+        },
+        "ik_events": {
+          "path": "recordings/100688/ik_events.npz",
+          "sha256": "65a742d78e1a40218236f82b4343478705101aa8e8f14fb5b37d6a0c111463c1",
+          "bytes": 215878
+        }
+      },
+      "expected_ticks": 6812,
+      "executed_ticks": 2928,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 14635000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 2928,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 2928,
+        "supervised_ticks": 2520,
+        "action_ticks": 2520,
+        "action_axes": 33158,
+        "action_axes_without_compatible_current_ik": 24568,
+        "raw_native_ik_axes": 44276,
+        "compatible_ik_axes": 10720,
+        "elbow_elements": 2680,
+        "raw_reference_nodes": 187328,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 6464,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 2524,
+        "teacher_recovery": 404
+      },
+      "compatibility": {
+        "missing_full_ik_event": 163,
+        "compatible": 981,
+        "continuous_ik": 1784
+      },
+      "transitions": [
+        {
+          "decision_ns": 2835000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 3335000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 7330000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 8005000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 11970000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 12815000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 14635000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 101593,
+        "split": "train",
+        "source_duration_ns": 162013578477,
+        "device": "TEST-048",
+        "capture": "202612081806_56D5B727",
+        "source": "/data/mz2603_unified_joint_dagger_20261210/sources/joined/recording_101593",
+        "source_sha256": "5e7ee5e571cbccc7c606cf749029ddf629fc995ebc0a02e611d6a5f0622490d8",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612081806_56D5B727/TEST-048/202612081806_56D5B727_0_0.mcap",
+            "sha256": "a669f3aee4d435fa831903056a53a8231e5f5a5ce5bd1677fdb93d13a625af39"
+          },
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-09/env_prod/TEST-048/202612081806_56D5B727/TEST-048/202612081806_56D5B727_1_0.mcap",
+            "sha256": "6df904d3d4b5515b1fac188ad1e339cf5baa5c81788dfb2ca8055ea418008a25"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101593_recording_101593.npz",
+        "input_sha256": "8b1e40bc6854a7efb2c736ed683ecc4e09e55e7b5455891134b77d34ce1ce60c",
+        "input_audit": {
+          "target_events": 1135,
+          "resampled_events": 4528,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7312780404010034,
+          "missing_hands": [
+            2,
+            9
+          ],
+          "original_gaps_gt_40ms": 2,
+          "waist_orientation_present_ticks": 145
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101593/student.npz",
+          "sha256": "3eb4adce85ccdcd7fd20d8338981396438001e9e1c8017adbbfeadb80a9ac604",
+          "bytes": 16030073
+        },
+        "teacher": {
+          "path": "recordings/101593/teacher.npz",
+          "sha256": "1f8b3a4298521778d6325bd8ef0f913066b36208b27f82949197fee615fafbcf",
+          "bytes": 11417139
+        },
+        "ik_events": {
+          "path": "recordings/101593/ik_events.npz",
+          "sha256": "709c9a293a4f853bf4e89dafca3f137d1b228f0f1958486234bc3ff4952944a9",
+          "bytes": 295809
+        }
+      },
+      "expected_ticks": 32119,
+      "executed_ticks": 32119,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 16000,
+          "physical_reset": false
+        },
+        {
+          "start": 16000,
+          "stop": 20000,
+          "physical_reset": false
+        },
+        {
+          "start": 20000,
+          "stop": 24000,
+          "physical_reset": false
+        },
+        {
+          "start": 24000,
+          "stop": 28000,
+          "physical_reset": false
+        },
+        {
+          "start": 28000,
+          "stop": 32000,
+          "physical_reset": false
+        },
+        {
+          "start": 32000,
+          "stop": 32119,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 32119,
+        "supervised_ticks": 3676,
+        "action_ticks": 3676,
+        "action_axes": 48161,
+        "action_axes_without_compatible_current_ik": 38611,
+        "raw_native_ik_axes": 61660,
+        "compatible_ik_axes": 11120,
+        "elbow_elements": 2780,
+        "raw_reference_nodes": 251152,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3664,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 31890,
+        "teacher_recovery": 229
+      },
+      "compatibility": {
+        "missing_full_ik_event": 28272,
+        "compatible": 823,
+        "continuous_ik": 3021,
+        "collision_ik": 3
+      },
+      "transitions": [
+        {
+          "decision_ns": 5995000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 6665000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 17920000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 18395000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 708,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030253_39D25A42/TEST-044/202612030253_39D25A42_0_0.mcap",
+        "source_sha256": "56b82b4bbc2a50e3d092e3b378fabbf6222770c4ff50b0c2ab40da44f7a7d5b4",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030253_39D25A42/TEST-044/202612030253_39D25A42_0_0.mcap",
+            "sha256": "56b82b4bbc2a50e3d092e3b378fabbf6222770c4ff50b0c2ab40da44f7a7d5b4"
+          }
+        ],
+        "source_duration_ns": 64010974021,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0708_202612030253_39D25A42_0_0.npz",
+        "input_sha256": "ac30605a29f359e368f6f7a4dc45f4f7e5afa6771d2a66be1b96f7b5bf5bdbe1",
+        "input_audit": {
+          "target_events": 3147,
+          "resampled_events": 12584,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.888154210698468,
+          "missing_hands": [
+            1,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/708/student.npz",
+          "sha256": "838af0cfe434674ab9657e64d807472f4877738bd651fea26060c811eca4d6ed",
+          "bytes": 32503168
+        },
+        "teacher": {
+          "path": "recordings/708/teacher.npz",
+          "sha256": "993fd98f49176ed3b19e7fb7d0659aef4fe23f8a0127b73315d0eff82dd2921f",
+          "bytes": 28715984
+        },
+        "ik_events": {
+          "path": "recordings/708/ik_events.npz",
+          "sha256": "2337b3930ad4de21663d874eb97399590e67b9cbbcd8f0cecc66c6e7c2c07cd0",
+          "bytes": 899651
+        }
+      },
+      "expected_ticks": 12643,
+      "executed_ticks": 12643,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 12643,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 12643,
+        "supervised_ticks": 12415,
+        "action_ticks": 12405,
+        "action_axes": 168633,
+        "action_axes_without_compatible_current_ik": 31167,
+        "raw_native_ik_axes": 192760,
+        "compatible_ik_axes": 161856,
+        "elbow_elements": 40464,
+        "raw_reference_nodes": 799232,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 2416,
+        "takeovers": 1,
+        "handbacks": 1,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 12491,
+        "teacher_recovery": 151,
+        "recovery_brake": 1
+      },
+      "compatibility": {
+        "missing_full_ik_event": 600,
+        "compatible": 10269,
+        "continuous_ik": 1774
+      },
+      "transitions": [
+        {
+          "decision_ns": 16315000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 17075000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 103147,
+        "split": "train",
+        "source_duration_ns": 52755639446,
+        "device": "TEST-050",
+        "capture": "202612100545_5E7C2867",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100545_5E7C2867/TEST-050/202612100545_5E7C2867_0_0.mcap",
+        "source_sha256": "c15859cf3d0fb3793daaa0bf33b54a8da55959de2f572626af81eb302b49757c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100545_5E7C2867/TEST-050/202612100545_5E7C2867_0_0.mcap",
+            "sha256": "c15859cf3d0fb3793daaa0bf33b54a8da55959de2f572626af81eb302b49757c"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/103147_202612100545_5E7C2867_0_0.npz",
+        "input_sha256": "8e1ff5f40c3fd645114862b26357925e0558bfab3191f1aa988d5908baff6d61",
+        "input_audit": {
+          "target_events": 2566,
+          "resampled_events": 10272,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8083643061229333,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/103147/student.npz",
+          "sha256": "b1cfb0c4f3ef204db93812a43b799a99d48e4f93fae2090eabd97106da6735e7",
+          "bytes": 26247900
+        },
+        "teacher": {
+          "path": "recordings/103147/teacher.npz",
+          "sha256": "cfd0a876eb7fda0b77716e3438f3d51a677d07caee6dbc402d9bb322fe1a3c96",
+          "bytes": 23318366
+        },
+        "ik_events": {
+          "path": "recordings/103147/ik_events.npz",
+          "sha256": "22dbc9a18d105e68976c84c00bf943c46631dfe49b3ff4d7121a991187a99cdb",
+          "bytes": 728819
+        }
+      },
+      "expected_ticks": 10331,
+      "executed_ticks": 10199,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 50990000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 10199,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 10199,
+        "supervised_ticks": 9956,
+        "action_ticks": 9955,
+        "action_axes": 139570,
+        "action_axes_without_compatible_current_ik": 98469,
+        "raw_native_ik_axes": 155808,
+        "compatible_ik_axes": 47456,
+        "elbow_elements": 11864,
+        "raw_reference_nodes": 652608,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 3776,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 9963,
+        "teacher_recovery": 236
+      },
+      "compatibility": {
+        "compatible": 3099,
+        "missing_full_ik_event": 461,
+        "continuous_ik": 6620,
+        "collision_ik": 19
+      },
+      "transitions": [
+        {
+          "decision_ns": 22575000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 22985000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 33300000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 33695000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 36700000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 37075000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 50990000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 560,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022054_3889663D/TEST-044/202612022054_3889663D_0_0.mcap",
+        "source_sha256": "cd08da8fe7f987f24c9f59c07d579b35a9c2ec0a678d9fad8287ebd63cd7267f",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612022054_3889663D/TEST-044/202612022054_3889663D_0_0.mcap",
+            "sha256": "cd08da8fe7f987f24c9f59c07d579b35a9c2ec0a678d9fad8287ebd63cd7267f"
+          }
+        ],
+        "source_duration_ns": 64404713281,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/0560_202612022054_3889663D_0_0.npz",
+        "input_sha256": "784593ddca1566c335a10fc9d5ef907a9f96850d701814058e1acd1139085a2b",
+        "input_audit": {
+          "target_events": 3191,
+          "resampled_events": 12760,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0805623739420989,
+          "missing_hands": [
+            1,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/560/student.npz",
+          "sha256": "2151da853ad72fecadd057e46b0bbc43f85a681272cea6ad31de2c929fa60511",
+          "bytes": 32975580
+        },
+        "teacher": {
+          "path": "recordings/560/teacher.npz",
+          "sha256": "1f4ed48dca4881744a7521b5792f56b4acdc70acabe8d6f09299b0b9797ad711",
+          "bytes": 29159824
+        },
+        "ik_events": {
+          "path": "recordings/560/ik_events.npz",
+          "sha256": "4669c0bfb411ce3570a4f48871eaa30f2f73eaadda2bfa2550022f549df1153e",
+          "bytes": 923966
+        }
+      },
+      "expected_ticks": 12819,
+      "executed_ticks": 12819,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 12819,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 12819,
+        "supervised_ticks": 12462,
+        "action_ticks": 12451,
+        "action_axes": 155713,
+        "action_axes_without_compatible_current_ik": 132152,
+        "raw_native_ik_axes": 195012,
+        "compatible_ik_axes": 30368,
+        "elbow_elements": 7592,
+        "raw_reference_nodes": 810240,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 4080,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 12564,
+        "teacher_recovery": 255
+      },
+      "compatibility": {
+        "missing_full_ik_event": 633,
+        "compatible": 1979,
+        "continuous_ik": 10207
+      },
+      "transitions": [
+        {
+          "decision_ns": 4535000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 4700000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 14250000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 14715000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 25305000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 25950000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 100172,
+        "split": "train",
+        "source_duration_ns": 19901668513,
+        "device": "TEST-047",
+        "capture": "202612090241_58AD033A",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090241_58AD033A/TEST-047/202612090241_58AD033A_0_0.mcap",
+        "source_sha256": "e16012fe073064b23895f77a3e9b29d7ef2536da6106170519e54f2562d39f54",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090241_58AD033A/TEST-047/202612090241_58AD033A_0_0.mcap",
+            "sha256": "e16012fe073064b23895f77a3e9b29d7ef2536da6106170519e54f2562d39f54"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100172_202612090241_58AD033A_0_0.npz",
+        "input_sha256": "a68df5050a92c36de77842ae4150fefcf938590b6959fa7bcdd1971db551428a",
+        "input_audit": {
+          "target_events": 936,
+          "resampled_events": 3740,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7437900494489028,
+          "missing_hands": [
+            7,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100172/student.npz",
+          "sha256": "ca69227e206a6a940ec96bf6d8f5d114e93464929fb42f046ff8476f0ce812ba",
+          "bytes": 9539019
+        },
+        "teacher": {
+          "path": "recordings/100172/teacher.npz",
+          "sha256": "8463796bacb29b70ab1397ce3d43c35c4e5069bd620dad6a3c2a7359dc3915c1",
+          "bytes": 8499379
+        },
+        "ik_events": {
+          "path": "recordings/100172/ik_events.npz",
+          "sha256": "50350cace35beab80710a94482b623670521a73811f4b0eb04cb1e340316da6f",
+          "bytes": 268908
+        }
+      },
+      "expected_ticks": 3799,
+      "executed_ticks": 3799,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3799,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3799,
+        "supervised_ticks": 3630,
+        "action_ticks": 3630,
+        "action_axes": 50927,
+        "action_axes_without_compatible_current_ik": 48014,
+        "raw_native_ik_axes": 56860,
+        "compatible_ik_axes": 3920,
+        "elbow_elements": 980,
+        "raw_reference_nodes": 239376,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 1424,
+        "takeovers": 1,
+        "handbacks": 1,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3710,
+        "teacher_recovery": 89
+      },
+      "compatibility": {
+        "missing_full_ik_event": 261,
+        "compatible": 269,
+        "continuous_ik": 3269
+      },
+      "transitions": [
+        {
+          "decision_ns": 18010000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 18455000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 101421,
+        "split": "train",
+        "source_duration_ns": 24244605898,
+        "device": "TEST-048",
+        "capture": "202612080704_5477BFDA",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080704_5477BFDA/TEST-048/202612080704_5477BFDA_0_0.mcap",
+        "source_sha256": "15ac2788d1d24394cd75cc482b42fe23ef7afa2d095eb9c7850fbb3644b21be1",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080704_5477BFDA/TEST-048/202612080704_5477BFDA_0_0.mcap",
+            "sha256": "15ac2788d1d24394cd75cc482b42fe23ef7afa2d095eb9c7850fbb3644b21be1"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101421_202612080704_5477BFDA_0_0.npz",
+        "input_sha256": "570ff836a0df47b51a414cb3417d03dd096b2de266ceda6bf0ba0a8fa4d61f52",
+        "input_audit": {
+          "target_events": 1186,
+          "resampled_events": 4740,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.1294053668910145,
+          "missing_hands": [
+            2,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101421/student.npz",
+          "sha256": "8dc8d5237b6d83b2f8cd8c1971b4415a4315c38793dbdfcedbd847f57830016c",
+          "bytes": 12241663
+        },
+        "teacher": {
+          "path": "recordings/101421/teacher.npz",
+          "sha256": "354cb5dbcf506db392aee2a29cb16a7eb5740c0e878800a0127b7d0d92d5afaf",
+          "bytes": 10792518
+        },
+        "ik_events": {
+          "path": "recordings/101421/ik_events.npz",
+          "sha256": "3131a6492d326404bcbe9ecdbec203c93efef7210bee6a052e8791611fd93ca7",
+          "bytes": 345630
+        }
+      },
+      "expected_ticks": 4799,
+      "executed_ticks": 4799,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 4799,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 4799,
+        "supervised_ticks": 4735,
+        "action_ticks": 4735,
+        "action_axes": 61126,
+        "action_axes_without_compatible_current_ik": 53534,
+        "raw_native_ik_axes": 71852,
+        "compatible_ik_axes": 9088,
+        "elbow_elements": 2272,
+        "raw_reference_nodes": 303376,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 4799
+      },
+      "compatibility": {
+        "missing_full_ik_event": 315,
+        "compatible": 568,
+        "continuous_ik": 3916
+      },
+      "transitions": [],
+      "train_retained": true
+    },
+    {
+      "source": {
+        "id": 100749,
+        "split": "train",
+        "source_duration_ns": 45240292559,
+        "device": "TEST-047",
+        "capture": "202612092028_5C7E264F",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612092028_5C7E264F/TEST-047/202612092028_5C7E264F_0_0.mcap",
+        "source_sha256": "a60e0cd64349c8cfe903e2ef3135777a40fa2df80a374687ade05a5f8370b8e4",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612092028_5C7E264F/TEST-047/202612092028_5C7E264F_0_0.mcap",
+            "sha256": "a60e0cd64349c8cfe903e2ef3135777a40fa2df80a374687ade05a5f8370b8e4"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100749_202612092028_5C7E264F_0_0.npz",
+        "input_sha256": "acad310e04c10566607dd50712d51ab3fa931a5d419ec0e063e84ddf31f79182",
+        "input_audit": {
+          "target_events": 2228,
+          "resampled_events": 8908,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.296543703689828,
+          "missing_hands": [
+            9,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100749/student.npz",
+          "sha256": "6cdf61c614dc877e4144597cdb583d75aad7eba6b67fe5bb743caa026d61c59c",
+          "bytes": 16372929
+        },
+        "teacher": {
+          "path": "recordings/100749/teacher.npz",
+          "sha256": "881e1390fb5c207fb68044898bc6ee840372c98d362f0a6c6a60db9c8ac5b026",
+          "bytes": 14319802
+        },
+        "ik_events": {
+          "path": "recordings/100749/ik_events.npz",
+          "sha256": "eb03e9609678a30b5d3fecc6aec2690650e6134ba6e13df3ba7f0f170211f8f2",
+          "bytes": 467934
+        }
+      },
+      "expected_ticks": 8967,
+      "executed_ticks": 6370,
+      "complete_stimulus": false,
+      "failure": "repeated_teacher_takeover_limit after decision 31845000000",
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 6370,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 6370,
+        "supervised_ticks": 6032,
+        "action_ticks": 6032,
+        "action_axes": 72931,
+        "action_axes_without_compatible_current_ik": 64090,
+        "raw_native_ik_axes": 95453,
+        "compatible_ik_axes": 11712,
+        "elbow_elements": 2928,
+        "raw_reference_nodes": 407552,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 5312,
+        "takeovers": 3,
+        "handbacks": 3,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 6038,
+        "teacher_recovery": 332
+      },
+      "compatibility": {
+        "missing_full_ik_event": 407,
+        "compatible": 852,
+        "continuous_ik": 5111
+      },
+      "transitions": [
+        {
+          "decision_ns": 8650000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 9290000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 14850000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 15305000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 28895000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 29460000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 31845000000,
+          "from": "student",
+          "to": "student",
+          "reason": "repeated_ik_rejection"
+        }
+      ],
+      "train_retained": false
+    },
+    {
+      "source": {
+        "id": 102174,
+        "split": "train",
+        "source_duration_ns": 46103069045,
+        "device": "TEST-048",
+        "capture": "202612100051_5D6F1F5A",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100051_5D6F1F5A/TEST-048/202612100051_5D6F1F5A_0_0.mcap",
+        "source_sha256": "6d56b5b35bcc3b9769d4b92fab21c8cc52318034ce4c558a666d3ebd735fe84d",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100051_5D6F1F5A/TEST-048/202612100051_5D6F1F5A_0_0.mcap",
+            "sha256": "6d56b5b35bcc3b9769d4b92fab21c8cc52318034ce4c558a666d3ebd735fe84d"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/102174_202612100051_5D6F1F5A_0_0.npz",
+        "input_sha256": "6424ca968ba471c52f049a7d3dbfa62f92427742dd2f9a494807efba370ed701",
+        "input_audit": {
+          "target_events": 2309,
+          "resampled_events": 9232,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.818290450021192,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102174/student.npz",
+          "sha256": "ad9b66506412f2b274a6e9d1cd338cfa23caec89612eb65079faa896e81ebf2a",
+          "bytes": 23733749
+        },
+        "teacher": {
+          "path": "recordings/102174/teacher.npz",
+          "sha256": "f1801b2c4b1a76b593778d5f68f0e56d3091ab0c1159622945914c648404e81b",
+          "bytes": 21431020
+        },
+        "ik_events": {
+          "path": "recordings/102174/ik_events.npz",
+          "sha256": "291e0c4fabacf5d32c7f1f3b10dba77f5bdf9c22b84462c04bc5884c7947daa0",
+          "bytes": 662936
+        }
+      },
+      "expected_ticks": 9280,
+      "executed_ticks": 9280,
+      "complete_stimulus": true,
+      "failure": null,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 9280,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 9280,
+        "supervised_ticks": 9077,
+        "action_ticks": 9076,
+        "action_axes": 118263,
+        "action_axes_without_compatible_current_ik": 100772,
+        "raw_native_ik_axes": 147520,
+        "compatible_ik_axes": 20208,
+        "elbow_elements": 5052,
+        "raw_reference_nodes": 590224,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 2144,
+        "takeovers": 2,
+        "handbacks": 2,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 9146,
+        "teacher_recovery": 134
+      },
+      "compatibility": {
+        "compatible": 1344,
+        "continuous_ik": 7876,
+        "missing_full_ik_event": 60
+      },
+      "transitions": [
+        {
+          "decision_ns": 35875000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 36175000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        },
+        {
+          "decision_ns": 42990000000,
+          "from": "student",
+          "to": "teacher_recovery",
+          "reason": "repeated_ik_rejection"
+        },
+        {
+          "decision_ns": 43360000000,
+          "from": "teacher_recovery",
+          "to": "student",
+          "reason": "compatible_tracking_handback"
+        }
+      ],
+      "train_retained": true
+    }
+  ],
+  "retained": {
+    "visits": 172825,
+    "supervised_ticks": 139031,
+    "action_ticks": 138974,
+    "action_axes": 1809041,
+    "action_axes_without_compatible_current_ik": 1235973,
+    "raw_native_ik_axes": 2215819,
+    "compatible_ik_axes": 688032,
+    "elbow_elements": 172008,
+    "raw_reference_nodes": 9103328,
+    "compatible_reference_nodes": 0,
+    "compatible_validity_elements": 0,
+    "executed_recovery_axes": 50487,
+    "takeovers": 27,
+    "handbacks": 26,
+    "quick_retakes": 1
+  },
+  "supervised_minutes": 11.585916666666666,
+  "train_ready": true,
+  "reference_and_validity_supervision": "masked pending compatible spline history"
+}

@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
@@ -21,10 +22,14 @@ from mjlab.asset_zoo.robots.mz2603.actuators import ParallelWaistActuator
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
 from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
-from mjlab.tasks.mz2603_distillation.dataset import read_episode
+from mjlab.tasks.mz2603_distillation.dataset import Episode, read_episode
 from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
-from mjlab.tasks.mz2603_distillation.native import NativeController, Status
+from mjlab.tasks.mz2603_distillation.native import (
+  ExecutionReceipt,
+  NativeController,
+  Status,
+)
 from mjlab.tasks.mz2603_distillation.unified.arm_angle import MeasuredArmAngles
 from mjlab.tasks.mz2603_distillation.unified.dagger_supervision import archive
 from mjlab.tasks.mz2603_distillation.unified.labels import reference_labels
@@ -50,6 +55,9 @@ from mjlab.tasks.mz2603_distillation.unified.runtime import (
   candidate_admissible,
 )
 
+if TYPE_CHECKING:
+  from _hashlib import HASH
+
 BRANCHES = (
   "A-student",
   "B-teacher",
@@ -66,7 +74,7 @@ RECOVERY = RecoveryConfig(8, 10, 10, 10)
 class Lane:
   ident: int
   path: Path
-  episode: object
+  episode: Episode
   queue: ArrivalQueue
   student: StudentRunner
   teacher: SameVisitedTeacher
@@ -77,12 +85,12 @@ class Lane:
   end: int
   states: list = field(default_factory=list)
   rows: list = field(default_factory=list)
-  receipt: object = None
+  receipt: ExecutionReceipt | None = None
   old_streak: np.ndarray = field(default_factory=lambda: np.zeros(N, dtype=np.int32))
   stop: int | None = None
   transfer: int | None = None
   prefix: str | None = None
-  prefix_log: object = field(default_factory=hashlib.sha256)
+  prefix_log: "HASH" = field(default_factory=hashlib.sha256)
   nominal_recovery_target: np.ndarray | None = None
   nominal_recovery_axes: np.ndarray | None = None
   nominal_recovered: int | None = None
@@ -339,7 +347,17 @@ def network_steps(active, prepared, tick, policy, bounds):
 
 
 @torch.inference_mode()
-def simulate(specs, policy, library, executor, arm_angles, device, bounds):
+def simulate(
+  specs,
+  policy,
+  library,
+  executor,
+  arm_angles,
+  device,
+  bounds,
+  *,
+  corrected_executor=None,
+):
   ik, cfg = CONFIG / "analytic_ik_service_node.yaml", CONFIG / "controller.yaml"
   episodes = [read_episode(path) for _, path, _, _, _ in specs]
   q0, v0, _ = initial_conditions(episodes)
@@ -387,6 +405,16 @@ def simulate(specs, policy, library, executor, arm_angles, device, bounds):
           start,
           int(end),
           states=[feedback[i]],
+        )
+      )
+    recovery = None
+    if corrected_executor is not None:
+      recovery = stack.enter_context(
+        NativeAccelerationExecutor(
+          corrected_executor,
+          cfg,
+          ASSET_URDF,
+          effective_limits=np.column_stack((bounds.lower, bounds.upper)),
         )
       )
     pool = stack.enter_context(ThreadPoolExecutor(max_workers=min(8, len(lanes))))
@@ -455,15 +483,25 @@ def simulate(specs, policy, library, executor, arm_angles, device, bounds):
             lane.prefix = lane.prefix_log.hexdigest()
         if active[0].start == tick and len({lane.prefix for lane in active}) != 1:
           raise RuntimeError("Counterfactual initial states were not bit-identical")
+      for lane in active:
+        if (
+          recovery is not None
+          and lane.branch == "I-stopping-recovery"
+          and tick == lane.start
+        ):
+          lane.router.executor = recovery
       parsed = [
         prepare(lane, now, feedback[i], ev, teacher)
         for i, lane, ev, teacher in zip(ids, active, arrivals, teachers, strict=True)
       ]
       rows, steps = network_steps(active, parsed, tick, policy, bounds)
-      action.queue_receipts([lane.receipt for lane in lanes])
+      receipts = [lane.receipt for lane in lanes if lane.receipt is not None]
+      if len(receipts) != len(lanes):
+        raise RuntimeError("Missing native decision receipt before physics")
+      action.queue_receipts(receipts)
       observation, _, terminated, timeout, _ = env.step(
         torch.as_tensor(
-          np.stack([lane.receipt.acceleration for lane in lanes]), device=device
+          np.stack([receipt.acceleration for receipt in receipts]), device=device
         )
       )
       feedback = read_feedback(observation)
@@ -481,6 +519,7 @@ def simulate(specs, policy, library, executor, arm_angles, device, bounds):
       ]
       for i, lane, row, step in zip(ids, active, rows, steps, strict=True):
         receipt = lane.receipt
+        assert receipt is not None
         lane.teacher.commit(receipt)
         lane.states.append(feedback[i])
         detached = bounds.axis_mask(
@@ -520,6 +559,11 @@ def simulate(specs, policy, library, executor, arm_angles, device, bounds):
             "handback_transition": flags.get("transition_reason_after_tick", ""),
           }
         )
+        if recovery is not None:
+          flags = lane.router.executor.last_constraint_flags
+          lane.rows[-1]["native_constraint_flags"] = (
+            flags.copy() if flags is not None else np.zeros(N, dtype=np.int32)
+          )
         if failed[i] or not np.isfinite(feedback[i]).all():
           raise RuntimeError(f"{lane.ident}/{lane.branch} physics failed at {tick}")
       if tick and tick % 2000 == 0:
@@ -567,6 +611,7 @@ def lifetime_case(lane, bounds, solver, target_dir):
   path = target_dir / f"{lane.ident:04d}-{lane.branch}.npz"
   np.savez_compressed(
     path,
+    allow_pickle=False,
     **data,
     body_state=states,
     body_state_ns=clock,
@@ -698,6 +743,7 @@ def main():
   )
   parser.add_argument("--parent-waveforms", action="store_true")
   parser.add_argument("--branch-ticks", type=int, default=400)
+  parser.add_argument("--corrected-executor", type=Path)
   args = parser.parse_args()
   recipe = read(args.prior / "recipe.json")
   prior_e3 = args.prior / "post-training/e3-fixed"
@@ -747,6 +793,10 @@ def main():
     "scope": args.scope,
     "runs": {},
   }
+  if args.corrected_executor is not None:
+    if args.stage != "branch":
+      parser.error("The corrected executor is a paired branch intervention")
+    result["corrected_executor_sha256"] = digest(args.corrected_executor)
   if args.stage == "trace":
     specs = [
       (ident, Path(cohort[ident]["input"]), "A-student", None, None)
@@ -797,11 +847,23 @@ def main():
         print(f"Branching {ident}/{label} at simulation tick {start}", flush=True)
         folder = args.out / f"{ident}-{label}"
         folder.mkdir()
+        routes = (
+          BRANCHES
+          if args.corrected_executor is None
+          else ("A-student", "I-stopping-recovery")
+        )
         specs = [
-          (ident, source, key, start, start + args.branch_ticks) for key in BRANCHES
+          (ident, source, key, start, start + args.branch_ticks) for key in routes
         ]
         lanes, solvers = simulate(
-          specs, policy, library, executor, arm_angles, args.device, bounds
+          specs,
+          policy,
+          library,
+          executor,
+          arm_angles,
+          args.device,
+          bounds,
+          corrected_executor=args.corrected_executor,
         )
         result["runs"][folder.name] = {
           lane.branch: lifetime_case(lane, bounds, solver, folder)

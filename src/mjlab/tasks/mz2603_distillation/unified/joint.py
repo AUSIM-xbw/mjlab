@@ -30,6 +30,7 @@ def joint_chunk(
   executor=None,
   nominal=None,
   kinematic_bptt=None,
+  projection=None,
 ):
   """Run a contiguous [B,T] chunk without resetting independent history.
 
@@ -65,9 +66,11 @@ def joint_chunk(
       reseed=batch["reseed"][:, i],
       measured_elbow=batch["measured_elbow"][:, i],
       active=active,
+      projection=projection,
     )
-    choice = policy.from_ik(obs, ik, elbow, admitted=accepted)
-    outputs.append(choice)
+    candidate = ik if projection is None else history.state.q[:, -1]
+    choice = policy.from_ik(obs, candidate, elbow, admitted=accepted)
+    outputs.append(choice._replace(ik_position=ik))
     admissions.append(accepted)
     can_track = (
       active

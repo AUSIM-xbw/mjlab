@@ -42,6 +42,7 @@ from mjlab.tasks.mz2603_distillation.unified.export import (
   host_profile,
   load_policy,
 )
+from mjlab.tasks.mz2603_distillation.unified.ik_constraints import IKProjectionGuard
 from mjlab.tasks.mz2603_distillation.unified.model import UnifiedPolicy
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
@@ -81,7 +82,7 @@ def decision_row(now, step, inference_ns):
   out = step.raw
   frame, receipt = step.frame, step.receipt
   event = frame.event
-  return {
+  recorded = {
     "decision_ns": now,
     "body_cmd": np.stack((receipt.position, receipt.velocity, receipt.effort), -1),
     "raw_acceleration": out[0],
@@ -110,11 +111,29 @@ def decision_row(now, step, inference_ns):
     "last_packet_hand_valid": frame.last_packet_hand_valid,
     "decision_batch_wall_ns": inference_ns,
   }
+  if step.constraint_flags is not None:
+    recorded["nominal_constraint_flags"] = step.constraint_flags
+  if step.projected_ik is not None:
+    recorded.update(
+      projected_ik=step.projected_ik,
+      used_ik=step.used_ik,
+      projection_decision=step.projection_decision,
+    )
+  return recorded
 
 
 @torch.inference_mode()
 def simulate(
-  paths, policy, executor_library, arm_angles, device, stack, *, tick_limit, onnx=None
+  paths,
+  policy,
+  executor_library,
+  arm_angles,
+  device,
+  stack,
+  *,
+  tick_limit,
+  onnx=None,
+  mechanism=None,
 ):
   episodes = [read_episode(path) for path in paths]
   q0, v0, _ = initial_conditions(episodes)
@@ -127,16 +146,33 @@ def simulate(
     raise RuntimeError("Independent physics requires the native receipt action term")
   obs, _ = env.reset()
   state = read_feedback(obs)
+  bounds = DetachmentRule.from_config()
+  stopping = mechanism is not None and mechanism.stopping_constraints
+  projection = (
+    IKProjectionGuard(mechanism.projection, bounds)
+    if mechanism is not None and mechanism.projection is not None
+    else None
+  )
+  effective_limits = np.column_stack((bounds.lower, bounds.upper)) if stopping else None
+  detached_ticks = np.zeros((len(episodes), N), dtype=np.int32)
   worlds = []
   for path, episode, measured in zip(paths, episodes, state, strict=True):
     executor = stack.enter_context(
       NativeAccelerationExecutor(
-        executor_library, CONFIG / "controller.yaml", ASSET_URDF
+        executor_library,
+        CONFIG / "controller.yaml",
+        ASSET_URDF,
+        effective_limits=effective_limits,
+        recovery_limit_rad=mechanism.recovery_limit_rad if stopping else 0.030,
       )
     )
     if onnx is None:
-      runner = StudentRunner(policy, executor, arm_angles, measured)
+      runner = StudentRunner(
+        policy, executor, arm_angles, measured, projection=projection
+      )
     else:
+      if projection is not None:
+        raise ValueError("Use the separate corrected host profile for projected ONNX")
       infer, profile = onnx
       runner = StaticStudentRunner(infer, profile, executor, arm_angles, measured)
     worlds.append(
@@ -187,6 +223,14 @@ def simulate(
         | {"physics_batch_wall_ns": physics_ns, "penetration_mm": penetration[j]}
       )
       world.states.append(state[j])
+      if stopping:
+        detached = bounds.axis_mask(
+          step.receipt.position, step.receipt.velocity, state[j, AXES]
+        )
+        detached_ticks[j] = np.where(detached, detached_ticks[j] + 1, 0)
+        if (detached_ticks[j] >= bounds.sustained_ticks).any():
+          world.failure = f"Severe nominal detachment on tick {i}"
+          failed.append(j)
       if ended[j] or not np.isfinite(state[j]).all():
         world.failure = f"Physical termination or nonfinite state on tick {i}"
         failed.append(j)

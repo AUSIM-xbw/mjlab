@@ -23,6 +23,7 @@ from .observation import (
 
 if TYPE_CHECKING:
   from ..native import ExecutionReceipt
+  from .ik_constraints import IKProjectionGuard
 
 BODY_AXES = len(PUBLIC_JOINT_NAMES)
 AXES = np.array([PUBLIC_JOINT_NAMES.index(name) for name in JOINT_NAMES])
@@ -293,10 +294,19 @@ def candidate_admissible(
 class StudentRunner:
   """A single lane with a measured seed and authoritative executed receipts."""
 
-  def __init__(self, policy, executor, measured_elbow, initial_feedback):
+  def __init__(
+    self,
+    policy,
+    executor,
+    measured_elbow,
+    initial_feedback,
+    *,
+    projection: "IKProjectionGuard | None" = None,
+  ):
     self.policy = policy
     self.executor = executor
     self.measured_elbow = measured_elbow
+    self.projection = projection
     self.inputs = ObservationHistory(initial_feedback)
     self.q = _feedback_parts(initial_feedback)[0].astype(np.float64)
     self.v = np.zeros(N, dtype=np.float64)
@@ -360,18 +370,37 @@ class StudentRunner:
     )
     self.q, self.v, self.a = receipt.position, receipt.velocity, receipt.acceleration
     self.sequence = receipt.sequence
-    return StudentStep(receipt, mode, frame, accepted, raw, selected)
+    return StudentStep(
+      receipt,
+      mode,
+      frame,
+      accepted,
+      raw,
+      selected,
+      constraint_flags=getattr(self.executor, "last_constraint_flags", None),
+    )
 
-  def commit_step(self, now, frame, raw, dt, admitted):
+  def commit_step(
+    self, now, frame, raw, dt, admitted, *, projected=None, decision=None
+  ):
     """Apply the host-selected action and advance only accepted IK history."""
     step = self.execute(now, frame, raw, raw[0], bool(admitted))
+    candidate = raw[1] if projected is None else projected
+    used = None
+    if projected is not None:
+      used = candidate if step.ik_admitted else self.history.q[0, -1].numpy()
     self.history = self.history.advance(
-      torch.from_numpy(raw[1])[None],
+      torch.from_numpy(candidate)[None],
       torch.from_numpy(raw[2])[None],
       torch.tensor([step.ik_admitted]),
       torch.tensor([[dt]]),
     )
-    return step
+    return replace(
+      step,
+      projected_ik=projected,
+      used_ik=used.copy() if used is not None else None,
+      projection_decision=decision,
+    )
 
 
 @dataclass(frozen=True)
@@ -382,6 +411,10 @@ class StudentStep:
   ik_admitted: bool
   raw: tuple[np.ndarray, ...]
   selected_acceleration: np.ndarray
+  projected_ik: np.ndarray | None = None
+  used_ik: np.ndarray | None = None
+  projection_decision: int | None = None
+  constraint_flags: np.ndarray | None = None
 
 
 @torch.inference_mode()
@@ -407,21 +440,50 @@ def step_students(runners, now, feedback, events):
   incoming = torch.tensor(
     [entry[0].event is not None for entry in prepared], device=device
   )
-  admitted = incoming & candidate_admissible(
-    q,
-    elbow,
-    previous,
-    policy.q_min,
-    policy.q_max,
-    policy.v_max,
-    dt,
-    initializing=initializing,
-  )
-  output = policy.from_ik(obs, q, elbow, admitted=admitted)
+  projection = runners[0].projection
+  if any(runner.projection is not projection for runner in runners):
+    raise ValueError("A Student batch must use one IK admission profile")
+  bounds = (policy.q_min, policy.q_max, policy.v_max)
+  if projection is None:
+    projected, decisions = q, None
+    admitted = incoming & candidate_admissible(
+      q,
+      elbow,
+      previous,
+      *bounds,
+      dt,
+      initializing=initializing,
+    )
+  else:
+    result = projection.assess(
+      q,
+      elbow,
+      previous,
+      *bounds,
+      dt,
+      initializing=initializing,
+      incoming=incoming,
+    )
+    projected, admitted = result.projected, result.admitted
+    decisions = result.reason.cpu().numpy()
+  output = policy.from_ik(obs, projected, elbow, admitted=admitted)
   arrays = tuple(value.cpu().numpy() for value in output)
+  if decisions is not None:
+    arrays = (arrays[0], q.cpu().numpy(), *arrays[2:])
+  projected_axes = projected.cpu().numpy() if decisions is not None else None
   admitted = admitted.cpu().numpy()
   results = []
   for i, (runner, (frame, _, dt)) in enumerate(zip(runners, prepared, strict=True)):
     raw = tuple(value[i] for value in arrays)
-    results.append(runner.commit_step(now, frame, raw, dt, admitted[i]))
+    results.append(
+      runner.commit_step(
+        now,
+        frame,
+        raw,
+        dt,
+        admitted[i],
+        projected=projected_axes[i] if projected_axes is not None else None,
+        decision=int(decisions[i]) if decisions is not None else None,
+      )
+    )
   return results

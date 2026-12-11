@@ -1,0 +1,226 @@
+{
+  "mechanism": "R2-1mrad",
+  "settings_sha256": "731b79687af63588a9fa77ecb9ebfd67cf25f0373dc08e651ad11a6e8809d547",
+  "profiles_in_priority_order": [
+    "R2-1mrad",
+    "R2-3mrad"
+  ],
+  "safety_tolerance_for_contact_mm": 0.1,
+  "safety_tolerance_for_contact_ticks": 10,
+  "mechanism_is_provisional_until_fixed_validation": true,
+  "screen": {
+    "R2-1mrad": {
+      "J0-000000": {
+        "failures": [],
+        "delta_position_mm": -1.5397777296676054,
+        "same_time_orientation_deg": 4.636481191798024,
+        "health": {
+          "ik_admitted": 109207,
+          "ik_eligible_events": 112039,
+          "physical_limit_ticks": 0,
+          "severe_integral_detachment_axis_ticks": 0,
+          "contact_ticks_gt_1_mm": 236,
+          "nominal_limit_ticks": 0,
+          "nominal_limit_excursions": 0,
+          "physical_limit_peak_rad": 0,
+          "contact_peak_mm": 4.1620283126831055,
+          "nominal_limit_peak_rad": 9.750011908948863e-11,
+          "nominal_limit_longest_s": 0,
+          "longest_ik_rejection_s": 2.18,
+          "longest_ik_rejection_events": 417,
+          "longest_hold_s": 2.08,
+          "nominal_limit_total_s": 0.0,
+          "tracking_fraction": 0.9710363901764449,
+          "ik_admission_fraction": 0.9747230874963182,
+          "mode_ticks": {
+            "tracking": 113754,
+            "braking": 437,
+            "hold": 2956
+          },
+          "original_score_support": {
+            "left": {
+              "valid_original": 29147,
+              "scored": 29135,
+              "before_first_physical_feedback": 12
+            },
+            "right": {
+              "valid_original": 29159,
+              "before_first_physical_feedback": 8,
+              "scored": 29151
+            }
+          }
+        },
+        "corrections": {
+          "ORIGINAL": 109048,
+          "NO_EVENT": 5108,
+          "PROJECTED": 159,
+          "OUTSIDE_REPAIR": 2773,
+          "CONTINUITY_OR_ELBOW": 51,
+          "nominal_limited_ticks": 1032,
+          "nominal_recovery_ticks": 0,
+          "COLLISION": 8
+        }
+      },
+      "B1-000512": {
+        "failures": [
+          "long_rejection_or_hold_over_7_11_s"
+        ],
+        "delta_position_mm": -0.14632988306486538,
+        "same_time_orientation_deg": 4.15987012004771,
+        "health": {
+          "ik_admitted": 107960,
+          "ik_eligible_events": 112039,
+          "physical_limit_ticks": 0,
+          "severe_integral_detachment_axis_ticks": 0,
+          "contact_ticks_gt_1_mm": 166,
+          "nominal_limit_ticks": 0,
+          "nominal_limit_excursions": 0,
+          "physical_limit_peak_rad": 0,
+          "contact_peak_mm": 4.62573766708374,
+          "nominal_limit_peak_rad": 6.750267012023414e-11,
+          "nominal_limit_longest_s": 0,
+          "longest_ik_rejection_s": 11.38,
+          "longest_ik_rejection_events": 2189,
+          "longest_hold_s": 11.37,
+          "nominal_limit_total_s": 0.0,
+          "tracking_fraction": 0.9598794676773627,
+          "ik_admission_fraction": 0.9635930345683199,
+          "mode_ticks": {
+            "tracking": 112447,
+            "braking": 313,
+            "hold": 4387
+          },
+          "original_score_support": {
+            "left": {
+              "valid_original": 29147,
+              "scored": 29135,
+              "before_first_physical_feedback": 12
+            },
+            "right": {
+              "valid_original": 29159,
+              "before_first_physical_feedback": 8,
+              "scored": 29151
+            }
+          }
+        },
+        "corrections": {
+          "ORIGINAL": 107822,
+          "NO_EVENT": 5108,
+          "PROJECTED": 138,
+          "OUTSIDE_REPAIR": 4066,
+          "nominal_limited_ticks": 1081,
+          "nominal_recovery_ticks": 0,
+          "CONTINUITY_OR_ELBOW": 12,
+          "COLLISION": 1
+        }
+      }
+    },
+    "R2-3mrad": {
+      "J0-000000": {
+        "failures": [
+          "increased_self_contact"
+        ],
+        "delta_position_mm": -1.8853886539811988,
+        "same_time_orientation_deg": 4.627754983787215,
+        "health": {
+          "ik_admitted": 109322,
+          "ik_eligible_events": 112039,
+          "physical_limit_ticks": 0,
+          "severe_integral_detachment_axis_ticks": 0,
+          "contact_ticks_gt_1_mm": 258,
+          "nominal_limit_ticks": 0,
+          "nominal_limit_excursions": 0,
+          "physical_limit_peak_rad": 0,
+          "contact_peak_mm": 4.1620283126831055,
+          "nominal_limit_peak_rad": 9.75002301117911e-11,
+          "nominal_limit_longest_s": 0,
+          "longest_ik_rejection_s": 2.18,
+          "longest_ik_rejection_events": 417,
+          "longest_hold_s": 2.08,
+          "nominal_limit_total_s": 0.0,
+          "tracking_fraction": 0.9721034256105576,
+          "ik_admission_fraction": 0.9757495157936076,
+          "mode_ticks": {
+            "tracking": 113879,
+            "braking": 437,
+            "hold": 2831
+          },
+          "original_score_support": {
+            "left": {
+              "valid_original": 29147,
+              "scored": 29135,
+              "before_first_physical_feedback": 12
+            },
+            "right": {
+              "valid_original": 29159,
+              "before_first_physical_feedback": 8,
+              "scored": 29151
+            }
+          }
+        },
+        "corrections": {
+          "ORIGINAL": 108691,
+          "NO_EVENT": 5108,
+          "PROJECTED": 631,
+          "OUTSIDE_REPAIR": 2610,
+          "CONTINUITY_OR_ELBOW": 48,
+          "nominal_limited_ticks": 1067,
+          "nominal_recovery_ticks": 0,
+          "COLLISION": 59
+        }
+      },
+      "B1-000512": {
+        "failures": [
+          "long_rejection_or_hold_over_7_11_s"
+        ],
+        "delta_position_mm": -0.6023457115853432,
+        "same_time_orientation_deg": 4.096571236556141,
+        "health": {
+          "ik_admitted": 108147,
+          "ik_eligible_events": 112039,
+          "physical_limit_ticks": 0,
+          "severe_integral_detachment_axis_ticks": 0,
+          "contact_ticks_gt_1_mm": 153,
+          "nominal_limit_ticks": 0,
+          "nominal_limit_excursions": 0,
+          "physical_limit_peak_rad": 0,
+          "contact_peak_mm": 4.628956317901611,
+          "nominal_limit_peak_rad": 8.500067316674631e-11,
+          "nominal_limit_longest_s": 0,
+          "longest_ik_rejection_s": 11.385,
+          "longest_ik_rejection_events": 2190,
+          "longest_hold_s": 11.375,
+          "nominal_limit_total_s": 0.0,
+          "tracking_fraction": 0.9615013615372139,
+          "ik_admission_fraction": 0.965262096234347,
+          "mode_ticks": {
+            "tracking": 112637,
+            "braking": 290,
+            "hold": 4220
+          },
+          "original_score_support": {
+            "left": {
+              "valid_original": 29147,
+              "scored": 29135,
+              "before_first_physical_feedback": 12
+            },
+            "right": {
+              "valid_original": 29159,
+              "before_first_physical_feedback": 8,
+              "scored": 29151
+            }
+          }
+        },
+        "corrections": {
+          "ORIGINAL": 107654,
+          "NO_EVENT": 5108,
+          "PROJECTED": 493,
+          "OUTSIDE_REPAIR": 3884,
+          "nominal_limited_ticks": 1078,
+          "nominal_recovery_ticks": 0,
+          "CONTINUITY_OR_ELBOW": 8
+        }
+      }
+    }
+  }
+}
