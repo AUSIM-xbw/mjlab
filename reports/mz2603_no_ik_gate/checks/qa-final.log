@@ -1,0 +1,26 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+25 files already formatted
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+All checks passed!
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+All checks passed!
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+make check base exit 2
+note: This is an unsafe fix and may change runtime behavior
+
+Found 160 errors (86 fixed, 74 remaining).
+59 unsafe fixes available with `--fix --unsafe-fixes`.
+make: *** [Makefile:12: format] Error 1
+full ty base exit 1
+tests/test_mz2603_unified_policy.py:131:43: error[missing-union-attribute] Attribute `abs` is not defined on `None` in union `Tensor | None`
+Found 5 diagnostics
+make check current exit 2
+note: This is an unsafe fix and may change runtime behavior
+
+Found 160 errors (86 fixed, 74 remaining).
+59 unsafe fixes available with `--fix --unsafe-fixes`.
+make: *** [Makefile:12: format] Error 1
+full ty current exit 1
+tests/test_mz2603_unified_policy.py:131:43: error[missing-union-attribute] Attribute `abs` is not defined on `None` in union `Tensor | None`
+Found 5 diagnostics

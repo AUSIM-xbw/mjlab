@@ -142,6 +142,17 @@ def audit(study):
       continue
     source = verified_prefix(capture, entry)
     actor, t = source["student"], source["teacher"]
+    contact = actor["penetration_mm"] > 1.0
+    physical = actor["physical_limit_axes"].any(1)
+    record["physical_checks"] = {
+      "contact_gt1mm_ticks": int(contact.sum()),
+      "max_contact_mm": float(actor["penetration_mm"].max()),
+      "physical_gt1mrad_ticks": int(physical.sum()),
+      "last_ten_contact_ticks": int(contact[-10:].sum()),
+      "last_ten_physical_limit_ticks": int(physical[-10:].sum()),
+    }
+    if (entry["failure"] or "").startswith("persistent_physical_limit_or_contact"):
+      assert (physical | contact)[-rules["unhealthy_ticks"] :].all()
     counterfactual_targets(actor, t, source["ik_events"], verify_ik=True)
     trace = shadow / (ident + ".npz")
     assert digest(trace) == index["rows"][ident]["shadow_sha256"]

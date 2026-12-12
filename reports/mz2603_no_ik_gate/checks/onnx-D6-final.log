@@ -1,0 +1,4 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+D6-000128 541 {'max_absolute_error': 4.673004150390625e-05, 'rmse': 6.6641150624491274e-06, 'strict_1e_5_mismatches': 10, 'absolute_tolerance': 0.0001, 'passed': True} {'input': 102480, 'ticks': 2048, 'events': 1987, 'out_of_bounds_events_advanced': 692, 'past_physical_stop_events_advanced': 0, 'modes': {np.str_('tracking'): 2046, np.str_('braking'): 2}, 'sha256': '5a7f7142a7a2d942919a25997b5840703f8583cd19d2fc70daeb6f445bb425f3', 'scope': 'Recorded Train feedback and free-running static ONNX host with constrained native receipts. Not an E3 score.'}

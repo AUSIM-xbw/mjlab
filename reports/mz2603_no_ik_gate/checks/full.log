@@ -1,0 +1,40 @@
+true
+Screen selection before independent full evaluation
+2026-12-12T12:37:57+08:00
+D7-000128
+ac3e128fe992d1225797a7492fd624dc2c124ca7278ef99fed0ee13c8b8c44b7  /data/mz2603_unified_no_ik_gate_20261212/CHECKPOINT_SWEEP.json
+starting compatibility-D7-000128
+compatibility-D7-000128 9 117147
+compatibility-D7-000128 9 29.05270995417832 0.02700845241389159
+starting complete-new-D6-000128
+complete-new-D6-000128 29 187451
+starting complete-new-D7-000128
+complete-new-D7-000128 29 187451
+complete-new-D6-000128 29 27.23869802467393 0.10435576260841811
+complete-new-D7-000128 29 27.712244060223792 0.10671310424377488
+starting complete-fixed-D6-000128
+complete-fixed-D6-000128 31 404007
+starting complete-fixed-D7-000128
+complete-fixed-D7-000128 31 404007
+complete-fixed-D6-000128 31 24.493748831075038 0.01573080259461139
+complete-fixed-D7-000128 31 24.537186459714736 0.016062249957921722
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+D7-000128 True 24.569829539926005 23.175653348325433
+D7-000096 True 25.067410635307482 22.831467535394346
+D7-000064 True 25.459469087846045 24.458349918894324
+D7-000032 True 26.162604258178877 26.124209551747164
+fixed {'Teacher': 22.48400812795477, 'D6_R2': 26.115020467252606, 'D6_R3': 24.493748831075038, 'D7_R3': 24.537186459714736}
+new {'Teacher': 20.34945963869785, 'D6_R2': 40.28503874340883, 'D6_R3': 27.23869802467393, 'D7_R3': 27.712244060223792}
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+冻结诊断 8 条 [('D6 128 R2', 25.534, True), ('D6 128 R3', 24.499, True), ('D7 32 R3', 26.163, True), ('D7 64 R3', 25.459, True), ('D7 96 R3', 25.067, True), ('D7 128 R3', 24.57, True), ('D7-000128 R2', 29.356, True)]
+独立列示 0726 [('D6 128 R2', 27.042, True), ('D6 128 R3', 23.671, True), ('D7 32 R3', 26.124, True), ('D7 64 R3', 24.458, True), ('D7 96 R3', 22.831, True), ('D7 128 R3', 23.176, True), ('D7-000128 R2', 26.889, True)]
+固定 31 条 Validation [('Teacher', 22.484, False), ('D6_R2', 26.115, True), ('D6_R3', 24.494, True), ('D7_R3', 24.537, True)]
+新增业务 29 条 Validation [('Teacher', 20.349, False), ('D6_R2', 40.285, True), ('D6_R3', 27.239, True), ('D7_R3', 27.712, True)]
+2026-12-12T13:09:05+08:00

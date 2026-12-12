@@ -1,0 +1,142 @@
+{
+  "study_contract": "mz2603-iterative-dagger-v1",
+  "optimizer_initialization": "fresh_adamw_per_round",
+  "settings": {
+    "group": "D7-NoIKGate-Joint",
+    "updates": 128,
+    "maximum_initial_updates": 128,
+    "checkpoint_period": 32,
+    "bc_bptt": 64,
+    "kinematic_bptt": 4,
+    "dagger_fraction": 0.05,
+    "dagger_loss_multiplier": 1.0,
+    "dagger_module_gradient_cap": 0.5,
+    "bc_gradient_zero_floor": 1e-12,
+    "ik_limit_scale_rad": 0.03,
+    "ik_limit_calibration_fraction": 0.05,
+    "learning_rates": {
+      "kinematic": 3e-06,
+      "reference": 9e-06,
+      "control": 3e-06
+    },
+    "weight_decay": 0.0001,
+    "gradient_clip": 1.0,
+    "base_weights": {
+      "action": 1.0,
+      "ik": 0.3,
+      "elbow": 0.1,
+      "elbow_unit": 0.01,
+      "fk_position": 0.1,
+      "fk_rotation": 0.1,
+      "ref_q": 0.5,
+      "ref_v": 0.3,
+      "validity": 0.05
+    },
+    "ik_limit_weight": 0.16014119494175627
+  },
+  "capture": "/data/mz2603_unified_no_ik_gate_20261212/prepared/DAGGER_REPLAY_MANIFEST.json",
+  "capture_sha256": "c82243eeceb453045bc7cafed2447ce0649cd99df15fc058f7438ea524884229",
+  "checkpoint": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    },
+    "name": "D6-000128"
+  },
+  "parent_selection": "/data/mz2603_unified_no_ik_gate_20261212/PARENT_FREEZE.json",
+  "parent_selection_sha256": "1b150b2429706927c2fea2d5ae9089158e3b26f5c41093fef00fb02d15530674",
+  "mechanism": "R3-NoIKGate",
+  "profiles": "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_no_ik_gate.yaml",
+  "profiles_sha256": "8d292e4177afdf7a9804eb367cd0a49f140d06eedfe5d8c727eb27cdadd924e3",
+  "config": "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_d7_joint.yaml",
+  "config_sha256": "b2e510beb72c7b2d490a6bf3b7214f69be4bff94c0cfc023362eceab995c75a9",
+  "bc_manifest": "/data/mz2603_unified_joint_dagger_20261210/bc/manifest.json",
+  "bc_manifest_sha256": "f3376e233fd10b2b9a2fedbd83af933809750eba3f0833433328b1d23c198662",
+  "normalization": "/data/mz2603_unified_full_bc_20261209/packs-train/normalization.json",
+  "normalization_sha256": "640f4a0d3f213e49e3f02cfc49eebb2604df90dcca833aed883f534e48eca033",
+  "bc_array_indexes": [
+    5,
+    18,
+    36,
+    52,
+    106,
+    113,
+    127,
+    143,
+    172,
+    232,
+    265,
+    273,
+    274,
+    292,
+    316,
+    326,
+    335,
+    431,
+    494,
+    540,
+    571,
+    572,
+    576,
+    578,
+    588,
+    597,
+    625,
+    635,
+    637,
+    673,
+    704,
+    851,
+    887
+  ],
+  "arm_angles": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/arm-angle-build/libmz2603_measured_arm_angles.so",
+    "sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "dagger_files": {
+    "observation": "824ba39927cd887faaf64a8f515e75ec3d79bb936533ed6845ef16f83765307b",
+    "action": "f31492aafd52ddf3b4c907a6e0a8cae7e3b8833b3f87b91f16272a5d9b93f63a",
+    "action_mask": "63c375774a19c28c841dafd55f75d2baf24c52c5f98963247f64e3414e748c90",
+    "ik_q": "0deb7dd0a91b4dfaf4ab4670a784ad0bc89f4b5b3a2c6c61119a7108279a2dd5",
+    "ik_mask": "de0d49157f46c581ce81960bcf03327a32c143d2a8b26ba538f56b4c7906503f",
+    "ik_elbow": "355c012fe94778325711a8d8feab5b89776e8af70556942b4cb0c1f42e9cab89",
+    "elbow_mask": "3609b31215d836b207ee7dd90ca9ea05b8c580606be2a2209d15391ccd288b85",
+    "reference_q": "739ce102895ddc203c4a05588fe1cb36c2bd10e700fac7a752e1f4b779cee72e",
+    "reference_v": "63ffb774b5411b78336d910e84bf7a401abe6375ac8c94481d6f8cea234e4c7c",
+    "reference_valid": "b57e0b703be3ff7325102baa5b7b72da691907fe25547a2093d320d49ad933c1",
+    "validity_mask": "b57e0b703be3ff7325102baa5b7b72da691907fe25547a2093d320d49ad933c1",
+    "eligible": "16a81f89ea09b5be5461bbe1e75a51500ec66b2a32e49317c010b1a55ac6522d",
+    "decision_ns": "d239ac7ac49023ab8aa34a5cc38dd41a985f93ec5eec453b4af7942b40ef19dd",
+    "branch_compatible": "eb65b9e022273f2529d8875254020d2c645a655171dc8d5ee29618e4a7c478f3",
+    "student_owned": "c40ddc634cbb5665bd18f0c7c89b8fbc7e236bbc5e46982ba4129956872f33be",
+    "episode_offsets": "5c6e277b4fd18fa802530515a48dfef1ce2cdfa9b19139e935faf46cdd51d2c3"
+  },
+  "sample_plan_sha256": "bfe136eff9ec328f832eedbedf3d28980cf98b610a1b7e858d6764ed0d9d1fce",
+  "gradient_preflight_sha256": "3a19e250c6242306560ecf1dc6eee804abaeb6835aefd4685368930b01e165e8"
+}

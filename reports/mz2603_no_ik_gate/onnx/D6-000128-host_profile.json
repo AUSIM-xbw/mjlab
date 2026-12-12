@@ -1,0 +1,172 @@
+{
+  "policy_contract": "unified_markov_200hz_v1",
+  "joint_names": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "control_period_ns": 5000000,
+  "ik_bounds": {
+    "q_min": [
+      -0.5,
+      0.0,
+      -2.3038346767425537,
+      -0.20943951606750488,
+      -2.56563401222229,
+      -2.1293017864227295,
+      -2.56563401222229,
+      -0.7330383062362671,
+      -1.5184364318847656,
+      -2.3038346767425537,
+      -2.0420353412628174,
+      -2.56563401222229,
+      -0.12217304855585098,
+      -2.56563401222229,
+      -0.7330383062362671,
+      -1.5184364318847656
+    ],
+    "q_max": [
+      0.5,
+      0.800000011920929,
+      2.3038346767425537,
+      2.0420353412628174,
+      2.56563401222229,
+      0.12217304855585098,
+      2.56563401222229,
+      0.7330383062362671,
+      1.5184364318847656,
+      2.3038346767425537,
+      0.22689279913902283,
+      2.56563401222229,
+      2.1293017864227295,
+      2.56563401222229,
+      0.7330383062362671,
+      1.5184364318847656
+    ],
+    "v_max": [
+      4.0,
+      4.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      8.0,
+      8.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      8.0,
+      8.0
+    ]
+  },
+  "execution_mechanism": "R3-NoIKGate",
+  "simulation_only": true,
+  "stopping_constraints": true,
+  "profiles_sha256": "8d292e4177afdf7a9804eb367cd0a49f140d06eedfe5d8c727eb27cdadd924e3",
+  "model_sha256": "7667e53df5f89142b99ae793da80d81781e6062e3d5af737dc2faa86bbbc5b46",
+  "onnxruntime": {
+    "provider": "CPUExecutionProvider",
+    "intra_op_num_threads": 1,
+    "session.disable_prepacking": "1"
+  },
+  "checkpoint_sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+  "recovery_limit_rad": 0.03,
+  "constrained_executor_sha256": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+  "effective_position_limits": {
+    "lower": [
+      -0.5,
+      0.0,
+      -2.8798,
+      -0.2618,
+      -2.8798,
+      -2.1817,
+      -2.8798,
+      -1.0472,
+      -1.5708,
+      -2.8798,
+      -2.0944,
+      -2.8798,
+      -0.17453,
+      -2.8798,
+      -1.0472,
+      -1.5708
+    ],
+    "upper": [
+      0.5,
+      0.8,
+      2.8798,
+      2.0944,
+      2.8798,
+      0.17453,
+      2.8798,
+      1.0472,
+      1.5708,
+      2.8798,
+      0.2618,
+      2.8798,
+      2.1817,
+      2.8798,
+      1.0472,
+      1.5708
+    ]
+  },
+  "input_fp32": {
+    "observation": [
+      1,
+      482
+    ]
+  },
+  "output_fp32": {
+    "acceleration": [
+      1,
+      16
+    ],
+    "ik_position": [
+      1,
+      16
+    ],
+    "elbow": [
+      1,
+      4
+    ],
+    "reference_position": [
+      1,
+      4,
+      16
+    ],
+    "reference_velocity": [
+      1,
+      4,
+      16
+    ],
+    "reference_logits": [
+      1,
+      4,
+      16
+    ]
+  },
+  "host": "mjlab.tasks.mz2603_distillation.unified.static_runtime.StaticStudentRunner",
+  "rules": [
+    "Seed the IK history from measured state. Use available valid targets at the 5 ms decision and pack nominal state from the previous native receipt.",
+    "Run one graph. Every finite current event sends raw IK and elbow directly into Reference and Control. No IK projection, replacement or rejection based on plausible geometry.",
+    "Commit the raw event and update elbow, waist velocity, valid bits, dt and clocks. No event holds the history slot invalid. Preserve the timeout, discontinuity and nonfinite protections.",
+    "Apply constrained native stopping, limits and feedforward to the selected acceleration. Only the applied receipt updates nominal q, v and previous acceleration.",
+    "Shadow decisions are diagnostic only. No Teacher takeover. Simulation only."
+  ]
+}

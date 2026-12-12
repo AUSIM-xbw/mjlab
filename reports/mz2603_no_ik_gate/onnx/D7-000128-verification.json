@@ -1,0 +1,170 @@
+{
+  "name": "D7-000128",
+  "sha256": "f165a432266a905d285be9704d8b712dadc914e7126918a4eb668fa8289cb2c0",
+  "checkpoint": {
+    "path": "/data/mz2603_unified_no_ik_gate_20261212/run/step-000128.pt",
+    "sha256": "135b155e1b86fa4385e827dc253a66c40e23470d3dceec0ef835468c09c9bddc",
+    "step": 128,
+    "bytes": 47384217,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.038073182901235195,
+        "l2_from_previous": 0.015024650349170032
+      },
+      "reference": {
+        "l2_from_parent": 0.10969835313213583,
+        "l2_from_previous": 0.04302396629984808
+      },
+      "control": {
+        "l2_from_parent": 0.03214526161257249,
+        "l2_from_previous": 0.010155302834277678
+      }
+    }
+  },
+  "operators": {
+    "Add": 25,
+    "Cast": 1,
+    "Concat": 6,
+    "Constant": 124,
+    "Div": 24,
+    "Flatten": 9,
+    "Gather": 13,
+    "Gemm": 18,
+    "Greater": 1,
+    "Mul": 19,
+    "Relu": 15,
+    "Reshape": 6,
+    "Sigmoid": 1,
+    "Slice": 22,
+    "Sub": 16,
+    "Unsqueeze": 10,
+    "Where": 2
+  },
+  "onnxruntime": "1.30.0",
+  "torch": "2.14.0+cpu",
+  "batch": 1,
+  "samples": 536,
+  "input_sha256": "824ba39927cd887faaf64a8f515e75ec3d79bb936533ed6845ef16f83765307b",
+  "vectors_sha256": "e9018eadf86940844d593a74ba99d82e34b47b7493be746ccdc21683691d362c",
+  "r2_shadow_counts": {
+    "OUTSIDE_REPAIR": 71,
+    "ORIGINAL": 383,
+    "NO_EVENT": 61,
+    "PROJECTED": 15,
+    "CONTINUITY_OR_ELBOW": 6
+  },
+  "errors": {
+    "acceleration": {
+      "max_absolute_error": 4.1961669921875e-05,
+      "rmse": 6.743841822753893e-06,
+      "strict_1e_5_mismatches": 11,
+      "absolute_tolerance": 0.0001,
+      "passed": true
+    },
+    "ik_position": {
+      "max_absolute_error": 4.76837158203125e-07,
+      "rmse": 5.637273048364477e-08,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "elbow": {
+      "max_absolute_error": 3.725290298461914e-07,
+      "rmse": 8.956732955311963e-08,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_position": {
+      "max_absolute_error": 7.152557373046875e-07,
+      "rmse": 1.1066715188690068e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_absolute_error": 9.5367431640625e-06,
+      "rmse": 7.278825364664954e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_absolute_error": 1.33514404296875e-05,
+      "rmse": 2.183483957196586e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    }
+  },
+  "default_cpu_errors": {
+    "acceleration": {
+      "max_absolute_error": 8.392333984375e-05,
+      "rmse": 1.0412096344225574e-05,
+      "strict_1e_5_mismatches": 35,
+      "absolute_tolerance": 0.0001,
+      "passed": true
+    },
+    "ik_position": {
+      "max_absolute_error": 5.960464477539062e-07,
+      "rmse": 8.477355351033111e-08,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "elbow": {
+      "max_absolute_error": 7.748603820800781e-07,
+      "rmse": 1.452914091260027e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_position": {
+      "max_absolute_error": 9.5367431640625e-07,
+      "rmse": 1.8111640542883833e-07,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    },
+    "reference_velocity": {
+      "max_absolute_error": 1.5020370483398438e-05,
+      "rmse": 1.216790337821294e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    },
+    "reference_logits": {
+      "max_absolute_error": 1.71661376953125e-05,
+      "rmse": 3.5906223274650984e-06,
+      "strict_1e_5_mismatches": 0,
+      "absolute_tolerance": 2e-05,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "host_trace": {
+    "input": 102480,
+    "ticks": 2048,
+    "events": 1987,
+    "out_of_bounds_events_advanced": 569,
+    "past_physical_stop_events_advanced": 0,
+    "modes": {
+      "tracking": 2046,
+      "braking": 2
+    },
+    "sha256": "ee6363d15277035bbce17aaeedda8ede0db62b29f536fbd5fd580e132be5c18d",
+    "scope": "Recorded Train feedback and free-running static ONNX host with constrained native receipts. Not an E3 score."
+  }
+}

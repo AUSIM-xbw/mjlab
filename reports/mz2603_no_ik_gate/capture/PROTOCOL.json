@@ -1,0 +1,119 @@
+{
+  "contract": "mz2603-corrected-dagger-fixed-observation-v1",
+  "split": "train",
+  "pilot": false,
+  "parent_selection_sha256": "1b150b2429706927c2fea2d5ae9089158e3b26f5c41093fef00fb02d15530674",
+  "parent": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    },
+    "name": "D6-000128"
+  },
+  "mechanism": {
+    "name": "R3-NoIKGate",
+    "projection": null,
+    "stopping_constraints": true,
+    "recovery_limit_rad": 0.03
+  },
+  "profiles_sha256": "8d292e4177afdf7a9804eb367cd0a49f140d06eedfe5d8c727eb27cdadd924e3",
+  "capture_config_sha256": "b2e510beb72c7b2d490a6bf3b7214f69be4bff94c0cfc023362eceab995c75a9",
+  "train_membership": {
+    "/data/mz2603_unified_joint_dagger_20261210/sources/train_and_fixed_evaluation.json": "22f957c33ebc36408846de2b87345ae7def9253121034d5c83a7540fd67963ee",
+    "/data/mz2603_unified_joint_dagger_20261210/sources/new_frozen.json": "e9ffe865b766edd35c30d056353d0a2d90b43ed00a0cd9182e844782e24f65ff",
+    "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/TRAIN_INPUTS.json": "7228688330be498d7c2ead8eb6b447075dc30130d2369497ff30b9e48469a18c"
+  },
+  "ordered_source_candidates": [
+    100376,
+    101078,
+    103158,
+    53,
+    102229,
+    103009,
+    100005,
+    102927,
+    956,
+    101431,
+    102373,
+    100564,
+    102480,
+    329,
+    101571,
+    100840,
+    102458,
+    100,
+    839,
+    816,
+    397,
+    321,
+    101410,
+    100156,
+    101276,
+    1062,
+    102418,
+    102185,
+    100412,
+    102945,
+    761,
+    100010,
+    101790,
+    102725
+  ],
+  "teacher": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_teacher_20261208/artifacts/mz2603_teacher_20261208/native/libmz2603_distillation_native.so",
+    "sha256": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+    "frozen": {
+      "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+      "sha256": {
+        "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+        "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+        "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+        "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+        "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+        "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+        "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+      }
+    }
+  },
+  "executor": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so",
+    "sha256": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3"
+  },
+  "arm_angles": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/arm-angle-build/libmz2603_measured_arm_angles.so",
+    "sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "control_period_ns": 5000000,
+  "physics_step_ns": 1000000,
+  "physics_device": "cuda:0",
+  "policy_device": "cuda:0",
+  "batch_size": 24,
+  "teacher_workers": 16,
+  "optimizer_updates": 0
+}

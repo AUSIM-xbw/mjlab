@@ -1,0 +1,3173 @@
+{
+  "recordings": [
+    {
+      "source": {
+        "id": 100376,
+        "split": "train",
+        "source_duration_ns": 23315257159,
+        "device": "TEST-047",
+        "capture": "202612090839_59F51128",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090839_59F51128/TEST-047/202612090839_59F51128_0_0.mcap",
+        "source_sha256": "70c371ce23ce45d2caf18f68f6fa3728af950c0195799b3ff83b89f084490be6",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090839_59F51128/TEST-047/202612090839_59F51128_0_0.mcap",
+            "sha256": "70c371ce23ce45d2caf18f68f6fa3728af950c0195799b3ff83b89f084490be6"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/100376_202612090839_59F51128_0_0.npz",
+        "input_sha256": "8957db75876a7dc61d560c6543f8c483cd6928ded3cb16a0166c9cccfc2b7650",
+        "input_audit": {
+          "target_events": 1132,
+          "resampled_events": 4525,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.6837538989404606,
+          "missing_hands": [
+            3,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100376/student.npz",
+          "sha256": "c56ab22287e03b1604d8dfe7868a7b886b66ae12498a7a64cd760458a9042216",
+          "bytes": 11412573
+        },
+        "teacher": {
+          "path": "recordings/100376/teacher.npz",
+          "sha256": "a67236ad095801cc35c3c7521f7e4512b8761843bc43c60473cd97d0c07d7329",
+          "bytes": 10448620
+        },
+        "ik_events": {
+          "path": "recordings/100376/ik_events.npz",
+          "sha256": "3737117700bbe74d321081bc971914c56313e5906f71343a657440e2ac15504a",
+          "bytes": 324627
+        }
+      },
+      "expected_ticks": 4573,
+      "executed_ticks": 4573,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 4573,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 4573,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 4573,
+        "supervised_ticks": 4510,
+        "action_ticks": 4509,
+        "action_axes": 42421,
+        "action_axes_without_compatible_current_ik": 37193,
+        "raw_native_ik_axes": 72140,
+        "compatible_ik_axes": 6432,
+        "elbow_elements": 1608,
+        "raw_reference_nodes": 288976,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 4573
+      },
+      "compatibility": {
+        "compatible": 402,
+        "continuous_ik": 4100,
+        "missing_full_ik_event": 71
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 101078,
+        "split": "train",
+        "source_duration_ns": 51681131630,
+        "device": "TEST-047",
+        "capture": "202612100711_5ECAB55A",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100711_5ECAB55A/TEST-047/202612100711_5ECAB55A_0_0.mcap",
+        "source_sha256": "ebaaf2080cdb454f254c0e487ba36a1eebe682f0b720a6922fdc48d24da6a36e",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100711_5ECAB55A/TEST-047/202612100711_5ECAB55A_0_0.mcap",
+            "sha256": "ebaaf2080cdb454f254c0e487ba36a1eebe682f0b720a6922fdc48d24da6a36e"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/101078_202612100711_5ECAB55A_0_0.npz",
+        "input_sha256": "bccf874ea2a299a7216a3bc070c534cde6df3b41a615b1e6235a7e9314477ab1",
+        "input_audit": {
+          "target_events": 2567,
+          "resampled_events": 10264,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8878109048693761,
+          "missing_hands": [
+            3,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101078/student.npz",
+          "sha256": "70bc6e5cc35671bcc2b7b176261ecd7d2c0b0d8218226a0bd57042c0046bd0ed",
+          "bytes": 25873443
+        },
+        "teacher": {
+          "path": "recordings/101078/teacher.npz",
+          "sha256": "caae40f2596c0bb44cb4f5a096be6e6116c402edf2dacea5e84b21a2bc58b22f",
+          "bytes": 23345440
+        },
+        "ik_events": {
+          "path": "recordings/101078/ik_events.npz",
+          "sha256": "2daf433e9c606a42edb720f9497dc70aa27da3259ad78af54e37191c4d5d78b5",
+          "bytes": 738965
+        }
+      },
+      "expected_ticks": 10323,
+      "executed_ticks": 10323,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 10323,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 10323,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 10323,
+        "supervised_ticks": 10251,
+        "action_ticks": 10251,
+        "action_axes": 123976,
+        "action_axes_without_compatible_current_ik": 115279,
+        "raw_native_ik_axes": 154251,
+        "compatible_ik_axes": 11120,
+        "elbow_elements": 2780,
+        "raw_reference_nodes": 656976,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 10323
+      },
+      "compatibility": {
+        "missing_full_ik_event": 693,
+        "compatible": 695,
+        "continuous_ik": 8935
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 103158,
+        "split": "train",
+        "source_duration_ns": 35253749873,
+        "device": "TEST-050",
+        "capture": "202612100626_5EA23846",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100626_5EA23846/TEST-050/202612100626_5EA23846_0_0.mcap",
+        "source_sha256": "9d0fe94841498b4161447c43082cc252971c0f7f7569f32e8ee3f0ba7ce0b370",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100626_5EA23846/TEST-050/202612100626_5EA23846_0_0.mcap",
+            "sha256": "9d0fe94841498b4161447c43082cc252971c0f7f7569f32e8ee3f0ba7ce0b370"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/103158_202612100626_5EA23846_0_0.npz",
+        "input_sha256": "94d8c0e9b5942cdd50f4a7905a1dbe655c99b860565b5c9fdc08a751c4fe5ca8",
+        "input_audit": {
+          "target_events": 1701,
+          "resampled_events": 6796,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7263716339866642,
+          "missing_hands": [
+            3,
+            1
+          ],
+          "original_gaps_gt_40ms": 5,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/103158/student.npz",
+          "sha256": "8cfb57a10fbea12512151dcede64c8679d05fc8b1bacda4d6c5f33110c850cf8",
+          "bytes": 17261242
+        },
+        "teacher": {
+          "path": "recordings/103158/teacher.npz",
+          "sha256": "f7f1a300f9c5890bd4145cb8a466842dc1a3ff4ee371a7201e6c3aadbb15183b",
+          "bytes": 15453544
+        },
+        "ik_events": {
+          "path": "recordings/103158/ik_events.npz",
+          "sha256": "9e06f7439404e39eac4a73c5a8736959afebc9f90add92030284a6ac05ecf6d3",
+          "bytes": 484263
+        }
+      },
+      "expected_ticks": 6895,
+      "executed_ticks": 6895,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 6895,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 6895,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 6895,
+        "supervised_ticks": 6800,
+        "action_ticks": 6800,
+        "action_axes": 81428,
+        "action_axes_without_compatible_current_ik": 64619,
+        "raw_native_ik_axes": 101728,
+        "compatible_ik_axes": 19552,
+        "elbow_elements": 4888,
+        "raw_reference_nodes": 435552,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 6895
+      },
+      "compatibility": {
+        "missing_full_ik_event": 546,
+        "compatible": 1222,
+        "continuous_ik": 5119,
+        "collision_ik": 8
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 53,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011948_3326BCFC/TEST-044/202612011948_3326BCFC_0_0.mcap",
+        "source_sha256": "9f5b3dd2e7feb3dd17a4c336ec18ed3cfd39f0a406c8482b18c606ea4b38155c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612011948_3326BCFC/TEST-044/202612011948_3326BCFC_0_0.mcap",
+            "sha256": "9f5b3dd2e7feb3dd17a4c336ec18ed3cfd39f0a406c8482b18c606ea4b38155c"
+          }
+        ],
+        "source_duration_ns": 21249196905,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0053_202612011948_3326BCFC_0_0.npz",
+        "input_sha256": "a5d391403f0de0cfcb6b12e539afa52efc0b55d9793ae95859b1a7739cdb1787",
+        "input_audit": {
+          "target_events": 1067,
+          "resampled_events": 4265,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.1689806794819138,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/53/student.npz",
+          "sha256": "d72ed8c22c7a038141d756b805466c420bfa651e99b127253b15e120875b8805",
+          "bytes": 10782742
+        },
+        "teacher": {
+          "path": "recordings/53/teacher.npz",
+          "sha256": "3daf5bb277f82294005110a7b88028a675629d1d9ba3eb6b92f058194928baac",
+          "bytes": 9843524
+        },
+        "ik_events": {
+          "path": "recordings/53/ik_events.npz",
+          "sha256": "f6434c384961faf79f35d864a852b360e5803d50f0f5b2532103dd18de8df69b",
+          "bytes": 305681
+        }
+      },
+      "expected_ticks": 4310,
+      "executed_ticks": 4310,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 4310,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 4310,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 4310,
+        "supervised_ticks": 4243,
+        "action_ticks": 4241,
+        "action_axes": 52390,
+        "action_axes_without_compatible_current_ik": 48058,
+        "raw_native_ik_axes": 66144,
+        "compatible_ik_axes": 5712,
+        "elbow_elements": 1428,
+        "raw_reference_nodes": 270480,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 4310
+      },
+      "compatibility": {
+        "compatible": 357,
+        "missing_full_ik_event": 176,
+        "collision_ik": 2,
+        "continuous_ik": 3775
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 102229,
+        "split": "train",
+        "source_duration_ns": 17272691000,
+        "device": "TEST-048",
+        "capture": "202612100723_5ED64EAB",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100723_5ED64EAB/TEST-048/202612100723_5ED64EAB_0_0.mcap",
+        "source_sha256": "550b6ba31813589f0764acac01476c87d4c75bea14a254ce3c72eae817115f73",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-10/env_prod/TEST-048/202612100723_5ED64EAB/TEST-048/202612100723_5ED64EAB_0_0.mcap",
+            "sha256": "550b6ba31813589f0764acac01476c87d4c75bea14a254ce3c72eae817115f73"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/102229_202612100723_5ED64EAB_0_0.npz",
+        "input_sha256": "46a3840f7ee74d6ee9c02f93c1ef312b4bce667b1dc7270cee979b1921554d7e",
+        "input_audit": {
+          "target_events": 757,
+          "resampled_events": 3018,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.971461182686215,
+          "missing_hands": [
+            0,
+            12
+          ],
+          "original_gaps_gt_40ms": 2,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102229/student.npz",
+          "sha256": "f83cbab5d3d0b33ea5f99f577cfdb1ab0570dc06d1a0ba91e94c4dad54516e81",
+          "bytes": 7382210
+        },
+        "teacher": {
+          "path": "recordings/102229/teacher.npz",
+          "sha256": "3e13538e924a4e8ec91d8f59e8a65487c2e1a5169799d72d062819279a0ac9ca",
+          "bytes": 6571651
+        },
+        "ik_events": {
+          "path": "recordings/102229/ik_events.npz",
+          "sha256": "cc832511c4a66a40cace58d112ebb24caa1664388e011cfe131310b73a8cdabb",
+          "bytes": 209374
+        }
+      },
+      "expected_ticks": 3308,
+      "executed_ticks": 3308,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3308,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3308,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3308,
+        "supervised_ticks": 2819,
+        "action_ticks": 2818,
+        "action_axes": 37155,
+        "action_axes_without_compatible_current_ik": 21446,
+        "raw_native_ik_axes": 43572,
+        "compatible_ik_axes": 19408,
+        "elbow_elements": 4852,
+        "raw_reference_nodes": 180560,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3308
+      },
+      "compatibility": {
+        "compatible": 1217,
+        "missing_full_ik_event": 587,
+        "collision_ik": 6,
+        "continuous_ik": 1498
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 103009,
+        "split": "train",
+        "source_duration_ns": 23460722351,
+        "device": "TEST-050",
+        "capture": "202612100213_5DBA307B",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100213_5DBA307B/TEST-050/202612100213_5DBA307B_0_0.mcap",
+        "source_sha256": "c0ee36bb27cc5e270e8248b082c4e3ed92fa112591f924dabd58fdb6b17d3bf3",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100213_5DBA307B/TEST-050/202612100213_5DBA307B_0_0.mcap",
+            "sha256": "c0ee36bb27cc5e270e8248b082c4e3ed92fa112591f924dabd58fdb6b17d3bf3"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/103009_202612100213_5DBA307B_0_0.npz",
+        "input_sha256": "c0bf57c7841af6146bb73914a6d653fee831a5df690be0afa3aba0dac5e5de36",
+        "input_audit": {
+          "target_events": 1128,
+          "resampled_events": 4516,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0617588236375586,
+          "missing_hands": [
+            1,
+            3
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/103009/student.npz",
+          "sha256": "97d0da53a9935ead7f237a99bdcddbbdfc4048d461600db18c8dde53fe765d03",
+          "bytes": 11497852
+        },
+        "teacher": {
+          "path": "recordings/103009/teacher.npz",
+          "sha256": "10d9f874a79c0c6e1074e074bd887a72d6356d7004749a6971f8f7c924268660",
+          "bytes": 10371927
+        },
+        "ik_events": {
+          "path": "recordings/103009/ik_events.npz",
+          "sha256": "c1218e8e7d2d54c4e9c277393965280ef5cd7f26d1e10743884930236b1ac804",
+          "bytes": 330443
+        }
+      },
+      "expected_ticks": 4583,
+      "executed_ticks": 4583,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 4583,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 4583,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 4583,
+        "supervised_ticks": 4509,
+        "action_ticks": 4509,
+        "action_axes": 56414,
+        "action_axes_without_compatible_current_ik": 36231,
+        "raw_native_ik_axes": 69216,
+        "compatible_ik_axes": 26032,
+        "elbow_elements": 6508,
+        "raw_reference_nodes": 289248,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 4583
+      },
+      "compatibility": {
+        "missing_full_ik_event": 266,
+        "compatible": 1627,
+        "continuous_ik": 2690
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 100005,
+        "split": "train",
+        "source_duration_ns": 34118023934,
+        "device": "TEST-047",
+        "capture": "202612082332_58004B14",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612082332_58004B14/TEST-047/202612082332_58004B14_0_0.mcap",
+        "source_sha256": "7b19e0759ef0fa7981fc8cf0ffe33f1ea391543c8f469b3ba867d79785d52330",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612082332_58004B14/TEST-047/202612082332_58004B14_0_0.mcap",
+            "sha256": "7b19e0759ef0fa7981fc8cf0ffe33f1ea391543c8f469b3ba867d79785d52330"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/100005_202612082332_58004B14_0_0.npz",
+        "input_sha256": "6252b09ce4e55a6f9b73b76a35b3d307b2150ec1d631eaf281aaf78a0c383f39",
+        "input_audit": {
+          "target_events": 1609,
+          "resampled_events": 6433,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7824070001682782,
+          "missing_hands": [
+            0,
+            6
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100005/student.npz",
+          "sha256": "f785a9285201ceda13338198c8bb7a5fd543748451a565aff2268f99ce790e46",
+          "bytes": 9677809
+        },
+        "teacher": {
+          "path": "recordings/100005/teacher.npz",
+          "sha256": "1af126ee43d7f216db30035b84038bdd86621c55b6efdd553833111c10e0f960",
+          "bytes": 8409086
+        },
+        "ik_events": {
+          "path": "recordings/100005/ik_events.npz",
+          "sha256": "fed2fb4eed2a426df83497357cb497bf0fc3ab3a2a56508da906e161cdb9592a",
+          "bytes": 269677
+        }
+      },
+      "expected_ticks": 6492,
+      "executed_ticks": 3709,
+      "complete_stimulus": false,
+      "failure": "persistent_physical_limit_or_contact after decision 18540000000",
+      "verified_prefix_ticks": 3709,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3709,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3709,
+        "supervised_ticks": 3677,
+        "action_ticks": 3677,
+        "action_axes": 50700,
+        "action_axes_without_compatible_current_ik": 45095,
+        "raw_native_ik_axes": 56192,
+        "compatible_ik_axes": 7344,
+        "elbow_elements": 1836,
+        "raw_reference_nodes": 237312,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3709
+      },
+      "compatibility": {
+        "missing_full_ik_event": 206,
+        "compatible": 459,
+        "continuous_ik": 3043,
+        "collision_ik": 1
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 102927,
+        "split": "train",
+        "source_duration_ns": 55178661113,
+        "device": "TEST-050",
+        "capture": "202612100055_5D726D4A",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100055_5D726D4A/TEST-050/202612100055_5D726D4A_0_0.mcap",
+        "source_sha256": "43e4354bb090e50cefee868a77cc248b9919d05e8985021bbd628864e56a4426",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-10/env_prod/TEST-050/202612100055_5D726D4A/TEST-050/202612100055_5D726D4A_0_0.mcap",
+            "sha256": "43e4354bb090e50cefee868a77cc248b9919d05e8985021bbd628864e56a4426"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/102927_202612100055_5D726D4A_0_0.npz",
+        "input_sha256": "b8160e270f5658d74a246fa716a243277a1bf1898d1c6edcfe80485575997ce7",
+        "input_audit": {
+          "target_events": 2716,
+          "resampled_events": 10868,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.693800458814937,
+          "missing_hands": [
+            0,
+            11
+          ],
+          "original_gaps_gt_40ms": 1,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102927/student.npz",
+          "sha256": "0b6b7190a823111ff3bef8857c341e313abdf3708c66affcf843f7ad55ad3991",
+          "bytes": 27440716
+        },
+        "teacher": {
+          "path": "recordings/102927/teacher.npz",
+          "sha256": "4e3bcdf91b302c832fa71b154b78443964647566d2b8d9d230c4a0157eb2c325",
+          "bytes": 24782396
+        },
+        "ik_events": {
+          "path": "recordings/102927/ik_events.npz",
+          "sha256": "e2820a471ea687a2d5b296e58021f3e89d4c983267a3a5fed475819e739970d0",
+          "bytes": 773587
+        }
+      },
+      "expected_ticks": 10935,
+      "executed_ticks": 10935,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 10935,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 10935,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 10935,
+        "supervised_ticks": 10829,
+        "action_ticks": 10829,
+        "action_axes": 152215,
+        "action_axes_without_compatible_current_ik": 118900,
+        "raw_native_ik_axes": 163073,
+        "compatible_ik_axes": 37600,
+        "elbow_elements": 9400,
+        "raw_reference_nodes": 695776,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 10935
+      },
+      "compatibility": {
+        "missing_full_ik_event": 766,
+        "compatible": 2350,
+        "continuous_ik": 7819
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 956,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612031828_3D29FD8F/TEST-044/202612031828_3D29FD8F_0_0.mcap",
+        "source_sha256": "34141e7c9886cb69838554e70646f2327342da57c3bef6b833de78a38097a3a9",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-04/env_prod/TEST-044/202612031828_3D29FD8F/TEST-044/202612031828_3D29FD8F_0_0.mcap",
+            "sha256": "34141e7c9886cb69838554e70646f2327342da57c3bef6b833de78a38097a3a9"
+          }
+        ],
+        "source_duration_ns": 64428595257,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0956_202612031828_3D29FD8F_0_0.npz",
+        "input_sha256": "519af651508aeea928492bc2f128067228e675c0d2072037c8f399df582ce52b",
+        "input_audit": {
+          "target_events": 3195,
+          "resampled_events": 12777,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0834042305453258,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/956/student.npz",
+          "sha256": "bec5b1479d12206a2d8a36d116a7109739e5aec8670677fc0e86560868f462a8",
+          "bytes": 4429824
+        },
+        "teacher": {
+          "path": "recordings/956/teacher.npz",
+          "sha256": "a606a17ac6e84fe4986df358d42709d2f2bcfefa43acfda428cd594c3c43ee81",
+          "bytes": 2469105
+        },
+        "ik_events": {
+          "path": "recordings/956/ik_events.npz",
+          "sha256": "b6a37d52b77e05cbb1458b816bc65928b9a8f42b641986e12d9c7a79be7fc5fb",
+          "bytes": 82430
+        }
+      },
+      "expected_ticks": 12836,
+      "executed_ticks": 1087,
+      "complete_stimulus": false,
+      "failure": "persistent_physical_limit_or_contact after decision 5430000000",
+      "verified_prefix_ticks": 1087,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 1087,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 1087,
+        "supervised_ticks": 1075,
+        "action_ticks": 1069,
+        "action_axes": 12778,
+        "action_axes_without_compatible_current_ik": 484,
+        "raw_native_ik_axes": 16752,
+        "compatible_ik_axes": 16464,
+        "elbow_elements": 4116,
+        "raw_reference_nodes": 68176,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 1087
+      },
+      "compatibility": {
+        "compatible": 1039,
+        "missing_full_ik_event": 40,
+        "continuous_ik": 7,
+        "collision_ik": 1
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 101431,
+        "split": "train",
+        "source_duration_ns": 17316025695,
+        "device": "TEST-048",
+        "capture": "202612080712_547EBB90",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080712_547EBB90/TEST-048/202612080712_547EBB90_0_0.mcap",
+        "source_sha256": "9e8b1a4e5597e658be55382990f6204a6b6f9a455d94942da3d4721fa66b0f3c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080712_547EBB90/TEST-048/202612080712_547EBB90_0_0.mcap",
+            "sha256": "9e8b1a4e5597e658be55382990f6204a6b6f9a455d94942da3d4721fa66b0f3c"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/101431_202612080712_547EBB90_0_0.npz",
+        "input_sha256": "2029617d2f1f04a0dd7b9eac62739883f43dce9ed08f0a0bdffa006413108593",
+        "input_audit": {
+          "target_events": 842,
+          "resampled_events": 3365,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.1577744773824137,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101431/student.npz",
+          "sha256": "24042db7d72036d1504f3458e7602097b068b69a04132c86e08eebbab7de26ed",
+          "bytes": 8566981
+        },
+        "teacher": {
+          "path": "recordings/101431/teacher.npz",
+          "sha256": "7b35ab6911739bb7679f90202870c55ee5c202baaae6f6a340d0e9ff2a34c39d",
+          "bytes": 7788032
+        },
+        "ik_events": {
+          "path": "recordings/101431/ik_events.npz",
+          "sha256": "a36b22011adc3b477da5bb1535490feb5ddb702ab6b2e142f9112892fe325444",
+          "bytes": 249731
+        }
+      },
+      "expected_ticks": 3424,
+      "executed_ticks": 3424,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3424,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3424,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3424,
+        "supervised_ticks": 3368,
+        "action_ticks": 3367,
+        "action_axes": 44730,
+        "action_axes_without_compatible_current_ik": 39870,
+        "raw_native_ik_axes": 51536,
+        "compatible_ik_axes": 5920,
+        "elbow_elements": 1480,
+        "raw_reference_nodes": 215440,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3424
+      },
+      "compatibility": {
+        "compatible": 370,
+        "missing_full_ik_event": 203,
+        "continuous_ik": 2851
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 102373,
+        "split": "train",
+        "source_duration_ns": 20014755635,
+        "device": "TEST-050",
+        "capture": "202612090843_59F8957B",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090843_59F8957B/TEST-050/202612090843_59F8957B_0_0.mcap",
+        "source_sha256": "fc4e99428f3463b9f47dbbdfe19a052b16db4f03fe863514633e6c298b9e089f",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612090843_59F8957B/TEST-050/202612090843_59F8957B_0_0.mcap",
+            "sha256": "fc4e99428f3463b9f47dbbdfe19a052b16db4f03fe863514633e6c298b9e089f"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/102373_202612090843_59F8957B_0_0.npz",
+        "input_sha256": "caf34c3b86e132ddc62eea92ebf3290fbeb2b38ac12bdb1d4583a1e2b70fde66",
+        "input_audit": {
+          "target_events": 948,
+          "resampled_events": 3780,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.94002763783667,
+          "missing_hands": [
+            8,
+            0
+          ],
+          "original_gaps_gt_40ms": 3,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102373/student.npz",
+          "sha256": "c31d0beddb2e61343c7fcf221e5f9c2021639acdd8221e7ef26759a358effc5f",
+          "bytes": 9632368
+        },
+        "teacher": {
+          "path": "recordings/102373/teacher.npz",
+          "sha256": "8bf9ff3af665505e10944afc277d7b0cb4f995675972223c880736f036f274de",
+          "bytes": 8658886
+        },
+        "ik_events": {
+          "path": "recordings/102373/ik_events.npz",
+          "sha256": "9677ce2fe732c583b5aa5eaf6cd77b777160e156941d9762fe9fec8a3ffaeaec",
+          "bytes": 270243
+        }
+      },
+      "expected_ticks": 3863,
+      "executed_ticks": 3863,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3863,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3863,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3863,
+        "supervised_ticks": 3760,
+        "action_ticks": 3759,
+        "action_axes": 41174,
+        "action_axes_without_compatible_current_ik": 36806,
+        "raw_native_ik_axes": 56807,
+        "compatible_ik_axes": 5424,
+        "elbow_elements": 1356,
+        "raw_reference_nodes": 242240,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3863
+      },
+      "compatibility": {
+        "compatible": 339,
+        "missing_full_ik_event": 330,
+        "collision_ik": 49,
+        "continuous_ik": 3145
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 100564,
+        "split": "train",
+        "source_duration_ns": 36345978479,
+        "device": "TEST-047",
+        "capture": "202612091427_5B33CFDA",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612091427_5B33CFDA/TEST-047/202612091427_5B33CFDA_0_0.mcap",
+        "source_sha256": "442ada6f6a0d04b57d18300b6904fbb039ef8f29ce9aa124f9ab8607fb3a6cb3",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612091427_5B33CFDA/TEST-047/202612091427_5B33CFDA_0_0.mcap",
+            "sha256": "442ada6f6a0d04b57d18300b6904fbb039ef8f29ce9aa124f9ab8607fb3a6cb3"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/100564_202612091427_5B33CFDA_0_0.npz",
+        "input_sha256": "4ea8f24e315bd880de19f6242369ea5bebd94819b0b52768919791893ac65854",
+        "input_audit": {
+          "target_events": 1761,
+          "resampled_events": 7040,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0984586292386855,
+          "missing_hands": [
+            1,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100564/student.npz",
+          "sha256": "6f826f18bc97efeaee6cc8c279d99e38a6c80f723019dee6bfb6ae2ca4b0a1b7",
+          "bytes": 17805030
+        },
+        "teacher": {
+          "path": "recordings/100564/teacher.npz",
+          "sha256": "aad5c6f89ddf684dd163dd9a235663fabcdceca210a6d679c62ab7a4ec1f6bd7",
+          "bytes": 16074524
+        },
+        "ik_events": {
+          "path": "recordings/100564/ik_events.npz",
+          "sha256": "c828807e6b27519cd54ae547d8e562d06091fd09e9eacc3bf07559d10286d6b7",
+          "bytes": 509077
+        }
+      },
+      "expected_ticks": 7099,
+      "executed_ticks": 7099,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 7099,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 7099,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 7099,
+        "supervised_ticks": 7038,
+        "action_ticks": 7038,
+        "action_axes": 92511,
+        "action_axes_without_compatible_current_ik": 80627,
+        "raw_native_ik_axes": 106376,
+        "compatible_ik_axes": 14400,
+        "elbow_elements": 3600,
+        "raw_reference_nodes": 450576,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 7099
+      },
+      "compatibility": {
+        "missing_full_ik_event": 455,
+        "compatible": 900,
+        "continuous_ik": 5743,
+        "collision_ik": 1
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 102480,
+        "split": "train",
+        "source_duration_ns": 43886231634,
+        "device": "TEST-050",
+        "capture": "202612091227_5AC63BC6",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091227_5AC63BC6/TEST-050/202612091227_5AC63BC6_0_0.mcap",
+        "source_sha256": "b728fa54a3485ec336b51f5003af368f79dfd32f77fbabc3d4f18df221b1317b",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091227_5AC63BC6/TEST-050/202612091227_5AC63BC6_0_0.mcap",
+            "sha256": "b728fa54a3485ec336b51f5003af368f79dfd32f77fbabc3d4f18df221b1317b"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/102480_202612091227_5AC63BC6_0_0.npz",
+        "input_sha256": "6ac086101c642f05885f4093eef66a49b32b54a6f61682864ee5089c5ed2cf0e",
+        "input_audit": {
+          "target_events": 2132,
+          "resampled_events": 8516,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.5035781906301038,
+          "missing_hands": [
+            6,
+            1
+          ],
+          "original_gaps_gt_40ms": 2,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102480/student.npz",
+          "sha256": "ffee15e0f3d6a6c81eb3d5822e7ed7838d0906b7d7302964aaa3340becf98d7d",
+          "bytes": 21424061
+        },
+        "teacher": {
+          "path": "recordings/102480/teacher.npz",
+          "sha256": "6cdd42f4ae20c0ffea7cae42183a7b1bb472c91653219d7301eb2c54db6a2594",
+          "bytes": 19231805
+        },
+        "ik_events": {
+          "path": "recordings/102480/ik_events.npz",
+          "sha256": "fa61ed9b61b497048794eddeaf22acddd21d40ba4d047db6adfe6ad45b877cac",
+          "bytes": 608720
+        }
+      },
+      "expected_ticks": 8591,
+      "executed_ticks": 8591,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 8591,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 8591,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 8591,
+        "supervised_ticks": 8500,
+        "action_ticks": 8500,
+        "action_axes": 84749,
+        "action_axes_without_compatible_current_ik": 77936,
+        "raw_native_ik_axes": 133123,
+        "compatible_ik_axes": 7984,
+        "elbow_elements": 1996,
+        "raw_reference_nodes": 545200,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 8591
+      },
+      "compatibility": {
+        "missing_full_ik_event": 286,
+        "compatible": 499,
+        "continuous_ik": 7806
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 329,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020549_354D43A9/TEST-044/202612020549_354D43A9_0_0.mcap",
+        "source_sha256": "c4df99816bb28c68f7a92c008bb0d6f3d60d9a688d8b427a821df3e8a7ecaeed",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020549_354D43A9/TEST-044/202612020549_354D43A9_0_0.mcap",
+            "sha256": "c4df99816bb28c68f7a92c008bb0d6f3d60d9a688d8b427a821df3e8a7ecaeed"
+          }
+        ],
+        "source_duration_ns": 19673526978,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0329_202612020549_354D43A9_0_0.npz",
+        "input_sha256": "49dc3d04d8c7a38e295d671b9060a32ef83fbb9646f0a65bdd72298ed68f4d9d",
+        "input_audit": {
+          "target_events": 939,
+          "resampled_events": 3752,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8638650738238219,
+          "missing_hands": [
+            2,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/329/student.npz",
+          "sha256": "6fa31645ef14acc30a28cf1efce331470c9d02a608968fc749a31ad0855acde2",
+          "bytes": 9540018
+        },
+        "teacher": {
+          "path": "recordings/329/teacher.npz",
+          "sha256": "b107ca8a1c23575bfebe20e10cff9cf97faf70a99a0f2950b203d6ad1d1252fc",
+          "bytes": 8437181
+        },
+        "ik_events": {
+          "path": "recordings/329/ik_events.npz",
+          "sha256": "7fc93b3d102c15b48a440a25b197b9473955061c2fff60cdf82c852bbb48d5e6",
+          "bytes": 275099
+        }
+      },
+      "expected_ticks": 3811,
+      "executed_ticks": 3811,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3811,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3811,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3811,
+        "supervised_ticks": 3749,
+        "action_ticks": 3737,
+        "action_axes": 43462,
+        "action_axes_without_compatible_current_ik": 2706,
+        "raw_native_ik_axes": 56863,
+        "compatible_ik_axes": 55920,
+        "elbow_elements": 13980,
+        "raw_reference_nodes": 230592,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3811
+      },
+      "compatibility": {
+        "missing_full_ik_event": 261,
+        "compatible": 3495,
+        "collision_ik": 30,
+        "continuous_ik": 25
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 101571,
+        "split": "train",
+        "source_duration_ns": 55352918177,
+        "device": "TEST-048",
+        "capture": "202612081218_55974B38",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612081218_55974B38/TEST-048/202612081218_55974B38_0_0.mcap",
+        "source_sha256": "4b2cc687ef76dd7615d4391520b5db539ac8f248712a60a9925c1ef2db6ce883",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612081218_55974B38/TEST-048/202612081218_55974B38_0_0.mcap",
+            "sha256": "4b2cc687ef76dd7615d4391520b5db539ac8f248712a60a9925c1ef2db6ce883"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/101571_202612081218_55974B38_0_0.npz",
+        "input_sha256": "b706c0aa027a0eb2daeab3f5d0dea1c69fc12621bc2c2cf2dd178646b798fcee",
+        "input_audit": {
+          "target_events": 2704,
+          "resampled_events": 10813,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7985960630418949,
+          "missing_hands": [
+            0,
+            4
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101571/student.npz",
+          "sha256": "6dfa7ad58709bc4c848f7defe4c34cfd80a4dd5994da3b517dc003837b23bd17",
+          "bytes": 27195188
+        },
+        "teacher": {
+          "path": "recordings/101571/teacher.npz",
+          "sha256": "e518205bc99f1f8dc2e46eb4279b945e89b748c442cdccdd6399be7f8377249a",
+          "bytes": 24550832
+        },
+        "ik_events": {
+          "path": "recordings/101571/ik_events.npz",
+          "sha256": "68216f8d7aeff6ed5dc7f014be0fcee410e617b06d357e610c017e1f64963dea",
+          "bytes": 763418
+        }
+      },
+      "expected_ticks": 10872,
+      "executed_ticks": 10872,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 10872,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 10872,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 10872,
+        "supervised_ticks": 10801,
+        "action_ticks": 10801,
+        "action_axes": 123904,
+        "action_axes_without_compatible_current_ik": 114938,
+        "raw_native_ik_axes": 170560,
+        "compatible_ik_axes": 11136,
+        "elbow_elements": 2784,
+        "raw_reference_nodes": 692048,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 10872
+      },
+      "compatibility": {
+        "missing_full_ik_event": 221,
+        "compatible": 696,
+        "continuous_ik": 9955
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 100840,
+        "split": "train",
+        "source_duration_ns": 24823992302,
+        "device": "TEST-047",
+        "capture": "202612100058_5D757B27",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100058_5D757B27/TEST-047/202612100058_5D757B27_0_0.mcap",
+        "source_sha256": "db66c0b232f2f66e61fd7f4208358ddf5da37b32d2b2b1baa181c61934095860",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-10/env_prod/TEST-047/202612100058_5D757B27/TEST-047/202612100058_5D757B27_0_0.mcap",
+            "sha256": "db66c0b232f2f66e61fd7f4208358ddf5da37b32d2b2b1baa181c61934095860"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/100840_202612100058_5D757B27_0_0.npz",
+        "input_sha256": "e4b64a73d7da4fb588c1ef81986f63aa38061f7fbae9a9244e11920bbb2282bf",
+        "input_audit": {
+          "target_events": 1222,
+          "resampled_events": 4884,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.990099682836031,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100840/student.npz",
+          "sha256": "045f83297d4eef09f351061b1fe832b3768166e27c5795a430ecae8c01eebfc0",
+          "bytes": 4681902
+        },
+        "teacher": {
+          "path": "recordings/100840/teacher.npz",
+          "sha256": "65888138847f7f94f69190028232cebe94e1f5abda3a6667b1f4ea9f61ee80dd",
+          "bytes": 3878443
+        },
+        "ik_events": {
+          "path": "recordings/100840/ik_events.npz",
+          "sha256": "aa2d462500562484d52684c62def02ac4b8396107a659b242a90f2553ff3f717",
+          "bytes": 128209
+        }
+      },
+      "expected_ticks": 4943,
+      "executed_ticks": 1679,
+      "complete_stimulus": false,
+      "failure": "persistent_physical_limit_or_contact after decision 8390000000",
+      "verified_prefix_ticks": 1679,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 1679,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 1679,
+        "supervised_ticks": 1669,
+        "action_ticks": 1668,
+        "action_axes": 19209,
+        "action_axes_without_compatible_current_ik": 16606,
+        "raw_native_ik_axes": 25872,
+        "compatible_ik_axes": 3520,
+        "elbow_elements": 880,
+        "raw_reference_nodes": 107392,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 1679
+      },
+      "compatibility": {
+        "compatible": 220,
+        "missing_full_ik_event": 62,
+        "collision_ik": 27,
+        "continuous_ik": 1370
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 102458,
+        "split": "train",
+        "source_duration_ns": 53284888488,
+        "device": "TEST-050",
+        "capture": "202612091158_5AAAEEF8",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091158_5AAAEEF8/TEST-050/202612091158_5AAAEEF8_0_0.mcap",
+        "source_sha256": "559ddad65d75d9ab0cb2f28372e1a2ee6702febba2e6797a05fac7aa18c25e3f",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-050/2026-12-09/env_prod/TEST-050/202612091158_5AAAEEF8/TEST-050/202612091158_5AAAEEF8_0_0.mcap",
+            "sha256": "559ddad65d75d9ab0cb2f28372e1a2ee6702febba2e6797a05fac7aa18c25e3f"
+          }
+        ],
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/102458_202612091158_5AAAEEF8_0_0.npz",
+        "input_sha256": "1a521f4b31d65258ae1793f9889a6ab342cba852d1c3acc8374fae65eff79cdd",
+        "input_audit": {
+          "target_events": 2643,
+          "resampled_events": 10568,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.7122082306276608,
+          "missing_hands": [
+            0,
+            1
+          ],
+          "original_gaps_gt_40ms": 5,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-050"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/102458/student.npz",
+          "sha256": "4b82551f4fcd68d4f843eed54950fea7640b1776676339215d75f827125cc4cf",
+          "bytes": 26614671
+        },
+        "teacher": {
+          "path": "recordings/102458/teacher.npz",
+          "sha256": "70b297c403f7403b24ac94368716a55faf7a5a885daad55cec2e15810a927627",
+          "bytes": 24018580
+        },
+        "ik_events": {
+          "path": "recordings/102458/ik_events.npz",
+          "sha256": "7b413c4ffc1d0612a8a9df5179f49754211218e74dc6cd198304b1b67d06da3f",
+          "bytes": 753131
+        }
+      },
+      "expected_ticks": 10656,
+      "executed_ticks": 10656,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 10656,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 10656,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 10656,
+        "supervised_ticks": 10557,
+        "action_ticks": 10556,
+        "action_axes": 142126,
+        "action_axes_without_compatible_current_ik": 122852,
+        "raw_native_ik_axes": 168788,
+        "compatible_ik_axes": 23424,
+        "elbow_elements": 5856,
+        "raw_reference_nodes": 676128,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 10656
+      },
+      "compatibility": {
+        "compatible": 1477,
+        "collision_ik": 45,
+        "continuous_ik": 9025,
+        "missing_full_ik_event": 109
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 100,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012044_3359F9A7/TEST-044/202612012044_3359F9A7_0_0.mcap",
+        "source_sha256": "87147a14fa1a527ab717a8991d58382296d9b78bfbaebf6de968a49422a8a3d2",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612012044_3359F9A7/TEST-044/202612012044_3359F9A7_0_0.mcap",
+            "sha256": "87147a14fa1a527ab717a8991d58382296d9b78bfbaebf6de968a49422a8a3d2"
+          }
+        ],
+        "source_duration_ns": 48358246405,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0100_202612012044_3359F9A7_0_0.npz",
+        "input_sha256": "10fb1af734d9b954d32c90b1de495bb28033b9b8eeccfc82b58459b9df9a5d8f",
+        "input_audit": {
+          "target_events": 2343,
+          "resampled_events": 9369,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0149119497541854,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100/student.npz",
+          "sha256": "e9e11927edd81bf2f6c59930040560eb27800e8688268972431aaa60c49f2d5e",
+          "bytes": 23703868
+        },
+        "teacher": {
+          "path": "recordings/100/teacher.npz",
+          "sha256": "374315e7dd83fec729c3c03ad9d99316bc8bbe76bb42ad8706905a4ff0eea7c9",
+          "bytes": 21277746
+        },
+        "ik_events": {
+          "path": "recordings/100/ik_events.npz",
+          "sha256": "b169e5d8a41f482410a2ac27f084fa84c788ddf4130e3db085bacd64f5c0c0ce",
+          "bytes": 671892
+        }
+      },
+      "expected_ticks": 9428,
+      "executed_ticks": 9428,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 9428,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 9428,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 9428,
+        "supervised_ticks": 9357,
+        "action_ticks": 9356,
+        "action_axes": 117614,
+        "action_axes_without_compatible_current_ik": 112367,
+        "raw_native_ik_axes": 147760,
+        "compatible_ik_axes": 7104,
+        "elbow_elements": 1776,
+        "raw_reference_nodes": 591824,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 9428
+      },
+      "compatibility": {
+        "compatible": 444,
+        "missing_full_ik_event": 193,
+        "continuous_ik": 8791
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 839,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030835_3B0BBA73/TEST-044/202612030835_3B0BBA73_0_0.mcap",
+        "source_sha256": "fb34c752c44bbc2f63991ad455883f927532e7550a5222c2a2ea4f6b95bd5fbc",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030835_3B0BBA73/TEST-044/202612030835_3B0BBA73_0_0.mcap",
+            "sha256": "fb34c752c44bbc2f63991ad455883f927532e7550a5222c2a2ea4f6b95bd5fbc"
+          }
+        ],
+        "source_duration_ns": 40626260071,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0839_202612030835_3B0BBA73_0_0.npz",
+        "input_sha256": "57edaf8622b6854402bc4993856c1f97a996a03694a2a2955262eac0a417ccad",
+        "input_audit": {
+          "target_events": 1968,
+          "resampled_events": 7868,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0190370875009256,
+          "missing_hands": [
+            3,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/839/student.npz",
+          "sha256": "17ae89b833a85f6f23307081d2c14e7dfbac292f52f3cd7559c1587e175eeb19",
+          "bytes": 19871076
+        },
+        "teacher": {
+          "path": "recordings/839/teacher.npz",
+          "sha256": "12cdc134cb32acbb81793a1a9c0f362444d7b7c1e1a7f62ea1c14d7a12141b21",
+          "bytes": 18061188
+        },
+        "ik_events": {
+          "path": "recordings/839/ik_events.npz",
+          "sha256": "e1cab5a32dfe1688d3199666fb46db9cafdfbf182cc2022ea9066911363f84b6",
+          "bytes": 558411
+        }
+      },
+      "expected_ticks": 7927,
+      "executed_ticks": 7927,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 7927,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 7927,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 7927,
+        "supervised_ticks": 7843,
+        "action_ticks": 7839,
+        "action_axes": 97480,
+        "action_axes_without_compatible_current_ik": 91753,
+        "raw_native_ik_axes": 121051,
+        "compatible_ik_axes": 7184,
+        "elbow_elements": 1796,
+        "raw_reference_nodes": 500752,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 7927
+      },
+      "compatibility": {
+        "missing_full_ik_event": 372,
+        "compatible": 449,
+        "continuous_ik": 7106
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 816,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030740_3AD896D8/TEST-044/202612030740_3AD896D8_0_0.mcap",
+        "source_sha256": "38f6c5da68c262161ceca301c8880dabba20621469fcebcde6c7d51d630a24ed",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-03/env_prod/TEST-044/202612030740_3AD896D8/TEST-044/202612030740_3AD896D8_0_0.mcap",
+            "sha256": "38f6c5da68c262161ceca301c8880dabba20621469fcebcde6c7d51d630a24ed"
+          }
+        ],
+        "source_duration_ns": 91635018497,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0816_202612030740_3AD896D8_0_0.npz",
+        "input_sha256": "3297a155c515ce6facd60716826681c4985f0d746848ae815ffe7e764509d269",
+        "input_audit": {
+          "target_events": 4534,
+          "resampled_events": 18133,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.0745229000928567,
+          "missing_hands": [
+            4,
+            1
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/816/student.npz",
+          "sha256": "9972ca239422596f049301001c8bdcbc545b669297a866cdfc6cf3837d11b807",
+          "bytes": 45834204
+        },
+        "teacher": {
+          "path": "recordings/816/teacher.npz",
+          "sha256": "ed7a699f1b9d1922572dd6b43bff0c9c11c107bf518caea6d2a6548bc863058f",
+          "bytes": 40483100
+        },
+        "ik_events": {
+          "path": "recordings/816/ik_events.npz",
+          "sha256": "b83dcb54a71a212d983f52513bae8b23b2cc31ce91db94220d144b43712e4838",
+          "bytes": 1299729
+        }
+      },
+      "expected_ticks": 18192,
+      "executed_ticks": 18192,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 18192,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 16000,
+          "physical_reset": false
+        },
+        {
+          "start": 16000,
+          "stop": 18192,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 18192,
+        "supervised_ticks": 18030,
+        "action_ticks": 17978,
+        "action_axes": 234869,
+        "action_axes_without_compatible_current_ik": 193673,
+        "raw_native_ik_axes": 278260,
+        "compatible_ik_axes": 51552,
+        "elbow_elements": 12888,
+        "raw_reference_nodes": 1116256,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 18192
+      },
+      "compatibility": {
+        "missing_full_ik_event": 812,
+        "compatible": 3222,
+        "continuous_ik": 14158
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 397,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612021141_368F04E9/TEST-044/202612021141_368F04E9_0_0.mcap",
+        "source_sha256": "457d1caf799ae554e64701b1ecf26daabeef91ee95625435085a08e2ba0695ea",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612021141_368F04E9/TEST-044/202612021141_368F04E9_0_0.mcap",
+            "sha256": "457d1caf799ae554e64701b1ecf26daabeef91ee95625435085a08e2ba0695ea"
+          }
+        ],
+        "source_duration_ns": 63468833557,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0397_202612021141_368F04E9_0_0.npz",
+        "input_sha256": "6ce6dc8b22f1afe903d11a5e1b085d9edb2b01d95a2eb642901bffd530b308fb",
+        "input_audit": {
+          "target_events": 3134,
+          "resampled_events": 12532,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.1194113893595907,
+          "missing_hands": [
+            3,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/397/student.npz",
+          "sha256": "88093c38b4f2e2e76d89d47cb31580414128386d3a5667e4961cf2e40b30e5e5",
+          "bytes": 31661984
+        },
+        "teacher": {
+          "path": "recordings/397/teacher.npz",
+          "sha256": "9183e66565e3571b451ce55585908cc781d465f52ad885e6bdeb7874f790e39c",
+          "bytes": 28237964
+        },
+        "ik_events": {
+          "path": "recordings/397/ik_events.npz",
+          "sha256": "21ea1cf67c13e628c4ae1272cecd5d3f2a3ba7ce461cfb4133cb74e3e8a368c6",
+          "bytes": 905714
+        }
+      },
+      "expected_ticks": 12591,
+      "executed_ticks": 12591,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 12591,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 8000,
+          "physical_reset": false
+        },
+        {
+          "start": 8000,
+          "stop": 12000,
+          "physical_reset": false
+        },
+        {
+          "start": 12000,
+          "stop": 12591,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 12591,
+        "supervised_ticks": 12467,
+        "action_ticks": 12465,
+        "action_axes": 154764,
+        "action_axes_without_compatible_current_ik": 145626,
+        "raw_native_ik_axes": 190016,
+        "compatible_ik_axes": 12256,
+        "elbow_elements": 3064,
+        "raw_reference_nodes": 781184,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 12591
+      },
+      "compatibility": {
+        "missing_full_ik_event": 724,
+        "compatible": 771,
+        "continuous_ik": 11014,
+        "collision_ik": 82
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 321,
+        "split": "train",
+        "source": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020539_35438679/TEST-044/202612020539_35438679_0_0.mcap",
+        "source_sha256": "e2c06f345a58f31a83aa57f23b079b8b6aa6765fb3f5bc39d36d301937308747",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST-044_20261202-20261204_six_topics/2026-12-02/env_prod/TEST-044/202612020539_35438679/TEST-044/202612020539_35438679_0_0.mcap",
+            "sha256": "e2c06f345a58f31a83aa57f23b079b8b6aa6765fb3f5bc39d36d301937308747"
+          }
+        ],
+        "source_duration_ns": 39428189460,
+        "input": "/data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/inputs/0321_202612020539_35438679_0_0.npz",
+        "input_sha256": "6b24aa8bc55a734fbf5635091e2d8db46933701f4ed02c8174aa516ac6896e1c",
+        "input_audit": {
+          "target_events": 1914,
+          "resampled_events": 7652,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8230165995830165,
+          "missing_hands": [
+            1,
+            2
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "prior"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/321/student.npz",
+          "sha256": "3835c7de2cc0661e0e35b3d374de87871394a97a404ffcd921f627b197a6dde5",
+          "bytes": 19318574
+        },
+        "teacher": {
+          "path": "recordings/321/teacher.npz",
+          "sha256": "4be1138cc78dda83c3453e6bee94da3127c2321793bb69c942121065e0e0817e",
+          "bytes": 17503330
+        },
+        "ik_events": {
+          "path": "recordings/321/ik_events.npz",
+          "sha256": "f030782d7b07f66df065ed4d045c842f1a1dbf67e3ea8189dabf55b342b6e6f2",
+          "bytes": 551043
+        }
+      },
+      "expected_ticks": 7711,
+      "executed_ticks": 7711,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 7711,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 4000,
+          "physical_reset": true
+        },
+        {
+          "start": 4000,
+          "stop": 7711,
+          "physical_reset": false
+        }
+      ],
+      "counts": {
+        "visits": 7711,
+        "supervised_ticks": 7643,
+        "action_ticks": 7641,
+        "action_axes": 93080,
+        "action_axes_without_compatible_current_ik": 56395,
+        "raw_native_ik_axes": 117116,
+        "compatible_ik_axes": 44368,
+        "elbow_elements": 11092,
+        "raw_reference_nodes": 484192,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 7711
+      },
+      "compatibility": {
+        "missing_full_ik_event": 398,
+        "compatible": 2773,
+        "collision_ik": 16,
+        "continuous_ik": 4524
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 101410,
+        "split": "train",
+        "source_duration_ns": 18780838888,
+        "device": "TEST-048",
+        "capture": "202612080653_546DDAF5",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080653_546DDAF5/TEST-048/202612080653_546DDAF5_0_0.mcap",
+        "source_sha256": "684c2652a8233ac095d099d08a9e6c7f4e740d7e84c232dceb94fae0eec6e59f",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-048/2026-12-08/env_prod/TEST-048/202612080653_546DDAF5/TEST-048/202612080653_546DDAF5_0_0.mcap",
+            "sha256": "684c2652a8233ac095d099d08a9e6c7f4e740d7e84c232dceb94fae0eec6e59f"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/101410_202612080653_546DDAF5_0_0.npz",
+        "input_sha256": "01a98303cdb96098f85823f8bb40863303c53a5210e082aa87fa6028cb2000cc",
+        "input_audit": {
+          "target_events": 907,
+          "resampled_events": 3624,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 1.2516236576802813,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-048"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/101410/student.npz",
+          "sha256": "e5d8577debd717a22871b154e3b0a6e5c89d5961100b063d039f0f42f3e0f176",
+          "bytes": 9218061
+        },
+        "teacher": {
+          "path": "recordings/101410/teacher.npz",
+          "sha256": "bc501fe821603154050cd49b2f82e306c09ce00263c0fe1c784f50674457cbfa",
+          "bytes": 8319225
+        },
+        "ik_events": {
+          "path": "recordings/101410/ik_events.npz",
+          "sha256": "979f0db47f8f7a26ce7590909fc4f6b62ed7cd4b1f4d6a40bd754a622e1252bd",
+          "bytes": 272100
+        }
+      },
+      "expected_ticks": 3683,
+      "executed_ticks": 3683,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3683,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3683,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3683,
+        "supervised_ticks": 3627,
+        "action_ticks": 3626,
+        "action_axes": 44212,
+        "action_axes_without_compatible_current_ik": 40039,
+        "raw_native_ik_axes": 54816,
+        "compatible_ik_axes": 5072,
+        "elbow_elements": 1268,
+        "raw_reference_nodes": 232016,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3683
+      },
+      "compatibility": {
+        "compatible": 317,
+        "missing_full_ik_event": 257,
+        "continuous_ik": 3107,
+        "collision_ik": 2
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    },
+    {
+      "source": {
+        "id": 100156,
+        "split": "train",
+        "source_duration_ns": 19914786000,
+        "device": "TEST-047",
+        "capture": "202612090219_58997480",
+        "source": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090219_58997480/TEST-047/202612090219_58997480_0_0.mcap",
+        "source_sha256": "084356528365927852cd675603fc710391ce780f6238feb42ec4acee39522a8c",
+        "source_parts": [
+          {
+            "path": "/home/admins/data/TEST_20261210_30h_six_topics/TEST-047/2026-12-09/env_prod/TEST-047/202612090219_58997480/TEST-047/202612090219_58997480_0_0.mcap",
+            "sha256": "084356528365927852cd675603fc710391ce780f6238feb42ec4acee39522a8c"
+          }
+        ],
+        "input": "/data/mz2603_unified_joint_dagger_20261210/draw/inputs/train/100156_202612090219_58997480_0_0.npz",
+        "input_sha256": "7cbc485fe3a2f561f40f4d360f8a37fbadbf88d4cf1226f1a0f412908c6dd23a",
+        "input_audit": {
+          "target_events": 976,
+          "resampled_events": 3900,
+          "synthetic_period_ns": 5000000,
+          "measured_initial_present": true,
+          "position_speed_p95_m_s": 0.8510869508541203,
+          "missing_hands": [
+            0,
+            0
+          ],
+          "original_gaps_gt_40ms": 0,
+          "waist_orientation_present_ticks": 0
+        },
+        "family": "TEST-047"
+      },
+      "files": {
+        "student": {
+          "path": "recordings/100156/student.npz",
+          "sha256": "9cb29f25fcfa506b766f169fb2245e9809d7388e6ded7d1343d10a6ed9a5520e",
+          "bytes": 9841790
+        },
+        "teacher": {
+          "path": "recordings/100156/teacher.npz",
+          "sha256": "f4adb8c4cc676b9772352c62371fe68eafa228ed9579b78c109160fedf0d5d37",
+          "bytes": 8958506
+        },
+        "ik_events": {
+          "path": "recordings/100156/ik_events.npz",
+          "sha256": "388b740eb46d09fe5f3a06067dc2129ad9db71b95bff3baeee619281f6562208",
+          "bytes": 275985
+        }
+      },
+      "expected_ticks": 3946,
+      "executed_ticks": 3946,
+      "complete_stimulus": true,
+      "failure": null,
+      "verified_prefix_ticks": 3946,
+      "raw_history": true,
+      "logical_segments": [
+        {
+          "start": 0,
+          "stop": 3946,
+          "physical_reset": true
+        }
+      ],
+      "counts": {
+        "visits": 3946,
+        "supervised_ticks": 3890,
+        "action_ticks": 3889,
+        "action_axes": 40522,
+        "action_axes_without_compatible_current_ik": 35125,
+        "raw_native_ik_axes": 62192,
+        "compatible_ik_axes": 6832,
+        "elbow_elements": 1708,
+        "raw_reference_nodes": 248848,
+        "compatible_reference_nodes": 0,
+        "compatible_validity_elements": 0,
+        "executed_recovery_axes": 0,
+        "takeovers": 0,
+        "handbacks": 0,
+        "quick_retakes": 0
+      },
+      "applied_ownership": {
+        "student": 3946
+      },
+      "compatibility": {
+        "compatible": 427,
+        "continuous_ik": 3460,
+        "missing_full_ik_event": 59
+      },
+      "transitions": [],
+      "train_retained": true,
+      "capture_index": 0,
+      "capture_manifest": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "collection_policy": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "/data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json",
+      "sha256": "0ce03712689fa2aed21ee326e3e161faddfa965311e5ea5acf6f46a737003374",
+      "parent": {
+        "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+        "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+        "step": 128,
+        "bytes": 47383833,
+        "frozen_buffers_verified": [
+          "a_scale",
+          "pose_mean",
+          "pose_scale",
+          "q_max",
+          "q_mean",
+          "q_min",
+          "q_scale",
+          "v_max",
+          "v_scale"
+        ],
+        "adamw_parameter_tensors": 36,
+        "parameter_changes": {
+          "kinematic": {
+            "l2_from_parent": 0.03361143883642064,
+            "l2_from_previous": 0.019861083463600836
+          },
+          "reference": {
+            "l2_from_parent": 0.12848651352573465,
+            "l2_from_previous": 0.0656245047737514
+          },
+          "control": {
+            "l2_from_parent": 0.033506944938137447,
+            "l2_from_previous": 0.016824072094511134
+          }
+        },
+        "name": "D6-000128"
+      },
+      "requested_share": 1.0
+    }
+  ],
+  "latest_collection_ticks": 161012,
+  "reference_and_validity_in_dagger": false
+}

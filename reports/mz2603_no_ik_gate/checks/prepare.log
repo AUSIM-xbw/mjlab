@@ -1,0 +1,19 @@
+2026-12-12T12:19:10+08:00
++ study scripts/mz2603_audit_corrected_capture.py --capture /data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json --out /data/mz2603_unified_no_ik_gate_20261212/visit_counts.json
++ uv run --no-sync --offline --with rosbags python -u scripts/mz2603_audit_corrected_capture.py --capture /data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json --out /data/mz2603_unified_no_ik_gate_20261212/visit_counts.json
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
++ study scripts/mz2603_iterative_data.py --prior /data/mz2603_unified_joint_dagger_20261210 --study /data/mz2603_unified_no_ik_gate_20261212 --parent /data/mz2603_unified_no_ik_gate_20261212/PARENT_FREEZE.json --config /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_d7_joint.yaml --profiles /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_no_ik_gate.yaml --out /data/mz2603_unified_no_ik_gate_20261212/prepared --captures /data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json
++ uv run --no-sync --offline --with rosbags python -u scripts/mz2603_iterative_data.py --prior /data/mz2603_unified_joint_dagger_20261210 --study /data/mz2603_unified_no_ik_gate_20261212 --parent /data/mz2603_unified_no_ik_gate_20261212/PARENT_FREEZE.json --config /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_d7_joint.yaml --profiles /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_no_ik_gate.yaml --out /data/mz2603_unified_no_ik_gate_20261212/prepared --captures /data/mz2603_unified_no_ik_gate_20261212/capture/manifest.json
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+No-update data and gradient audit batch 1/2
+No-update data and gradient audit batch 2/2
+{'planned_bc_presentation': 229432, 'planned_bc_unique_recording_ticks': 200046, 'planned_dagger_presentation': 12075, 'planned_dagger_unique_recording_ticks': 12075, 'available_dagger_ticks': 161012, 'supervised_minutes': 13.417666666666667, 'planned_dagger_by_capture': {0: 12075}}
++ status=0
++ date -Is
+2026-12-12T12:19:52+08:00
++ echo 'exit 0'
+exit 0

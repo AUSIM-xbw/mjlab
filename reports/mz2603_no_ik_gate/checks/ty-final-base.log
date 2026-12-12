@@ -1,0 +1,8 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+src/mjlab/tasks/mz2603_distillation/unified/model.py:110:18: error[unsupported-operator] Operator `<` is not supported between two objects of type `Tensor | Module`
+src/mjlab/tasks/mz2603_distillation/unified/model.py:146:32: error[not-subscriptable] Cannot subscript object of type `Module` with no `__getitem__` method
+src/mjlab/tasks/mz2603_distillation/unified/model.py:160:32: error[not-subscriptable] Cannot subscript object of type `Module` with no `__getitem__` method
+tests/test_mz2603_unified_policy.py:131:25: error[invalid-argument-type] Argument to function `isfinite` is incorrect: Expected `Tensor`, found `Tensor | None`
+tests/test_mz2603_unified_policy.py:131:43: error[missing-union-attribute] Attribute `abs` is not defined on `None` in union `Tensor | None`
+Found 5 diagnostics

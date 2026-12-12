@@ -1,0 +1,201 @@
+2026-12-12T12:01:54+08:00
+PID=1796378
+true
+true
+true
+true
++ study scripts/mz2603_collect_corrected_dagger.py --prior /data/mz2603_unified_joint_dagger_20261210 --config /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_d7_joint.yaml --profiles /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_no_ik_gate.yaml --parent /data/mz2603_unified_no_ik_gate_20261212/PARENT_FREEZE.json --executor /data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so --additional-weights /data/mz2603_unified_no_ik_gate_20261212/weights.json --train-plan /data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/TRAIN_INPUTS.json --out /data/mz2603_unified_no_ik_gate_20261212/capture --batch-size 24 --teacher-workers 16
++ uv run --no-sync --offline --with rosbags python -u scripts/mz2603_collect_corrected_dagger.py --prior /data/mz2603_unified_joint_dagger_20261210 --config /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_d7_joint.yaml --profiles /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_no_ik_gate.yaml --parent /data/mz2603_unified_no_ik_gate_20261212/PARENT_FREEZE.json --executor /data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so --additional-weights /data/mz2603_unified_no_ik_gate_20261212/weights.json --train-plan /data/mz2603_unified_dagger_iterative_20261211/DAGR-02/stimuli/TRAIN_INPUTS.json --out /data/mz2603_unified_no_ik_gate_20261212/capture --batch-size 24 --teacher-workers 16
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+WARNING: Attach conflict when attaching 'MZ2603_V1.1', policy is 'warning'
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/admins/.cache/warp/1.19.0
+Module mujoco_warp._src.smooth 4ec3724 load on device 'cuda:0' took 0.99 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _spatial_site_tendon__locals__kernel_7d9b5308 7d9b530 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 17dac62 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 9e70910 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_5d335d82 5d335d8 load on device 'cuda:0' took 0.69 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _equality_joint__locals__kernel_9605c1df 9605c1d load on device 'cuda:0' took 0.80 ms  (cached)
+Module _equality_tendon__locals__kernel_d40d04fc d40d04f load on device 'cuda:0' took 0.52 ms  (cached)
+Module _friction_dof__locals__kernel_8d743cee 8d743ce load on device 'cuda:0' took 0.52 ms  (cached)
+Module _friction_tendon__locals__kernel_36dd2ac0 36dd2ac load on device 'cuda:0' took 0.51 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_a8b181d7 a8b181d load on device 'cuda:0' took 0.54 ms  (cached)
+Module _limit_tendon__locals__kernel_04ec93c6 04ec93c load on device 'cuda:0' took 0.49 ms  (cached)
+Module _efc_contact_init__locals__kernel_b2210558 b221055 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_74474105 68bcf4f load on device 'cuda:0' took 0.60 ms  (cached)
+Module _efc_contact_update__locals__kernel_ed8d75cc ed8d75c load on device 'cuda:0' took 0.52 ms  (cached)
+Module _crb_subtree__locals__kernel_623f0140 623f014 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _M__locals__kernel_6b146674 6b14667 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _tendon_armature__locals__kernel_a10fcab2 a10fcab load on device 'cuda:0' took 0.52 ms  (cached)
+Module _transmission__locals__kernel_ae8ab845 ae8ab84 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _contact_match_builder__locals___contact_match_08492ce3 08492ce load on device 'cuda:0' took 0.53 ms  (cached)
+Module _contact_sort__locals__contact_sort_1dbb9fb1 e520e9c load on device 'cuda:0' took 0.57 ms  (cached)
+Module mujoco_warp._src.sensor 6ca6fb0 load on device 'cuda:0' took 1.23 ms  (cached)
+Module mujoco_warp._src.history 28fda3d load on device 'cuda:0' took 1.12 ms  (cached)
+Module mujoco_warp._src.forward e579b71 load on device 'cuda:0' took 1.55 ms  (cached)
+Module _comvel_branch__locals__kernel_3986872d 3986872 load on device 'cuda:0' took 0.51 ms  (cached)
+Module mujoco_warp._src.passive df0bc90 load on device 'cuda:0' took 0.83 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_e3fbb01d e3fbb01 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_b4e42e33 b4e42e3 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _tendon_bias__locals__kernel_37fd293b 37fd293 load on device 'cuda:0' took 0.52 ms  (cached)
+Module mujoco_warp._src.derivative 3b7097a load on device 'cuda:0' took 1.25 ms  (cached)
+Module _eff_tendon_shift__locals__kernel_dd749655 dd74965 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 0.61 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _eff_actuator_actuation__locals__kernel_97029f96 97029f9 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _eff_add_tendon_qH_diag__locals__kernel_117adab5 117adab load on device 'cuda:0' took 0.52 ms  (cached)
+Module _eff_add_actuator_qH_diag__locals__kernel_3b07787f 3b07787 load on device 'cuda:0' took 0.54 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_c186b651 7ee0393 load on device 'cuda:0' took 31.69 ms  (cached)
+Module _regularize_constraint__locals__kernel_f85ca188 f85ca18 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4258d405 4258d40 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_524ab72c c6a17b2 load on device 'cuda:0' took 33.08 ms  (cached)
+Module _pcg_init_tiled_58130169 7b2679f load on device 'cuda:0' took 0.67 ms  (cached)
+Module mul_m_kernel__locals___mul_m_6031c7ac 6031c7a load on device 'cuda:0' took 0.64 ms  (cached)
+Module _eff_mul_diag__locals__kernel_3c43977a 3c43977 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_c9561a65 c9561a6 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_52e3798d 52e3798 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _pcg_pAp_step_and_check_tiled_bdea393f 396ff49 load on device 'cuda:0' took 0.59 ms  (cached)
+Module _pcg_beta_and_p_update_tiled_0df94509 e59119c load on device 'cuda:0' took 0.56 ms  (cached)
+Module _pcg_check_convergence_warning__locals__kernel_1a7632be 1a7632b load on device 'cuda:0' took 0.53 ms  (cached)
+Module mujoco_warp._src.solver 40f445e load on device 'cuda:0' took 0.92 ms  (cached)
+Module _solve_init_dof__locals__kernel_4325d1f1 4325d1f load on device 'cuda:0' took 0.72 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_1c11c672 1c11c67 load on device 'cuda:0' took 0.54 ms  (cached)
+Module mul_m_kernel__locals___mul_m_d2a0548f d2a0548 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _eff_mul_diag__locals__kernel_23a82363 23a8236 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_b39ec10a b39ec10 load on device 'cuda:0' took 0.54 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_404f4b6b 404f4b6 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _warmstart_cost_3e32d890 3e32d89 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _inertia_scale__locals__kernel_f88d65bd f88d65b load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_constraint_efc__locals__kernel_1ad8379a 1ad8379 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_dc2a1093 dc2a109 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ac53feb7 ac53feb load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.51 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_6d7d305e ff52451 load on device 'cuda:0' took 1.05 ms  (cached)
+Module _add_tendon_metric_dense__locals__kernel_0e06fc84 0e06fc8 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _add_actuator_metric_dense__locals__kernel_b44203d6 b44203d load on device 'cuda:0' took 0.55 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4bfc1723 cdf3b7d load on device 'cuda:0' took 48.31 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_da81abb4 5a92999 load on device 'cuda:0' took 0.76 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b5d2a9ff b5d2a9f load on device 'cuda:0' took 0.54 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_c9a429ec c9a429e load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_d748dfc6 d748dfc load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.51 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_57b0585f 5131a47 load on device 'cuda:0' took 49.94 ms  (cached)
+Module _solve_done__locals__kernel_3c8d4e70 3c8d4e7 load on device 'cuda:0' took 0.66 ms  (cached)
+Module _next_velocity__locals__kernel_c719b060 c719b06 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _next_position__locals__kernel_31258ec2 31258ec load on device 'cuda:0' took 0.53 ms  (cached)
+Module _next_time_builder__locals___next_time_362dd14b 362dd14 load on device 'cuda:0' took 0.54 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fa66aaf1 fa66aaf load on device 'cuda:0' took 0.57 ms  (cached)
+Module reset_data__locals__reset_M_a63080fa a63080f load on device 'cuda:0' took 0.50 ms  (cached)
+Module reset_data__locals__reset_mocap_3106e936 3106e93 load on device 'cuda:0' took 0.51 ms  (cached)
+Module reset_data__locals__reset_contact_960ffeb8 960ffeb load on device 'cuda:0' took 0.57 ms  (cached)
+Module reset_data__locals__reset_sleep_f1d78fb1 f1d78fb load on device 'cuda:0' took 0.56 ms  (cached)
+Module reset_data__locals__reset_nworld_95181980 9518198 load on device 'cuda:0' took 0.63 ms  (cached)
+
++---------------------------------+
+|         Base Environment        |
++------------------------+--------+
+| Property               | Value  |
++------------------------+--------+
+| Number of environments | 24     |
+| Environment device     | cuda:0 |
+| Environment seed       | None   |
+| Physics step-size      | 0.001  |
+| Environment step-size  | 0.005  |
++------------------------+--------+
+
+[INFO] <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++-------+-----------------------------+
+| Index | Name                        |
++-------+-----------------------------+
+|   0   | reset_scene_to_default      |
+|   1   | episode_initial_state       |
++-------+-----------------------------+
+
+[INFO] <NullCommandManager> (inactive)
+[INFO] <ActionManager> contains 1 active terms.
++----------------------------------------+
+|    Active Action Terms (shape: 16)     |
++-------+--------------------+-----------+
+| Index | Name               | Dimension |
++-------+--------------------+-----------+
+|   0   | joint_acceleration |        16 |
++-------+--------------------+-----------+
+
+[INFO] <ObservationManager> contains 1 groups.
++--------------------------------------------------------------+
+| Active Observation Terms in Group: 'feedback' (shape: (59,)) |
++---------------+-----------------------------+----------------+
+|     Index     | Name                        |     Shape      |
++---------------+-----------------------------+----------------+
+|       0       | body_state                  |     (59,)      |
++---------------+-----------------------------+----------------+
+
+[INFO] <TerminationManager> contains 0 active terms.
++--------------------------+
+| Active Termination Terms |
++-------+------+-----------+
+| Index | Name |  Time Out |
++-------+------+-----------+
++-------+------+-----------+
+
+[INFO] <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] <NullCurriculumManager> (inactive)
+[INFO] <NullMetricsManager> (inactive)
+[INFO] <NullRecorderManager> (inactive)
+Capture physical tick 2000/18192, 22 live recordings
+Capture physical tick 4000/18192, 15 live recordings
+Capture physical tick 6000/18192, 12 live recordings
+Capture physical tick 8000/18192, 8 live recordings
+Capture physical tick 10000/18192, 6 live recordings
+Capture physical tick 12000/18192, 2 live recordings
+Capture physical tick 14000/18192, 1 live recordings
+Capture physical tick 16000/18192, 1 live recordings
+Capture physical tick 18000/18192, 1 live recordings
+Train 100376: Counter({'raw_reference_nodes': 288976, 'raw_native_ik_axes': 72140, 'action_axes': 42421, 'action_axes_without_compatible_current_ik': 37193, 'compatible_ik_axes': 6432, 'visits': 4573, 'supervised_ticks': 4510, 'action_ticks': 4509, 'elbow_elements': 1608, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 101078: Counter({'raw_reference_nodes': 656976, 'raw_native_ik_axes': 154251, 'action_axes': 123976, 'action_axes_without_compatible_current_ik': 115279, 'compatible_ik_axes': 11120, 'visits': 10323, 'supervised_ticks': 10251, 'action_ticks': 10251, 'elbow_elements': 2780, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 103158: Counter({'raw_reference_nodes': 435552, 'raw_native_ik_axes': 101728, 'action_axes': 81428, 'action_axes_without_compatible_current_ik': 64619, 'compatible_ik_axes': 19552, 'visits': 6895, 'supervised_ticks': 6800, 'action_ticks': 6800, 'elbow_elements': 4888, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 53: Counter({'raw_reference_nodes': 270480, 'raw_native_ik_axes': 66144, 'action_axes': 52390, 'action_axes_without_compatible_current_ik': 48058, 'compatible_ik_axes': 5712, 'visits': 4310, 'supervised_ticks': 4243, 'action_ticks': 4241, 'elbow_elements': 1428, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 102229: Counter({'raw_reference_nodes': 180560, 'raw_native_ik_axes': 43572, 'action_axes': 37155, 'action_axes_without_compatible_current_ik': 21446, 'compatible_ik_axes': 19408, 'elbow_elements': 4852, 'visits': 3308, 'supervised_ticks': 2819, 'action_ticks': 2818, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 103009: Counter({'raw_reference_nodes': 289248, 'raw_native_ik_axes': 69216, 'action_axes': 56414, 'action_axes_without_compatible_current_ik': 36231, 'compatible_ik_axes': 26032, 'elbow_elements': 6508, 'visits': 4583, 'supervised_ticks': 4509, 'action_ticks': 4509, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 100005: Counter({'raw_reference_nodes': 237312, 'raw_native_ik_axes': 56192, 'action_axes': 50700, 'action_axes_without_compatible_current_ik': 45095, 'compatible_ik_axes': 7344, 'visits': 3709, 'supervised_ticks': 3677, 'action_ticks': 3677, 'elbow_elements': 1836, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) persistent_physical_limit_or_contact after decision 18540000000
+Train 102927: Counter({'raw_reference_nodes': 695776, 'raw_native_ik_axes': 163073, 'action_axes': 152215, 'action_axes_without_compatible_current_ik': 118900, 'compatible_ik_axes': 37600, 'visits': 10935, 'supervised_ticks': 10829, 'action_ticks': 10829, 'elbow_elements': 9400, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 956: Counter({'raw_reference_nodes': 68176, 'raw_native_ik_axes': 16752, 'compatible_ik_axes': 16464, 'action_axes': 12778, 'elbow_elements': 4116, 'visits': 1087, 'supervised_ticks': 1075, 'action_ticks': 1069, 'action_axes_without_compatible_current_ik': 484, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) persistent_physical_limit_or_contact after decision 5430000000
+Train 101431: Counter({'raw_reference_nodes': 215440, 'raw_native_ik_axes': 51536, 'action_axes': 44730, 'action_axes_without_compatible_current_ik': 39870, 'compatible_ik_axes': 5920, 'visits': 3424, 'supervised_ticks': 3368, 'action_ticks': 3367, 'elbow_elements': 1480, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 102373: Counter({'raw_reference_nodes': 242240, 'raw_native_ik_axes': 56807, 'action_axes': 41174, 'action_axes_without_compatible_current_ik': 36806, 'compatible_ik_axes': 5424, 'visits': 3863, 'supervised_ticks': 3760, 'action_ticks': 3759, 'elbow_elements': 1356, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 100564: Counter({'raw_reference_nodes': 450576, 'raw_native_ik_axes': 106376, 'action_axes': 92511, 'action_axes_without_compatible_current_ik': 80627, 'compatible_ik_axes': 14400, 'visits': 7099, 'supervised_ticks': 7038, 'action_ticks': 7038, 'elbow_elements': 3600, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 102480: Counter({'raw_reference_nodes': 545200, 'raw_native_ik_axes': 133123, 'action_axes': 84749, 'action_axes_without_compatible_current_ik': 77936, 'visits': 8591, 'supervised_ticks': 8500, 'action_ticks': 8500, 'compatible_ik_axes': 7984, 'elbow_elements': 1996, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 329: Counter({'raw_reference_nodes': 230592, 'raw_native_ik_axes': 56863, 'compatible_ik_axes': 55920, 'action_axes': 43462, 'elbow_elements': 13980, 'visits': 3811, 'supervised_ticks': 3749, 'action_ticks': 3737, 'action_axes_without_compatible_current_ik': 2706, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 101571: Counter({'raw_reference_nodes': 692048, 'raw_native_ik_axes': 170560, 'action_axes': 123904, 'action_axes_without_compatible_current_ik': 114938, 'compatible_ik_axes': 11136, 'visits': 10872, 'supervised_ticks': 10801, 'action_ticks': 10801, 'elbow_elements': 2784, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 100840: Counter({'raw_reference_nodes': 107392, 'raw_native_ik_axes': 25872, 'action_axes': 19209, 'action_axes_without_compatible_current_ik': 16606, 'compatible_ik_axes': 3520, 'visits': 1679, 'supervised_ticks': 1669, 'action_ticks': 1668, 'elbow_elements': 880, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) persistent_physical_limit_or_contact after decision 8390000000
+Train 102458: Counter({'raw_reference_nodes': 676128, 'raw_native_ik_axes': 168788, 'action_axes': 142126, 'action_axes_without_compatible_current_ik': 122852, 'compatible_ik_axes': 23424, 'visits': 10656, 'supervised_ticks': 10557, 'action_ticks': 10556, 'elbow_elements': 5856, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 100: Counter({'raw_reference_nodes': 591824, 'raw_native_ik_axes': 147760, 'action_axes': 117614, 'action_axes_without_compatible_current_ik': 112367, 'visits': 9428, 'supervised_ticks': 9357, 'action_ticks': 9356, 'compatible_ik_axes': 7104, 'elbow_elements': 1776, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 839: Counter({'raw_reference_nodes': 500752, 'raw_native_ik_axes': 121051, 'action_axes': 97480, 'action_axes_without_compatible_current_ik': 91753, 'visits': 7927, 'supervised_ticks': 7843, 'action_ticks': 7839, 'compatible_ik_axes': 7184, 'elbow_elements': 1796, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 816: Counter({'raw_reference_nodes': 1116256, 'raw_native_ik_axes': 278260, 'action_axes': 234869, 'action_axes_without_compatible_current_ik': 193673, 'compatible_ik_axes': 51552, 'visits': 18192, 'supervised_ticks': 18030, 'action_ticks': 17978, 'elbow_elements': 12888, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 397: Counter({'raw_reference_nodes': 781184, 'raw_native_ik_axes': 190016, 'action_axes': 154764, 'action_axes_without_compatible_current_ik': 145626, 'visits': 12591, 'supervised_ticks': 12467, 'action_ticks': 12465, 'compatible_ik_axes': 12256, 'elbow_elements': 3064, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 321: Counter({'raw_reference_nodes': 484192, 'raw_native_ik_axes': 117116, 'action_axes': 93080, 'action_axes_without_compatible_current_ik': 56395, 'compatible_ik_axes': 44368, 'elbow_elements': 11092, 'visits': 7711, 'supervised_ticks': 7643, 'action_ticks': 7641, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 101410: Counter({'raw_reference_nodes': 232016, 'raw_native_ik_axes': 54816, 'action_axes': 44212, 'action_axes_without_compatible_current_ik': 40039, 'compatible_ik_axes': 5072, 'visits': 3683, 'supervised_ticks': 3627, 'action_ticks': 3626, 'elbow_elements': 1268, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
+Train 100156: Counter({'raw_reference_nodes': 248848, 'raw_native_ik_axes': 62192, 'action_axes': 40522, 'action_axes_without_compatible_current_ik': 35125, 'compatible_ik_axes': 6832, 'visits': 3946, 'supervised_ticks': 3890, 'action_ticks': 3889, 'elbow_elements': 1708, 'compatible_reference_nodes': 0, 'compatible_validity_elements': 0, 'executed_recovery_axes': 0, 'takeovers': 0, 'handbacks': 0, 'quick_retakes': 0}) 
++ status=0
++ date -Is
+2026-12-12T12:19:09+08:00
++ echo 'exit 0'
+exit 0

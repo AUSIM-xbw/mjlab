@@ -20,7 +20,8 @@ from mjlab.tasks.mz2603_distillation.unified.joint_dagger_data import COLUMNS
 
 TAG = "mz2603-no-ik-gate-20261212"
 REPORTS = Path("reports/mz2603_no_ik_gate")
-SCOPES = ("inputs", "baseline", "training", "screen", "final")
+FULL = ("compatibility", "complete-fixed", "complete-new")
+SCOPES = ("inputs", "baseline", "training", "screen", *FULL, "final")
 PART_BYTES = 245_000_000
 
 
@@ -73,6 +74,9 @@ def dependencies(args, add):
   study, prior, previous = args.study, args.prior, args.previous
   anchor = read(study / "FROZEN_STUDY.json")
   weights = read(study / "weights.json") | {"J0": anchor["j0"]}
+  # The inherited physical asset verifier checks this historical anchor too.
+  joint_audit = read(Path("reports/mz2603_unified_joint_dagger/TRAINING_AUDIT.json"))
+  weights["B1"] = joint_audit["groups"]["B1"]["checkpoints"][-1]
   for rec in weights.values():
     add("historical-weights", Path(rec["path"]), rec["sha256"])
   for name, sha in anchor["physics_assets"].items():
@@ -204,14 +208,18 @@ def bundle(args):
     for path in regular_files(study / "run"):
       add(path.stem if path in weights else "optimizer", path, weights.get(path))
     tree("audit")
+  elif scope in FULL:
+    result = read(study / scope / "E3_SUMMARY.json")
+    for name, item in result.items():
+      traces = list((study / scope / name).glob("*/waveform.npz"))
+      if len(traces) != item["expected"]:
+        raise ValueError("Missing physical trace in release inventory")
+    tree(scope)
   elif scope in ("screen", "final"):
-    groups_for = (
-      ("early", "late")
-      if scope == "screen"
-      else ("compatibility", "complete-fixed", "complete-new")
-    )
+    groups_for = ("early", "late") if scope == "screen" else FULL
     for group in groups_for:
-      tree(group)
+      if scope == "screen":
+        tree(group)
       for folder in sorted((study / "shadow").glob(group + "-*")):
         tree("shadow/" + folder.name, "shadow-" + group)
     if scope == "final":
@@ -309,6 +317,7 @@ def manifest(args):
     if not file.endswith(".so")
   )
   source.update(regular_files(REPORTS))
+  source.add(Path("src/mjlab/asset_zoo/robots/mz2603/xmls/geometry.json"))
   for path in sorted(source):
     if path.name == "ARTIFACT_MANIFEST.json":
       continue

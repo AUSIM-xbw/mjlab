@@ -1,0 +1,218 @@
+{
+  "reviewed_at": "2026-12-12T13:09:32.041645+08:00",
+  "screened_at": "2026-12-12T12:37:55.137528+08:00",
+  "full_start": {
+    "compatibility": "2026-12-12T12:37:57+08:00",
+    "complete-fixed": "2026-12-12T12:37:57+08:00",
+    "complete-new": "2026-12-12T12:37:57+08:00"
+  },
+  "protocol_sha256": "cb361a1aeddf1724b9dea290d94133a7f5e10b55128ede91496cca7aff81c9be",
+  "screen_sha256": "ac3e128fe992d1225797a7492fd624dc2c124ca7278ef99fed0ee13c8b8c44b7",
+  "full_sha256": "a20dddf954984a8f8b2291d8a981e57d6c0436d81f881fb475fa23c9709e31f6",
+  "screen_ranking": [
+    "D7-000128",
+    "D7-000096",
+    "D7-000064",
+    "D7-000032"
+  ],
+  "D7_shortlist_winner": "D7-000128",
+  "research_choice": {
+    "model": "D6-000128",
+    "mode": "R3-NoIKGate",
+    "rationale": "D6 Step 128 \u5728\u4e24\u5957\u5b8c\u6574 Validation \u4e0a\u7684\u540c\u65f6\u95f4\u6233\u4f4d\u7f6e\u548c\u59ff\u6001\u5747\u503c\u6700\u4f4e\uff0c\u9650\u4e8e\u5df2\u5b8c\u6574\u6bd4\u8f83\u7684 Student\u3002\u76f8\u5bf9\u540c\u6743\u91cd R2 \u7684\u4e24\u7ec4\u4f4d\u7f6e\u914d\u5bf9\u533a\u95f4\u5747\u4f4e\u4e8e\u96f6\u3002D7 Step 128 \u4e24\u7ec4\u4f4d\u7f6e\u589e\u91cf\u533a\u95f4\u8de8\u96f6\uff0c\u59ff\u6001\u8bef\u5dee\u533a\u95f4\u5747\u9ad8\u4e8e\u96f6\uff0c\u8d85\u8fc7 1 mm \u7684\u81ea\u63a5\u89e6\u62cd\u6570\u5747\u66f4\u9ad8\u3002D6 R3 \u65b0\u4e1a\u52a1\u63a5\u89e6\u4ecd\u9ad8\u4e8e R2\uff0c\u4fdd\u7559\u5386\u53f2 R2 \u57fa\u7ebf\uff0c\u4ec5\u63a8\u8350\u4eff\u771f\u7814\u7a76\u3002"
+  },
+  "retained_baseline": {
+    "model": "D6-000128",
+    "mode": "R2-0.5mrad"
+  },
+  "exports": {
+    "D6-000128": {
+      "checkpoint": "data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+      "checkpoint_sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+      "onnx": "data/mz2603_unified_no_ik_gate_20261212/onnx/D6-000128/policy.onnx",
+      "onnx_sha256": "7667e53df5f89142b99ae793da80d81781e6062e3d5af737dc2faa86bbbc5b46",
+      "parity_samples": 541,
+      "host_sha256": "b6251e2f2e4061ac0766e7387bf40c67008562e0f917520fcc940aaeae813d66"
+    },
+    "D7-000128": {
+      "checkpoint": "data/mz2603_unified_no_ik_gate_20261212/run/step-000128.pt",
+      "checkpoint_sha256": "135b155e1b86fa4385e827dc253a66c40e23470d3dceec0ef835468c09c9bddc",
+      "onnx": "data/mz2603_unified_no_ik_gate_20261212/onnx/D7-000128/policy.onnx",
+      "onnx_sha256": "f165a432266a905d285be9704d8b712dadc914e7126918a4eb668fa8289cb2c0",
+      "parity_samples": 536,
+      "host_sha256": "4262de85ad96cdae6e42fa49398d815b69f747eb2cce11d04eb01e9d3cd04788"
+    }
+  },
+  "cohorts": {
+    "fixed": {
+      "metrics": {
+        "Teacher": {
+          "completed": 31,
+          "position_mm": 22.48400812795477,
+          "orientation_deg": 3.1530990169240054,
+          "cpu_fk_position_mm": 22.48400581718099,
+          "numerical_health": false,
+          "contact_gt1mm_ticks": 337,
+          "peak_mm": 4.042565822601318,
+          "contact_runs_ge_10_ticks": 2,
+          "correction_rate": null,
+          "accel_saturation_rate": 0.019675401663832557,
+          "speed_saturation_rate": 0.00015841309680277816
+        },
+        "D6_R2": {
+          "completed": 31,
+          "position_mm": 26.115020467252606,
+          "orientation_deg": 3.728134071103888,
+          "cpu_fk_position_mm": 26.11501676096789,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 225,
+          "peak_mm": 3.8889050483703613,
+          "contact_runs_ge_10_ticks": 6,
+          "correction_rate": 0.00869044348241491,
+          "accel_saturation_rate": 0.008650840208214215,
+          "speed_saturation_rate": 0.00025742128230451454
+        },
+        "D6_R3": {
+          "completed": 31,
+          "position_mm": 24.493748831075038,
+          "orientation_deg": 3.487281454933778,
+          "cpu_fk_position_mm": 24.493745301524598,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 226,
+          "peak_mm": 3.875866413116455,
+          "contact_runs_ge_10_ticks": 4,
+          "correction_rate": 0.007368684205966728,
+          "accel_saturation_rate": 0.007108787719024671,
+          "speed_saturation_rate": 0.00023019403129153701
+        },
+        "D7_R3": {
+          "completed": 31,
+          "position_mm": 24.537186459714736,
+          "orientation_deg": 3.527215712454293,
+          "cpu_fk_position_mm": 24.537180194819683,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 241,
+          "peak_mm": 3.934800624847412,
+          "contact_runs_ge_10_ticks": 5,
+          "correction_rate": 0.007324130522490947,
+          "accel_saturation_rate": 0.006920672166571371,
+          "speed_saturation_rate": 0.00022771882665399362
+        }
+      },
+      "lowest_R3_mae": "D6_R3",
+      "paired_position_mm": {
+        "runtime": {
+          "delta": -1.6212716361775676,
+          "recording_paired_ci95": [
+            -2.513790384884293,
+            -0.9304497678692318
+          ],
+          "improved_recordings": 30
+        },
+        "training": {
+          "delta": 0.04343762863969841,
+          "recording_paired_ci95": [
+            -0.09652003600783823,
+            0.18273725533770363
+          ],
+          "improved_recordings": 12
+        },
+        "combined": {
+          "delta": -1.5778340075378687,
+          "recording_paired_ci95": [
+            -2.4671215286169796,
+            -0.8553710833968304
+          ],
+          "improved_recordings": 24
+        }
+      }
+    },
+    "new": {
+      "metrics": {
+        "Teacher": {
+          "completed": 29,
+          "position_mm": 20.34945963869785,
+          "orientation_deg": 2.2640283963153798,
+          "cpu_fk_position_mm": 20.349455930191034,
+          "numerical_health": false,
+          "contact_gt1mm_ticks": 241,
+          "peak_mm": 3.484368324279785,
+          "contact_runs_ge_10_ticks": 0,
+          "correction_rate": null,
+          "accel_saturation_rate": 0.012547279022251149,
+          "speed_saturation_rate": 0.0002827405561986866
+        },
+        "D6_R2": {
+          "completed": 29,
+          "position_mm": 40.28503874340883,
+          "orientation_deg": 4.876925824501766,
+          "cpu_fk_position_mm": 40.28502991091448,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 105,
+          "peak_mm": 3.052994728088379,
+          "contact_runs_ge_10_ticks": 2,
+          "correction_rate": 0.010135982203349141,
+          "accel_saturation_rate": 0.00866893214760124,
+          "speed_saturation_rate": 0.00011202927698438525
+        },
+        "D6_R3": {
+          "completed": 29,
+          "position_mm": 27.23869802467393,
+          "orientation_deg": 3.8057439795595887,
+          "cpu_fk_position_mm": 27.238689984492666,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 155,
+          "peak_mm": 3.052994728088379,
+          "contact_runs_ge_10_ticks": 3,
+          "correction_rate": 0.008743618332257497,
+          "accel_saturation_rate": 0.004150417975897701,
+          "speed_saturation_rate": 0.0001333681868861729
+        },
+        "D7_R3": {
+          "completed": 29,
+          "position_mm": 27.712244060223792,
+          "orientation_deg": 4.18796632311714,
+          "cpu_fk_position_mm": 27.71223447749535,
+          "numerical_health": true,
+          "contact_gt1mm_ticks": 279,
+          "peak_mm": 3.675654411315918,
+          "contact_runs_ge_10_ticks": 5,
+          "correction_rate": 0.007073848632442612,
+          "accel_saturation_rate": 0.0045665267189825606,
+          "speed_saturation_rate": 0.00011202927698438525
+        }
+      },
+      "lowest_R3_mae": "D6_R3",
+      "paired_position_mm": {
+        "runtime": {
+          "delta": -13.046340718734905,
+          "recording_paired_ci95": [
+            -18.633750628328134,
+            -7.924382858996902
+          ],
+          "improved_recordings": 26
+        },
+        "training": {
+          "delta": 0.4735460355498628,
+          "recording_paired_ci95": [
+            -0.4926618881946899,
+            1.3856231452151448
+          ],
+          "improved_recordings": 15
+        },
+        "combined": {
+          "delta": -12.572794683185041,
+          "recording_paired_ci95": [
+            -18.44349156525989,
+            -7.229878745110224
+          ],
+          "improved_recordings": 25
+        }
+      }
+    }
+  },
+  "test_episodes": 0,
+  "simulation_only": true,
+  "deployment_authorized": false,
+  "scope": "Screen on frozen eight. Sentinel separately. Full cohorts reviewed separately. Historical zero-update arms outside the full comparison are not ranked globally."
+}

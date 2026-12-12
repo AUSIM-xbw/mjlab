@@ -42,9 +42,16 @@ def host_test(study, session, profile, out):
   m = read(capture / "manifest.json")
   index = read(study / "shadow/train/index.json")
   eligible = [row for row in m["recordings"] if row["verified_prefix_ticks"] >= 1024]
-  entry = max(
-    eligible, key=lambda x: index["rows"][str(x["source"]["id"])]["position_events"]
-  )
+
+  def early_excursions(row):
+    ident = str(row["source"]["id"])
+    sha = index["rows"][ident]["shadow_sha256"]
+    path = check_file(study / "shadow/train" / (ident + ".npz"), sha)
+    with np.load(path) as shadow:
+      issue = (shadow["signed_overrun_rad"][:2048] != 0).any(1)
+      return int((issue & shadow["event"][:2048]).sum())
+
+  entry = max(eligible, key=early_excursions)
   assert entry["source"]["split"] == "train"
   source = verified_prefix(capture, entry)["student"]
   queue = ArrivalQueue(
@@ -105,12 +112,21 @@ def host_test(study, session, profile, out):
       )
   trace = {k: np.stack([r[k] for r in data]) for k in data[0]}
   np.savez_compressed(out / "host_trace.npz", allow_pickle=False, **trace)
-  issue = (trace["raw_ik"] < limits["lower"]) | (trace["raw_ik"] > limits["upper"])
+  # Network training bounds on some arm joints are narrower than the
+  # physical stops. Match the shadow measurement without changing execution.
+  lower = np.maximum(limits["lower"], profile["ik_bounds"]["q_min"])
+  upper = np.minimum(limits["upper"], profile["ik_bounds"]["q_max"])
+  q = trace["raw_ik"]
+  past_stop = (q < limits["lower"]) | (q > limits["upper"])
+  issue = (q < lower.astype(np.float32)) | (q > upper.astype(np.float32))
   return {
     "input": entry["source"]["id"],
     "ticks": len(data),
     "events": int(trace["event"].sum()),
     "out_of_bounds_events_advanced": int((issue.any(1) & trace["event"]).sum()),
+    "past_physical_stop_events_advanced": int(
+      (past_stop.any(1) & trace["event"]).sum()
+    ),
     "modes": dict(Counter(trace["mode"])),
     "sha256": digest(out / "host_trace.npz"),
     "scope": "Recorded Train feedback and free-running static ONNX host with constrained native receipts. Not an E3 score.",
@@ -144,11 +160,18 @@ def export(study, name):
   operators = verify_signature(path)
   options = ort.SessionOptions()
   options.intra_op_num_threads = 1
+  default = ort.InferenceSession(
+    str(path), sess_options=options, providers=["CPUExecutionProvider"]
+  )
+  # Pin the CPU GEMM implementation before evaluating the D7 checkpoint.
+  # The default packed kernel changes FP32 reduction order on this machine.
+  options.add_session_config_entry("session.disable_prepacking", "1")
   session = ort.InferenceSession(
     str(path), sess_options=options, providers=["CPUExecutionProvider"]
   )
   expected = pytorch_outputs(policy, X, "cpu", batch_1=True)
   actual = outputs(session, OUTPUT_NAMES, observation=X)
+  packed = outputs(default, OUTPUT_NAMES, observation=X)
   metrics = differences(expected, actual)
   obs = torch.from_numpy(X)
   result = host_assess(
@@ -166,6 +189,7 @@ def export(study, name):
     shadow=reason,
     **{"torch_" + k: v for k, v in expected.items()},
     **{"ort_" + k: v for k, v in actual.items()},
+    **{"default_ort_" + k: v for k, v in packed.items()},
   )
   profile = host_profile(policy) | {
     "execution_mechanism": R3,
@@ -173,6 +197,11 @@ def export(study, name):
     "stopping_constraints": True,
     "profiles_sha256": frozen["profiles_sha256"],
     "model_sha256": digest(path),
+    "onnxruntime": {
+      "provider": "CPUExecutionProvider",
+      "intra_op_num_threads": 1,
+      "session.disable_prepacking": "1",
+    },
     "checkpoint_sha256": checkpoint["sha256"],
     "recovery_limit_rad": frozen["mechanism"]["recovery_limit_rad"],
     "constrained_executor_sha256": read(study / "PARENT_FREEZE.json")[
@@ -208,6 +237,7 @@ def export(study, name):
     "vectors_sha256": digest(out / "parity.npz"),
     "r2_shadow_counts": dict(Counter(IKDecision(int(x)).name for x in reason)),
     "errors": metrics,
+    "default_cpu_errors": differences(expected, packed),
     "passed": all(m["passed"] for m in metrics.values()),
     "host_trace": trace,
   }

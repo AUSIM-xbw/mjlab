@@ -1,0 +1,1320 @@
+uv run ruff format
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+70 files reformatted, 698 files left unchanged
+uv run ruff check --fix
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/check_gripper_nan_output.py:59:24
+   |
+57 |       abs(left["arm_velocity"] - right["arm_velocity"]),
+58 |     )
+59 |     for left, right in zip(oracle, candidate)
+   |                        ^^^^^^^^^^^^^^^^^^^^^^
+60 |   ]
+61 |   if max(arm_errors, default=0.0) > 1e-9:
+   |
+help: Add explicit value for parameter `strict=`
+   |
+58 |     )
+   -     for left, right in zip(oracle, candidate)
+59 +     for left, right in zip(oracle, candidate, strict=False)
+60 |   ]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/check_model_x_output.py:40:24
+   |
+38 |   assert all(
+39 |     right[0] - left[0] == 5_000_000
+40 |     for left, right in zip(body_records, body_records[1:])
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |   )
+   |
+help: Add explicit value for parameter `strict=`
+   |
+39 |     right[0] - left[0] == 5_000_000
+   -     for left, right in zip(body_records, body_records[1:])
+40 +     for left, right in zip(body_records, body_records[1:], strict=False)
+41 |   )
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/check_model_x_output.py:53:26
+   |
+51 |   for offset in (3_550_000_000, 4_200_000_000, 4_250_000_000):
+52 |     values = joint_values(by_offset[offset])
+53 |     for joint, target in zip(STEERS, expected):
+   |                          ^^^^^^^^^^^^^^^^^^^^^
+54 |       assert math.isclose(values[joint][0], target, abs_tol=1e-12)
+55 |       assert math.isclose(abs(values[joint][1]), 1.2, abs_tol=1e-12)
+   |
+help: Add explicit value for parameter `strict=`
+   |
+52 |     values = joint_values(by_offset[offset])
+   -     for joint, target in zip(STEERS, expected):
+53 +     for joint, target in zip(STEERS, expected, strict=False):
+54 |       assert math.isclose(values[joint][0], target, abs_tol=1e-12)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B007 Loop control variable `jname` not used within loop body
+   --> controller-ik-source/controller/tools/check_mpc_trajectory.py:191:10
+    |
+189 |   if detail_examples:
+190 |     print("\n  Breakdown (issue -> #messages affected, example):")
+191 |     for (jname, kind), (cnt, detail) in sorted(detail_examples.items()):
+    |          ^^^^^
+192 |       print(f"    [{cnt:>4}x]  {detail}")
+193 |   else:
+    |
+help: Rename unused `jname` to `_jname`
+
+B007 Loop control variable `kind` not used within loop body
+   --> controller-ik-source/controller/tools/check_mpc_trajectory.py:191:17
+    |
+189 |   if detail_examples:
+190 |     print("\n  Breakdown (issue -> #messages affected, example):")
+191 |     for (jname, kind), (cnt, detail) in sorted(detail_examples.items()):
+    |                 ^^^^
+192 |       print(f"    [{cnt:>4}x]  {detail}")
+193 |   else:
+    |
+help: Rename unused `kind` to `_kind`
+    |
+190 |     print("\n  Breakdown (issue -> #messages affected, example):")
+    -     for (jname, kind), (cnt, detail) in sorted(detail_examples.items()):
+191 +     for (jname, _kind), (cnt, detail) in sorted(detail_examples.items()):
+192 |       print(f"    [{cnt:>4}x]  {detail}")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/check_viservo_robustness_output.py:70:51
+   |
+68 |   ddq_deltas = []
+69 |   for active in (steady, reentry):
+70 |     for (left_time, left), (right_time, right) in zip(active, active[1:]):
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^
+71 |       delta = abs(right["Waist1_Joint"] - left["Waist1_Joint"])
+72 |       allowed_dt = max(right_time - left_time, FALLBACK_DT_SEC)
+   |
+help: Add explicit value for parameter `strict=`
+   |
+69 |   for active in (steady, reentry):
+   -     for (left_time, left), (right_time, right) in zip(active, active[1:]):
+70 +     for (left_time, left), (right_time, right) in zip(active, active[1:], strict=False):
+71 |       delta = abs(right["Waist1_Joint"] - left["Waist1_Joint"])
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/check_viservo_robustness_output.py:108:75
+    |
+106 |     assertions = validate_candidate(candidate, failures)
+107 |     errors = []
+108 |     for (oracle_time, oracle_values), (candidate_time, candidate_values) in zip(
+    |  ___________________________________________________________________________^
+109 | |     oracle, candidate
+110 | |   ):
+    | |___^
+111 |       if 1.10 <= oracle_time <= 2.50 and abs(oracle_time - candidate_time) <= EPSILON:
+112 |         errors.append(
+    |
+help: Add explicit value for parameter `strict=`
+    |
+108 |   for (oracle_time, oracle_values), (candidate_time, candidate_values) in zip(
+    -     oracle, candidate
+109 +     oracle, candidate, strict=False
+110 |   ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/collect_waist_pitch_spring.py:111:48
+    |
+109 |   u = min(1.0, max(0.0, elapsed / duration))
+110 |   blend = u**3 * (10.0 - 15.0 * u + 6.0 * u * u)
+111 |   return tuple(a + (b - a) * blend for a, b in zip(start, goal))
+    |                                                ^^^^^^^^^^^^^^^^
+help: Add explicit value for parameter `strict=`
+    |
+110 |   blend = u**3 * (10.0 - 15.0 * u + 6.0 * u * u)
+    -   return tuple(a + (b - a) * blend for a, b in zip(start, goal))
+111 +   return tuple(a + (b - a) * blend for a, b in zip(start, goal, strict=False))
+112 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/collect_waist_pitch_spring.py:546:27
+    |
+544 |     q = sample.positions
+545 |     if self.last_target is not None:
+546 |       for name, target in zip(JOINTS, self.last_target):
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+547 |         if abs(q[name] - target) > 0.10:
+548 |           raise RuntimeError(f"{name} is not tracking the commanded pose")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+545 |     if self.last_target is not None:
+    -       for name, target in zip(JOINTS, self.last_target):
+546 +       for name, target in zip(JOINTS, self.last_target, strict=False):
+547 |         if abs(q[name] - target) > 0.10:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/collect_waist_pitch_spring.py:790:31
+    |
+788 |     len(args.points) < 2
+789 |     or not all(map(math.isfinite, args.points))
+790 |     or any(b <= a for a, b in zip(args.points, args.points[1:]))
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+791 |   ):
+792 |     parser.error("--points must have at least two finite, strictly increasing angles")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+789 |     or not all(map(math.isfinite, args.points))
+    -     or any(b <= a for a, b in zip(args.points, args.points[1:]))
+790 +     or any(b <= a for a, b in zip(args.points, args.points[1:], strict=False))
+791 |   ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_mpc_body_cmd_order.py:35:41
+   |
+33 |   if len(baseline) != len(candidate):
+34 |     failures.append(f"/body_cmd count {len(baseline)} != {len(candidate)}")
+35 |   for index, (left, right) in enumerate(zip(baseline, candidate)):
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+36 |     if left != right:
+37 |       first_difference = {
+   |
+help: Add explicit value for parameter `strict=`
+   |
+34 |     failures.append(f"/body_cmd count {len(baseline)} != {len(candidate)}")
+   -   for index, (left, right) in enumerate(zip(baseline, candidate)):
+35 +   for index, (left, right) in enumerate(zip(baseline, candidate, strict=False)):
+36 |     if left != right:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B007 Loop control variable `index` not used within loop body
+  --> controller-ik-source/controller/tools/compare_mpc_offline_outputs.py:84:9
+   |
+82 |       semantic.append(f"{path}: length {len(left)} != {len(right)}")
+83 |       return
+84 |     for index, (left_item, right_item) in enumerate(zip(left, right)):
+   |         ^^^^^
+85 |       compare_values(left_item, right_item, f"{path}[*]", errors, semantic)
+86 |     return
+   |
+help: Rename unused `index` to `_index`
+   |
+83 |       return
+   -     for index, (left_item, right_item) in enumerate(zip(left, right)):
+84 +     for _index, (left_item, right_item) in enumerate(zip(left, right)):
+85 |       compare_values(left_item, right_item, f"{path}[*]", errors, semantic)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_mpc_offline_outputs.py:84:53
+   |
+82 |       semantic.append(f"{path}: length {len(left)} != {len(right)}")
+83 |       return
+84 |     for index, (left_item, right_item) in enumerate(zip(left, right)):
+   |                                                     ^^^^^^^^^^^^^^^^
+85 |       compare_values(left_item, right_item, f"{path}[*]", errors, semantic)
+86 |     return
+   |
+help: Add explicit value for parameter `strict=`
+   |
+83 |       return
+   -     for index, (left_item, right_item) in enumerate(zip(left, right)):
+84 +     for index, (left_item, right_item) in enumerate(zip(left, right, strict=False)):
+85 |       compare_values(left_item, right_item, f"{path}[*]", errors, semantic)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/compare_mpc_offline_outputs.py:149:7
+    |
+147 |     semantic_errors = []
+148 |     for index, (left_record, right_record) in enumerate(
+149 |       zip(left_records, right_records)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |     ):
+151 |       left_offset, left_type, left_payload = left_record
+    |
+help: Add explicit value for parameter `strict=`
+    |
+148 |     for index, (left_record, right_record) in enumerate(
+    -       zip(left_records, right_records)
+149 +       zip(left_records, right_records, strict=False)
+150 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:76:53
+   |
+74 |     body_position = []
+75 |     body_velocity = []
+76 |     for (left_offset, left), (right_offset, right) in zip(
+   |  _____________________________________________________^
+77 | |     decoded(baseline, "/body_cmd"), decoded(candidate, "/body_cmd")
+78 | |   ):
+   | |___^
+79 |       if left_offset != right_offset:
+80 |         failures.append(f"/body_cmd offset mismatch: {left_offset} != {right_offset}")
+   |
+help: Add explicit value for parameter `strict=`
+   |
+76 |   for (left_offset, left), (right_offset, right) in zip(
+   -     decoded(baseline, "/body_cmd"), decoded(candidate, "/body_cmd")
+77 +     decoded(baseline, "/body_cmd"), decoded(candidate, "/body_cmd"), strict=False
+78 |   ):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:86:38
+   |
+84 |       break
+85 |     body_position.extend(
+86 |       finite_error(a, b) for a, b in zip(left.position, right.position)
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 |     )
+88 |     body_velocity.extend(
+   |
+help: Add explicit value for parameter `strict=`
+   |
+85 |     body_position.extend(
+   -       finite_error(a, b) for a, b in zip(left.position, right.position)
+86 +       finite_error(a, b) for a, b in zip(left.position, right.position, strict=False)
+87 |     )
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:89:38
+   |
+87 |     )
+88 |     body_velocity.extend(
+89 |       finite_error(a, b) for a, b in zip(left.velocity, right.velocity)
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 |     )
+91 |   metrics["body_position"] = summarize(body_position)
+   |
+help: Add explicit value for parameter `strict=`
+   |
+88 |     body_velocity.extend(
+   -       finite_error(a, b) for a, b in zip(left.velocity, right.velocity)
+89 +       finite_error(a, b) for a, b in zip(left.velocity, right.velocity, strict=False)
+90 |     )
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:95:32
+   |
+94 |     cmd_errors = []
+95 |     for (_, left), (_, right) in zip(
+   |  ________________________________^
+96 | |     decoded(baseline, "/cmd_vel"), decoded(candidate, "/cmd_vel")
+97 | |   ):
+   | |___^
+98 |       cmd_errors.extend(
+99 |         (
+   |
+help: Add explicit value for parameter `strict=`
+   |
+95 |   for (_, left), (_, right) in zip(
+   -     decoded(baseline, "/cmd_vel"), decoded(candidate, "/cmd_vel")
+96 +     decoded(baseline, "/cmd_vel"), decoded(candidate, "/cmd_vel"), strict=False
+97 |   ):
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:113:34
+    |
+111 |       position_errors = []
+112 |       orientation_errors = []
+113 |       for (_, left), (_, right) in zip(
+    |  __________________________________^
+114 | |       decoded(baseline, topic), decoded(candidate, topic)
+115 | |     ):
+    | |_____^
+116 |         if len(left.poses) != len(right.poses):
+117 |           failures.append(f"{topic}: pose count differs")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+113 |     for (_, left), (_, right) in zip(
+    -       decoded(baseline, topic), decoded(candidate, topic)
+114 +       decoded(baseline, topic), decoded(candidate, topic), strict=False
+115 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/compare_wb_relative_outputs.py:119:36
+    |
+117 |         failures.append(f"{topic}: pose count differs")
+118 |         continue
+119 |       for left_pose, right_pose in zip(left.poses, right.poses):
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+120 |         position_errors.extend(
+121 |           (
+    |
+help: Add explicit value for parameter `strict=`
+    |
+118 |         continue
+    -       for left_pose, right_pose in zip(left.poses, right.poses):
+119 +       for left_pose, right_pose in zip(left.poses, right.poses, strict=False):
+120 |         position_errors.extend(
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/fit_waist_pitch_spring.py:224:45
+    |
+223 |   rows = []
+224 |   for number, (window, frames) in enumerate(zip(windows, samples), start=1):
+    |                                             ^^^^^^^^^^^^^^^^^^^^^
+225 |     row = {"window": number, **window, "bag_frames": len(frames)}
+226 |     rows.append(row)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+223 |   rows = []
+    -   for number, (window, frames) in enumerate(zip(windows, samples), start=1):
+224 +   for number, (window, frames) in enumerate(zip(windows, samples, strict=False), start=1):
+225 |     row = {"window": number, **window, "bag_frames": len(frames)}
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/p1_10_differential_test.py:315:31
+    |
+314 |     time.sleep(args.node_warmup)
+315 |     for (variant, _), node in zip(variants, processes):
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^
+316 |       if node.poll() is not None:
+317 |         raise RuntimeError(f"{variant}/real_wb: node exited during warm-up")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+314 |     time.sleep(args.node_warmup)
+    -     for (variant, _), node in zip(variants, processes):
+315 +     for (variant, _), node in zip(variants, processes, strict=False):
+316 |       if node.poll() is not None:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/p1_10_differential_test.py:395:31
+    |
+393 |       raise RuntimeError(f"simultaneous real_wb: bag player failed ({driver_result})")
+394 |     time.sleep(1.0)
+395 |     for (variant, _), node in zip(variants, processes[:2]):
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+396 |       if node.poll() is not None:
+397 |         raise RuntimeError(f"{variant}/real_wb: node exited during scenario")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+394 |     time.sleep(1.0)
+    -     for (variant, _), node in zip(variants, processes[:2]):
+395 +     for (variant, _), node in zip(variants, processes[:2], strict=False):
+396 |       if node.poll() is not None:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/p1_10_differential_test.py:489:50
+    |
+487 |   if isinstance(left, list) and isinstance(right, list):
+488 |     return len(left) == len(right) and all(
+489 |       values_equal(a, b, atol, rtol) for a, b in zip(left, right)
+    |                                                  ^^^^^^^^^^^^^^^^
+490 |     )
+491 |   if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+    |
+help: Add explicit value for parameter `strict=`
+    |
+488 |     return len(left) == len(right) and all(
+    -       values_equal(a, b, atol, rtol) for a, b in zip(left, right)
+489 +       values_equal(a, b, atol, rtol) for a, b in zip(left, right, strict=False)
+490 |     )
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/p1_10_differential_test.py:616:36
+    |
+614 |       errors.append(f"{path}: length {len(left)} != {len(right)}")
+615 |       return
+616 |     for index, (a, b) in enumerate(zip(left, right)):
+    |                                    ^^^^^^^^^^^^^^^^
+617 |       compare_values(a, b, f"{path}[{index}]", atol, rtol, errors)
+618 |     return
+    |
+help: Add explicit value for parameter `strict=`
+    |
+615 |       return
+    -     for index, (a, b) in enumerate(zip(left, right)):
+616 +     for index, (a, b) in enumerate(zip(left, right, strict=False)):
+617 |       compare_values(a, b, f"{path}[{index}]", atol, rtol, errors)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/p1_10_differential_test.py:718:36
+    |
+716 |     return
+717 |   if isinstance(left, list) and isinstance(right, list):
+718 |     for index, (a, b) in enumerate(zip(left, right)):
+    |                                    ^^^^^^^^^^^^^^^^
+719 |       collect_numeric_errors(a, b, f"{path}[{index}]", groups)
+720 |     return
+    |
+help: Add explicit value for parameter `strict=`
+    |
+717 |   if isinstance(left, list) and isinstance(right, list):
+    -     for index, (a, b) in enumerate(zip(left, right)):
+718 +     for index, (a, b) in enumerate(zip(left, right, strict=False)):
+719 |       collect_numeric_errors(a, b, f"{path}[{index}]", groups)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/plot_force_preview.py:118:20
+    |
+116 |   fig, axes = plt.subplots(2, 3, figsize=(14, 7.4))
+117 |   fig.suptitle("每次窗口更新：冻结首段不变，重建未来段", fontsize=16)
+118 |   for ax, event in zip(axes.flat, chosen):
+    |                    ^^^^^^^^^^^^^^^^^^^^^^
+119 |     current = snapshots[event]
+120 |     prev = snapshots[event - 1]
+    |
+help: Add explicit value for parameter `strict=`
+    |
+117 |   fig.suptitle("每次窗口更新：冻结首段不变，重建未来段", fontsize=16)
+    -   for ax, event in zip(axes.flat, chosen):
+118 +   for ax, event in zip(axes.flat, chosen, strict=False):
+119 |     current = snapshots[event]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B007 Loop control variable `seg` not used within loop body
+   --> controller-ik-source/controller/tools/plot_force_preview.py:123:9
+    |
+121 |     x0 = knots[event][0][0]
+122 |     ax.axvspan(0, dt1 * 1000, color=colors[0], alpha=0.09)
+123 |     for seg, points in prev.items():
+    |         ^^^
+124 |       d = np.array(points)
+125 |       mask = d[:, 0] >= x0 - 1e-12
+    |
+help: Rename unused `seg` to `_seg`
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/tools/plot_force_torque.py:164:19
+    |
+162 |   )[:4]
+163 |   fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharex=True)
+164 |   for ax, name in zip(axes.flat, selected):
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+165 |     for scenario, color, label in [
+166 |       ("ideal", "#2764a5", "理想反馈"),
+    |
+help: Add explicit value for parameter `strict=`
+    |
+163 |   fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharex=True)
+    -   for ax, name in zip(axes.flat, selected):
+164 +   for ax, name in zip(axes.flat, selected, strict=False):
+165 |     for scenario, color, label in [
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E402 Module level import not at top of file
+  --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:22:1
+   |
+20 | assert os.environ.get("ROS_LOCALHOST_ONLY") == "1"
+21 | assert "ROS_DISCOVERY_SERVER" not in os.environ
+22 | import rclpy
+   | ^^^^^^^^^^^^
+23 | from morphi_msgs.msg import FsmState
+24 | from sensor_msgs.msg import JointState
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:23:1
+   |
+21 | assert "ROS_DISCOVERY_SERVER" not in os.environ
+22 | import rclpy
+23 | from morphi_msgs.msg import FsmState
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | from sensor_msgs.msg import JointState
+25 | from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:24:1
+   |
+22 | import rclpy
+23 | from morphi_msgs.msg import FsmState
+24 | from sensor_msgs.msg import JointState
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:25:1
+   |
+23 | from morphi_msgs.msg import FsmState
+24 | from sensor_msgs.msg import JointState
+25 | from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |
+27 | parser = argparse.ArgumentParser()
+   |
+help: Move module level imports to top of file
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:217:47
+    |
+215 |         all(math.isnan(v) for v in r["joints"]["Head2_Joint"]) for r in valid
+216 |       ), "NaN head was restored from history"
+217 |     gaps = [b["time"] - a["time"] for a, b in zip(valid, valid[1:])]
+    |                                               ^^^^^^^^^^^^^^^^^^^^^
+218 |     summary[p] = {
+219 |       "frames": len(valid),
+    |
+help: Add explicit value for parameter `strict=`
+    |
+216 |       ), "NaN head was restored from history"
+    -     gaps = [b["time"] - a["time"] for a, b in zip(valid, valid[1:])]
+217 +     gaps = [b["time"] - a["time"] for a, b in zip(valid, valid[1:], strict=False)]
+218 |     summary[p] = {
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:234:37
+    |
+232 |   joint_trace = [r for r in trace if r["joint"] == "Rarm4_Joint"]
+233 |   sequences = sorted({int(r["sequence"]) for r in joint_trace})
+234 |   assert all(b == a + 1 for a, b in zip(sequences, sequences[1:])), (
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+235 |     "reference gap at switch"
+236 |   )
+    |
+help: Add explicit value for parameter `strict=`
+    |
+233 |   sequences = sorted({int(r["sequence"]) for r in joint_trace})
+    -   assert all(b == a + 1 for a, b in zip(sequences, sequences[1:])), (
+234 +   assert all(b == a + 1 for a, b in zip(sequences, sequences[1:], strict=False)), (
+235 |     "reference gap at switch"
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/controller/validation_tests/manual/integration/shared_timeline_probe.py:254:30
+    |
+252 |     sequences = sorted({int(r["sequence"]) for r in active})
+253 |     assert len(sequences) > 20 and all(
+254 |       b == a + 1 for a, b in zip(sequences, sequences[1:])
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+255 |     ), ("reference gap", p)
+256 |     summary[p]["reference_sequences"] = len(sequences)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+253 |     assert len(sequences) > 20 and all(
+    -       b == a + 1 for a, b in zip(sequences, sequences[1:])
+254 +       b == a + 1 for a, b in zip(sequences, sequences[1:], strict=False)
+255 |     ), ("reference gap", p)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B023 Function definition does not bind loop variable `delay`
+  --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:55:32
+   |
+53 |           "MZ2501_V1.2",
+54 |           lambda p: p["trajectory_mpc"]["model"]["groups"]["left_gripper"].update(
+55 |             playback_delay_sec=delay
+   |                                ^^^^^
+56 |           ),
+57 |         )
+   |
+
+B023 Function definition does not bind loop variable `mode`
+  --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:95:43
+   |
+93 |           self.mutate(
+94 |             robot,
+95 |             lambda p: p["trajectory_mpc"][mode].update(
+   |                                           ^^^^
+96 |               groups={"waist2": {"type": "linear_position"}}
+97 |             ),
+   |
+
+B023 Function definition does not bind loop variable `mode`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:107:43
+    |
+105 |           self.mutate(
+106 |             robot,
+107 |             lambda p: p["trajectory_mpc"][mode]["groups"]["waist2"].update(
+    |                                           ^^^^
+108 |               type="acceleration_limited", playback_delay_sec=0.01
+109 |             ),
+    |
+
+B023 Function definition does not bind loop variable `mode`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:119:43
+    |
+117 |           self.mutate(
+118 |             robot,
+119 |             lambda p: p["trajectory_mpc"][mode]["groups"]["waist2"].update(
+    |                                           ^^^^
+120 |               playback_delay_sec=-1.0
+121 |             ),
+    |
+
+B023 Function definition does not bind loop variable `name`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:132:23
+    |
+130 |             robot,
+131 |             lambda p: p["trajectory_mpc"]["teleop"].update(
+132 |               groups={name: {"type": "linear_position"}}
+    |                       ^^^^
+133 |             ),
+134 |           )
+    |
+
+B023 Function definition does not bind loop variable `name`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:140:63
+    |
+138 |           self.mutate(
+139 |             robot,
+140 |             lambda p: p["trajectory_mpc"]["teleop"]["groups"][name].update(
+    |                                                               ^^^^
+141 |               type="acceleration_limited", playback_delay_sec=0.0
+142 |             ),
+    |
+
+B023 Function definition does not bind loop variable `name`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:151:63
+    |
+149 |           self.mutate(
+150 |             robot,
+151 |             lambda p: p["trajectory_mpc"]["teleop"]["groups"][name].update(
+    |                                                               ^^^^
+152 |               playback_delay_sec=-1.0
+153 |             ),
+    |
+
+B023 Function definition does not bind loop variable `delay`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:210:76
+    |
+208 |         self.mutate(
+209 |           "MZ2501_V1.2",
+210 |           lambda p: p["trajectory_mpc"]["model"].update(playback_delay_sec=delay),
+    |                                                                            ^^^^^
+211 |         )
+212 |         self.assertEqual(self.failures(), [])
+    |
+
+B023 Function definition does not bind loop variable `delay`
+   --> controller-ik-source/controller/validation_tests/manual/unit/test_controller_config_validator.py:219:76
+    |
+217 |         self.mutate(
+218 |           "MZ2501_V1.2",
+219 |           lambda p: p["trajectory_mpc"]["model"].update(playback_delay_sec=delay),
+    |                                                                            ^^^^^
+220 |         )
+221 |         self.assertTrue(
+    |
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/mq02_kinematics/test/analytic_isolation/compare_hotel_nodes.py:83:17
+   |
+81 |     (REPO / "test/fixtures/mz2501_v1_2_urdf_chain.yaml").read_text()
+82 |   )["joints"]
+83 |   values = dict(zip(NAMES, q))
+   |                 ^^^^^^^^^^^^^
+84 |   transforms = {"base_link": np.eye(4)}
+85 |   for joint in joints:
+   |
+help: Add explicit value for parameter `strict=`
+   |
+82 |   )["joints"]
+   -   values = dict(zip(NAMES, q))
+83 +   values = dict(zip(NAMES, q, strict=False))
+84 |   transforms = {"base_link": np.eye(4)}
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/analytic_isolation/compare_hotel_nodes.py:180:33
+    |
+178 |         "auto_" if self.section.startswith("auto") else ""
+179 |       ) + "analytic_ik_service_node"
+180 |       for version, root, build in zip(
+    |  _________________________________^
+181 | |       ("main", "current"), roots, (self.args.main_build, self.args.current_build)
+182 | |     ):
+    | |_____^
+183 |         general = root[self.section]
+184 |         general.update(
+    |
+help: Add explicit value for parameter `strict=`
+    |
+180 |     for version, root, build in zip(
+    -       ("main", "current"), roots, (self.args.main_build, self.args.current_build)
+181 +       ("main", "current"), roots, (self.args.main_build, self.args.current_build), strict=False
+182 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/analyze_passive_waist_smoothing.py:181:29
+    |
+179 |       a = data[name]
+180 |       a = a[(a["t"] >= 5) & (a["t"] < 34)]
+181 |       for axis, key, label in zip(
+    |  _____________________________^
+182 | |       axes,
+183 | |       ["replay_pitch", "replay_yaw", "q5", "q10"],
+184 | |       [
+185 | |         "Waist pitch (rad)",
+186 | |         "Waist yaw (rad)",
+187 | |         "Held left J6 (rad)",
+188 | |         "Operator right J4 (rad)",
+189 | |       ],
+190 | |     ):
+    | |_____^
+191 |         axis.plot(a["t"], a[key], color=color, lw=0.9, label=name)
+192 |         axis.set_ylabel(label)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+188 |         "Operator right J4 (rad)",
+    -       ],
+189 +       ], strict=False,
+190 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:217:31
+    |
+215 |       self.assertEqual(len(left), 21)
+216 |       self.assertEqual(len(right), 21)
+217 |       for actual, expected in zip(left, right):
+    |                               ^^^^^^^^^^^^^^^^
+218 |         if math.isnan(expected):
+219 |           self.assertTrue(math.isnan(actual))
+    |
+help: Add explicit value for parameter `strict=`
+    |
+216 |       self.assertEqual(len(right), 21)
+    -       for actual, expected in zip(left, right):
+217 +       for actual, expected in zip(left, right, strict=False):
+218 |         if math.isnan(expected):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:235:31
+    |
+233 |         and len(fixture["commands"][-1].position) == 21
+234 |         and abs(fixture["commands"][-1].position[20] - expected) < 1e-5
+235 |         for fixture, count in zip(self.fixtures, baselines)
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+236 |       ):
+237 |         break
+    |
+help: Add explicit value for parameter `strict=`
+    |
+234 |         and abs(fixture["commands"][-1].position[20] - expected) < 1e-5
+    -         for fixture, count in zip(self.fixtures, baselines)
+235 +         for fixture, count in zip(self.fixtures, baselines, strict=False)
+236 |       ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:238:27
+    |
+236 |       ):
+237 |         break
+238 |     for fixture, count in zip(self.fixtures, baselines):
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+239 |       self.assertGreater(
+240 |         len(fixture["commands"]), count, "Fresh pose produced no command"
+    |
+help: Add explicit value for parameter `strict=`
+    |
+237 |         break
+    -     for fixture, count in zip(self.fixtures, baselines):
+238 +     for fixture, count in zip(self.fixtures, baselines, strict=False):
+239 |       self.assertGreater(
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:259:27
+    |
+257 |         self.send_pose(fixture, 0, positions[index % len(positions)])
+258 |       self.pump(0.05)
+259 |     for fixture, count in zip(self.fixtures, baselines):
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+260 |       commands = fixture["commands"][count:]
+261 |       self.assertGreater(len(commands), 0, "Zone chatter produced no fresh command")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+258 |       self.pump(0.05)
+    -     for fixture, count in zip(self.fixtures, baselines):
+259 +     for fixture, count in zip(self.fixtures, baselines, strict=False):
+260 |       commands = fixture["commands"][count:]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:305:63
+    |
+303 |     deadline = time.monotonic() + 3.0
+304 |     while time.monotonic() < deadline and any(
+305 |       len(fixture["commands"]) == count for fixture, count in zip(self.fixtures, counts)
+    |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+306 |     ):
+307 |       self.pump(0.01)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+304 |     while time.monotonic() < deadline and any(
+    -       len(fixture["commands"]) == count for fixture, count in zip(self.fixtures, counts)
+305 +       len(fixture["commands"]) == count for fixture, count in zip(self.fixtures, counts, strict=False)
+306 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/head_follow_hand_test.py:308:27
+    |
+306 |     ):
+307 |       self.pump(0.01)
+308 |     for fixture, count in zip(self.fixtures, counts):
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+309 |       self.assertEqual(len(fixture["commands"]), count + 1)
+310 |       command = fixture["commands"][-1]
+    |
+help: Add explicit value for parameter `strict=`
+    |
+307 |       self.pump(0.01)
+    -     for fixture, count in zip(self.fixtures, counts):
+308 +     for fixture, count in zip(self.fixtures, counts, strict=False):
+309 |       self.assertEqual(len(fixture["commands"]), count + 1)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/mq02_kinematics/test/passive_waist_test.py:76:45
+   |
+74 |       JointState,
+75 |       "/passive_test/cmd",
+76 |       lambda msg: self.commands.append(dict(zip(msg.name, msg.position))),
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |       100,
+78 |     )
+   |
+help: Add explicit value for parameter `strict=`
+   |
+75 |       "/passive_test/cmd",
+   -       lambda msg: self.commands.append(dict(zip(msg.name, msg.position))),
+76 +       lambda msg: self.commands.append(dict(zip(msg.name, msg.position, strict=False))),
+77 |       100,
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/passive_waist_test.py:107:19
+    |
+105 |     No analytic shoulder or waist simplification is reused as FK truth.
+106 |     """
+107 |     angles = dict(zip(NAMES, positions))
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+108 |     transforms = {"base_link": np.eye(4)}
+109 |     for joint in self.joints:
+    |
+help: Add explicit value for parameter `strict=`
+    |
+106 |     """
+    -     angles = dict(zip(NAMES, positions))
+107 +     angles = dict(zip(NAMES, positions, strict=False))
+108 |     transforms = {"base_link": np.eye(4)}
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/reset_to_home_test.py:229:44
+    |
+227 |       q
+228 |       for _, q in self.commands
+229 |       if all(abs(a - b) < 1e-5 for a, b in zip(q, self.home))
+    |                                            ^^^^^^^^^^^^^^^^^
+230 |     ]
+231 |     self.assertGreater(len(home_commands), 10, "home must be held after interpolation")
+    |
+help: Add explicit value for parameter `strict=`
+    |
+228 |       for _, q in self.commands
+    -       if all(abs(a - b) < 1e-5 for a, b in zip(q, self.home))
+229 +       if all(abs(a - b) < 1e-5 for a, b in zip(q, self.home, strict=False))
+230 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/reset_to_home_test.py:345:41
+    |
+343 |     self.assertFalse(future.done(), "default reset ended before its hold phase")
+344 |     self.assertTrue(
+345 |       all(abs(a - b) < 1e-5 for a, b in zip(self.commands[-1][1], self.home)),
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+346 |       "default interpolation did not reach home by 2.8 seconds",
+347 |     )
+    |
+help: Add explicit value for parameter `strict=`
+    |
+344 |     self.assertTrue(
+    -       all(abs(a - b) < 1e-5 for a, b in zip(self.commands[-1][1], self.home)),
+345 +       all(abs(a - b) < 1e-5 for a, b in zip(self.commands[-1][1], self.home, strict=False)),
+346 |       "default interpolation did not reach home by 2.8 seconds",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/reset_to_home_test.py:434:45
+    |
+432 |     self.assertTrue(arms, "fresh feedback did not unblock first teleoperation")
+433 |     self.assertTrue(
+434 |       all(abs(a - b) <= 0.10001 for a, b in zip(arms[0][10:17], self.feedback[10:17])),
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+435 |       "first command was not anchored to real feedback",
+436 |     )
+    |
+help: Add explicit value for parameter `strict=`
+    |
+433 |     self.assertTrue(
+    -       all(abs(a - b) <= 0.10001 for a, b in zip(arms[0][10:17], self.feedback[10:17])),
+434 +       all(abs(a - b) <= 0.10001 for a, b in zip(arms[0][10:17], self.feedback[10:17], strict=False)),
+435 |       "first command was not anchored to real feedback",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/retarget_integration_test.py:278:21
+    |
+276 |         )
+277 |       )
+278 |       values = dict(zip(result.joint_names, point.positions))
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+279 |       base = np.eye(4)
+280 |       base[:3, :3] = Rotation.from_euler("z", values["chassis_yaw"]).as_matrix()
+    |
+help: Add explicit value for parameter `strict=`
+    |
+277 |       )
+    -       values = dict(zip(result.joint_names, point.positions))
+278 +       values = dict(zip(result.joint_names, point.positions, strict=False))
+279 |       base = np.eye(4)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/target_pose_resync_test.py:108:19
+    |
+106 |   def fk(self, positions, side):
+107 |     """Compose original URDF joints, including the hotel prismatic lift."""
+108 |     angles = dict(zip(fixture.NAMES, positions))
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     transforms = {"base_link": np.eye(4)}
+110 |     for joint in self.joints:
+    |
+help: Add explicit value for parameter `strict=`
+    |
+107 |     """Compose original URDF joints, including the hotel prismatic lift."""
+    -     angles = dict(zip(fixture.NAMES, positions))
+108 +     angles = dict(zip(fixture.NAMES, positions, strict=False))
+109 |     transforms = {"base_link": np.eye(4)}
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/target_pose_resync_test.py:146:44
+    |
+144 |       "masked output cannot prove successful resynchronization",
+145 |     )
+146 |     arm_delta = max(abs(a - b) for a, b in zip(command[3:17], feedback[3:17]))
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 |     waist_delta = max(abs(a - b) for a, b in zip(command[:3], feedback[:3]))
+148 |     print(
+    |
+help: Add explicit value for parameter `strict=`
+    |
+145 |     )
+    -     arm_delta = max(abs(a - b) for a, b in zip(command[3:17], feedback[3:17]))
+146 +     arm_delta = max(abs(a - b) for a, b in zip(command[3:17], feedback[3:17], strict=False))
+147 |     waist_delta = max(abs(a - b) for a, b in zip(command[:3], feedback[:3]))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/target_pose_resync_test.py:147:46
+    |
+145 |     )
+146 |     arm_delta = max(abs(a - b) for a, b in zip(command[3:17], feedback[3:17]))
+147 |     waist_delta = max(abs(a - b) for a, b in zip(command[:3], feedback[:3]))
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+148 |     print(
+149 |       f"rotation feedback restart: arm_delta={arm_delta:.9f} rad "
+    |
+help: Add explicit value for parameter `strict=`
+    |
+146 |     arm_delta = max(abs(a - b) for a, b in zip(command[3:17], feedback[3:17]))
+    -     waist_delta = max(abs(a - b) for a, b in zip(command[:3], feedback[:3]))
+147 +     waist_delta = max(abs(a - b) for a, b in zip(command[:3], feedback[:3], strict=False))
+148 |     print(
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/target_pose_resync_test.py:310:44
+    |
+308 |       "hotel resumed output must not mask failed arms",
+309 |     )
+310 |     arm_delta = max(abs(a - b) for a, b in zip(resumed[3:17], moved[3:17]))
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+311 |     print(
+312 |       f"hotel feedback restart: arm_delta={arm_delta:.9f} rad "
+    |
+help: Add explicit value for parameter `strict=`
+    |
+309 |     )
+    -     arm_delta = max(abs(a - b) for a, b in zip(resumed[3:17], moved[3:17]))
+310 +     arm_delta = max(abs(a - b) for a, b in zip(resumed[3:17], moved[3:17], strict=False))
+311 |     print(
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/waist1_control_test.py:191:50
+    |
+189 |       if arm_mask is None:
+190 |         arm_mask = (reachable_arms, reachable_arms)
+191 |       for enabled, pose, (position, quaternion) in zip(
+    |  __________________________________________________^
+192 | |       arm_mask, (left, right), REACHABLE_ARMS
+193 | |     ):
+    | |_____^
+194 |         if enabled:
+195 |           pose.position.x, pose.position.y, pose.position.z = position
+    |
+help: Add explicit value for parameter `strict=`
+    |
+191 |     for enabled, pose, (position, quaternion) in zip(
+    -       arm_mask, (left, right), REACHABLE_ARMS
+192 +       arm_mask, (left, right), REACHABLE_ARMS, strict=False
+193 |     ):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/waist1_control_test.py:391:34
+    |
+389 |     self.assertGreater(abs(raised_command[1]), 1e-3)
+390 |     self.assertGreater(
+391 |       max(abs(a - b) for a, b in zip(raised_command[3:17], mixed_command[3:17])), 1e-3
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+392 |     )
+    |
+help: Add explicit value for parameter `strict=`
+    |
+390 |     self.assertGreater(
+    -       max(abs(a - b) for a, b in zip(raised_command[3:17], mixed_command[3:17])), 1e-3
+391 +       max(abs(a - b) for a, b in zip(raised_command[3:17], mixed_command[3:17], strict=False)), 1e-3
+392 |     )
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/waist1_control_test.py:475:36
+    |
+473 |             self.assertAlmostEqual(command[0], height, places=5)
+474 |           delta = max(
+475 |             abs(a - b) for a, b in zip(resumed[held_slice], reference[held_slice])
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+476 |           )
+477 |           print(
+    |
+help: Add explicit value for parameter `strict=`
+    |
+474 |           delta = max(
+    -             abs(a - b) for a, b in zip(resumed[held_slice], reference[held_slice])
+475 +             abs(a - b) for a, b in zip(resumed[held_slice], reference[held_slice], strict=False)
+476 |           )
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/waist1_control_test.py:485:35
+    |
+483 |             delta, 1e-3, "held arm reused an anchor from before idle lift"
+484 |           )
+485 |           for actual, expected in zip(resumed[1:17], reference[1:17]):
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+486 |             self.assertAlmostEqual(actual, expected, delta=1e-3)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+484 |           )
+    -           for actual, expected in zip(resumed[1:17], reference[1:17]):
+485 +           for actual, expected in zip(resumed[1:17], reference[1:17], strict=False):
+486 |             self.assertAlmostEqual(actual, expected, delta=1e-3)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/test/waist1_control_test.py:496:21
+    |
+494 |       held_delta = max(
+495 |         abs(a - b)
+496 |         for a, b in zip(compensated[held_slice], continuous["feedback"][held_slice])
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+497 |       )
+498 |       self.assertGreater(
+    |
+help: Add explicit value for parameter `strict=`
+    |
+495 |         abs(a - b)
+    -         for a, b in zip(compensated[held_slice], continuous["feedback"][held_slice])
+496 +         for a, b in zip(compensated[held_slice], continuous["feedback"][held_slice], strict=False)
+497 |       )
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+  --> controller-ik-source/mq02_kinematics/tools/rviz_interact/check_session.py:79:35
+   |
+77 | result = event(1, right)
+78 | assert result["accepted"], result
+79 | assert max(abs(a - b) for a, b in zip(result["targets"][0], left)) < 1e-12
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+80 | assert max(e["position_m"] for e in result["errors"]) < 0.0004, result
+81 | assert result["q"] != report[-1]["q"]
+   |
+help: Add explicit value for parameter `strict=`
+   |
+78 | assert result["accepted"], result
+   - assert max(abs(a - b) for a, b in zip(result["targets"][0], left)) < 1e-12
+79 + assert max(abs(a - b) for a, b in zip(result["targets"][0], left, strict=False)) < 1e-12
+80 | assert max(e["position_m"] for e in result["errors"]) < 0.0004, result
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/tools/rviz_interact/run.py:180:24
+    |
+178 |     )
+179 |     self.values = dict.fromkeys(self.urdf.movable, 0.0)
+180 |     self.values.update(zip(NAMES, self.q))
+    |                        ^^^^^^^^^^^^^^^^^^
+181 |     self.targets = [
+182 |       as_pose(self.urdf.fk(self.values, side + "arm" + self.tip)) for side in "LR"
+    |
+help: Add explicit value for parameter `strict=`
+    |
+179 |     self.values = dict.fromkeys(self.urdf.movable, 0.0)
+    -     self.values.update(zip(NAMES, self.q))
+180 +     self.values.update(zip(NAMES, self.q, strict=False))
+181 |     self.targets = [
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> controller-ik-source/mq02_kinematics/tools/rviz_interact/run.py:345:24
+    |
+343 |     if self.rviz is not None and self.rviz.poll() is not None:
+344 |       raise KeyboardInterrupt()
+345 |     self.values.update(zip(NAMES, self.q))
+    |                        ^^^^^^^^^^^^^^^^^^
+346 |     if self.waist is not None:
+347 |       send(self.waist, self.values)
+    |
+help: Add explicit value for parameter `strict=`
+    |
+344 |       raise KeyboardInterrupt()
+    -     self.values.update(zip(NAMES, self.q))
+345 +     self.values.update(zip(NAMES, self.q, strict=False))
+346 |     if self.waist is not None:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E731 Do not assign a `lambda` expression, use a `def`
+   --> tests/test_mz2603_unified_policy.py:235:3
+    |
+233 |   obs, _ = example()
+234 |   out = p(obs)
+235 |   invalid = lambda x: torch.full_like(x, float("nan"))
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+236 |   false = lambda x: torch.zeros_like(x, dtype=torch.bool)
+237 |   labels = {
+    |
+help: Rewrite `invalid` as a `def`
+    |
+234 |   out = p(obs)
+    -   invalid = lambda x: torch.full_like(x, float("nan"))
+235 +   def invalid(x):
+236 +     return torch.full_like(x, float("nan"))
+237 |   false = lambda x: torch.zeros_like(x, dtype=torch.bool)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E731 Do not assign a `lambda` expression, use a `def`
+   --> tests/test_mz2603_unified_policy.py:236:3
+    |
+234 |   out = p(obs)
+235 |   invalid = lambda x: torch.full_like(x, float("nan"))
+236 |   false = lambda x: torch.zeros_like(x, dtype=torch.bool)
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+237 |   labels = {
+238 |     "ik_position": invalid(out.ik_position),
+    |
+help: Rewrite `false` as a `def`
+    |
+235 |   invalid = lambda x: torch.full_like(x, float("nan"))
+    -   false = lambda x: torch.zeros_like(x, dtype=torch.bool)
+236 +   def false(x):
+237 +     return torch.zeros_like(x, dtype=torch.bool)
+238 |   labels = {
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 160 errors (86 fixed, 74 remaining).
+59 unsafe fixes available with `--fix --unsafe-fixes`.
+make: *** [Makefile:12: format] Error 1
