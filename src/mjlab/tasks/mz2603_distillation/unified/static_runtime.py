@@ -53,6 +53,14 @@ class StaticStudentRunner(StudentRunner):
   def __init__(self, infer, profile, executor, measured_elbow, initial_feedback):
     super().__init__(None, executor, measured_elbow, initial_feedback)
     self.infer = infer
+    if profile.get("execution_mechanism") == "R3-NoIKGate":
+      if (
+        profile.get("simulation_only") is not True
+        or profile.get("stopping_constraints") is not True
+        or getattr(executor, "last_constraint_flags", None) is None
+      ):
+        raise ValueError("R3 requires a constrained simulation executor")
+      self.raw_history = True
     self.bounds = load_host_bounds(profile)
 
   @torch.inference_mode()
@@ -67,6 +75,10 @@ class StaticStudentRunner(StudentRunner):
     ):
       raise ValueError("Unexpected batch-1 Unified Policy graph output ABI")
     raw = tuple(value[0].astype(np.float32, copy=True) for value in outputs)
+    if self.raw_history:
+      # The static graph already routes present raw events into R and C.
+      # commit_step checks finiteness of all six tensors before integration.
+      return self.commit_step(now, frame, raw, dt, frame.event is not None)
     a, ik, elbow = (torch.from_numpy(value)[None] for value in raw[:3])
     admitted = static_admission(observation, a, ik, elbow, self.bounds)
     return self.commit_step(now, frame, raw, dt, admitted[0])

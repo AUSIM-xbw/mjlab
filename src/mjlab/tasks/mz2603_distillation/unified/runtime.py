@@ -23,7 +23,7 @@ from .observation import (
 
 if TYPE_CHECKING:
   from ..native import ExecutionReceipt
-  from .ik_constraints import IKProjectionGuard
+  from .ik_constraints import IKProjectionGuard, RawIKEvents
 
 BODY_AXES = len(PUBLIC_JOINT_NAMES)
 AXES = np.array([PUBLIC_JOINT_NAMES.index(name) for name in JOINT_NAMES])
@@ -301,12 +301,14 @@ class StudentRunner:
     measured_elbow,
     initial_feedback,
     *,
-    projection: "IKProjectionGuard | None" = None,
+    projection: "IKProjectionGuard | RawIKEvents | None" = None,
   ):
     self.policy = policy
     self.executor = executor
     self.measured_elbow = measured_elbow
     self.projection = projection
+    self.raw_history = getattr(projection, "raw_history", False)
+    self.current_input = None
     self.inputs = ObservationHistory(initial_feedback)
     self.q = _feedback_parts(initial_feedback)[0].astype(np.float64)
     self.v = np.zeros(N, dtype=np.float64)
@@ -340,7 +342,10 @@ class StudentRunner:
       if event is not None and self.last_accepted_stamp is not None
       else DT
     )
-    return frame, frame.pack(self.q, self.v, self.a, self.history, dt), dt
+    obs = frame.pack(self.q, self.v, self.a, self.history, dt)
+    if self.raw_history:
+      self.current_input = obs[0].numpy()
+    return frame, obs, dt
 
   def execute(self, now, frame, raw, action, accepted):
     event = frame.event
@@ -384,10 +389,13 @@ class StudentRunner:
     self, now, frame, raw, dt, admitted, *, projected=None, decision=None
   ):
     """Apply the host-selected action and advance only accepted IK history."""
-    step = self.execute(now, frame, raw, raw[0], bool(admitted))
-    candidate = raw[1] if projected is None else projected
+    failed = self.raw_history and not all(np.isfinite(x).all() for x in raw)
+    # A nonfinite auxiliary prediction also invalidates a finite action.
+    action = np.full_like(raw[0], np.nan) if failed else raw[0]
+    step = self.execute(now, frame, raw, action, bool(admitted) and not failed)
+    candidate = raw[1] if self.raw_history or projected is None else projected
     used = None
-    if projected is not None:
+    if self.raw_history or projected is not None:
       used = candidate if step.ik_admitted else self.history.q[0, -1].numpy()
     self.history = self.history.advance(
       torch.from_numpy(candidate)[None],
@@ -397,9 +405,11 @@ class StudentRunner:
     )
     return replace(
       step,
-      projected_ik=projected,
+      observation=self.current_input,
+      nonfinite_output=failed,
+      projected_ik=None if self.raw_history else projected,
       used_ik=used.copy() if used is not None else None,
-      projection_decision=decision,
+      projection_decision=None if self.raw_history else decision,
     )
 
 
@@ -415,6 +425,8 @@ class StudentStep:
   used_ik: np.ndarray | None = None
   projection_decision: int | None = None
   constraint_flags: np.ndarray | None = None
+  observation: np.ndarray | None = None
+  nonfinite_output: bool = False
 
 
 @torch.inference_mode()

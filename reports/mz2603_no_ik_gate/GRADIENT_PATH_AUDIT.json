@@ -1,0 +1,817 @@
+{
+  "checkpoint": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    },
+    "name": "D6-000128"
+  },
+  "capture_sha256": "2eb2690c38a5e545109aaed3bab7804e69cb270c783491a6fe54e215aa117ed6",
+  "profiles_sha256": "8d292e4177afdf7a9804eb367cd0a49f140d06eedfe5d8c727eb27cdadd924e3",
+  "source": "DAGR-02 real Train visits with executable corrective Teacher action labels. Up to 32 equally spaced eligible visits per recording and R2 reason.",
+  "gradient_scope": "Same FP32 inputs and D6 parameters. Channel-balanced Huber. Reference q/v and native IK diagnostics use available matched labels for this derivative probe only. Training masks remain unchanged. No gradient through physics.",
+  "optimizer_updates": 0,
+  "cases": {
+    "normal": {
+      "rows": 736,
+      "real_r2_code": 1,
+      "raw_continuity_failures": 0,
+      "max_overrun_mrad": 0.0,
+      "recapture_ik_max_abs_delta_rad": 4.76837158203125e-07,
+      "action_axes": 9251,
+      "compatible_ik_axes": 3216,
+      "R2": {
+        "action": {
+          "objective": 0.12874256074428558,
+          "d_raw_ik_norm": 0.02467675879597664,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.4577396810054779,
+            "reference": 1.6378422975540161,
+            "control": 3.473355531692505
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.09343912452459335,
+          "d_raw_ik_norm": 0.009789573960006237,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.18971940875053406,
+            "reference": 0.6756604909896851,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.012924866750836372,
+          "d_raw_ik_norm": 0.014660521410405636,
+          "nonzero_rows": 201,
+          "parameter_gradient_l2": {
+            "kinematic": 0.16775034368038177,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.12183624505996704,
+          "d_raw_ik_norm": 0.01699582114815712,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5848016142845154,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_limit": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        }
+      },
+      "R3": {
+        "action": {
+          "objective": 0.12874256074428558,
+          "d_raw_ik_norm": 0.02467675879597664,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.4577396810054779,
+            "reference": 1.6378422975540161,
+            "control": 3.473355531692505
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.09343912452459335,
+          "d_raw_ik_norm": 0.009789573960006237,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.18971940875053406,
+            "reference": 0.6756604909896851,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.012924866750836372,
+          "d_raw_ik_norm": 0.014660521410405636,
+          "nonzero_rows": 201,
+          "parameter_gradient_l2": {
+            "kinematic": 0.16775034368038177,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.12183624505996704,
+          "d_raw_ik_norm": 0.01699582114815712,
+          "nonzero_rows": 736,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5848016142845154,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_limit": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        }
+      },
+      "vectors": "normal.npz",
+      "sha256": "732f1a879ba34f24077c5766a5dbed07eeea448528b7558ab44b3ef2045abf26"
+    },
+    "slight_projected": {
+      "rows": 221,
+      "real_r2_code": 2,
+      "raw_continuity_failures": 0,
+      "max_overrun_mrad": 0.49583613872528076,
+      "recapture_ik_max_abs_delta_rad": 4.76837158203125e-07,
+      "action_axes": 2362,
+      "compatible_ik_axes": 2080,
+      "R2": {
+        "action": {
+          "objective": 0.08363182842731476,
+          "d_raw_ik_norm": 0.043293505907058716,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.4954121708869934,
+            "reference": 1.9966212511062622,
+            "control": 2.7400388717651367
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.05923797935247421,
+          "d_raw_ik_norm": 0.0122092729434371,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.17291855812072754,
+            "reference": 0.6679124236106873,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.013159554451704025,
+          "d_raw_ik_norm": 0.015137385576963425,
+          "nonzero_rows": 130,
+          "parameter_gradient_l2": {
+            "kinematic": 0.2808982729911804,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 130,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0015466054901480675
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.08487509191036224,
+          "d_raw_ik_norm": 0.024876128882169724,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5619254112243652,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 221,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.00794378761202097
+        },
+        "ik_limit": {
+          "objective": 5.970697657176061e-06,
+          "d_raw_ik_norm": 0.00273946113884449,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.04214931279420853,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 221,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.00273946113884449
+        }
+      },
+      "R3": {
+        "action": {
+          "objective": 0.08364652097225189,
+          "d_raw_ik_norm": 0.045021604746580124,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5156614184379578,
+            "reference": 1.9980158805847168,
+            "control": 2.741471290588379
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 109,
+          "downhill_outward_components": 112,
+          "overrun_gradient_l2": 0.012264770455658436
+        },
+        "reference": {
+          "objective": 0.05924229323863983,
+          "d_raw_ik_norm": 0.012919682078063488,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.1767747849225998,
+            "reference": 0.6681543588638306,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 120,
+          "downhill_outward_components": 101,
+          "overrun_gradient_l2": 0.004239432048052549
+        },
+        "ik": {
+          "objective": 0.013159554451704025,
+          "d_raw_ik_norm": 0.015137385576963425,
+          "nonzero_rows": 130,
+          "parameter_gradient_l2": {
+            "kinematic": 0.2808982729911804,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 130,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0015466054901480675
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.08487509191036224,
+          "d_raw_ik_norm": 0.024876128882169724,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5619254112243652,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 221,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.00794378761202097
+        },
+        "ik_limit": {
+          "objective": 5.970697657176061e-06,
+          "d_raw_ik_norm": 0.00273946113884449,
+          "nonzero_rows": 221,
+          "parameter_gradient_l2": {
+            "kinematic": 0.04214931279420853,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 221,
+          "downhill_inward_components": 221,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.00273946113884449
+        }
+      },
+      "vectors": "slight_projected.npz",
+      "sha256": "1a6d0c0443c7bae4d330f67952ac3e798e37a0acd0a19c65834a79b88fe02eb2"
+    },
+    "outside_repair": {
+      "rows": 577,
+      "real_r2_code": 3,
+      "raw_continuity_failures": 0,
+      "max_overrun_mrad": 156.14390563964844,
+      "recapture_ik_max_abs_delta_rad": 4.76837158203125e-07,
+      "action_axes": 6855,
+      "compatible_ik_axes": 5520,
+      "R2": {
+        "action": {
+          "objective": 0.11473285406827927,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 1.9433414936065674,
+            "control": 2.77620530128479
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.08120965957641602,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.8160772919654846,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.04431761056184769,
+          "d_raw_ik_norm": 0.01537405513226986,
+          "nonzero_rows": 345,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5018631219863892,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 347,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0024263665545731783
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.09753866493701935,
+          "d_raw_ik_norm": 0.01684308610856533,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 0.7529721260070801,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 581,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.002972995163872838
+        },
+        "ik_limit": {
+          "objective": 0.037978582084178925,
+          "d_raw_ik_norm": 0.13521666824817657,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 6.701426982879639,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 581,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.13521665334701538
+        }
+      },
+      "R3": {
+        "action": {
+          "objective": 0.11840740591287613,
+          "d_raw_ik_norm": 0.027869299054145813,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 0.7062609195709229,
+            "reference": 2.0145232677459717,
+            "control": 2.9196033477783203
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 314,
+          "downhill_outward_components": 267,
+          "overrun_gradient_l2": 0.0054687438532710075
+        },
+        "reference": {
+          "objective": 0.08405199646949768,
+          "d_raw_ik_norm": 0.010332722216844559,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 0.3309106230735779,
+            "reference": 0.9085367918014526,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 322,
+          "downhill_outward_components": 259,
+          "overrun_gradient_l2": 0.002526887459680438
+        },
+        "ik": {
+          "objective": 0.04431761056184769,
+          "d_raw_ik_norm": 0.01537405513226986,
+          "nonzero_rows": 345,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5018631219863892,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 347,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0024263665545731783
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.09753866493701935,
+          "d_raw_ik_norm": 0.01684308610856533,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 0.7529721260070801,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 581,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.002972995163872838
+        },
+        "ik_limit": {
+          "objective": 0.037978582084178925,
+          "d_raw_ik_norm": 0.13521666824817657,
+          "nonzero_rows": 577,
+          "parameter_gradient_l2": {
+            "kinematic": 6.701426982879639,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 581,
+          "downhill_inward_components": 581,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.13521665334701538
+        }
+      },
+      "vectors": "outside_repair.npz",
+      "sha256": "d2f935f707718928e65ee86b4fb2591e1bbad03c455add03489c2a4d1c77fb79"
+    },
+    "continuity": {
+      "rows": 17,
+      "real_r2_code": 4,
+      "raw_continuity_failures": 17,
+      "max_overrun_mrad": 0.0,
+      "recapture_ik_max_abs_delta_rad": 4.172325134277344e-07,
+      "action_axes": 126,
+      "compatible_ik_axes": 0,
+      "R2": {
+        "action": {
+          "objective": 0.3938106298446655,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 14.960095405578613,
+            "control": 15.74778938293457
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.306903213262558,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 8.9163179397583,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.47938284277915955,
+          "d_raw_ik_norm": 0.15935124456882477,
+          "nonzero_rows": 17,
+          "parameter_gradient_l2": {
+            "kinematic": 10.78917121887207,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_limit": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        }
+      },
+      "R3": {
+        "action": {
+          "objective": 0.39197811484336853,
+          "d_raw_ik_norm": 0.32341015338897705,
+          "nonzero_rows": 17,
+          "parameter_gradient_l2": {
+            "kinematic": 19.09003257751465,
+            "reference": 18.77941131591797,
+            "control": 16.776430130004883
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.29609906673431396,
+          "d_raw_ik_norm": 0.1118810847401619,
+          "nonzero_rows": 17,
+          "parameter_gradient_l2": {
+            "kinematic": 6.965458393096924,
+            "reference": 8.164082527160645,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.47938284277915955,
+          "d_raw_ik_norm": 0.15935124456882477,
+          "nonzero_rows": 17,
+          "parameter_gradient_l2": {
+            "kinematic": 10.78917121887207,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik_limit": {
+          "objective": 0.0,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 0,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        }
+      },
+      "vectors": "continuity.npz",
+      "sha256": "8e135c6acc2378bb356fb25891eb2f45e29f26fff23678c04c7eec6dd9589c6e"
+    },
+    "collision_rejection": {
+      "rows": 20,
+      "real_r2_code": 6,
+      "raw_continuity_failures": 0,
+      "max_overrun_mrad": 0.47326087951660156,
+      "recapture_ik_max_abs_delta_rad": 5.960464477539062e-07,
+      "action_axes": 228,
+      "compatible_ik_axes": 64,
+      "R2": {
+        "action": {
+          "objective": 0.11899972707033157,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 7.776559352874756,
+            "control": 6.992743492126465
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "reference": {
+          "objective": 0.06292536854743958,
+          "d_raw_ik_norm": 0.0,
+          "nonzero_rows": 0,
+          "parameter_gradient_l2": {
+            "kinematic": 0.0,
+            "reference": 2.2216379642486572,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 0,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.0
+        },
+        "ik": {
+          "objective": 0.033870238810777664,
+          "d_raw_ik_norm": 0.12223595380783081,
+          "nonzero_rows": 4,
+          "parameter_gradient_l2": {
+            "kinematic": 1.6227834224700928,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 4,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.05693826451897621
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.10008576512336731,
+          "d_raw_ik_norm": 0.09096283465623856,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 1.5937588214874268,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 20,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.015056194737553596
+        },
+        "ik_limit": {
+          "objective": 4.306898517825175e-06,
+          "d_raw_ik_norm": 0.007734212558716536,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 0.09874119609594345,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 20,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.007734212093055248
+        }
+      },
+      "R3": {
+        "action": {
+          "objective": 0.1126125380396843,
+          "d_raw_ik_norm": 0.1411476880311966,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 1.6670335531234741,
+            "reference": 6.877492427825928,
+            "control": 6.409297943115234
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 11,
+          "downhill_outward_components": 9,
+          "overrun_gradient_l2": 0.04272909834980965
+        },
+        "reference": {
+          "objective": 0.062358587980270386,
+          "d_raw_ik_norm": 0.05241267383098602,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 0.5425034761428833,
+            "reference": 2.056346893310547,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 11,
+          "downhill_outward_components": 9,
+          "overrun_gradient_l2": 0.022794410586357117
+        },
+        "ik": {
+          "objective": 0.033870238810777664,
+          "d_raw_ik_norm": 0.12223595380783081,
+          "nonzero_rows": 4,
+          "parameter_gradient_l2": {
+            "kinematic": 1.6227834224700928,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 4,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.05693826451897621
+        },
+        "ik_native_diagnostic": {
+          "objective": 0.10008576512336731,
+          "d_raw_ik_norm": 0.09096283465623856,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 1.5937588214874268,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 20,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.015056194737553596
+        },
+        "ik_limit": {
+          "objective": 4.306898517825175e-06,
+          "d_raw_ik_norm": 0.007734212558716536,
+          "nonzero_rows": 20,
+          "parameter_gradient_l2": {
+            "kinematic": 0.09874119609594345,
+            "reference": 0.0,
+            "control": 0.0
+          },
+          "overrun_components": 20,
+          "downhill_inward_components": 20,
+          "downhill_outward_components": 0,
+          "overrun_gradient_l2": 0.007734212093055248
+        }
+      },
+      "vectors": "collision_rejection.npz",
+      "sha256": "80ec8098a5426e6cf590b9c2ba7a963f5d087e85670e07945436b6bd9bbc6a9e"
+    }
+  }
+}

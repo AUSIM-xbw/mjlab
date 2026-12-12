@@ -27,6 +27,8 @@ class IKDecision(IntEnum):
   CONTINUITY_OR_ELBOW = 4
   FK_CHANGE = 5
   COLLISION = 6
+  RAW_EVENT = 7
+  NONFINITE = 8
 
 
 class IKProjection(NamedTuple):
@@ -65,12 +67,29 @@ class ExecutionMechanism:
   stopping_constraints: bool
   recovery_limit_rad: float
 
+  @property
+  def raw_history(self):
+    return self.name == "R3-NoIKGate"
+
+  def event_rule(self, bounds):
+    if self.raw_history:
+      return RawIKEvents(bounds)
+    return IKProjectionGuard(self.projection, bounds) if self.projection else None
+
   @classmethod
   def load(cls, path: Path, name: str):
     profiles = yaml.safe_load(path.read_text())
     if profiles["version"] != "mz2603-unified-constraints-v1":
       raise ValueError("Unexpected execution profile version")
     entry = profiles["mechanisms"][name]
+    if name == "R3-NoIKGate" and (
+      not entry.get("simulation_only")
+      or not entry["stopping_constraints"]
+      or entry.get("max_overrun_rad") is not None
+      or entry.get("shadow") != "R2-0.5mrad"
+      or profiles["recovery_limit_rad"] != 0.030
+    ):
+      raise ValueError("R3 requires raw simulation events and constrained execution")
     correction = entry.get("max_overrun_rad")
     projection = (
       ProjectionConfig(max_overrun_rad=correction, **profiles["ik_projection"])
@@ -129,8 +148,33 @@ class CandidateGeometry:
     return float(max(dp)), float(max(dr)), self.distance()
 
 
+class RawIKEvents:
+  """Research mode. Only a real event and finite network values advance IK.
+
+  Effective bounds are retained strictly for the auxiliary IK limit loss.
+  Shadow admission is replayed separately after recording the actual rollout.
+  """
+
+  raw_history = True
+
+  def __init__(self, bounds):
+    self.lower = torch.as_tensor(bounds.lower, dtype=torch.float32)
+    self.upper = torch.as_tensor(bounds.upper, dtype=torch.float32)
+
+  def assess(
+    self, q, elbow, previous, q_min, q_max, v_max, dt, *, initializing, incoming
+  ) -> IKProjection:
+    finite = torch.isfinite(q).all(-1) & torch.isfinite(elbow).all(-1)
+    code = torch.full_like(incoming, int(IKDecision.RAW_EVENT), dtype=torch.int8)
+    code = torch.where(incoming, code, int(IKDecision.NO_EVENT))
+    code = torch.where(finite, code, int(IKDecision.NONFINITE))
+    return IKProjection(q, incoming & finite, code)
+
+
 class IKProjectionGuard:
   """Use the same projected pose in inference, history, and joint training."""
+
+  raw_history = False
 
   def __init__(self, config: ProjectionConfig, bounds: DetachmentRule):
     self.config = config

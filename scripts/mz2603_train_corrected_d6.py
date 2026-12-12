@@ -42,7 +42,6 @@ from mjlab.tasks.mz2603_distillation.unified.corrected_training import (
 from mjlab.tasks.mz2603_distillation.unified.export import CONTRACT, load_policy
 from mjlab.tasks.mz2603_distillation.unified.ik_constraints import (
   ExecutionMechanism,
-  IKProjectionGuard,
 )
 from mjlab.tasks.mz2603_distillation.unified.joint import joint_chunk
 from mjlab.tasks.mz2603_distillation.unified.joint_dagger_data import (
@@ -99,7 +98,14 @@ class Study:
       or iterative
       and (
         self.settings["updates"] not in (32, 64, 96, 128, 160, 192)
-        or not self.settings["group"].startswith("DAGR-")
+        or not (
+          self.settings["group"].startswith("DAGR-")
+          or (
+            self.settings["group"] == "D7-NoIKGate-Joint"
+            and self.settings["updates"] == 128
+            and self.recipe["mechanism"] == "R3-NoIKGate"
+          )
+        )
         or self.recipe["optimizer_initialization"] != "fresh_adamw_per_round"
       )
     ):
@@ -119,11 +125,13 @@ class Study:
     mechanism = ExecutionMechanism.load(
       Path(self.recipe["profiles"]), self.recipe["mechanism"]
     )
-    if mechanism.projection is None or not mechanism.stopping_constraints:
-      raise ValueError("D6 requires frozen corrected execution")
-    self.projection = IKProjectionGuard(
-      mechanism.projection, DetachmentRule.from_config()
-    )
+    self.projection = mechanism.event_rule(DetachmentRule.from_config())
+    if (
+      self.projection is None
+      or not mechanism.stopping_constraints
+      or mechanism.raw_history != (self.settings["group"] == "D7-NoIKGate-Joint")
+    ):
+      raise ValueError("Unexpected execution mechanism for the training group")
     self.fk = HandKinematics().to(device)
     self.modules = parameter_groups(self.policy)
     self.trainable = tuple(p for values in self.modules.values() for p in values)
@@ -216,9 +224,15 @@ def verify_paths(study, store):
   tensor = output.ik_position
   adjusted = tensor.clone()
   axis = 1
-  # An intentional 40 mrad pose violation, past all small-projection limits.
-  # The detached offset preserves the selected Kinematic derivative.
-  adjusted[:, axis] += ((origin.q_min[axis] - 0.04) - tensor[:, axis]).detach()
+  # This preflight probes a known out-of-bounds input without an optimizer.
+  # R3 uses a constant translation with its ordinary analytic derivative.
+  raw_history = study.projection.raw_history
+  if raw_history:
+    adjusted[:, axis] -= origin.q_max[axis] - origin.q_min[axis] + 0.04
+    if not (adjusted[:, axis] < origin.q_min[axis] - 0.0399).all():
+      raise ValueError("The R3 preflight did not produce an overrun")
+  else:
+    adjusted[:, axis] += ((origin.q_min[axis] - 0.04) - tensor[:, axis]).detach()
   probe_obs = obs.clone()
   probe_obs[:, SLICES["targets"]][:, -2:] = 1
   result = study.projection.assess(
@@ -232,7 +246,10 @@ def verify_paths(study, store):
     initializing=obs[:, SLICES["initializing"]][:, 0].bool(),
     incoming=torch.ones(len(obs), dtype=torch.bool, device=obs.device),
   )
-  if result.admitted.any():
+  if raw_history:
+    if not result.admitted.all() or result.projected is not adjusted:
+      raise ValueError("R3 changed a raw event")
+  elif result.admitted.any():
     raise ValueError("Large IK violation bypassed host admission")
   only = torch.zeros_like(adjusted, dtype=torch.bool)
   only[:, axis] = True
@@ -246,8 +263,11 @@ def verify_paths(study, store):
     closed.acceleration.sum(), tensor, retain_graph=True
   )[0]
   limit_path = torch.autograd.grad(limit, study.modules["kinematic"], retain_graph=True)
-  if torch.count_nonzero(action_path) or gradient_norm(limit_path) <= 0:
-    raise ValueError("Rejected raw IK must get independent Limit gradient only")
+  if (
+    bool(torch.count_nonzero(action_path)) != raw_history
+    or gradient_norm(limit_path) <= 0
+  ):
+    raise ValueError("Unexpected action or limit gradient in the IK path probe")
   # Reference and validity are masked, even when the stored native labels exist.
   inactive = dict(d)
   for key in ("reference_q", "reference_v"):
@@ -263,10 +283,12 @@ def verify_paths(study, store):
   if gradient_norm(no_reference) != 0 or not torch.equal(d["observation"], original):
     raise ValueError("Masked supervision or captured observations changed a gradient")
   return {
-    "all_forced_40_mrad_candidates_rejected": True,
+    "all_forced_40_mrad_candidates_rejected": not raw_history,
     "test_rows": len(obs),
-    "rejected_ik_action_local_gradient_norm": gradient_norm((action_path,)),
-    "rejected_ik_limit_kinematic_gradient_norm": gradient_norm(limit_path),
+    ("raw" if raw_history else "rejected")
+    + "_ik_action_local_gradient_norm": gradient_norm((action_path,)),
+    ("raw" if raw_history else "rejected")
+    + "_ik_limit_kinematic_gradient_norm": gradient_norm(limit_path),
     "masked_dagger_reference_gradient_norm": gradient_norm(no_reference),
     "unchanged_fixed_observation": True,
   }

@@ -42,7 +42,6 @@ from mjlab.tasks.mz2603_distillation.unified.export import (
   host_profile,
   load_policy,
 )
-from mjlab.tasks.mz2603_distillation.unified.ik_constraints import IKProjectionGuard
 from mjlab.tasks.mz2603_distillation.unified.model import UnifiedPolicy
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.runtime import (
@@ -111,6 +110,15 @@ def decision_row(now, step, inference_ns):
     "last_packet_hand_valid": frame.last_packet_hand_valid,
     "decision_batch_wall_ns": inference_ns,
   }
+  if step.observation is not None:
+    recorded.update(
+      observation_482=step.observation,
+      used_ik=step.used_ik,
+      history_updated=step.ik_admitted,
+      nonfinite_output=step.nonfinite_output,
+      execution_sequence=receipt.sequence,
+      feedback_fresh=frame.feedback_fresh,
+    )
   if step.constraint_flags is not None:
     recorded["nominal_constraint_flags"] = step.constraint_flags
   if step.projected_ik is not None:
@@ -148,11 +156,7 @@ def simulate(
   state = read_feedback(obs)
   bounds = DetachmentRule.from_config()
   stopping = mechanism is not None and mechanism.stopping_constraints
-  projection = (
-    IKProjectionGuard(mechanism.projection, bounds)
-    if mechanism is not None and mechanism.projection is not None
-    else None
-  )
+  projection = mechanism.event_rule(bounds) if mechanism is not None else None
   effective_limits = np.column_stack((bounds.lower, bounds.upper)) if stopping else None
   detached_ticks = np.zeros((len(episodes), N), dtype=np.int32)
   worlds = []
@@ -231,6 +235,9 @@ def simulate(
         if (detached_ticks[j] >= bounds.sustained_ticks).any():
           world.failure = f"Severe nominal detachment on tick {i}"
           failed.append(j)
+      if step.nonfinite_output:
+        world.failure = f"Nonfinite network output on tick {i}"
+        failed.append(j)
       if ended[j] or not np.isfinite(state[j]).all():
         world.failure = f"Physical termination or nonfinite state on tick {i}"
         failed.append(j)

@@ -211,6 +211,17 @@ def evaluate(args):
     results[name] = summarize_sweep(
       out, [world.path.name for world in picked]
     ) | correction_stats(out)
+    if mechanism.raw_history:
+      # Historical validators name the insertion bit "ik_admitted". There is
+      # no physical IK admission rate in R3. Shadow rates use separate evidence.
+      health = results[name]["health"]
+      health["history_insertions"] = health.pop("ik_admitted")
+      for key in (
+        "ik_admission_fraction",
+        "longest_ik_rejection_s",
+        "longest_ik_rejection_events",
+      ):
+        health.pop(key, None)
     result = results[name]["endpoint"]["bilateral_equal_hand"]["source_clock"][
       "position"
     ]

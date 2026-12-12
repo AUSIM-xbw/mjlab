@@ -44,8 +44,8 @@ from mjlab.tasks.mz2603_distillation.unified.dagger_supervision import (
 )
 from mjlab.tasks.mz2603_distillation.unified.export import load_policy
 from mjlab.tasks.mz2603_distillation.unified.ik_constraints import (
+  CandidateGeometry,
   ExecutionMechanism,
-  IKProjectionGuard,
 )
 from mjlab.tasks.mz2603_distillation.unified.observation import JOINT_NAMES, TICKS_NS, N
 from mjlab.tasks.mz2603_distillation.unified.oracle_diagnostic import SameVisitedTeacher
@@ -219,6 +219,8 @@ def update(
   )
   usable = (
     owner == "student"
+    and not step.nonfinite_output
+    and np.isfinite(feedback).all()
     and step.frame.feedback_fresh
     and step.frame.guard_reason
     not in ("target_jump", "all_hands_missing", "malformed_target")
@@ -281,7 +283,7 @@ def run_batch(
   episodes = [read_episode(Path(row["input"])) for row in source]
   q0, v0, _ = initial_conditions(episodes)
   ik, controller = CONFIG / "analytic_ik_service_node.yaml", CONFIG / "controller.yaml"
-  projection = IKProjectionGuard(mechanism.projection, bounds)
+  projection = mechanism.event_rule(bounds)
   effective = np.column_stack((bounds.lower, bounds.upper))
   q_min, q_max, v_max = (
     getattr(policy, name).cpu().numpy() for name in ("q_min", "q_max", "v_max")
@@ -290,7 +292,7 @@ def run_batch(
     np.maximum(q_min, bounds.lower),
     np.minimum(q_max, bounds.upper),
     v_max,
-    projection.geometry,
+    CandidateGeometry(),
   )
   with ExitStack() as stack:
     env = ManagerBasedRlEnv(
@@ -329,7 +331,7 @@ def run_batch(
           runner,
           SameVisitedTeacher(native),
           route,
-          CaptureSupervisor(rules, bounds),
+          CaptureSupervisor(rules, bounds, independent=mechanism.raw_history),
           [measured],
         )
       )
@@ -443,6 +445,13 @@ def publish(lane, root, segment_ticks):
   n = len(lane.rows)
   if n:
     committed = actor["shadow_receipt_committed"]
+    if lane.runner.raw_history:
+      # Save the failed row in the raw files, never expose it to optimization.
+      committed = (
+        committed & np.isfinite(states[1:]).all(1) & ~actor["nonfinite_output"]
+      )
+      if not committed[:-1].all():
+        raise ValueError("A failed decision cannot precede a later visit")
     for key in ("action_mask", "ik_mask", "elbow_mask"):
       teacher[key] &= committed[:, None]
     if committed.all():
@@ -479,6 +488,7 @@ def publish(lane, root, segment_ticks):
         "quick_retakes": lane.control.retakes,
       }
     )
+  prefix = int(committed.sum()) if n else 0
   files = {}
   for name, arrays in (("student", actor), ("teacher", teacher), ("ik_events", events)):
     file = path / f"{name}.npz"
@@ -500,6 +510,8 @@ def publish(lane, root, segment_ticks):
     "executed_ticks": n,
     "complete_stimulus": n == lane.ticks and lane.failure is None,
     "failure": lane.failure,
+    "verified_prefix_ticks": prefix,
+    "raw_history": lane.runner.raw_history,
     "logical_segments": segments,
     "counts": counts,
     "applied_ownership": sources_count,
@@ -561,7 +573,9 @@ def run(args):
   if digest(Path(checkpoint["path"])) != checkpoint["sha256"]:
     raise ValueError("The selected checkpoint changed")
   mechanism = ExecutionMechanism.load(args.profiles, mechanism_name)
-  if not mechanism.stopping_constraints or mechanism.projection is None:
+  if not mechanism.stopping_constraints or (
+    not mechanism.raw_history and mechanism.projection is None
+  ):
     raise ValueError("Capture requires both validated execution safeguards")
   teacher = original.with_name("libmz2603_distillation_native.so")
   angle_path = Path(recipe["arm_angles"])
@@ -609,18 +623,20 @@ def run(args):
     )
     for lane in lanes:
       entry = publish(lane, args.out, budget["logical_segment_ticks"])
-      # Keep the real failed prefix as evidence. Only complete verified runs
-      # contribute to the unique training budget.
+      # The original D6 contract admits only complete recordings.
+      retainable = entry["complete_stimulus"] or (
+        mechanism.raw_history
+        and entry["verified_prefix_ticks"] > 0
+        and entry["counts"]["supervised_ticks"] > 0
+      )
       within_budget = (
         not args.parent
         or counts["supervised_ticks"] + entry["counts"]["supervised_ticks"]
         <= budget["maximum_supervised_ticks"]
       )
-      entry["train_retained"] = (
-        entry["complete_stimulus"] and within_budget and bool(args.parent)
-      )
+      entry["train_retained"] = retainable and within_budget and bool(args.parent)
       entries.append(entry)
-      if entry["complete_stimulus"] and within_budget:
+      if retainable and within_budget:
         counts.update(entry["counts"])
       print(
         f"Train {lane.source['id']}: {entry['counts']} {entry['failure'] or ''}",

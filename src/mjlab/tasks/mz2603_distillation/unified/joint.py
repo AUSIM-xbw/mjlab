@@ -68,7 +68,8 @@ def joint_chunk(
       active=active,
       projection=projection,
     )
-    candidate = ik if projection is None else history.state.q[:, -1]
+    use_raw = projection is None or getattr(projection, "raw_history", False)
+    candidate = ik if use_raw else history.state.q[:, -1]
     choice = policy.from_ik(obs, candidate, elbow, admitted=accepted)
     outputs.append(choice._replace(ik_position=ik))
     admissions.append(accepted)

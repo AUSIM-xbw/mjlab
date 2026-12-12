@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added the simulation-only MZ2603 R3 raw IK history, same-visit D7 study and
+  offline R2 shadow diagnostics with constrained native execution.
 - Added opt-in MZ2603 IK projection and native stopping constraints, with
   independent Validation and a single manually launched corrected DAgger study.
 - Added static FP32 Batch-1 graphs and parity evidence for the corrected MZ2603

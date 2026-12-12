@@ -160,7 +160,14 @@ def select_recordings(paths, manifests):
       hashes = {source["source_sha256"], *(p["sha256"] for p in source["source_parts"])}
       if seen & hashes:
         continue
-      if not entry["complete_stimulus"] or source["split"] != "train":
+      raw_prefix = (
+        capture["mechanism"]["name"] == "R3-NoIKGate"
+        and entry.get("raw_history")
+        and entry["verified_prefix_ticks"] > 0
+      )
+      if (not entry["complete_stimulus"] and not raw_prefix) or source[
+        "split"
+      ] != "train":
         raise ValueError("Only complete Train captures can enter optimization")
       rows.append(
         entry
@@ -232,9 +239,17 @@ def prepare(args):
     raise ValueError("Incomplete frozen supervision inputs")
   out = args.out.resolve()
   out.mkdir(parents=True, exist_ok=False)
-  offsets = np.r_[0, np.cumsum([row["executed_ticks"] for row in entries])].astype(
-    np.int64
-  )
+  offsets = np.r_[
+    0,
+    np.cumsum(
+      [
+        row["verified_prefix_ticks"]
+        if row.get("raw_history")
+        else row["executed_ticks"]
+        for row in entries
+      ]
+    ),
+  ].astype(np.int64)
 
   def chunks():
     for i, entry in enumerate(entries):

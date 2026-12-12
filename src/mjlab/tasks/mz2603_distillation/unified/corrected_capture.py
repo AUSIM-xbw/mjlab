@@ -92,7 +92,8 @@ class CorrectedRoute(RecoveryRouter):
 class CaptureSupervisor:
   """Take responsibility for actual physics and bound repeated recovery."""
 
-  def __init__(self, rules, bounds):
+  def __init__(self, rules, bounds, *, independent=False):
+    self.independent = independent
     self.rules, self.bounds = rules, bounds
     self.owner, self.reason = "student", "initial"
     self.takeovers = self.handbacks = self.retakes = 0
@@ -137,7 +138,18 @@ class CaptureSupervisor:
       self.rejects = 0
     self.holds = self.holds + 1 if moving_target and step.mode == "hold" else 0
     self.reason = ""
-    if self.owner == "student":
+    if self.independent:
+      # R3 visits remain Student-owned. Stop only on real execution faults,
+      # retaining the preceding supervised prefix. No diagnostic can take over.
+      if step.nonfinite_output:
+        self.failure = "nonfinite_network_output"
+      elif severe:
+        self.failure = "severe_detachment"
+      elif self.nominal >= rules.persistent_nominal_ticks:
+        self.failure = "persistent_nominal_limit"
+      elif self.unhealthy >= rules.unhealthy_ticks:
+        self.failure = "persistent_physical_limit_or_contact"
+    elif self.owner == "student":
       self.reason = next(
         (
           reason

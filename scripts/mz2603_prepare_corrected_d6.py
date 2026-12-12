@@ -40,13 +40,43 @@ def read_capture(root, entry):
   return recorded
 
 
-def checked_arrays(root, entry):
+def verified_prefix(root, entry):
+  """Keep the raw file intact and expose only a consecutive verified prefix."""
   captured = read_capture(root, entry)
   actor, teacher = captured["student"], captured["teacher"]
-  verify_trajectory_clocks(actor, teacher)
   n = len(actor["decision_ns"])
-  if n != entry["expected_ticks"] or n != entry["executed_ticks"]:
+  raw_history = entry.get("raw_history", False)
+  if n != entry["executed_ticks"] or n > entry["expected_ticks"]:
+    raise ValueError("Incorrect execution length")
+  if raw_history:
+    keep = entry["verified_prefix_ticks"]
+    if not 0 < keep <= n or (entry["complete_stimulus"] and keep != n):
+      raise ValueError("Incorrect R3 prefix")
+    if keep != n:
+      for arrays in (actor, teacher):
+        for key, value in arrays.items():
+          if key in ("body_state", "body_state_ns"):
+            arrays[key] = value[: keep + 1]
+          elif key not in (
+            "joint_names",
+            "received_target_stamp_ns",
+            "received_target_available_ns",
+            "received_targets",
+            "original_targets",
+            "original_target_stamp_ns",
+            "original_target_available_ns",
+          ) and value.shape[:1] == (n,):
+            arrays[key] = value[:keep]
+  elif n != entry["expected_ticks"]:
     raise ValueError("Formal D6 requires complete verified Train recordings")
+  verify_trajectory_clocks(actor, teacher)
+  return captured
+
+
+def checked_arrays(root, entry):
+  data = verified_prefix(root, entry)
+  actor, teacher = data["student"], data["teacher"]
+  raw_history = entry.get("raw_history", False)
   np.testing.assert_array_equal(actor["owner"][1:], actor["next_owner"][:-1])
   obs = actor["observation_482"]
   preserve = ~actor["reseed"][1:]
@@ -56,7 +86,8 @@ def checked_arrays(root, entry):
   )
   accepted = actor["ik_admitted"]
   np.testing.assert_array_equal(
-    actor["projected_ik"][accepted], actor["used_ik"][accepted]
+    actor["predicted_ik" if raw_history else "projected_ik"][accepted],
+    actor["used_ik"][accepted],
   )
   qa, va = teacher["teacher_nominal_start_q"], teacher["teacher_nominal_start_v"]
   applied = teacher["teacher_action_preview_a"]
