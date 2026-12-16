@@ -16,7 +16,7 @@ from rsl_rl.utils import check_nan
 
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation.unified.timed.corpus import dump, read, sha
-from mjlab.tasks.mz2603_teleop import TASK, TeleopRunner, TeleopVecEnv, ppo_cfg
+from mjlab.tasks.mz2603_teleop import TASK, TeleopRunner, TeleopVecEnv, b0, ppo_cfg
 from mjlab.tasks.mz2603_teleop.commands import checked, h50_root
 from mjlab.tasks.mz2603_teleop.env_cfg import TeleopCfg
 from mjlab.tasks.mz2603_teleop.native import reacquire_dir
@@ -358,6 +358,16 @@ def run(args):
   for name in EXTRA_TERMS:
     if name not in args.terms:
       setattr(cfg.weights, name, 0.0)
+  if getattr(args, "reward_recipe", None):
+    # A named frozen recipe takes precedence over legacy flags and defaults.
+    cfg.weights = b0.weights()
+    cfg.yaw_scale_nm = b0.YAW_SCALE_NM
+  if getattr(args, "export_reward_only", False):
+    if not args.reward_recipe:
+      raise ValueError("Select --reward-recipe B0 or K00")
+    with args.dest.open("x") as stream:
+      json.dump(b0.recipe(), stream, indent=2)
+    return
   folder = args.dest.resolve()
   folder.mkdir(parents=True, exist_ok=False)
   cfg.scene.num_envs = args.envs
@@ -588,6 +598,16 @@ def run(args):
 def main():
   p = argparse.ArgumentParser(description=__doc__)
   p.add_argument("dest", type=Path)
+  p.add_argument(
+    "--reward-recipe",
+    choices=("B0", "K00"),
+    help="Frozen reward. Supersedes individual weights, scales and --terms.",
+  )
+  p.add_argument(
+    "--export-reward-only",
+    action="store_true",
+    help="Write expanded named recipe to DEST without creating an environment",
+  )
   p.add_argument("--envs", type=int, default=512)
   p.add_argument("--steps", type=int, default=128)
   p.add_argument("--iterations", type=int, required=True)

@@ -14,6 +14,7 @@ from mjlab.tasks.mz2603_distillation.unified.pure_mlp.features import TICK, pack
 from mjlab.tasks.mz2603_distillation.unified.timed.corpus import read, sha
 
 from .pauses import PausePlan, insert_pauses, pause_plan
+from .standard_motion.inputs import load_synthetic
 
 REPO = Path(__file__).resolve().parents[4]
 ARTIFACTS = Path.home() / "mjlab_mz2603/artifacts"
@@ -124,7 +125,13 @@ class Recording:
 
   @classmethod
   def load(cls, row, limits, *, pause_seed=None):
-    ep = read_npz(checked(row["input"], row["input_sha256"]))
+    path = checked(row["input"], row["input_sha256"])
+    if row.get("split") == "synthetic":
+      if pause_seed is not None:
+        raise ValueError("Synthetic motions are fixed-replay only")
+      ep = load_synthetic(path)
+    else:
+      ep = read_npz(path)
     stop = max(ep.available_ns[-1], ep.stamp_ns.max() + TAIL_NS)
     ticks = int((stop + TICK - 1) // TICK)
     if ticks != row["ticks"]:
@@ -189,6 +196,8 @@ class Sampler:
       if not self.pending:
         self.pending = list(self.rng.permutation(len(self.pool)))
       row = self.pool[self.pending.pop()]
+      if row.get("split") == "synthetic":
+        raise ValueError("Synthetic motions cannot enter Train")
     else:
       if i in self.active:
         return self.active[i]

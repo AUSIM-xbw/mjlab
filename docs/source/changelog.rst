@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added synthetic MZ2603 standard motion comparisons for A1, H50 and
+  Mirror_288, with offline scoring and an optional B0/K00 reward recipe.
+
 - Added the standalone A1 teacher, its paired executor and a 12-tick
   example under ``teacher_a1/``. The standalone URDF uses the updated
   waist yaw limits. The Validation68 results retain the original URDF.

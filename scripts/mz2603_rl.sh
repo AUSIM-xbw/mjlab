@@ -45,7 +45,7 @@ case "$command" in
     g++ -O3 -std=c++17 -Wall -Wextra -fPIC -shared -fopenmp scripts/mz2603_rl_batch.cpp -o "$tmp"
     mv "$tmp" "$MZ2603_RL_NATIVE"
     ;;
-  teacher|validation_score|validate|benchmark|compare|pairs|long|search|cem|finalists|e3|select|export|audit|waveforms|host_check|report)
+  standard|teacher|validation_score|validate|benchmark|compare|pairs|long|search|cem|finalists|e3|select|export|audit|waveforms|host_check|report)
     entry="$command"
     if [[ "$command" == validate ]]; then entry=phase0; fi
     exec "${run[@]}" python -u "scripts/mz2603_rl_$entry.py" "$@"
@@ -60,6 +60,7 @@ case "$command" in
     echo "Usage: $0 build | validate NEW_DIR | compare E3_DIR | benchmark NEW_DIR [--sizes 1 8 64] | play"
     echo "Validation68 (200 Hz): build-teacher | teacher NEW_DIR [--teacher A1|A0] | validate NEW_DIR | e3 NEW_DIR NAME=MODEL ... | validation_score RUN_DIR"
     echo "Teacher demos (Train only): collect [--teacher A1|A0] [--limit N]"
+    echo "Standard synthetic motion: standard all NEW_DIR [--case S01_neutral]"
     echo "Training commands are ppo, search, cem and finalists. Use --help for arguments."
     echo "Observers build automatically. Prebuild with build-observer or build-recovery. Use long ROOT INITIAL for the Train ablations."
     echo "Paired replay and release commands are pairs, audit, waveforms, e3, select, export, host_check and report."

@@ -2,6 +2,10 @@
 
 [代码与实验约定](../AGENTS.md) · [独立 A1 教师](../teacher_a1/README.md) · [PPO 奖励对照](../docs/mz2603_ppo_reward_comparison.md) · [下载模型、日志和动画](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed)
 
+## 合成标准运动评测
+
+[S01–S08 与 B0 打分](mz2603_standard_motion_b0_20261216/README.md) · [逐例证据](mz2603_standard_motion_b0_20261216/cases.csv) · [逐对排序](mz2603_standard_motion_b0_20261216/pairwise.csv)。25 个合成子例独立于 Validation68，仅用于固定权重仿真和离线评分。
+
 ## 当前评测
 
 Validation68 使用 67 份录制中的 68 段双手遥操轨迹。50 Hz 原始目标按位置线性插值、姿态四元数短弧插值到 200 Hz。控制器各自独立闭环，以下主指标在原始目标时刻统计，以 base_link 为参考系。时延按段、按手估计。

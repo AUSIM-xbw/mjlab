@@ -1,0 +1,22 @@
+{
+  "version": "standard-motion-1",
+  "filter": "none",
+  "interval_ms": 5,
+  "tail_ms": 300,
+  "lag": {"min_ms": 0, "max_ms": 150, "step_ms": 1, "excursion_min_mm": 2, "angular_min_deg": 1, "ambiguous_relative": 0.01, "separation_ms": 20, "objective": "mean L2, FK(t+lag) against target(t), common source support"},
+  "settle": {"position_mm": 10, "angle_deg": 3, "speed_mm_s": 20, "angular_deg_s": 10, "dwell_ms": 100},
+  "stall": {"speed_mm_s": 80, "coherence": 0.93, "window_ms": 80, "actual_mm_s": 35, "projected_ratio": 0.25, "min_ms": 25, "follow_ms": 150},
+  "turn": {"before_ms": 100, "after_ms": 250, "short_ms": 100},
+  "waist_excitation_rad": 0.05,
+  "trust_pitch_rad": [0.025, 0.8],
+  "position_limit_tolerance_rad": 1e-6,
+  "correction_rad_s2": 1e-5,
+  "command_tolerance": 1e-6,
+  "primary": {"S01":"jitter_mm","S02":"speed_std_mm_s","S03":"fit_residual","S04":"overshoot_mm","S05":"turn_j5","S06":"held_jitter_mm","S07":"held_jitter_mm","S08":"settled_ms"},
+  "ties": {"sync_mm":0.2,"sync_deg":0.1,"lag_ms":2,"aligned_mm":0.2,"aligned_deg":0.1,"gain_error":0.02,"jitter_mm":0.1,"speed_std_mm_s":1.0,"fit_residual":0.1,"overshoot_mm":0.5,"turn_j5":10,"held_jitter_mm":0.1,"settled_ms":10,"reward":0.0001},
+  "pair_rule": "all decisive engineering changes agree, otherwise tradeoff. Compare complete runs on the same primary window. Report failures and ambiguous or missing key measures separately.",
+  "primary_window": {"S01":"hold","S02":"cruise","S03":"cycles","S04":"hold","S05":"cycles","S06":"active","S07":"active","S08":"recovery"},
+  "static_control": "S01_neutral",
+  "raw_wave": "59 columns: q19 rad, v19 rad/s, L/R/head xyz m xyzw. Four receipt rows q, v, feedforward Nm, applied rad/s^2. Contact penetration mm.",
+  "b0_atol": 0.000002
+}
