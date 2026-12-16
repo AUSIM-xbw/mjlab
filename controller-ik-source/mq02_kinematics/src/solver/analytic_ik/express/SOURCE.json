@@ -118,6 +118,24 @@
       ],
       "description": "Store the existing quantized six-component key beside each pending pose; reuse it in duplicate scans. Preserve proposal generation, quantization, seen set, score updates, scan/break conditions and dequeue order. No IK result cache. Baseline includes the preceding working-tree J1 optimization.",
       "documentation": "docs/ik_refactor/solver/waist_candidate_key_cache.md"
+    },
+    {
+      "date": "2026-12-14",
+      "source_commit": "bf72de4d8ab0221b8562297e6709953158321a6d",
+      "files": [
+        "src/solver/analytic_ik/express/core/kinematic.cpp",
+        "src/solver/analytic_ik/express/core/elbow_outward_domain.h"
+      ],
+      "description": "A1 uses the candidate shoulder-wrist vertical plane for the elbow check, including final FK after clipping or repair."
+    },
+    {
+      "date": "2026-12-15",
+      "source_commit": "4992b2d9a763b995baefaa13e9dd91479c8020c7",
+      "files": [
+        "src/solver/analytic_ik/express/core/kinematic.cpp",
+        "src/solver/analytic_ik/express/core/elbow_outward_domain.h"
+      ],
+      "description": "A1 accepts either the candidate waist-heading or the shoulder-wrist outward half-space at both the geometric and final FK checks. Collision, joint limits and the theta search window are unchanged."
     }
   ]
 }

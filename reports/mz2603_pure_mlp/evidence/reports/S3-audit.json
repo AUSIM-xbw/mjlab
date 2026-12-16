@@ -1,0 +1,85 @@
+{
+  "config": "9561ea81aaad7b4e647550130f70393c7a7a493e18e1bb4acd284b7d7d22d3ab",
+  "model": [
+    {
+      "path": "step-010240.pt",
+      "sha256": "40e8603882fc6f101134dd64e880e49b096fdc6f7c3d98160ef6c4ff91915c40",
+      "policy_parameters": 5568528,
+      "step": 10240,
+      "policy_norm": 79.18872833251953,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-020480.pt",
+      "sha256": "f772eaaf0ea1c8d9f81a00179cf0ae84aba3eff9f489a9386906e6a05b9d1d60",
+      "policy_parameters": 5568528,
+      "step": 20480,
+      "policy_norm": 79.32469940185547,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "a3826618751d7c42f5dc1a846e35484d58cafe1e364396676405b7f219c9ad50",
+      "updates": 20480,
+      "clip_fraction": 0.007568359375,
+      "first_128": {
+        "loss": 0.015124099707463756,
+        "action": 0.003609854593378259,
+        "mae_rad_s2": 0.3045235616154969,
+        "gradient_norm": 0.35350577300414443,
+        "parameter_step": 0.00519950450984652,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.01275927171082003,
+        "action": 0.003768043779928121,
+        "mae_rad_s2": 0.30693448474630713,
+        "gradient_norm": 0.17038068344118074,
+        "parameter_step": 0.0021562426081800368,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "c02d4d5790989bd208cf2fff46d08a19c0d4eaf592240a17bb32578cc8419c8e",
+      "groups": {
+        "wave2": {
+          "available": 9967816,
+          "distinct": 9819671,
+          "draws": 41943040,
+          "recordings": 1280
+        }
+      },
+      "max_repeat": 21,
+      "draws": 41943040,
+      "distinct": 9819671
+    }
+  ],
+  "steady": {
+    "sha256": "bf4e84470d382638282327b3bcd427fa72202333dbc779edf0a554286f8e36db",
+    "weight": 0.035,
+    "draws": 10485760,
+    "distinct": 126976,
+    "indices": "2bf74960088abe77a97a851476c0c26c23039e6a308be08129e48874e6dbe129",
+    "origin": "synthetic Train FK / native MPC probe, no IK solve or physics"
+  },
+  "updates": 20480
+}

@@ -1,0 +1,115 @@
+{
+  "graph": "39e6ff2dcf0e0c6cf34526d71becf4f5022531e6bc56ae03aebe10ec29fcbe5d",
+  "executor": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+  "validation": [
+    {
+      "id": 365,
+      "input": "/data/mz2603_timed_policy_20261212/reference/fixed/365.npz",
+      "input_sha256": "f2c7738e0d751a7aaeddce433cc75349467ddf224a26d1311391aee49085c833",
+      "ticks": 9256,
+      "source_sha256": "7a79b398e1c3628f4adac2f9c6138128effce1aca696606d58fb5b5cb59d4234",
+      "cohort": "fixed",
+      "split": "validation",
+      "steps": 9256,
+      "sha256": "567920e83e79bbafe400871b146240bba9b6434c8462384d5def483eed7b118b",
+      "complete": true,
+      "replay_identical": true,
+      "features_identical": true,
+      "contacts_gt1": 11,
+      "metrics": {
+        "left": {
+          "delay_ms": 47,
+          "n": 2295,
+          "position_mm": 21.579809622450167,
+          "p95_position_mm": 44.375804877451586,
+          "p99_position_mm": 60.551971480079544,
+          "angle_deg": 2.857679874546462,
+          "p95_angle_deg": 6.605210717128016,
+          "p99_angle_deg": 8.931285009046862,
+          "aligned_mm": 5.423344627055908,
+          "p95_aligned_mm": 11.633377086585169,
+          "p99_aligned_mm": 31.181514875436694,
+          "aligned_deg": 0.824175025467477,
+          "p95_aligned_deg": 1.8094998051634887,
+          "p99_aligned_deg": 4.090411419047832
+        },
+        "right": {
+          "delay_ms": 47,
+          "n": 2299,
+          "position_mm": 19.610930870988003,
+          "p95_position_mm": 43.64091054316591,
+          "p99_position_mm": 55.62098710110948,
+          "angle_deg": 2.6541729550294404,
+          "p95_angle_deg": 7.228873718319111,
+          "p99_angle_deg": 12.281740824731024,
+          "aligned_mm": 4.753401249388249,
+          "p95_aligned_mm": 11.998037725192102,
+          "p99_aligned_mm": 25.495931376278907,
+          "aligned_deg": 0.7123529730789644,
+          "p95_aligned_deg": 1.8480064887959555,
+          "p99_aligned_deg": 3.2402673602614893
+        }
+      }
+    },
+    {
+      "id": 100416,
+      "input": "/data/mz2603_timed_policy_20261212/reference/new/100416.npz",
+      "input_sha256": "a4635cf3a8c404191613fa00d9e31d5a2409370b874026bced02273d58b4aeb0",
+      "ticks": 8428,
+      "source_sha256": "8cbf7049d7982664b1d26ba78efa53d6f0117cd9d7d2e82d3d5daf736f465c0c",
+      "cohort": "new",
+      "split": "validation",
+      "steps": 8428,
+      "sha256": "c66a139db5509c5209bba969060f27b9b4e8eb2011ebfddc0b3a3e024c7ab1f5",
+      "complete": true,
+      "replay_identical": true,
+      "features_identical": true,
+      "contacts_gt1": 0,
+      "metrics": {
+        "left": {
+          "delay_ms": 46,
+          "n": 1879,
+          "position_mm": 13.864742949998995,
+          "p95_position_mm": 37.48445956640434,
+          "p99_position_mm": 49.62903120573908,
+          "angle_deg": 1.715525168439813,
+          "p95_angle_deg": 5.112954972169779,
+          "p99_angle_deg": 7.560340169374827,
+          "aligned_mm": 4.635348662049555,
+          "p95_aligned_mm": 12.589156543924263,
+          "p99_aligned_mm": 38.021727477488945,
+          "aligned_deg": 0.7497898210381082,
+          "p95_aligned_deg": 2.0075052227403014,
+          "p99_aligned_deg": 5.492027072458817
+        },
+        "right": {
+          "delay_ms": 45,
+          "n": 2092,
+          "position_mm": 14.900152001732632,
+          "p95_position_mm": 52.694859468112234,
+          "p99_position_mm": 91.67167354681123,
+          "angle_deg": 3.4799178586705244,
+          "p95_angle_deg": 18.042478620923532,
+          "p99_angle_deg": 39.98106914486525,
+          "aligned_mm": 7.146383793967252,
+          "p95_aligned_mm": 42.244182928836906,
+          "p99_aligned_mm": 80.1611393397355,
+          "aligned_deg": 2.359559992623035,
+          "p95_aligned_deg": 14.775119048319475,
+          "p99_aligned_deg": 40.483111550842466
+        }
+      }
+    }
+  ],
+  "steps": 17684,
+  "teacher_queries": 0,
+  "hardware": "x86_64 single thread CPU ONNX, GPU physics",
+  "replay_scope": "observation, inference, guard, receipt and history only",
+  "replay_ms_p50_p95_p99_max": [
+    2.1401655,
+    2.6750905,
+    2.85885607,
+    3.547913
+  ],
+  "over_5ms": 0
+}

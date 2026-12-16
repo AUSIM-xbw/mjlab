@@ -58,7 +58,7 @@ class ParallelWaistActuatorCfg(NativePidActuatorCfg):
   use_velocity_target: bool = False
   """Map structural velocity to motor velocity; False preserves source training mode."""
   hard_pitch_limits: tuple[bool, bool] = (True, False)
-  """Lower/upper state stops. Upper 0.55 rad remains an XML soft constraint."""
+  """Lower/upper state stops. The XML upper limit (0.8 rad) remains soft."""
   hard_roll_limits: tuple[bool, bool] = (True, True)
   hard_coupled_limits: tuple[bool, bool, bool, bool] = (True, True, True, True)
   """Hard faces: -0.89*p+r, -0.89*p-r, 0.62*p+r, 0.62*p-r."""

@@ -36,6 +36,8 @@ if(BUILD_TESTING)
     PRIVATE mz2603_express_core force_preview_core)
   add_test(NAME mz2603_offline_core_smoke COMMAND mz2603_offline_core_smoke
     "${IK_ROOT}/config/MZ2603_V1.1/analytic_ik_service_node.yaml")
+  add_test(NAME mz2603_teacher_a1_smoke COMMAND mz2603_offline_core_smoke
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../configs/mz2603_teacher_a1/analytic_ik_service_node.yaml")
 endif()
 
 option(MZ2603_BUILD_DISTILLATION "Build the offline distillation runtime" OFF)
@@ -84,6 +86,13 @@ if(MZ2603_BUILD_DISTILLATION)
     PRIVATE mz2603_streaming_core mz2603_target_feedforward)
 
   if(BUILD_TESTING AND NOT MZ2603_VALIDATE_ROS_TRANSPORT)
+    add_executable(mz2603_elbow_outward_test
+      "${IK_ROOT}/test/express_elbow_outward_test.cpp")
+    target_compile_definitions(mz2603_elbow_outward_test PRIVATE
+      PROJECT_SOURCE_DIR="${IK_ROOT}")
+    target_link_libraries(mz2603_elbow_outward_test PRIVATE mz2603_streaming_core)
+    add_test(NAME mz2603_elbow_outward_test COMMAND mz2603_elbow_outward_test)
+
     add_executable(mz2603_student_receipt_test student_receipt_test.cpp)
     target_link_libraries(mz2603_student_receipt_test PRIVATE mz2603_streaming_core)
     add_test(NAME mz2603_student_receipt_test COMMAND mz2603_student_receipt_test)

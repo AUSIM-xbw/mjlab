@@ -1319,7 +1319,9 @@ ArmThetaCandidateSet WholeBodyKinematic::buildArmThetaCandidates(
             if(!result.jointCmd.allFinite()) return false;
             const Eigen::Vector3f circleElbow = shoulders[side].block<3,3>(0,0) *
                 elbowFrame.block<3,1>(0,3) + shoulders[side].block<3,1>(0,3);
-            if (!outwardDomain.containsElbow(circleElbow)) return false;
+            const Eigen::Vector3f circleWrist = shoulders[side].block<3,3>(0,0) *
+                wristFrame.block<3,1>(0,3) + shoulders[side].block<3,1>(0,3);
+            if (!outwardDomain.containsElbow(circleElbow,circleWrist)) return false;
             if(!exact) {
                 Eigen::VectorXf clipped;
                 if(!arms[side]->buildApproximateSolution(result.jointCmd,clipped)) return false;
@@ -1337,11 +1339,13 @@ ArmThetaCandidateSet WholeBodyKinematic::buildArmThetaCandidates(
             }
             result.bodyTgripper=shoulders[side]*result.shoulderTactual;result.bodyTwrist=result.bodyTgripper;
             result.bodyTelbow.block<3,1>(0,3)=shoulders[side].block<3,3>(0,0)*elbow+shoulders[side].block<3,1>(0,3);
-            // Joint clipping can change the elbow/actual swivel. A nominally
-            // allowed theta must not reintroduce an inward or out-of-window FK.
-            Eigen::Vector3f actualElbow = elbow, actualWrist;
+            // Clipping changes the elbow and shoulder-wrist boundary. Recheck
+            // the union on paired final FK; passing either raw plane is not
+            // permission to skip the final check or the actual theta window.
+            Eigen::Vector3f actualElbow = elbow, actualWrist = result.shoulderTactual.block<3,1>(0,3);
             if (result.exact && !arms[side]->forwardLinkPositions(result.jointCmd,actualElbow,actualWrist)) return false;
             if (!outwardDomain.containsElbow(shoulders[side].block<3,3>(0,0) * actualElbow +
+                    shoulders[side].block<3,1>(0,3), shoulders[side].block<3,3>(0,0) * actualWrist +
                     shoulders[side].block<3,1>(0,3))) return false;
             if (!exact) {
                 float actualTheta = 0.f;

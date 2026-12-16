@@ -1,0 +1,64 @@
+{
+  "created_at": "2026-12-14T05:50:42.977732+08:00",
+  "manifest_sha256": "cff7598bf1c722d7331ed5975a0a2837725f7b485b6ca7204d1efc457863aaf7",
+  "seal_sha256": "f87d7e385e962ad8344776466ce04f1752e492084bb9688f41576eaf4f185899",
+  "role": "Post-selection read-only checks, separate from the primary study manifest.",
+  "same_json_on_second_run": true,
+  "files": {
+    "README.md": {
+      "sha256": "9514e856eb2dfbca41cbf6a899377f93a035dcde82de3a93a6f926813c1040c7",
+      "bytes": 4644,
+      "purpose": "复核结论、解释和本机复跑命令"
+    },
+    "check_fk.py": {
+      "sha256": "ed8bdaaf42489f69f0c06cef7f7e7b55ad699d66245e8c97f6b158de77305921",
+      "bytes": 9095,
+      "purpose": "实测关节到末端的源时间评分程序"
+    },
+    "check_fk.json": {
+      "sha256": "5f1d565b7fd2a4cd21b6b73ecb92343077a6ca1522a2b92c15641522ce192110",
+      "bytes": 6065,
+      "purpose": "实测关节到末端的源时间评分结果"
+    },
+    "check_motion.py": {
+      "sha256": "850b4d04c63ebc6b61322979dad42c1865721529eb1c3044494af38a0f8adb8e",
+      "bytes": 8442,
+      "purpose": "并联腰力矩、保持与平稳性程序"
+    },
+    "check_motion.json": {
+      "sha256": "9529feb4e9e416c69524bf93d1f48c521f5f1e4d56f7e8b9f360b93368a888bd",
+      "bytes": 7268,
+      "purpose": "并联腰力矩、保持与平稳性结果"
+    },
+    "check_actions.py": {
+      "sha256": "80ce115e5f128202f940f3d812b03be4e0b667358665497c06c115606f31af6f",
+      "bytes": 8448,
+      "purpose": "网络、前缀与执行器回执程序"
+    },
+    "check_actions.json": {
+      "sha256": "da60b33d497e5e932230994f5add3d0aec5dcd4c3f5e60b5b0c81e5c2e65b6eb",
+      "bytes": 99453,
+      "purpose": "网络、前缀与执行器回执结果"
+    },
+    "check_split.py": {
+      "sha256": "e1f984ffbe9c94f459b7edc2fff9c86ff0cc487ca6b539ffce7400e08543d398",
+      "bytes": 4852,
+      "purpose": "Train 和 Validation 输入核对程序"
+    },
+    "check_split.json": {
+      "sha256": "dcee0442d3b5f0c558b5d17212b4b557aef17db47977bdc36aa535145c091e74",
+      "bytes": 1486,
+      "purpose": "Train 和 Validation 输入核对结果"
+    },
+    "check_stops.py": {
+      "sha256": "81a5e4d974428767fca5b52987e2f5faaf08f437479ef3c031b01401af31d1d1",
+      "bytes": 4082,
+      "purpose": "急停时刻与 27 种门限组合程序"
+    },
+    "check_stops.json": {
+      "sha256": "ad743e15d4236f0fc307ea1530ef426d8f654a8be4381f37eba3ac1561a48840",
+      "bytes": 151822,
+      "purpose": "急停时刻与 27 种门限组合结果"
+    }
+  }
+}

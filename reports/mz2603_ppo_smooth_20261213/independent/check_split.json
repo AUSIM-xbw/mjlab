@@ -1,0 +1,44 @@
+{
+  "manifest_sha256": "cff7598bf1c722d7331ed5975a0a2837725f7b485b6ca7204d1efc457863aaf7",
+  "script_sha256": "e1f984ffbe9c94f459b7edc2fff9c86ff0cc487ca6b539ffce7400e08543d398",
+  "rule": "Same hand, sliding 201-packet 5ms window, all xyz finite, at least one quarter-second anchor >=50mm from the first after rounding xyz to the nearest mm. Exact comparison of all 201 xyz samples after a five-anchor prefilter. All Train files including unused portions. No train augmentations, no temporal warping, rotation ignored.",
+  "source_digest_overlap": 0,
+  "summary": {
+    "validation/left": {
+      "recordings": 60,
+      "continuous_windows": 571443,
+      "moving_windows": 557692
+    },
+    "validation/right": {
+      "recordings": 60,
+      "continuous_windows": 572876,
+      "moving_windows": 527699
+    },
+    "train_used/left": {
+      "recordings": 3160,
+      "continuous_windows": 23927353,
+      "moving_windows": 23189710,
+      "anchor_matches": 0
+    },
+    "train_used/right": {
+      "recordings": 3160,
+      "continuous_windows": 23937265,
+      "moving_windows": 22332450,
+      "anchor_matches": 0
+    },
+    "train_other/left": {
+      "recordings": 652,
+      "continuous_windows": 4779739,
+      "moving_windows": 4632820,
+      "anchor_matches": 0
+    },
+    "train_other/right": {
+      "recordings": 652,
+      "continuous_windows": 4784093,
+      "moving_windows": 4456122,
+      "anchor_matches": 0
+    }
+  },
+  "full_matches": 0,
+  "first_100_pairs": []
+}

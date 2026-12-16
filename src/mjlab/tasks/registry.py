@@ -4,7 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 
 from mjlab.envs import ManagerBasedRlEnvCfg
-from mjlab.rl import RslRlBaseRunnerCfg
+from mjlab.rl import RslRlBaseRunnerCfg, RslRlVecEnvWrapper
 
 
 @dataclass
@@ -13,6 +13,7 @@ class _TaskCfg:
   play_env_cfg: ManagerBasedRlEnvCfg
   rl_cfg: RslRlBaseRunnerCfg
   runner_cls: type | None
+  vecenv_cls: type[RslRlVecEnvWrapper]
 
 
 # Private module-level registry: task_id -> task config.
@@ -25,6 +26,7 @@ def register_mjlab_task(
   play_env_cfg: ManagerBasedRlEnvCfg,
   rl_cfg: RslRlBaseRunnerCfg,
   runner_cls: type | None = None,
+  vecenv_cls: type[RslRlVecEnvWrapper] = RslRlVecEnvWrapper,
 ) -> None:
   """Register an environment task.
 
@@ -34,10 +36,11 @@ def register_mjlab_task(
     play_env_cfg: Environment configuration in "play" mode.
     rl_cfg: RL runner configuration.
     runner_cls: Optional custom runner class. If None, uses OnPolicyRunner.
+    vecenv_cls: Optional VecEnv adapter shared by train and play.
   """
   if task_id in _REGISTRY:
     raise ValueError(f"Task '{task_id}' is already registered")
-  _REGISTRY[task_id] = _TaskCfg(env_cfg, play_env_cfg, rl_cfg, runner_cls)
+  _REGISTRY[task_id] = _TaskCfg(env_cfg, play_env_cfg, rl_cfg, runner_cls, vecenv_cls)
 
 
 def list_tasks() -> list[str]:
@@ -69,3 +72,8 @@ def load_runner_cls(task_name: str) -> type | None:
   If None, the default OnPolicyRunner will be used.
   """
   return _REGISTRY[task_name].runner_cls
+
+
+def load_vecenv_cls(task_name: str) -> type[RslRlVecEnvWrapper]:
+  """Load the task adapter, defaulting to the standard RSL-RL wrapper."""
+  return _REGISTRY[task_name].vecenv_cls

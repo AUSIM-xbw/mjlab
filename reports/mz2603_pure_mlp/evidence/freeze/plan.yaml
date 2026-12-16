@@ -1,0 +1,48 @@
+seed: 26121217
+clock:
+  dt_ns: 5000000
+  substep_ns: 1000000
+  playback_ns: 25000000
+  horizon_ns: 15000000
+screen:
+  primary: I3
+  layouts:
+    I3: [384, 768]
+    I1: [256, 768]
+    I2: [352, 768]
+    I4: [512, 768]
+    W640: [384, 640]
+    W960: [384, 960]
+  updates: 8192
+  batch_size: 2048
+  lr: 0.0003
+  warmup: 300
+  clip: 1.0
+  spatial_lr_multiplier: 0.1
+  offline_calibration_train: [8, 4]
+  physical_validation_per_group: 3
+  ranking: "Paired same-time endpoint position first, then rotation and aligned errors. Include failure counts. Keep 384x768 primary unless a clear paired benefit."
+objective:
+  acceleration: 1.0
+  ik: 0.12
+  elbow: 0.02
+  reference_q: 0.12
+  reference_v: 0.06
+  reference_mask: 0.01
+validation:
+  cohorts: {fixed: 31, new: 29}
+  test: sealed
+  timestamps: original
+  lag_fit_ms: [0, 150]
+  maximum_excess:
+    mean_delay_ms: 2
+    mean_position_mm: 0.5
+    mean_angle_deg: 0.1
+    tail_ratio_p95_p99: 1.10
+    severe_contacts: 0
+    new_failures: 0
+  compare_modes: [source, aligned]
+  bootstrap: 2000
+  primary: same_timestamp
+  report: [cohort, side, record, paired_delta, lag, aligned, failure, saturation, contact, jump]
+

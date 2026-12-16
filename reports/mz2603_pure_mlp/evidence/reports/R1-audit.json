@@ -1,0 +1,77 @@
+{
+  "config": "7ada220cef3016530f8730704f95cecaa25fabf7129ea57c5544ee20070d9dee",
+  "model": [
+    {
+      "path": "step-006144.pt",
+      "sha256": "ae44b7d7a925c2114920e5ebc0037d5718e9263f7edbf17b31ef995b964c26d6",
+      "policy_parameters": 5568528,
+      "step": 6144,
+      "policy_norm": 67.36658477783203,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-012288.pt",
+      "sha256": "2637d763aa80433c81d0cc1e159640100f1b72fa4df1da85b706f358170ffb1e",
+      "policy_parameters": 5568528,
+      "step": 12288,
+      "policy_norm": 67.79137420654297,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "33558913cd13bc96fa0077dba557a70067723f71e70567a95bfeeebe43d327ad",
+      "updates": 12288,
+      "clip_fraction": 0.0,
+      "first_128": {
+        "loss": 0.013124160337611102,
+        "action": 0.003965531070207362,
+        "mae_rad_s2": 0.36385591863654554,
+        "gradient_norm": 0.09768028566031717,
+        "parameter_step": 0.009978693123230187,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.008440214576694416,
+        "action": 0.003500778242596425,
+        "mae_rad_s2": 0.33676050626672804,
+        "gradient_norm": 0.07883824803866446,
+        "parameter_step": 0.00397123417678813,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "173ae019dd299cff0232a23ed1cd6c01ff1480b1c674dd770f9d4cb90d2a3570",
+      "groups": {
+        "old": {
+          "available": 3378386,
+          "distinct": 3376349,
+          "draws": 25165824,
+          "recordings": 280
+        }
+      },
+      "max_repeat": 25,
+      "draws": 25165824,
+      "distinct": 3376349
+    }
+  ],
+  "updates": 12288
+}

@@ -1,0 +1,42 @@
+{
+  "stages": [
+    {
+      "stage": "ref",
+      "name": "R1-time",
+      "parent": "D6",
+      "config": {
+        "reference": "time",
+        "increment": false,
+        "geometry": false
+      },
+      "updates": 900,
+      "batch": 4096,
+      "lr": 0.0012
+    },
+    {
+      "stage": "ref",
+      "name": "R3-hybrid",
+      "parent": "D6",
+      "config": {
+        "reference": "hybrid",
+        "increment": false,
+        "geometry": false
+      },
+      "updates": 900,
+      "batch": 4096,
+      "lr": 0.00065
+    },
+    {
+      "stage": "ik",
+      "name": "K1-increment",
+      "parent": "R3-hybrid",
+      "config": {
+        "increment": true,
+        "geometry": true
+      },
+      "updates": 1200,
+      "batch": 4096,
+      "lr": 0.0009
+    }
+  ]
+}

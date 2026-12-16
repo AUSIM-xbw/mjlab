@@ -1,5 +1,7 @@
 # MZ2603 Unified Policy export validation
 
+> 历史复现资料。下文的模型、命令、Test 流程与阈值仅对应当轮实验。当前约定见 [AGENTS.md](../AGENTS.md)。
+
 The graph qualification used a seed-2603 random checkpoint under
 `unified_markov_200hz_v1` with 3,942,628 trainable parameters. Its filename
 and manifest mark it as test-only. No training checkpoint entered this run.
@@ -146,9 +148,11 @@ columns. Run the same RKNN command with the new ONNX evidence directory.
 The scripts require fresh output directories and reject an ONNX graph or
 parity archive whose SHA-256 differs from the validation manifest.
 
-Use the [same-state replay command](mz2603_unified_pilot.md#同状态-reference-输入诊断)
-with `--graph-inputs-out "$OBSERVATIONS"` to collect cases from the selected
-checkpoint's independent Validation run. Pass the same checkpoint used by
+Use `scripts/mz2603_audit_unified_control_inputs.py` with
+`--graph-inputs-out "$OBSERVATIONS"` to collect cases from the selected
+checkpoint's independent Validation run. The original replay command is in
+`git show 4504661:docs/mz2603_unified_pilot.md` under “同状态 Reference 输入诊断”.
+Pass the same checkpoint used by
 E3. Sampling retains a small set from each observed combination of control
 mode, hand validity, reseeding, and IK admission. The NPZ preserves source,
 decision time, and E3 metric/checkpoint hashes. The export verifier checks

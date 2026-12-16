@@ -1,0 +1,40 @@
+{
+  "stages": [
+    {
+      "stage": "joint",
+      "name": "J4",
+      "parent": "K1-increment",
+      "window": 4,
+      "updates": 300,
+      "batch": 640,
+      "lr": 0.00024
+    },
+    {
+      "stage": "rollout",
+      "name": "H4",
+      "parent": "J4",
+      "window": 4,
+      "updates": 180,
+      "batch": 640,
+      "lr": 0.00016
+    },
+    {
+      "stage": "rollout",
+      "name": "H8",
+      "parent": "H4",
+      "window": 8,
+      "updates": 160,
+      "batch": 448,
+      "lr": 0.00012
+    },
+    {
+      "stage": "rollout",
+      "name": "H16",
+      "parent": "H8",
+      "window": 16,
+      "updates": 128,
+      "batch": 256,
+      "lr": 0.00009
+    }
+  ]
+}

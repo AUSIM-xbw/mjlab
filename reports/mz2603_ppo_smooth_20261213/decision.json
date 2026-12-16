@@ -1,0 +1,108 @@
+{
+ "time": "2026-12-14T04:13:21.625839+08:00",
+ "base": "H50",
+ "chosen_for_review": "joint/J02_288",
+ "promotion": false,
+ "test_opened": false,
+ "conclusion": "保留 H50 作为现有基线。J02_288 作为综合研究样本，权衡了双组同步位置、时延、个体退化、近停、腰部实测负担和实际关节平稳性。保持手速、保持误差、对齐指标和换种子表现仍有退化。H03_256 作为精度样本，J03_320 作为腰部省力样本，L01_256 与 L02_256 分别展示路径保真和低速代价的取舍。尚未达到全维度替代条件。两类补充长时测试只报告风险，不根据其分数重新挑选权重。",
+ "long_stress": [
+  "joint/J02_288",
+  "hr/H03_256",
+  "jstop/J03_320",
+  "fidelity/L01_256",
+  "fidelity/L02_256"
+ ],
+ "weights": {
+  "J02_288": "4ef4fecf4f97e3e0100ce56d439753d9481bdd172294012db68355e9fb2f26aa",
+  "H03_256": "779f1c18038b89937097046c8ca46afc288b709a9b890036361ddb641f0cd635",
+  "J03_320": "533a0b4576a4f648ce024ebc028642114d2986f37cf600a79dc6c110dd5f4b3e",
+  "L01_256": "7b09da13ed66410dfbc86c21ba60d1bfeaa88bf87842bb74cec338ed76fb8fb2",
+  "L02_256": "00c8dd6ce2962bc0f0ed962c39bc5bc2578ebf07be8832c34b76e19828225345"
+ },
+ "gates": {
+  "J02_288": {
+   "mean_mm": 19.3786926987676,
+   "failed": [
+    "fixed/aligned_mm",
+    "new/aligned_mm"
+   ],
+   "missed_targets": [
+    "fixed/position_mm",
+    "fixed/delay_ms",
+    "fixed/aligned_mm",
+    "new/position_mm",
+    "new/delay_ms",
+    "new/aligned_mm"
+   ]
+  },
+  "H03_256": {
+   "mean_mm": 18.50780944078669,
+   "failed": [],
+   "missed_targets": []
+  },
+  "J03_320": {
+   "mean_mm": 19.44323037647031,
+   "failed": [
+    "fixed/aligned_mm",
+    "new/aligned_mm"
+   ],
+   "missed_targets": [
+    "fixed/position_mm",
+    "fixed/delay_ms",
+    "fixed/aligned_mm",
+    "new/position_mm",
+    "new/delay_ms",
+    "new/aligned_mm"
+   ]
+  },
+  "L01_256": {
+   "mean_mm": 19.385627982332196,
+   "failed": [],
+   "missed_targets": [
+    "fixed/position_mm",
+    "fixed/delay_ms",
+    "new/position_mm",
+    "new/delay_ms"
+   ]
+  },
+  "L02_256": {
+   "mean_mm": 19.420605286688073,
+   "failed": [],
+   "missed_targets": [
+    "fixed/position_mm",
+    "fixed/delay_ms",
+    "new/position_mm",
+    "new/delay_ms"
+   ]
+  }
+ },
+ "frozen_selection_sha256": {
+  "bend": "c8217284b389db1a740cc75f93c1ae9216236c279b1703baa8a0b099bea33f6c",
+  "cross": "f6188e659f54937879a303988890b65151335edc4f970f9ede9ed703fccfc24b",
+  "dpath": "8b4c16dcc90ec723862903d745cfe755a0bfd63bffdd6d5980b578292deaba38",
+  "fidelity": "276a4b0714f2c6b584f2bf66a7ed134752bb047fd98a491c21dd69309b80b9e8",
+  "history": "36f76b3a7567790fdeb5d657e33945e208256cece4db34285ed2bcef9727c20b",
+  "hr": "1c8d19d8c0451d524335cdc3531b6e0e679f69f5a8a02281461114170eb62144",
+  "joint": "a9bff89c4f57df2c59b81adb0c72facdedb31cc12c6958dc3fc9f5079449d594",
+  "jstop": "9139250b37230e44290d625bad175789685a57632b79b9a2a3003b430c32836b",
+  "pause": "afcab942526c0894686b41a77ae04a702f7939daecbf9a01ab9b866f9dd77546",
+  "pitch": "a4f52f411e8d3aeda3f5b5d4140cf8201176501b06aebf3380d39846808c5e0e",
+  "posture": "08c98aee51e2c18a12c5a260fa7a6c160b73db1d9a0b0aa9681b167ce9cf08c5",
+  "precision": "e89846498bb21df322707c25ae125283888350b16a6608bbb6e3015b3d3cd889",
+  "rep": "ee213467610307c5f582c37e40e151c2c6ed2acb3c79b8a17a2647a9b1bf0645",
+  "second": "1c7ac7db9131277a663c3c1ab50b798f86ffc81c107bc0beb359e08752528bfb",
+  "settle": "57bb0623d91f82881941486e2f35dd02ecc9df3cecd03cf860154bd264a3856a",
+  "shape": "0286f8ae62f94ce3508c1cc9d3ad99efc8f77765118a838af5b62cf32f0fb6bd",
+  "stop": "fb20f9d735a499b4c1f01b08407ba6f2c1ea4e983ee3248595c8effd06b1fe7f",
+  "target": "ed6d904dbb2f75aff31b1d79f011becaf7f334a6c054b17c5099e56a1afe72ed",
+  "temporal": "ca12c4b837156387f3795d0f261bfb1ade9fa6d92b1bb05191825540d7294541",
+  "twins": "f9747b8a8e7a32b4f9c503415c1485a7916c5f68a6e1cbd8c5952912df40c8e7",
+  "waist": "08c271794287a1e72104c804ee0f2dabca53aea72d2070e45c8b8099027b1b55"
+ },
+ "stress_source_sha256": {
+  "final": "c5b1b9621603bcb7f969754fb8af9d6fe006e3b6ccacca88df3e4b5329454b9b",
+  "duration": "702e80847a785c850dd7b624432df1796bf8174cb6c2e0b30c767a2e31c47bf4"
+ },
+ "protocol_sha256": "cfe3febeefca56092105bacbf67ee089ac838eb7ba633cd9ae1b26e8d57caaa3",
+ "checked_distinct_pt": 218
+}

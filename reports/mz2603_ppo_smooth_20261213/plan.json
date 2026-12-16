@@ -1,0 +1,11 @@
+{
+  "start":"2026-12-13T17:52:13+08:00",
+  "budget_until":"2026-12-14T05:52:13+08:00",
+  "baseline":"H50, frozen A0 Teacher and prior effort PPO64",
+  "control":"Unchanged 5ms causal target host + independent 16 axis MLP + native execution and 5x1ms physics. No Teacher takeover or reinitialization inside rollouts.",
+  "data":"Training and any fitting or optimization restricted to Train. Both Validation cohorts are development benchmarks. Test sealed.",
+  "objective":"Improve synchronous two-hand position in both cohorts versus H50 and Teacher, with stable, smooth measured movement. Report timing, aligned tracking, angle, tails, per-recording regressions, posture, correction and braking, measured effort and time below 0.025. Disclose tradeoffs and previous gates. Never switch simulator, limits, gains, latency, packet or scoring conventions for a better score.",
+  "validation":"Frozen model hashes; both full E3 cohorts 31 fixed, 29 new, 591458 ticks; no removal of poor episodes. Paired recording-level intervals. Record all attempts including failed ones. Initial baseline calibration of smoothness from measured body_state before ranking any new candidates.",
+  "stage1":"Paired RSL-RL PPO from frozen H50. Same recipe, perturbations and seed as previous 64-step effort run. First change only adds -0.15 * relu(1 - measured pitch / 0.025)^2. Repeat at higher weight to measure sensitivity. Preserve effort weight 0.04.",
+  "subsequent":"Use evidence to diagnose credit assignment and instability. Try genuine on-policy optimization; record each hypothesis, config, source and findings. Validate promising checkpoints independently, export best supported result and document limitations."
+}

@@ -8,6 +8,69 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added the standalone A1 teacher, its paired executor and a 12-tick
+  example under ``teacher_a1/``. The standalone URDF uses the updated
+  waist yaw limits. The Validation68 results retain the original URDF.
+
+- Added the MZ2603 A1 teacher with revised waist sampling. Elbows may
+  satisfy either the waist-heading or the shoulder-to-wrist outward
+  constraint, including after IK repairs. The 200 Hz replay and demonstration tools
+  default to A1 and retain A0 for historical comparisons. Both use the
+  frozen target-feedforward executor and the same 25 ms playback delay.
+
+- Added MZ2603 evaluation on 68 held-out recordings with a common 200 Hz
+  interpolated input for A0, H50 and PPO. The two swivel penalties now
+  use the same angular range in mirrored shoulder frames.
+
+- Added MZ2603 training options for slow motion, stopping accuracy and
+  pauses in Train recordings. PPO can update the existing target history
+  and measured posture weights while keeping the 384-input MLP.
+
+- Added independent MZ2603 closed-loop replay with a static FP32 ONNX
+  policy alongside PyTorch policies, including checks on the host assets.
+
+- Added optional MZ2603 PPO costs on measured jerk, changes in velocity over
+  two 30 ms intervals, arm reach and path fidelity. Evaluation continues to
+  use the original target timestamps.
+
+- Added cross-fitted baselines for paired exploration, history-only updates,
+  and optional adaptation of individual waist output weights. The deployed
+  MLP keeps its existing input and output contract.
+
+- Added paired on-policy exploration and optional weight tying for MZ2603
+  PPO, with independent command replay for auditing motor feedback.
+
+- Added movement audits on measured MZ2603 joint and hand feedback and
+  per-candidate paired comparisons against both validation baselines.
+
+- Added an optional MZ2603 PPO cost for measured waist pitch below 0.025 rad.
+  This does not change the physical or command limits.
+
+- Consolidated MZ2603 policy goals and evaluation guidance in ``AGENTS.md``,
+  including how to assess motion smoothness from measured feedback.
+
+- Added an optional MZ2603 PPO penalty on measured waist yaw and pitch
+  effort, with signed motor feedback in the 200 Hz rollout logs.
+
+- Added MZ2603 PPO rewards for sustained tracking error, recovery, arm
+  posture, elbow reach and braking clearance. Training can use perturbed
+  starts and confirmed target reacquisition. Full replays use the original host.
+
+- Added a joint-normalized PPO penalty for differences between policy and
+  executed accelerations in MZ2603 teleoperation.
+
+- Added monitored RSL-RL PPO fine-tuning, constrained parameter search,
+  and paired closed-loop evaluation and ONNX export for MZ2603.
+
+- Added an MZ2603 teleoperation task for RSL-RL with H50 initialization,
+  per-environment recording replay and source-time tracking rewards.
+
+- Added a 384-input MZ2603 MLP with a causal observation host, native
+  receipt replay, multi-step training and paired physical validation.
+
+- Added a 200 Hz MZ2603 policy with causal pose timing, differentiable command
+  rollouts, on-policy supervision and independent Validation and ONNX checks.
+
 - Added the simulation-only MZ2603 R3 raw IK history, same-visit D7 study and
   offline R2 shadow diagnostics with constrained native execution.
 - Added opt-in MZ2603 IK projection and native stopping constraints, with
@@ -140,7 +203,7 @@ Added
 - Added joint and endpoint velocity comparisons to the MZ2603 open-loop report,
   with position/velocity plots and re-scoring from an existing saved trace.
 - Added a consolidated MZ2603 migration change list, file map, and downstream
-  integration guide in ``docs/MZ2603_CHANGES.md``.
+  integration guide (archived in Git at ``4504661:docs/MZ2603_CHANGES.md``).
 - Aligned the default MZ2603 gas spring with SMR: 505.95 N per strut and
   beta-CDF engagement, evaluated with a validated GPU lookup table.
 - Added task EventTerm randomization of MZ2603 spring strength with shared or
@@ -176,6 +239,10 @@ Added
 Changed
 ^^^^^^^
 
+- Documented the MZ2603 policy interface, actor architecture, distillation
+  stages, paired PPO settings, reward terms and 68-trajectory results in
+  AGENTS.md. Historical comparisons now link to their recorded tables.
+
 - Reused verified observations across Unified Policy training stages and
   reduced normalization and exposure accounting work.
 - Reduced Unified Policy endpoint scoring time by evaluating only the fitted
@@ -191,9 +258,9 @@ Changed
 - MZ2603 data quality checks load one YAML and apply separate tracking
   thresholds for each hand based on its target TCP speed.
 
-- MZ2603 teacher collection pairs targets with the acceleration, measured state,
-  and body command recorded 80 ms later. The raw trace keeps the original
-  decision timestamps and MPC references.
+- The early MZ2603 collection profile paired targets with data recorded
+  80 ms later. Current independent E3 scoring uses the original target
+  timestamps. See ``AGENTS.md`` for the evaluation protocol.
 
 - MZ2603 distillation now captures actuator control writes and state updates in
   CUDA graphs by default on supported GPUs. The control period remains 5 ms.
@@ -201,12 +268,11 @@ Changed
 - Retuned both MZ2603 arms to Kp/Kd values of 500/10 on joints 1–4 and
   200/5 on joints 5–7.
 
-- MZ2603 now initializes from the XML home keyframe: head angles -0.2/0 rad,
-  waist pitch/roll 0.025/0 rad, with matching crank positions. PID inputs are
-  initialized by mjlab reset.
-  Raised the simulation pitch lower stop to 0.025 rad in MJCF and the parallel
-  command/reset/state projector, at SMR's full spring-engagement threshold.
-  The URDF remains unchanged; the pitch upper state stop remains soft.
+- The MZ2603 XML home keyframe sets head angles to -0.2/0 rad and waist
+  pitch/roll to 0.025/0 rad, with matching crank positions. PID inputs are
+  initialized by mjlab reset. Recording replay supplies its own initial state.
+  The current pitch range supersedes the early 0.025 rad lower stop.
+  Full spring engagement still occurs at 0.025 rad.
 - The MZ2603 V1.1 C++ acceleration command initializes once per trajectory.
   Each step takes joint accelerations and a duration and returns position,
   velocity, and feedforward torque targets.
@@ -218,8 +284,8 @@ Changed
 - MZ2603 parallel-waist commands are projected into the nominal coupled limits
   before IK and velocity mapping, with outward target velocity removed. Ordinary
   joint position commands remain unclipped. Per-substep state stops clip ordinary
-  joints and project the waist with motor closure. The command pitch upper bound
-  is 0.55 rad; the actual-state upper bound remains soft by default.
+  joints and project the waist with motor closure. The current pitch command
+  range is 0 to 0.8 rad. The upper state stop remains soft by default.
 
 - ``demo`` downloads its checkpoint and motion from a GitHub release instead of
   Google Cloud Storage.
@@ -260,6 +326,10 @@ Changed
 
 Fixed
 ^^^^^
+
+- Fixed MZ2603 target history at exactly 25 ms. The boundary packet now
+  serves as the anchor and bursts cannot populate the reserved history slot.
+  Training and validation use the same versioned observer as new exports.
 
 - Corrected recorded hours for partial MZ2603 corpus audits and kept the frozen
   cohort duration as a separate field.

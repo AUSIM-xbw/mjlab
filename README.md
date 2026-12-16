@@ -1,4 +1,4 @@
-> MZ2603 V1.1 integration: [controller-aligned distillation pipeline](docs/mz2603_distillation.md), [改动清单与交付说明](docs/MZ2603_CHANGES.md), [architecture and usage](docs/mz2603.md), [41waist_effort open-loop validation](reports/41waist_effort/REPORT.md).
+> **MZ2603 V1.1** · [遥操 Policy 训练目标、闭环评测与开发约定](AGENTS.md)
 
 ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
 

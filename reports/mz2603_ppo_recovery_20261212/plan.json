@@ -1,0 +1,43 @@
+{
+  "baseline": "H50, Phase 0 and archived reduced/H50",
+  "task": "Mjlab-Teleop-MZ2603",
+  "clock_ns": 5000000,
+  "dt_physics_ns": 1000000,
+  "train_only": true,
+  "test": "sealed",
+  "phases": [
+    "individual PPO 8x256x128 seed42",
+    "combined PPO 64x512x128, evaluate iterations 8,16,32,48,64 against H50",
+    "freeze before both original complete Validation cohorts, no CEM, no search"
+  ],
+  "screen": {
+    "Train": "16 complete paired recordings, no PPO exposure",
+    "test": "sealed"
+  },
+  "primary": "smaller mean of the two cohort same-timestamp positions; require improvement on both to promote",
+  "conservative_guards": {
+    "failure": 0,
+    "joint_excess": 0,
+    "detach": 0,
+    "jumps": 0,
+    "position_p95_p99_relative_to_H50": 1.0,
+    "same_time_rotation_relative_to_H50": 1.0,
+    "no_lag_increase": true,
+    "aligned_position_mm_max": 6.2,
+    "report_all_contact": true
+  },
+  "stretch_targets": {
+    "fixed_mm": 20,
+    "new_mm": 18,
+    "lag_ms": 42,
+    "aligned_position_mm": 6.2
+  },
+  "baseline_fallback": "retain H50 and report tradeoffs if constraints fail",
+  "stop_if_no_improvement": "explicitly diagnose instead of unbounded PPO",
+  "reference": "H50 and frozen recorded Teacher",
+  "final_name": "PPO",
+  "exploration_std": 0.9,
+  "learning_rate": 4e-07,
+  "critic_lr": 0.00015,
+  "train_perturbation_probability": 0.5
+}

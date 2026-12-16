@@ -1,0 +1,101 @@
+{
+  "config": "8034ba3eedf0625aed1a804495067ba7a646e481d9350482acffba1d4bd2cc8f",
+  "model": [
+    {
+      "path": "step-004096.pt",
+      "sha256": "a1e6be91ec96ee92ac7548d3a2f138809ad5330350a8a6b0b33b00b0169971f0",
+      "policy_parameters": 5568528,
+      "step": 4096,
+      "policy_norm": 84.13568115234375,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-008192.pt",
+      "sha256": "b75deb56d9dbef4d0cff922e373e9216af03f1cf798f6d33f456d388b7d40186",
+      "policy_parameters": 5568528,
+      "step": 8192,
+      "policy_norm": 84.15943908691406,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "052aca1ed1126306cd5fce25317e84e0bfb30470f194bc48d2e0a686b6d0a3af",
+      "updates": 8192,
+      "clip_fraction": 0.0,
+      "first_128": {
+        "loss": 0.12170695886015892,
+        "action": 0.004424150898557855,
+        "mae_rad_s2": 0.34065737249329686,
+        "gradient_norm": 0.1813221128541045,
+        "parameter_step": 0.0018620969952962696,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.12126443540910259,
+        "action": 0.0041988888988271356,
+        "mae_rad_s2": 0.33654726995155215,
+        "gradient_norm": 0.15867766522569582,
+        "parameter_step": 0.0008083401276053337,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "dd1e09460d5606a424d2a71265eb2cb0db784c4309cfe2bc76e2ff794efd11d6",
+      "groups": {
+        "all": {
+          "available": 7143178,
+          "distinct": 6461042,
+          "draws": 16777216,
+          "recordings": 896
+        }
+      },
+      "max_repeat": 14,
+      "draws": 16777216,
+      "distinct": 6461042
+    }
+  ],
+  "steady": {
+    "sha256": "bf4e84470d382638282327b3bcd427fa72202333dbc779edf0a554286f8e36db",
+    "weight": 0.026,
+    "draws": 4194304,
+    "distinct": 126976,
+    "indices": "bc310f22fa2d4b3a64aa5e9b8a7d5a0951dba2cf7f1c27ab00167ce1e2fd1541",
+    "origin": "synthetic Train FK / native MPC probe, no IK solve or physics"
+  },
+  "clearance": {
+    "sha256": "2337bed8f89c6e31abf2aa445761ba6af8437d6e82c86c98fc29faaa5dffe9d7",
+    "weight": 0.00025,
+    "draws": 2097152,
+    "distinct": 45991,
+    "indices": "1dda2c25d4e76d0c18f488d42822b3b0237811b5063d7ddc92209c19bca868c4",
+    "origin": "Train Teacher measured contact onsets, auxiliary local linearization only"
+  },
+  "nearby": {
+    "sha256": "2e07c897c740774b3426a8ebab21f1613ecbe16bdf2e2428ca4a84946feba21f",
+    "weight": 0.00015,
+    "draws": 2097152,
+    "distinct": 9071,
+    "indices": "0223c301228c21f68b9a884e4d2d9f5af0f54d79746185865f5ffe5b1dc8ad2b",
+    "origin": "Train gripper approach, separation up to 50 mm"
+  },
+  "updates": 8192
+}

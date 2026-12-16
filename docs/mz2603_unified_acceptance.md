@@ -1,5 +1,7 @@
 # Unified Policy 的 Validation 选型与最终 Test
 
+> 历史复现资料。下文的模型、命令、Test 流程与阈值仅对应当轮实验。当前约定见 [AGENTS.md](../AGENTS.md)。
+
 使用冻结的 341 条 Train、31 条 Validation 和 31 条 Test 来源。选择模型时只读
 Validation 的物理 E3 结果。模型的安全、跟踪、时延和完成率按技术方案判断。
 下面的工具核对证据并冻结选型，性能判断写入 `--reason`。

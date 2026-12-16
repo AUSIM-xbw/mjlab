@@ -1,0 +1,22 @@
+{
+  "stages": [
+    {
+      "stage": "dagger",
+      "name": "V8",
+      "parent": "stable",
+      "visits": "capture/stable",
+      "window": 8,
+      "updates": 128,
+      "batch": 384,
+      "lr": 8e-05,
+      "dagger_batch": 1024,
+      "weight": 0.12,
+      "config": {
+        "direct_response": true,
+        "splice_only": true,
+        "delta_gain": 0.035,
+        "reference_gain": 0.06
+      }
+    }
+  ]
+}

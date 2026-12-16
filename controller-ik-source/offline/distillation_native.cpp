@@ -417,6 +417,11 @@ int checked(const Operation& operation) {
 extern "C" {
 
 const char* mz2603_error() { return last_error.c_str(); }
+// The streaming ABI stays compatible. Identify the IK revision independently.
+const char* mz2603_teacher_revision() { return "A1"; }
+const char* mz2603_teacher_ik_source_commit() {
+  return "4992b2d9a763b995baefaa13e9dd91479c8020c7";
+}
 int mz2603_stream_abi_version() { return 2; }
 const char* mz2603_joint_name(int index) { return bodyNames().at(index).c_str(); }
 

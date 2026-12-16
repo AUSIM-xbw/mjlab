@@ -1,0 +1,100 @@
+{
+  "training": {
+    "samples": 4194304,
+    "weighted_means": {
+      "large_error": -0.00015328224909064034,
+      "recovery": 0.0004931262430984549,
+      "swivel": -0.00023962489477225094,
+      "swivel_rate": -7.453773246481524e-07,
+      "elbow": -0.005672059217074162,
+      "braking": -0.0004118992092624747
+    },
+    "reward": 0.7900062492117286,
+    "mismatch_mean": -5.1228445439485405e-05,
+    "policy_mismatch_mean": -1.955426573864756e-05,
+    "guard_mismatch_mean": -0.004703843910530543,
+    "grad_median": 12.731411933898926,
+    "clipped": 512,
+    "optimization_steps": 512,
+    "mean_kl": 0.0008464543343507103,
+    "mean_clipped_ratio": 0.022233963012695312,
+    "last_anchor_rms": 0.12036694586277008,
+    "adv_decay": {
+      "5": 0.9452499999999999,
+      "50": 0.5694647683936911,
+      "100": 0.32429012244168015,
+      "200": 0.10516408351323993,
+      "400": 0.0110594844611797,
+      "635": 0.0007842041321935872
+    },
+    "adv_half_ms": 61.55198352452163,
+    "value_loss": [
+      217.5653076171875,
+      86.0054702758789
+    ]
+  },
+  "fixed_counterfactual": {
+    "rollout": "deterministic H50 with frozen final critic on Train, no exploration, no updates",
+    "samples": 149888,
+    "nonguard": 149651,
+    "normalized_corr": 0.9993525492139564,
+    "normalized_rms_difference": 0.03587756586569682,
+    "sign_disagreement": 0.011299623791354551,
+    "by_term": {
+      "total": {
+        "active": 1.0,
+        "abs_reward": 0.7433223972787427,
+        "advantage_std": 4.817897518645038,
+        "relative_adv_std": 1.0
+      },
+      "large_error": {
+        "active": 0.06678204622755611,
+        "abs_reward": 0.000106098633293779,
+        "advantage_std": 0.013175988744095231,
+        "relative_adv_std": 0.0027348005417518265
+      },
+      "recovery": {
+        "active": 0.0808614710225792,
+        "abs_reward": 0.0006422183673524541,
+        "advantage_std": 0.04395217216536438,
+        "relative_adv_std": 0.009122687229288612
+      },
+      "swivel": {
+        "active": 0.13842206199758103,
+        "abs_reward": 0.0002468924733217531,
+        "advantage_std": 0.01918459738850722,
+        "relative_adv_std": 0.003981943848797889
+      },
+      "swivel_rate": {
+        "active": 0.002345457096845327,
+        "abs_reward": 6.104609317203075e-07,
+        "advantage_std": 0.0002396253481558684,
+        "relative_adv_std": 4.973649755490429e-05
+      },
+      "elbow": {
+        "active": 0.6686757856613053,
+        "abs_reward": 0.007205779713574731,
+        "advantage_std": 0.17290913814546155,
+        "relative_adv_std": 0.035888919902573944
+      },
+      "braking": {
+        "active": 0.20442228919285538,
+        "abs_reward": 0.00010299891771330383,
+        "advantage_std": 0.010162281057685364,
+        "relative_adv_std": 0.0021092771314370658
+      },
+      "acceleration_mismatch": {
+        "active": 0.010103507494102945,
+        "abs_reward": 5.820629785676568e-06,
+        "advantage_std": 0.004460980183116827,
+        "relative_adv_std": 0.0009259184459306247
+      },
+      "joint_change": {
+        "active": 0.819834147449733,
+        "abs_reward": 0.0075424284493965064,
+        "advantage_std": 0.17335614718127143,
+        "relative_adv_std": 0.035981700837427785
+      }
+    }
+  }
+}

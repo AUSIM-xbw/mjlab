@@ -1,0 +1,93 @@
+{
+  "config": "33de62ac0878453fd2d7ce13019772afed390f5e37cddd0ee38f2a440074ce84",
+  "model": [
+    {
+      "path": "step-002048.pt",
+      "sha256": "1cb256f61c8b7186cd547f6b7ef8a07787ea35579eef3b670a0d8b9a74745ef9",
+      "policy_parameters": 5560336,
+      "step": 2048,
+      "policy_norm": 55.685821533203125,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-004096.pt",
+      "sha256": "a52c3223cde5b7b39dde3a87fbe830eec9c9bc5b42570844137d21891f286cb0",
+      "policy_parameters": 5560336,
+      "step": 4096,
+      "policy_norm": 56.51163101196289,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-008192.pt",
+      "sha256": "89d2779096b82d4f8f6a31971485c1cb6982fa951aa1d6923567dd47f9798184",
+      "policy_parameters": 5560336,
+      "step": 8192,
+      "policy_norm": 57.2424201965332,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "f9fe6b76be80dc52c3c14b312b77cfddac61407cba5363ab6980c28fcc6598e8",
+      "updates": 8192,
+      "clip_fraction": 0.017333984375,
+      "first_128": {
+        "loss": 0.3473613049136475,
+        "action": 0.2655196689302102,
+        "mae_rad_s2": 5.515073968097568,
+        "gradient_norm": 0.296529289757018,
+        "parameter_step": 0.061162857156887185,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.014772705144423526,
+        "action": 0.0058150904333160724,
+        "mae_rad_s2": 0.44180598575621843,
+        "gradient_norm": 0.10053028736729175,
+        "parameter_step": 0.0073856602612067945,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "4c70da58eaf1351938105b65d7b33781c75084f73640fd1e20554db4bf512891",
+      "groups": {
+        "base": {
+          "available": 1861507,
+          "distinct": 1861285,
+          "draws": 16777216,
+          "recordings": 166
+        }
+      },
+      "max_repeat": 27,
+      "draws": 16777216,
+      "distinct": 1861285
+    }
+  ],
+  "updates": 8192
+}

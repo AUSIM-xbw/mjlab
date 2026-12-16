@@ -57,6 +57,16 @@ class JointAcceleration(ActionTerm):
       for name in ("position", "velocity", "effort", "acceleration")
     )
 
+  def queue_batch(self, receipts: torch.Tensor):
+    """One batch transfer of native q, v, effort and applied acceleration."""
+    if self._queued is not None or receipts.shape != (
+      self.num_envs,
+      4,
+      self.action_dim,
+    ):
+      raise ValueError("Expected one native receipt per lane")
+    self._queued = receipts.to(self._raw_action).unbind(1)
+
   def process_actions(self, actions: torch.Tensor):
     if self._queued is None:
       raise RuntimeError(

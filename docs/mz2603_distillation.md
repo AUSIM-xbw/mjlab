@@ -1,10 +1,9 @@
-# MZ2603 V1.1：控制链对齐与数据生产
+# MZ2603 V1.1 早期控制链和数据生产复现
 
-本文维护已验收的底层控制与数据生产契约。统一 Policy 的 Observation、网络、Loss、
-训练课程、独立评价和 DAgger 设计见 [策略主干方案](mz2603_policy_plan.md)。
-现有 Native、ROS 对照及仿真验收结果见文末报告。
+本文保留早期 50 Hz 采集、80 ms 缓冲和 Trace v2 的构建及复核方法。
+当时的 IK 范围、时钟和门槛仅适用于对应版本。当前任务见 [AGENTS.md](../AGENTS.md)。
 
-## 固定控制契约
+## 当时的控制契约
 
 | 项目 | 配置 |
 | --- | --- |
@@ -26,7 +25,7 @@
 
 ### Pitch 下限对齐（2026-12-05）
 
-并联腰部仿真对命令和实际状态的 pitch 下限均为 0.025 rad，原 IK
+该轮并联腰部仿真对命令和实际状态的 pitch 下限均为 0.025 rad，原 IK
 允许 [0, 0.5] rad。正式 Stage 1 数据生产改用 V1.1 IK 的
 `waist_shoulder.pitch.lower_bound: 0.025`，同步 general/auto 的
 初始和回零姿态及腰部启发式 pitch 目标。采样上限 0.5 rad、

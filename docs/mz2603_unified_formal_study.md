@@ -1,5 +1,7 @@
 # Unified Policy 正式训练与评测
 
+> 历史复现资料。下文的模型、命令、Test 流程与阈值仅对应当轮实验。当前约定见 [AGENTS.md](../AGENTS.md)。
+
 正式训练使用冻结 Train 的新版 Teacher 有效录制。Validation 使用独立录制的
 31 条 Teacher 基线和同源输入。Test 保留到 [Validation 选型冻结](mz2603_unified_acceptance.md) 后。
 以下命令给出正式实验的预定预算。各阶段保存实际曝光、误差和独立闭环结果，超出物理
@@ -26,7 +28,8 @@ CUDA_VISIBLE_DEVICES='' FORCE_CPU=1 uv run --with rosbags python -m pytest -q te
 ## 准备训练输入
 
 在仓库根目录运行。`UNIFIED_NATIVE` 指向技术方案冻结的两份原生库目录，
-`UNIFIED_ARM_ANGLE` 指向已验证的实测臂角库。准备和质检见 [数据验证](mz2603_unified_data_validation.md)。
+`UNIFIED_ARM_ANGLE` 指向已验证的实测臂角库。原始质检流程见
+`git show 4504661:docs/mz2603_unified_data_validation.md`。
 `run` 使用新的实验输出目录。`cache` 可由同一批源文件的后续阶段复用。
 
 Kinematic、Reference 和 Control 共用同一份按轨迹原顺序展开的 482 维观测。
@@ -289,7 +292,7 @@ Reference 到指令的有符号分量由 −1.20 增至 170.15 mm。
 
 使用已评估的 Joint BC 权重做下一组。用完整真实 Teacher 回执监督连续 4、10、20、40 拍
 名义积分和命令 FK，再独立跑 E3。根据同轨迹的固定 50 ms/实际时延误差、完成率、
-自碰撞和脱离情况判断哪组进入 [DAgger 对照](mz2603_unified_dagger_optimization.md)。
+自碰撞和脱离情况判断哪组进入 DAgger 对照。
 
 按正式配方的 31 路并行和 64 拍 BPTT 窗口，预检核对了封存的 340 条真实 Teacher
 录制，预计优化使用留出源以外的 339 条及 2,628 个更新块。4、10、20、40 拍的
@@ -367,9 +370,11 @@ evaluate_nominal "$rollout" "$run/07-rollout-e2-validation"
 比较完整 E3 后，记录作为采集者的 Joint 或 rollout 权重。用冻结 Train 的完整轨迹
 采集 Student 实际遇到的状态及同状态 Teacher 标签。保留常规运行和困难事件，分别记录
 近限位、脱离、恢复及交还事件的覆盖。原生接管恢复使用单独的
-[恢复采集](mz2603_unified_recovery_collection.md) 并记录实际执行者。
+恢复采集并记录实际执行者。复现命令见
+`git show 4504661:docs/mz2603_unified_recovery_collection.md`。
 
-冻结候选样本的来源、数量和修复目标后，按 [成对训练命令](mz2603_unified_dagger_optimization.md)
+冻结候选样本的来源、数量和修复目标后，按当时的成对训练命令
+（`git show 4504661:docs/mz2603_unified_dagger_optimization.md`）
 做一轮固定预算的对照。沿用已验证的每组 128 次更新、每批 256 行、混合组替换 25% 的
 预算。以两组实际训练曝光和完整 E3 判断这次监督的作用。把参与最终选型的各组结果放入
 同一个比较记录，保留未达标或退化实例及各阶段中间量误差。随后执行

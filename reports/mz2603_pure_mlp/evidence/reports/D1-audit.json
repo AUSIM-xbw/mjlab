@@ -1,0 +1,89 @@
+{
+  "config": "ed5104376d67b553446fb49e62058b2beb1410edb44f61999fd7274711bd526c",
+  "model": [
+    {
+      "path": "step-008192.pt",
+      "sha256": "97cd2d955ed41987d280dbc8a4fc3611d304bf526610b189ce65d051344ef12a",
+      "policy_parameters": 5568528,
+      "step": 8192,
+      "policy_norm": 73.30462646484375,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-016384.pt",
+      "sha256": "afbdd1cf51c88fe07d443d1b1aea69238d454afa29aa67740f4f643ed7b2928c",
+      "policy_parameters": 5568528,
+      "step": 16384,
+      "policy_norm": 74.76951599121094,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "5c517f1b51142d4837fa470ecd0257a42e2524d8ae11bf741cc8814cb43da521",
+      "updates": 16384,
+      "clip_fraction": 0.45697021484375,
+      "first_128": {
+        "loss": 0.4350793471094221,
+        "action": 0.0414837313874159,
+        "mae_rad_s2": 0.9195237108506262,
+        "gradient_norm": 0.3627073458628729,
+        "parameter_step": 0.015339880836108932,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.06278127027326263,
+        "action": 0.010121698513103183,
+        "mae_rad_s2": 0.5845109019428492,
+        "gradient_norm": 0.6089991764165461,
+        "parameter_step": 0.003819317207671702,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "c6d7a306f617cc86820e2f43e46ae5cdbc4cbce01ea072db66f86bf03f22d49c",
+      "groups": {
+        "old": {
+          "available": 6356375,
+          "distinct": 6244310,
+          "draws": 25690112,
+          "recordings": 512
+        },
+        "visit0": {
+          "available": 89766,
+          "distinct": 89766,
+          "draws": 1048576,
+          "recordings": 60
+        },
+        "visit1": {
+          "available": 357322,
+          "distinct": 357322,
+          "draws": 6815744,
+          "recordings": 112
+        }
+      },
+      "max_repeat": 43,
+      "draws": 33554432,
+      "distinct": 6691398
+    }
+  ],
+  "updates": 16384
+}

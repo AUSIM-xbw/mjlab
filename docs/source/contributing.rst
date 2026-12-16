@@ -86,11 +86,10 @@ Submitting a pull request
 Development with Claude Code
 ----------------------------
 
-The repository includes a ``CLAUDE.md`` file at the project root. This file
-defines development conventions, style guidelines, and common commands for
-`Claude Code <https://claude.com/claude-code>`_. It is also a useful
-reference for human contributors since it captures the same rules enforced
-in CI.
+The root ``AGENTS.md`` contains the project conventions and common commands.
+``CLAUDE.md`` links to the same file for
+`Claude Code <https://claude.com/claude-code>`_. Edit ``AGENTS.md`` to update
+the instructions for both tools.
 
 The project also includes shared commands in ``.claude/commands/``.
 Any contributor with Claude Code installed can invoke them as slash commands.

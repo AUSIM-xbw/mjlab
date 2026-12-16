@@ -1,0 +1,339 @@
+{
+  "train": 178,
+  "ticks": 1998825,
+  "validation": 60,
+  "test": 0,
+  "total_updates": 4776,
+  "stages": {
+    "C32": {
+      "updates": 80,
+      "mean_first20": 0.7226347386837005,
+      "mean_last20": 0.7223301798105239,
+      "updates_nonzero": 80,
+      "max_norm": 0.03124433010816574,
+      "clipped": 0,
+      "added_keys": [
+        "motion.gain"
+      ],
+      "change_l2": {
+        "motion.gain": 1.0104853927980049
+      },
+      "milestones": {
+        "1": "959bca14c08b2b751d9b26ef6b51c39a0736d14549b894e9def8755f4c3f815c",
+        "40": "8375a3a75a5fb4f940527341c8063481ac97e24767516dc73f2de11fb42ee82b",
+        "80": "a86ace7f7caafd2758f23ea9534996040830b13bdbd3a8a781473c6f1f49b5d0"
+      },
+      "samples": {
+        "distinct": 22839,
+        "sources": 11,
+        "draws": 30720
+      },
+      "checkpoint": "d54c4af8337c1742246824a0eab413338ddb4d46b42a8193217d652edcc9549c",
+      "log": "cbb86a447dfbd5fa85d7a7ef03a4e15f7a3283d9892de5ea1c828ed40de20c3d"
+    },
+    "H16": {
+      "updates": 128,
+      "mean_first20": 0.9976133137941361,
+      "mean_last20": 0.9265411466360092,
+      "updates_nonzero": 128,
+      "max_norm": 177.0095672607422,
+      "clipped": 128,
+      "added_keys": [],
+      "change_l2": {
+        "base.control": 0.01209090616424779,
+        "delta": 0.08648361191686252,
+        "refinement": 0.3549733762210708
+      },
+      "milestones": {
+        "64": "b5f0af055f922f030a89a1585c672dfdd8d72951a3a58fbd9d596713d43592a6",
+        "128": "ef3058e4dd347c060551b01560184ec8935e2a5c92e17c486979260a2b0f3eeb"
+      },
+      "samples": {
+        "draws": 32768,
+        "distinct": 32165,
+        "sources": 178,
+        "fixed_draws": 19684,
+        "business_draws": 13084
+      },
+      "checkpoint": "94cfde35aac39ad8f3167f2be1aae731a19f56fa0f5ff2a9630d0dc5997a7a99",
+      "log": "4ef44fc07bd34051666268f910156a2d1bbec44a1e846a16d36c103008fc12b6"
+    },
+    "H4": {
+      "updates": 180,
+      "mean_first20": 0.22962324619293212,
+      "mean_last20": 0.20965707525610924,
+      "updates_nonzero": 180,
+      "max_norm": 27.227462768554688,
+      "clipped": 180,
+      "added_keys": [],
+      "change_l2": {
+        "base.control": 0.039840535797422194,
+        "delta": 0.14324111875239554,
+        "refinement": 1.167641750652045
+      },
+      "milestones": {
+        "90": "49fdc0ec7c9a06e703a6dbdaa05dd38ba40afa117ef32c132845ada01183a13d",
+        "180": "9aa510e010915b381a959dad39ec1f3ee6c226ec3fe8f0c6a2254e1ac3900f27"
+      },
+      "samples": {
+        "draws": 115200,
+        "distinct": 108241,
+        "sources": 178,
+        "fixed_draws": 69143,
+        "business_draws": 46057
+      },
+      "checkpoint": "cabf56436381f054147bb82a4493bec636c44f35f5726b5520be4acb27e4c9c3",
+      "log": "9e154bb25f0179b4698499a17375d5b6fac5d24bdb62700da4737916e15e0329"
+    },
+    "H8": {
+      "updates": 160,
+      "mean_first20": 0.4252607196569443,
+      "mean_last20": 0.396364788711071,
+      "updates_nonzero": 160,
+      "max_norm": 42.77802658081055,
+      "clipped": 160,
+      "added_keys": [],
+      "change_l2": {
+        "base.control": 0.021405837181760246,
+        "delta": 0.1246260695612384,
+        "refinement": 0.6784784680160844
+      },
+      "milestones": {
+        "80": "4af7aa40bc6cddbe744bbf6fd88d2cd7ebd7e5a2d4cc34ccaa1075422a41d1fb",
+        "160": "8bbdf14162b5e25a020663e8ba951cc8716e2a81a1c7d7653edd4665deea9289"
+      },
+      "samples": {
+        "draws": 71680,
+        "distinct": 68965,
+        "sources": 178,
+        "fixed_draws": 43226,
+        "business_draws": 28454
+      },
+      "checkpoint": "504b16ca82c601cc4dbb390eecd3e07c67b0ccfe7a5ac22e93250ef5b5509441",
+      "log": "87ac51177b1fd303622decc995067e619dd74e47b21e684e0ebc9fe57adf9cb6"
+    },
+    "J4": {
+      "updates": 300,
+      "mean_first20": 0.1493237152695656,
+      "mean_last20": 0.1114561591297388,
+      "updates_nonzero": 300,
+      "max_norm": 3.4878458976745605,
+      "clipped": 10,
+      "added_keys": [],
+      "change_l2": {
+        "delta": 0.42972568304992287,
+        "refinement": 4.599451209330174
+      },
+      "milestones": {
+        "150": "ec8f06e500a5d2e2b6250e9a6e8732e80da77964811f4b2fae3328426e18b13a",
+        "300": "c2db873c53b7229c2279feee277d8c7b93972fcea3f55aca16c315a262ed182c"
+      },
+      "samples": {
+        "draws": 192000,
+        "distinct": 173667,
+        "sources": 178,
+        "fixed_draws": 115265,
+        "business_draws": 76735
+      },
+      "checkpoint": "a17c48672c8fd77b78a599d8e8da1e3bc16c2c486be2da14dcf3e12b8f8c9fa1",
+      "log": "1744f5c894659deecda99be99554a52f19c33dfacbee3f1331bdac52363de20d"
+    },
+    "K1-increment": {
+      "updates": 1200,
+      "mean_first20": 0.39638982713222504,
+      "mean_last20": 0.040745833143591884,
+      "updates_nonzero": 1200,
+      "max_norm": 0.22907549142837524,
+      "clipped": 0,
+      "added_keys": [],
+      "change_l2": {
+        "delta": 18.10762350673931
+      },
+      "milestones": {
+        "600": "45b100c4d82f19e35e950ff769922eb1a6e471729e3c9967f0bd3e7321962fad",
+        "1200": "2acbd8cc821ea73667370d2517520be5a78ae2c2d2f13d7ce9198db844078975"
+      },
+      "samples": {
+        "draws": 4915200,
+        "distinct": 1631639,
+        "sources": 178,
+        "fixed_draws": 2950279,
+        "business_draws": 1964921
+      },
+      "checkpoint": "9e2dbfc571bcf28586c8c037152b4a5b58cb88fbb07e6c410af928064cee9404",
+      "log": "96940075d835bb3ac0cfe991c1e35cca4de7883dcddedfd26866dad33c8cef59"
+    },
+    "R1-time": {
+      "updates": 900,
+      "mean_first20": 0.47707419395446776,
+      "mean_last20": 0.21262028813362122,
+      "updates_nonzero": 900,
+      "max_norm": 0.49153319001197815,
+      "clipped": 0,
+      "added_keys": [
+        "delta.0.bias",
+        "delta.0.weight",
+        "delta.2.bias",
+        "delta.2.weight",
+        "delta.4.bias",
+        "delta.4.weight",
+        "geometry.axis",
+        "geometry.bias",
+        "geometry.idx",
+        "geometry.last",
+        "geometry.linear",
+        "geometry.r0",
+        "geometry.r1",
+        "geometry.r2",
+        "geometry.ref",
+        "preview.horizon",
+        "preview.order",
+        "refinement.0.bias",
+        "refinement.0.weight",
+        "refinement.2.bias",
+        "refinement.2.weight",
+        "refinement.4.bias",
+        "refinement.4.weight",
+        "step_scale"
+      ],
+      "change_l2": {
+        "refinement.4.weight": 11.486008587567502
+      },
+      "milestones": {
+        "450": "bca962e50a2404d3886bdb4505e933d7facb15e095da50f6eab3b679d3471869",
+        "900": "71b34271f6d84102bb71fb3616dfd5d918206616868675c841d4590464d462e8"
+      },
+      "samples": {
+        "draws": 3686400,
+        "distinct": 1453169,
+        "sources": 178,
+        "fixed_draws": 2212364,
+        "business_draws": 1474036
+      },
+      "checkpoint": "1bcf39db4459f0f8b9d0e28539efd924f6d09e704477bb0606304c71260e4446",
+      "log": "31b0c6fcbf4549085dbcf771929594e79f370056b61663761bc0863a587e66b6"
+    },
+    "R3-hybrid": {
+      "updates": 900,
+      "mean_first20": 0.02950528748333454,
+      "mean_last20": 0.01502472097054124,
+      "updates_nonzero": 900,
+      "max_norm": 0.010997568257153034,
+      "clipped": 0,
+      "added_keys": [
+        "delta.0.bias",
+        "delta.0.weight",
+        "delta.2.bias",
+        "delta.2.weight",
+        "delta.4.bias",
+        "delta.4.weight",
+        "geometry.axis",
+        "geometry.bias",
+        "geometry.idx",
+        "geometry.last",
+        "geometry.linear",
+        "geometry.r0",
+        "geometry.r1",
+        "geometry.r2",
+        "geometry.ref",
+        "preview.horizon",
+        "preview.order",
+        "refinement.0.bias",
+        "refinement.0.weight",
+        "refinement.2.bias",
+        "refinement.2.weight",
+        "refinement.4.bias",
+        "refinement.4.weight",
+        "step_scale"
+      ],
+      "change_l2": {
+        "refinement.4.weight": 7.741531064273165
+      },
+      "milestones": {
+        "450": "f7b77f0e56412a44cd7ea08bf65ff7ac9bad0cae33426876f3eb3ab4568c2fc4",
+        "900": "d7fa7753791422815607258acb5e122ba7fbb233f7b395bc18cdf1d4f6296eaf"
+      },
+      "samples": {
+        "draws": 3686400,
+        "distinct": 1453169,
+        "sources": 178,
+        "fixed_draws": 2212364,
+        "business_draws": 1474036
+      },
+      "checkpoint": "ed9abf4542e3305304ab357110a7877aadbec686c654579199c54b7ab2dd4458",
+      "log": "83ac9f7a6b2ad887494a863a948ee6bda464fbeaa11c794c3e53c533f2ea7bf4"
+    },
+    "V8": {
+      "updates": 128,
+      "mean_first20": 2.4246803164482116,
+      "mean_last20": 2.2778287172317504,
+      "updates_nonzero": 128,
+      "max_norm": 2.064098358154297,
+      "clipped": 34,
+      "added_keys": [],
+      "change_l2": {
+        "axis": 0.02140294382387324,
+        "delta": 0.4504705755353765,
+        "refinement": 1.7194912167571919
+      },
+      "milestones": {
+        "64": "a7406218d3c9ba27ae36a074adf6393b2ff9519053cf12cb7f7cad58e325d201",
+        "128": "c0f4b986153c096a951c4743a73e92c443467be108e3fc826ca76e9bed8fad56"
+      },
+      "samples": {
+        "draws": 49152,
+        "distinct": 47806,
+        "sources": 178,
+        "fixed_draws": 29484,
+        "business_draws": 19668
+      },
+      "checkpoint": "61dfdd4debd7889d0d78c3c03812b560244dbffdb3c95bc803c5168c3e82e70c",
+      "log": "0f3982d7d342c5698ad82a14e958d28408f29404b48761dedb1e56bfda089ab5"
+    },
+    "shared": {
+      "updates": 800,
+      "mean_first20": 0.019816408480983226,
+      "mean_last20": 0.004556450102245435,
+      "updates_nonzero": 800,
+      "max_norm": 93.10240936279297,
+      "clipped": 481,
+      "added_keys": [
+        "axis.coefficients",
+        "axis.maximum",
+        "axis.net.0.bias",
+        "axis.net.0.weight",
+        "axis.net.2.bias",
+        "axis.net.2.weight",
+        "axis.net.4.bias",
+        "axis.net.4.weight"
+      ],
+      "change_l2": {
+        "axis.net.4.weight": 0.0027730177498292404
+      },
+      "milestones": {
+        "1": "ad7e747cf93e74a061ff221b08a6ae1553e5cbe659a53224553e4332ea85e078",
+        "401": "c3441699e8c9f2af6c87c0f05648f47cb4c14c6ff64185d6a7998b0e268da76b",
+        "800": "400f1aab4eccf812f8b15a7568b26d3a725f09fa5b24dc113208ff024263fee7"
+      },
+      "samples": {
+        "draws": 1638400,
+        "distinct": 931486,
+        "sources": 178,
+        "fixed_draws": 983833,
+        "business_draws": 654567
+      },
+      "checkpoint": "1c7ec99e4b24d9676b82cd47987e2f151ca3b47474d1a0cb32796e4668ed0b54",
+      "log": "41c60bac04bb0e3a3592b4cb4eaa5e3bf8ffc9c48820ffe96ebe1989d552246d"
+    }
+  },
+  "dagger": {
+    "total": 49548,
+    "tracking": 781440,
+    "compatible": 58146,
+    "used_axes": 57967,
+    "used_ticks": 5224,
+    "hard_ticks": 2620,
+    "distinct_ticks": 5224,
+    "draws": 131072
+  }
+}

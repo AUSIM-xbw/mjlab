@@ -1,0 +1,158 @@
+{
+  "rows": [
+    324,
+    84,
+    46,
+    997,
+    22,
+    1132,
+    34,
+    892,
+    287,
+    504,
+    297,
+    1072,
+    573,
+    643,
+    227,
+    732,
+    719,
+    104,
+    677,
+    248,
+    691,
+    912,
+    155,
+    1109,
+    458,
+    374,
+    884,
+    963,
+    246,
+    491,
+    77,
+    1119,
+    102891,
+    100370,
+    100839,
+    100190,
+    101474,
+    100035,
+    102703,
+    101790,
+    103177,
+    101559,
+    101809,
+    103085,
+    100155,
+    101948,
+    100630,
+    102521,
+    103195,
+    100919,
+    100301,
+    100124,
+    101345,
+    100431,
+    101484,
+    101384,
+    101667,
+    100042,
+    102278,
+    101008,
+    101635,
+    101941,
+    102066,
+    102303
+  ],
+  "losses": {
+    "G0C5": -0.1916437191433895,
+    "G0C0": -0.16075008927916595,
+    "G0mean": -0.22377031412847972,
+    "G1mean": -0.1886700475395019,
+    "G2C17": -0.23704482195852397,
+    "G2mean": -0.19898401153594697,
+    "balanced": -0.17022426079785152,
+    "fast": -0.05016259218417005,
+    "gentle": -0.1465420006842115,
+    "three": -0.1342150363749535
+  },
+  "finalists": {
+    "G2C17": {
+      "gain": 1.5506187694012905,
+      "rgain": 1.340892612578029,
+      "history": 0.8173513532541553,
+      "velocity": 1.0004039789177173,
+      "gap": 1.0299150709800107,
+      "inertia": 1.0046131536572969,
+      "damping": 0.9408621237076679
+    },
+    "G0C5": {
+      "gain": 1.7249670346254398,
+      "rgain": 1.4665054125011507,
+      "history": 0.7846863415711629,
+      "velocity": 1.091168794343672,
+      "gap": 1.0106823072931657,
+      "inertia": 1.019559907835085,
+      "damping": 1.0471047916495841
+    },
+    "fast": {
+      "gain": 1.7,
+      "rgain": 1.54,
+      "history": 0.83
+    },
+    "G0mean": {
+      "gain": 1.5298150977830298,
+      "rgain": 1.3881363505550672,
+      "history": 0.7927150261246579,
+      "velocity": 0.9982760834454558,
+      "gap": 1.0007662407114988,
+      "inertia": 1.0030076225557678,
+      "damping": 0.9956611378340913
+    }
+  },
+  "models": {
+    "H50": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt",
+      "sha256": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579"
+    },
+    "PPO": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/P2/step-0032.pt",
+      "sha256": "edb0525c670466ed90ee89227cc9e7581006a980598f6dfef63236a3475880be"
+    },
+    "G2C17": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/weights/G2C17.pt",
+      "sha256": "117840eebe2b2ee1232ab1ce077ec314984cd80d84c2553c70b746161fe5906d"
+    },
+    "G0C5": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/weights/G0C5.pt",
+      "sha256": "20047a1fe7e151993a33fe761b24faa17c3d74391f5d629cb470a2d2bc953265"
+    },
+    "fast": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/weights/fast.pt",
+      "sha256": "fcc8e45ed0688dc0c045434ab3296ed38aecd7b4e089f28069ff07d9a7c1f7ab"
+    },
+    "G0mean": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/weights/G0mean.pt",
+      "sha256": "c39187e310fee2b962541d6e6c301312f26350dc7f3e686da811acef91ba1dfd"
+    },
+    "noPPO_G2C17": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/ablation/noPPO_G2C17.pt",
+      "sha256": "4526e45643ae4e1f8e3bbdaf276d12980e43a897fda2cd3bc61b6faa99bc3468"
+    },
+    "noPPO_G0C5": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/ablation/noPPO_G0C5.pt",
+      "sha256": "f0eb48605043924235ad889da6520d0addf58870349c3ff3055dcf8a14895726"
+    },
+    "noPPO_fast": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/ablation/noPPO_fast.pt",
+      "sha256": "eff6f59bf06f4a4b29a4529d595c840bc88f7c351fd25234644c74f724fdf63a"
+    },
+    "noPPO_G0mean": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_20261212/finalists/ablation/noPPO_G0mean.pt",
+      "sha256": "0b14ae336d82a0b5c492544d66bf47250c6fe40db769b460fca7572aebd3f181"
+    }
+  },
+  "policy": "PPO, CEM and matching noPPO controls are compared by the same frozen plan.",
+  "plan_sha256": "f78220e3fc81efa8fa5cd78785db85af10dd3b5b304f81c0d7991298566e8020"
+}

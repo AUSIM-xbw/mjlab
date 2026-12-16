@@ -1,5 +1,7 @@
 # MZ2603 全量分模块蒸馏与保护性联合训练
 
+> 历史复现资料。下文的模型、命令、Test 流程与阈值仅对应当轮实验。当前约定见 [AGENTS.md](../AGENTS.md)。
+
 实验从 `cfbe8bdac57284e80204fdb4226225b60e107ee2` 开始，使用独立分支
 `experiment/unified-full-bc-20261209`。冻结 Teacher `55af492`、机器人、执行器和
 200 Hz Student 契约沿用 [上一轮实验](../reports/mz2603_unified_policy/FINAL_REPORT.md)。

@@ -1,0 +1,191 @@
+{
+  "source": "Frozen 31 + 29 Validation only. CPU MuJoCo FK on the 19 measured angles, independent integer time interpolation, quaternion chord, 1 ms lag search. No policy updates.",
+  "script_sha256": "ed8bdaaf42489f69f0c06cef7f7e7b55ad699d66245e8c97f6b158de77305921",
+  "manifest_sha256": "cff7598bf1c722d7331ed5975a0a2837725f7b485b6ca7204d1efc457863aaf7",
+  "mjcf_sha256": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+  "mujoco": "4.0.1",
+  "recordings": 600,
+  "physical_ticks": 5914580,
+  "hand_lags": 1200,
+  "lag_differences": [],
+  "worst_fk_position_difference_mm": 0.000465394014397381,
+  "worst_fk_rotation_difference_deg": 5.302927419610807e-05,
+  "worst_recording_hand_mean_difference": {
+    "position_mm": 2.056013394025058e-05,
+    "angle_deg": 2.098216046575452e-06,
+    "aligned_mm": 2.233022286901587e-05,
+    "aligned_deg": 2.438228678958154e-06
+  },
+  "comparison": {
+    "joint/Teacher": {
+      "fixed": {
+        "position_mm": 22.48400581718088,
+        "angle_deg": 3.1530990790509623,
+        "aligned_mm": 7.191898837586667,
+        "aligned_deg": 1.03010013492518,
+        "delay_ms": 47.88709677419355
+      },
+      "new": {
+        "position_mm": 20.349455930191077,
+        "angle_deg": 2.264028317808224,
+        "aligned_mm": 6.998008642498741,
+        "aligned_deg": 0.7811172778010942,
+        "delay_ms": 45.55172413793103
+      }
+    },
+    "joint/H50": {
+      "fixed": {
+        "position_mm": 22.008213122891874,
+        "angle_deg": 3.1166156017209454,
+        "aligned_mm": 6.2619907653599185,
+        "aligned_deg": 0.9676195283925436,
+        "delay_ms": 47.5
+      },
+      "new": {
+        "position_mm": 19.907824254844254,
+        "angle_deg": 2.3038514096092015,
+        "aligned_mm": 6.157073942960387,
+        "aligned_deg": 0.8216309481439605,
+        "delay_ms": 46.275862068965516
+      }
+    },
+    "joint/J02_288": {
+      "fixed": {
+        "position_mm": 20.252737907699213,
+        "angle_deg": 2.917707210034644,
+        "aligned_mm": 6.490898568773517,
+        "aligned_deg": 1.163518498429512,
+        "delay_ms": 43.016129032258064
+      },
+      "new": {
+        "position_mm": 18.504639606351255,
+        "angle_deg": 2.1645877990359343,
+        "aligned_mm": 6.313651619373108,
+        "aligned_deg": 1.0434293460604298,
+        "delay_ms": 42.05172413793103
+      },
+      "wins_vs_joint/H50": 59,
+      "wins_vs_joint/Teacher": 60
+    },
+    "hr/H50": {
+      "fixed": {
+        "position_mm": 22.008213808081834,
+        "angle_deg": 3.1166156331807473,
+        "aligned_mm": 6.2620050422500455,
+        "aligned_deg": 0.967618917004516,
+        "delay_ms": 47.5
+      },
+      "new": {
+        "position_mm": 19.907351235050307,
+        "angle_deg": 2.303882455441652,
+        "aligned_mm": 6.1553868461631005,
+        "aligned_deg": 0.8214827451736182,
+        "delay_ms": 46.275862068965516
+      }
+    },
+    "hr/H03_256": {
+      "fixed": {
+        "position_mm": 19.277290248587477,
+        "angle_deg": 2.8423841066988205,
+        "aligned_mm": 5.949011184155927,
+        "aligned_deg": 1.110562577542923,
+        "delay_ms": 41.435483870967744
+      },
+      "new": {
+        "position_mm": 17.738323487677786,
+        "angle_deg": 2.0820276188018303,
+        "aligned_mm": 5.915343763843298,
+        "aligned_deg": 0.9680438121779174,
+        "delay_ms": 40.62068965517241
+      },
+      "wins_vs_hr/H50": 60,
+      "wins_vs_joint/Teacher": 60
+    },
+    "jstop/H50": {
+      "fixed": {
+        "position_mm": 22.00822826835919,
+        "angle_deg": 3.1166179032253587,
+        "aligned_mm": 6.26202663827348,
+        "aligned_deg": 0.9676189420794445,
+        "delay_ms": 47.5
+      },
+      "new": {
+        "position_mm": 19.908152308491744,
+        "angle_deg": 2.3038536764815847,
+        "aligned_mm": 6.157509728891375,
+        "aligned_deg": 0.8217134003960369,
+        "delay_ms": 46.275862068965516
+      }
+    },
+    "jstop/J03_320": {
+      "fixed": {
+        "position_mm": 20.267747456477274,
+        "angle_deg": 2.889782968459973,
+        "aligned_mm": 6.563577764563529,
+        "aligned_deg": 1.1197299096965396,
+        "delay_ms": 43.0
+      },
+      "new": {
+        "position_mm": 18.618705506356463,
+        "angle_deg": 2.1803867742018066,
+        "aligned_mm": 6.350075575428902,
+        "aligned_deg": 1.045525407061423,
+        "delay_ms": 42.172413793103445
+      },
+      "wins_vs_jstop/H50": 58,
+      "wins_vs_joint/Teacher": 59
+    },
+    "fidelity/H50": {
+      "fixed": {
+        "position_mm": 22.008214093158927,
+        "angle_deg": 3.1166154279705656,
+        "aligned_mm": 6.261993434992645,
+        "aligned_deg": 0.9676194306210759,
+        "delay_ms": 47.5
+      },
+      "new": {
+        "position_mm": 19.906128780257404,
+        "angle_deg": 2.303718367323234,
+        "aligned_mm": 6.155217631372766,
+        "aligned_deg": 0.8215832703363473,
+        "delay_ms": 46.275862068965516
+      }
+    },
+    "fidelity/L01_256": {
+      "fixed": {
+        "position_mm": 20.208199129680764,
+        "angle_deg": 2.9724737753157804,
+        "aligned_mm": 5.976869244189897,
+        "aligned_deg": 1.0876208926437125,
+        "delay_ms": 43.5
+      },
+      "new": {
+        "position_mm": 18.563050497703195,
+        "angle_deg": 2.2311917155348633,
+        "aligned_mm": 5.977395452067711,
+        "aligned_deg": 0.9883430873890366,
+        "delay_ms": 42.672413793103445
+      },
+      "wins_vs_fidelity/H50": 60,
+      "wins_vs_joint/Teacher": 60
+    },
+    "fidelity/L02_256": {
+      "fixed": {
+        "position_mm": 20.1788571341714,
+        "angle_deg": 2.9489238451470685,
+        "aligned_mm": 5.932389119845534,
+        "aligned_deg": 1.0810022631878393,
+        "delay_ms": 43.45161290322581
+      },
+      "new": {
+        "position_mm": 18.662348349145383,
+        "angle_deg": 2.225066305360668,
+        "aligned_mm": 6.035034624449617,
+        "aligned_deg": 0.9923172543757643,
+        "delay_ms": 42.724137931034484
+      },
+      "wins_vs_fidelity/H50": 58,
+      "wins_vs_joint/Teacher": 59
+    }
+  }
+}

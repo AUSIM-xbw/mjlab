@@ -1,0 +1,83 @@
+{
+  "config": "3195db38865b9f3d758df719fefbd53d6e38d247d718b3a039aeb9348c21e100",
+  "model": [
+    {
+      "path": "step-006144.pt",
+      "sha256": "d9cf8947448a53e2c0961dbf88824742737b47a9ac8bbd0c1a839d7075a927d6",
+      "policy_parameters": 5568528,
+      "step": 6144,
+      "policy_norm": 69.50540924072266,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-012288.pt",
+      "sha256": "2cf0c6c2efffc6e473b22eb976412776eaba757a1df664906ea3a27c0ed38cf8",
+      "policy_parameters": 5568528,
+      "step": 12288,
+      "policy_norm": 70.14422607421875,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "6941338c211492e0f28f110b5bf00ba5c2b752965aefac940dc37afb55b8a102",
+      "updates": 12288,
+      "clip_fraction": 0.4683430989583333,
+      "first_128": {
+        "loss": 0.574007936520502,
+        "action": 0.055797276087105274,
+        "mae_rad_s2": 1.0230801575817168,
+        "gradient_norm": 0.7876779134385288,
+        "parameter_step": 0.017496735028998955,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.029258947062771767,
+        "action": 0.008244144828495337,
+        "mae_rad_s2": 0.5398420989513397,
+        "gradient_norm": 0.4095068348105997,
+        "parameter_step": 0.0035109284999634838,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "998ddd231a744c377bbacdf311fb8fe088cd39d73507640d98bd66e73ea92b5e",
+      "groups": {
+        "old": {
+          "available": 3378386,
+          "distinct": 3373426,
+          "draws": 22020096,
+          "recordings": 280
+        },
+        "visit0": {
+          "available": 89766,
+          "distinct": 89766,
+          "draws": 3145728,
+          "recordings": 60
+        }
+      },
+      "max_repeat": 64,
+      "draws": 25165824,
+      "distinct": 3463192
+    }
+  ],
+  "updates": 12288
+}

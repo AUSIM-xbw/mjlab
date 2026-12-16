@@ -1,0 +1,54 @@
+{
+  "baseline": "H50, Phase 0 and archived reduced/H50",
+  "task": "Mjlab-Teleop-MZ2603",
+  "clock_ns": 5000000,
+  "dt_physics_ns": 1000000,
+  "train_only": true,
+  "test": "sealed",
+  "conservative_guards": {
+    "failure": 0,
+    "joint_excess": 0,
+    "detach": 0,
+    "jumps": 0,
+    "position_p95_p99_relative_to_H50": 1.0,
+    "same_time_rotation_relative_to_H50": 1.0,
+    "no_lag_increase": true,
+    "aligned_position_mm_max": 6.2,
+    "report_all_contact": true
+  },
+  "stretch_targets": {
+    "fixed_mm": 20,
+    "new_mm": 18,
+    "lag_ms": 42,
+    "aligned_position_mm": 6.2
+  },
+  "baseline_fallback": "retain H50 and report tradeoffs if constraints fail",
+  "stop_if_no_improvement": "explicitly diagnose instead of unbounded PPO",
+  "reference": "H50, previous combined PPO64 without the new term; frozen H50 and prior PPO checkpoints. No automatic release.",
+  "exploration_std": 0.9,
+  "learning_rate": 4e-07,
+  "critic_lr": 0.00015,
+  "train_perturbation_probability": 0.5,
+  "primary": "Compare post-step measured pitch below 0.025 rad plus measured yaw and pitch RMS at 64 iterations with previous PPO64. Record mean hand error at original timestamps and aligned. Limb actuation, constraints, goals unchanged. No direct pitch reward.",
+  "treatment": {
+    "weight": 0.04,
+    "scale_nm": 20.0,
+    "axes": [
+      "yaw",
+      "pitch"
+    ],
+    "reduction": "negative mean of squared scaled feedback",
+    "dt_ms": 5
+  },
+  "teaching": false,
+  "save": [
+    8,
+    16,
+    32,
+    48,
+    64
+  ],
+  "validation": "60 full fixed and business rollouts for H50, baseline PPO at 64 and new checkpoint series; post-selection diagnostics only, no training on validation or Test",
+  "seed": 42,
+  "training_budget": "64x512x128"
+}

@@ -1,0 +1,215 @@
+{
+  "script_sha256": "850b4d04c63ebc6b61322979dad42c1865721529eb1c3044494af38a0f8adb8e",
+  "manifest_sha256": "cff7598bf1c722d7331ed5975a0a2837725f7b485b6ca7204d1efc457863aaf7",
+  "mjcf_sha256": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+  "description": "Reconstruct J from implicit spatial rod constraints and multiply by measured signed motor torques, reclassify holding windows by the original rules, use unfiltered measured velocities. No A0 estimates included. hold_v unit m/s.",
+  "total_ticks": 5323122,
+  "maximum_rod_length_error_m": 8.326672684688674e-17,
+  "maximum_pitch_roll_feedback_difference_nm": [
+    3.814699311988079e-06,
+    3.507382473344478e-08
+  ],
+  "worst_difference_from_report": {
+    "ticks": 0.0,
+    "hold_n": 0.0,
+    "below_pct": 1.7763568394002505e-15,
+    "yaw_rms": 5.329070518200751e-15,
+    "pitch_rms": 1.6119976464779029e-09,
+    "hold_v": 0.0,
+    "arms_jerk_rms": 2.7082967335445574e-07,
+    "waist_jerk_rms": 2.4610250193290995e-07,
+    "pitch_tau_trusted_delta": 1.0363265801061061e-10
+  },
+  "groups": {
+    "joint/H50/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 11.188915043551226,
+      "yaw_rms": 7.94832104953436,
+      "pitch_rms": 21.64798596092594,
+      "hold_v": 0.028322743499438155,
+      "arms_jerk_rms": 498.74998873373414,
+      "waist_jerk_rms": 116.45643978084226
+    },
+    "joint/J02_288/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 5.382084963874388,
+      "yaw_rms": 7.347819430945688,
+      "pitch_rms": 20.33675013427399,
+      "hold_v": 0.03507973939200916,
+      "arms_jerk_rms": 480.6956564084315,
+      "waist_jerk_rms": 101.57498623073799,
+      "pitch_tau_trusted_delta": -1.623433099957797
+    },
+    "joint/H50/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 12.0847581501299,
+      "yaw_rms": 7.436632641917755,
+      "pitch_rms": 20.629728059963455,
+      "hold_v": 0.02356185704134921,
+      "arms_jerk_rms": 519.0247987953775,
+      "waist_jerk_rms": 203.48342885579595
+    },
+    "joint/J02_288/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 9.928994777301801,
+      "yaw_rms": 6.4254463725836395,
+      "pitch_rms": 20.238219889317723,
+      "hold_v": 0.02552289446652209,
+      "arms_jerk_rms": 525.8865673396339,
+      "waist_jerk_rms": 161.659310088621,
+      "pitch_tau_trusted_delta": -0.36119328868893774
+    },
+    "hr/H50/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 11.188915043551226,
+      "yaw_rms": 7.948334724429793,
+      "pitch_rms": 21.647996882066693,
+      "hold_v": 0.028322778985294374,
+      "arms_jerk_rms": 498.73195384722715,
+      "waist_jerk_rms": 116.44648424660403
+    },
+    "hr/H03_256/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 14.51113470806199,
+      "yaw_rms": 8.252949696849658,
+      "pitch_rms": 22.030648726911554,
+      "hold_v": 0.036685357732951625,
+      "arms_jerk_rms": 525.8587685324744,
+      "waist_jerk_rms": 120.17163751171215,
+      "pitch_tau_trusted_delta": 0.6364604874170574
+    },
+    "hr/H50/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 12.0847581501299,
+      "yaw_rms": 7.438422787872245,
+      "pitch_rms": 20.63184638227146,
+      "hold_v": 0.023561762624789605,
+      "arms_jerk_rms": 519.2787490732856,
+      "waist_jerk_rms": 203.49995564990533
+    },
+    "hr/H03_256/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 10.335501010930857,
+      "yaw_rms": 7.415788204456253,
+      "pitch_rms": 20.6806467476108,
+      "hold_v": 0.027106028894578874,
+      "arms_jerk_rms": 574.4302301992237,
+      "waist_jerk_rms": 173.62521082433526,
+      "pitch_tau_trusted_delta": 0.023541430178767087
+    },
+    "jstop/H50/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 11.188915043551226,
+      "yaw_rms": 7.948340936143642,
+      "pitch_rms": 21.647347220401706,
+      "hold_v": 0.028322880760506233,
+      "arms_jerk_rms": 498.71350897323987,
+      "waist_jerk_rms": 116.43744276832629
+    },
+    "jstop/J03_320/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 3.3482093132049693,
+      "yaw_rms": 7.569606530768625,
+      "pitch_rms": 17.661621069615407,
+      "hold_v": 0.03570383815154315,
+      "arms_jerk_rms": 471.9666769033792,
+      "waist_jerk_rms": 100.43091123520912,
+      "pitch_tau_trusted_delta": -4.78811976094244
+    },
+    "jstop/H50/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 12.0847581501299,
+      "yaw_rms": 7.443969077146562,
+      "pitch_rms": 20.630545645188654,
+      "hold_v": 0.023561826316965136,
+      "arms_jerk_rms": 519.7462004121853,
+      "waist_jerk_rms": 203.64951001301606
+    },
+    "jstop/J03_320/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 4.578796592176088,
+      "yaw_rms": 6.613604876977127,
+      "pitch_rms": 18.30818342665269,
+      "hold_v": 0.026457084411032682,
+      "arms_jerk_rms": 530.2703607171264,
+      "waist_jerk_rms": 134.2353006374053,
+      "pitch_tau_trusted_delta": -2.9794893155508966
+    },
+    "fidelity/H50/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 11.188915043551226,
+      "yaw_rms": 7.948329070991145,
+      "pitch_rms": 21.647990242658373,
+      "hold_v": 0.028322868848558534,
+      "arms_jerk_rms": 498.7499904160829,
+      "waist_jerk_rms": 116.45634798718218
+    },
+    "fidelity/L01_256/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 20.764986745279167,
+      "yaw_rms": 7.635575390233027,
+      "pitch_rms": 21.759174380944486,
+      "hold_v": 0.036289336540337794,
+      "arms_jerk_rms": 509.7479209385337,
+      "waist_jerk_rms": 115.33572377321384,
+      "pitch_tau_trusted_delta": 0.5249314133386704
+    },
+    "fidelity/L02_256/fixed": {
+      "ticks": 404007,
+      "hold_n": 5464,
+      "below_pct": 5.882076300658157,
+      "yaw_rms": 7.758577183570214,
+      "pitch_rms": 19.790184912408208,
+      "hold_v": 0.034149637112425225,
+      "arms_jerk_rms": 493.5528665944014,
+      "waist_jerk_rms": 105.94389674594268,
+      "pitch_tau_trusted_delta": -2.315748011405777
+    },
+    "fidelity/H50/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 12.0847581501299,
+      "yaw_rms": 7.441470068114863,
+      "pitch_rms": 20.634727442998713,
+      "hold_v": 0.023563033513994126,
+      "arms_jerk_rms": 518.6044934704115,
+      "waist_jerk_rms": 203.97176925327818
+    },
+    "fidelity/L01_256/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 14.550469189281465,
+      "yaw_rms": 6.785943029264669,
+      "pitch_rms": 20.31933564004561,
+      "hold_v": 0.025556865921874297,
+      "arms_jerk_rms": 563.632660385834,
+      "waist_jerk_rms": 158.19241618865306,
+      "pitch_tau_trusted_delta": 0.06747134429253876
+    },
+    "fidelity/L02_256/new": {
+      "ticks": 187451,
+      "hold_n": 4544,
+      "below_pct": 5.58972744877328,
+      "yaw_rms": 6.849846717196419,
+      "pitch_rms": 19.371435150120128,
+      "hold_v": 0.02860583861222334,
+      "arms_jerk_rms": 549.9134362423888,
+      "waist_jerk_rms": 143.50889996881364,
+      "pitch_tau_trusted_delta": -1.6010266657834897
+    }
+  }
+}
