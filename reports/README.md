@@ -2,6 +2,10 @@
 
 [代码与实验约定](../AGENTS.md) · [独立 A1 教师](../teacher_a1/README.md) · [PPO 奖励对照](../docs/mz2603_ppo_reward_comparison.md) · [下载模型、日志和动画](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed)
 
+## Validation68 整机与双腕复评
+
+[A1、H50、Mirror_288 独立闭环](mz2603_validation68_review_20261216/README.md) · [离线整机回放](mz2603_validation68_review_20261216/index.html) · [下轮复用命令和口径](mz2603_validation68_review_20261216/METHODS.md)。本轮 204 次闭环重跑，包含 68 条三机重叠概览、12 个逐拍片段和全量事件索引。下方历史表保留原始发布值。
+
 ## 合成标准运动评测
 
 [S01–S08 与 B0 打分](mz2603_standard_motion_b0_20261216/README.md) · [逐例证据](mz2603_standard_motion_b0_20261216/cases.csv) · [逐对排序](mz2603_standard_motion_b0_20261216/pairwise.csv)。25 个合成子例独立于 Validation68，仅用于固定权重仿真和离线评分。

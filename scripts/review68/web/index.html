@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'; img-src 'self' data: file:; object-src 'none'; base-uri 'none'"
+    />
+    <title>Validation68 · 整机与双腕轨迹复评</title>
+    <link rel="stylesheet" href="review.css" />
+    <script defer src="catalog.js"></script>
+    <script defer src="spatial.js"></script>
+    <script defer src="robot.js"></script>
+    <script defer src="robot-view.js"></script>
+    <script defer src="review.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="mast">
+        <b
+          ><span class="mark">M</span>MZ2603
+          <span class="thin">/</span> Validation68</b
+        >
+        <span id="edition"></span><button id="copy">复制定位链接</button>
+      </div>
+    </header>
+    <div id="error" hidden role="alert"></div>
+    <main>
+      <div class="hero">
+        <div>
+          <small>闭环评测　/　双手遥操</small>
+          <h1>整机与双腕轨迹复评</h1>
+        </div>
+        <div id="status"></div>
+        <button id="jumpViewer" class="primary">查看整机回放 ↓</button>
+      </div>
+      <section id="dashboard">
+        <div id="nav" class="row tabs">
+          <button data-tab="summary">总体表现</button
+          ><button data-tab="tracks">轨迹对照</button>
+          <button data-tab="behavior">行为分组</button
+          ><button data-tab="events">异常与改善</button>
+          <div class="fill"></div>
+          <select id="scope" aria-label="样本口径">
+            <option value="official">官方原始</option>
+            <option value="common">共同有效</option>
+          </select>
+          <select id="side" aria-label="统计手侧">
+            <option value="both">双手</option>
+            <option value="left">左手</option>
+            <option value="right">右手</option>
+          </select>
+        </div>
+        <div id="filters" class="row" hidden>
+          <select id="pair" aria-label="比较双方"></select
+          ><select id="metric" aria-label="比较指标"></select>
+          <select id="behavior" aria-label="行为分组"></select
+          ><select id="category" aria-label="异常类型"></select>
+          <input
+            type="search"
+            id="search"
+            placeholder="轨迹 ID 或源会话"
+            aria-label="搜索轨迹"
+          />
+          <button id="sort">退化在前 ↓</button>
+        </div>
+        <div id="view"></div>
+      </section>
+      <section id="viewer">
+        <div class="row">
+          <h2>整机回放</h2>
+          <select id="track" aria-label="选择轨迹"></select>
+          <span id="session"></span>
+          <div class="fill"></div>
+          <div id="hands" class="buttons">
+            <button data-hand="both">双手</button
+            ><button data-hand="left">左手</button
+            ><button data-hand="right">右手</button>
+          </div>
+          <div id="timing" class="buttons">
+            <button data-align="0">真实同步</button
+            ><button data-align="1">离线时延对齐</button>
+          </div>
+        </div>
+        <div id="message"></div>
+        <div class="row model-bar">
+          <label><input type="checkbox" id="robot" checked />整机 Mesh</label>
+          <label><input type="checkbox" id="paths" checked />腕部路径</label>
+          <label
+            >不透明度
+            <input
+              type="range"
+              id="opacity"
+              aria-label="整机不透明度"
+              min="12"
+              max="100"
+              value="86"
+          /></label>
+          <button id="bodyfit">整机全景</button>
+          <button id="armfit">腰臂近景</button
+          ><button id="handfit">腕部特写</button>
+          <select id="camera" aria-label="相机视角">
+            <option value="oblique">斜前方</option>
+            <option value="front">正视</option>
+            <option value="side">侧视</option>
+            <option value="top">俯视</option>
+          </select>
+          <span class="fill"></span><span id="machine"></span
+          ><button id="expand">放大回放</button>
+        </div>
+        <div class="stage">
+          <div class="space">
+            <div class="row legend" id="roles"></div>
+            <canvas
+              id="scene"
+              aria-label="三台 MZ2603 同步整机运动与四路双腕位姿"
+            ></canvas>
+            <div class="row floating">
+              <button id="fit">整段空间</button
+              ><button id="focus">聚焦当前</button
+              ><button id="reset">复位</button>
+              <select id="trail" aria-label="路径长度">
+                <option value="window">当前区间</option>
+                <option value="all">完整路径</option>
+                <option value="past">已走路径</option>
+                <option value="tail">近 250 ms</option>
+              </select>
+            </div>
+            <div class="help">
+              左键旋转　右键或 ⇧ 平移　滚轮缩放　双击聚焦手腕
+            </div>
+          </div>
+          <aside>
+            <div class="row">
+              <h3>同刻读数</h3>
+              <span id="cursor"></span>
+            </div>
+            <div id="pose"></div>
+            <div id="labels" class="row"></div>
+            <div class="row options">
+              <label><input id="axes" type="checkbox" checked />腕轴</label>
+              <label><input id="links" type="checkbox" checked />误差线</label>
+              <label><input id="tails" type="checkbox" checked />尾迹</label>
+              <span class="xyz"><b>X</b> <b>Y</b> <b>Z</b></span>
+            </div>
+            <div id="sampling"></div>
+          </aside>
+        </div>
+        <div id="overviewPlayer" class="row" hidden>
+          <button class="primary" id="previewPlay">▶ 概览播放</button
+          ><input
+            type="range"
+            aria-label="概览时间"
+            id="previewTime"
+            min="0"
+            step="1"
+            class="fill"
+          />
+        </div>
+        <div id="transport">
+          <div class="row">
+            <button id="play" class="primary">▶ 播放</button>
+            <button id="back">−5 ms</button><button id="next">+5 ms</button>
+            <select id="rate" aria-label="播放速度">
+              <option>0.1</option>
+              <option>0.25</option>
+              <option selected>0.5</option>
+              <option>1</option>
+              <option>2</option>
+              <option>4</option>
+            </select>
+            倍
+            <label><input id="loop" type="checkbox" checked />循环</label>
+            <span class="fill"></span>
+            <label
+              >跳到 <input id="time" type="number" min="0" step="5" /> ms</label
+            >
+            <label>区间 <input id="from" type="number" step="5" /></label
+            >至<input aria-label="结束 ms" id="to" type="number" step="5" />
+            <button id="cut">截取</button><button id="zoom">放大时间</button
+            ><button id="full">整段</button>
+          </div>
+          <input
+            aria-label="源时间"
+            type="range"
+            id="scrub"
+            step="1"
+            min="0"
+            max="1"
+          />
+        </div>
+      </section>
+      <section id="signals">
+        <div class="row">
+          <h2>信号追踪</h2>
+          <span>原始物理时序 · 点击定位，拖动框选时间</span>
+          <div class="fill"></div>
+          <select id="group" aria-label="关节组">
+            <option value="waist">腰部</option>
+            <option value="left">左臂</option>
+            <option value="right">右臂</option>
+          </select>
+          <select id="joint" aria-label="选择轴"></select
+          ><select id="signal" aria-label="选择信号"></select>
+        </div>
+        <canvas id="plots"></canvas>
+        <p class="hint">
+          双手模式下，实测左手为实线，右手为短虚线。长虚线为目标。误差图跟随同步或对齐视图，速度和关节曲线始终按原始时钟。表中时刻
+          t 的反馈来自上一拍，指令从 t 发出并在 t + 5 ms
+          产生新反馈。力矩取实际反馈，前馈为指令。保护之后的教师输出位于执行器上游。
+        </p>
+        <div id="readout" class="scroll"></div>
+        <details id="reward">
+          <summary>离线 B0 / K00　·　当前区间分项、有效拍与配对差值</summary>
+          <div id="terms"></div>
+        </details>
+      </section>
+      <section id="local">
+        <div class="row">
+          <h2>本段事件</h2>
+          <select id="kind" aria-label="事件筛选"></select>
+          <select id="label" aria-label="目标标签"></select
+          ><select id="attribute" aria-label="事件指标"></select>
+          <button id="near">按距游标排序</button><span id="count"></span>
+        </div>
+        <div id="cases"></div>
+      </section>
+      <footer>
+        Validation68　·　5 ms 控制，5 × 1 ms 物理子步　·　仅限仿真诊断　·　末尾
+        300 ms 不计入运动统计
+      </footer>
+    </main>
+  </body>
+</html>

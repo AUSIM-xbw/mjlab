@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added a repeatable Validation68 evaluation with paired motion diagnostics,
+  synchronized robot meshes, four-way 3D wrist playback and checkpoint comparisons.
+
 - Added synthetic MZ2603 standard motion comparisons for A1, H50 and
   Mirror_288, with offline scoring and an optional B0/K00 reward recipe.
 
