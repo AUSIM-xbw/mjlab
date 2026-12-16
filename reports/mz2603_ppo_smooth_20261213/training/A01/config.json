@@ -1,0 +1,238 @@
+{
+  "task": "Mjlab-Teleop-MZ2603",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.14.0+cu130",
+  "rsl_rl": "5.5.2",
+  "dt_ns": 5000000,
+  "test_opened": false,
+  "teacher_calls": 0,
+  "assets": {
+    "libmz2603_acceleration_executor.so": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+    "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+    "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "teleop.so": "247708989d60fd17e7e3371e7b8118c31c15419814e9c9c1c9513877e891c9f4",
+    "observer.so": "649e47a0f9decb78ed4ee587873b81f1bf474e1e495a957ce959c33a501a800d",
+    "selected.pt": "b75deb56d9dbef4d0cff922e373e9216af03f1cf798f6d33f456d388b7d40186",
+    "normalization.npz": "f7a8e75e4356131b60530ccc552d8f69b898fca7215d9d1e29b1815faf5abe68"
+  },
+  "ppo": {
+    "seed": 42,
+    "num_steps_per_env": 128,
+    "max_iterations": 320,
+    "obs_groups": {
+      "actor": [
+        "actor"
+      ],
+      "critic": [
+        "critic"
+      ]
+    },
+    "save_interval": 50,
+    "experiment_name": "mz2603_teleop",
+    "run_name": "",
+    "logger": "tensorboard",
+    "wandb_project": "mjlab",
+    "wandb_tags": [],
+    "resume": false,
+    "load_run": ".*",
+    "load_checkpoint": "model_.*.pt",
+    "clip_actions": null,
+    "upload_model": false,
+    "class_name": "OnPolicyRunner",
+    "actor": {
+      "hidden_dims": [
+        128,
+        128,
+        128
+      ],
+      "activation": "elu",
+      "obs_normalization": false,
+      "cnn_cfg": null,
+      "distribution_cfg": {
+        "class_name": "GaussianDistribution",
+        "init_std": 1.0,
+        "std_type": "log",
+        "learn_std": true
+      },
+      "rnn_type": null,
+      "rnn_hidden_dim": 256,
+      "rnn_num_layers": 1,
+      "class_name": "mjlab.tasks.mz2603_teleop.runner:H50Actor"
+    },
+    "critic": {
+      "hidden_dims": [
+        512,
+        256,
+        128
+      ],
+      "activation": "elu",
+      "obs_normalization": false,
+      "cnn_cfg": null,
+      "distribution_cfg": null,
+      "rnn_type": null,
+      "rnn_hidden_dim": 256,
+      "rnn_num_layers": 1,
+      "class_name": "MLPModel"
+    },
+    "algorithm": {
+      "num_learning_epochs": 2,
+      "num_mini_batches": 4,
+      "learning_rate": 6e-06,
+      "schedule": "fixed",
+      "gamma": 0.995,
+      "lam": 0.95,
+      "entropy_coef": 0.0,
+      "desired_kl": 0.01,
+      "max_grad_norm": 0.5,
+      "value_loss_coef": 1.0,
+      "use_clipped_value_loss": true,
+      "clip_param": 0.1,
+      "normalize_advantage_per_mini_batch": false,
+      "optimizer": "adam",
+      "share_cnn_encoders": false,
+      "class_name": "PPO"
+    }
+  },
+  "rewards": {
+    "position": 1.0,
+    "rotation": 0.35,
+    "velocity": 0.08,
+    "hold": 0.1,
+    "tail": 0.25,
+    "delta_a": 0.008,
+    "magnitude": 0.002,
+    "constraint": 0.025,
+    "boundary": 0.01,
+    "failure": 10.0,
+    "acceleration_mismatch": 0.25,
+    "large_error": 0.18,
+    "recovery": 0.16,
+    "swivel": 0.08,
+    "swivel_rate": 0.012,
+    "elbow": 0.055,
+    "braking": 0.06,
+    "waist_effort": 0.04,
+    "low_pitch": 0.3,
+    "state_jerk": 0.08,
+    "path_fidelity": 0.6,
+    "velocity_bend": 0.0,
+    "radial_margin": 0.6,
+    "slow_tracking": 0.0
+  },
+  "extra_reward_columns": [
+    "large_error",
+    "recovery",
+    "swivel",
+    "swivel_rate",
+    "elbow",
+    "braking",
+    "waist_effort",
+    "low_pitch",
+    "state_jerk",
+    "path_fidelity",
+    "velocity_bend",
+    "radial_margin",
+    "slow_tracking"
+  ],
+  "waist_effort_columns": [
+    "yaw",
+    "pitch",
+    "roll",
+    "motor_left",
+    "motor_right"
+  ],
+  "waist_effort_scale_nm": 20.0,
+  "pitch_band_rad": 0.025,
+  "options": {
+    "dest": "/data/mz2603_ppo_smooth_20261213/training/A01",
+    "envs": 512,
+    "steps": 128,
+    "iterations": 320,
+    "seed": 42,
+    "save": [
+      8,
+      16,
+      32,
+      64,
+      96,
+      128,
+      160,
+      192,
+      224,
+      256,
+      288,
+      320
+    ],
+    "epochs": 2,
+    "lr": 6e-06,
+    "critic_lr": 0.00015,
+    "std": 1.0,
+    "scaled_std": false,
+    "entropy": 0.0,
+    "stop_kl": 0.1,
+    "stop_drift": 3.0,
+    "mask_guards": true,
+    "train_reacquire": true,
+    "train_pauses": true,
+    "history_only": true,
+    "tied": false,
+    "tied_profile": "baseline",
+    "paired": true,
+    "advantage": "paired_center",
+    "paired_decay": 0.96,
+    "perturb_probability": 0.5,
+    "yaw_scale_nm": 20.0,
+    "constraint_weight": null,
+    "delta_a_weight": null,
+    "terms": [
+      "large_error",
+      "recovery",
+      "swivel",
+      "swivel_rate",
+      "elbow",
+      "braking",
+      "waist_effort",
+      "low_pitch",
+      "state_jerk",
+      "path_fidelity",
+      "velocity_bend",
+      "radial_margin",
+      "slow_tracking"
+    ],
+    "waist_effort_weight": 0.04,
+    "state_jerk_weight": 0.08,
+    "slow_tracking_weight": 0.0,
+    "radial_margin_weight": 0.6,
+    "velocity_bend_weight": 0.0,
+    "path_fidelity_weight": 0.6,
+    "path_age_ticks": 8,
+    "low_pitch_weight": 0.3,
+    "acceleration_mismatch_weight": null
+  },
+  "state_jerk_scales": {
+    "waist": 150.0,
+    "arm": 500.0
+  },
+  "radial_margin": {
+    "band_m": [
+      0.3,
+      0.57
+    ],
+    "scale_m": 0.04
+  },
+  "slow_tracking": {
+    "speed_m_s": 0.12,
+    "error_m_s": 0.05
+  },
+  "velocity_bend": {
+    "lag_ticks": 6,
+    "waist_rad_s": 0.034,
+    "arm_rad_s": 0.28
+  },
+  "feedback_scales_nm": {
+    "yaw": 20.0,
+    "pitch": 20.0
+  },
+  "source": "87b7482d1a39b6ff54f8bcd13107fadb21e81775483c8328fb9d21ab3d18c40e",
+  "train_observer_sha256": "dc8492314d42099f4ca70bbd09f788cafec63d596cd1ca62c1eaec653cd9b610"
+}

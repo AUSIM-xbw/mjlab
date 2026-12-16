@@ -1,0 +1,49 @@
+{
+  "seed": 26121227,
+  "parent": "/data/mz2603_pure_mlp_20261212/training/screen/I3/step-008192.pt",
+  "parent_sha256": "80b5f0b19a70f30f7efde495b08d24f1e4bf71afdc87f28f843cb29e4e3f63ef",
+  "lr": 5.4e-05,
+  "factor": 0.22,
+  "anchor_batch": 1024,
+  "batch": 96,
+  "steps": 10,
+  "horizons": [
+    4,
+    16
+  ],
+  "response": {
+    "ids": [
+      49,
+      130,
+      152,
+      166,
+      515,
+      583,
+      892,
+      903,
+      919,
+      1022
+    ],
+    "audit_ids": [
+      1056,
+      1154,
+      102221,
+      102706
+    ],
+    "slopes": [
+      -24.52508938326046,
+      -7.142784530661523,
+      0.8202690239156873
+    ],
+    "pairs": 576,
+    "weight": 0.06
+  },
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  }
+}

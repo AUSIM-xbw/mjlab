@@ -1,0 +1,104 @@
+{
+  "seed": 26121284,
+  "near_reference": {},
+  "coherent": true,
+  "parent": "/data/mz2603_pure_mlp_20261212/training/C16L/step-016384.pt",
+  "parent_sha256": "b8ab390e064303acabb41c25eedf90ec43d787e2b5567c5560c35cb43d2e3063",
+  "sampling": {
+    "sources": [
+      "all"
+    ],
+    "counts": [
+      2048
+    ],
+    "indices": "dd1e09460d5606a424d2a71265eb2cb0db784c4309cfe2bc76e2ff794efd11d6",
+    "exposure": "32ec8d22e891095d86f7e54ed3553d0f4f66bb3ff38f14331b56131753c855e2"
+  },
+  "layout": [
+    384,
+    768
+  ],
+  "parameters": 5568528,
+  "optimizer": {
+    "updates": 8192,
+    "batch_size": 2048,
+    "lr": 2.5e-05,
+    "clip": 1.0,
+    "spatial_lr_multiplier": 0.4,
+    "warmup": 360
+  },
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  },
+  "response": {
+    "ids": [
+      49,
+      130,
+      152,
+      166,
+      515,
+      583,
+      892,
+      903,
+      919,
+      1022
+    ],
+    "audit_ids": [
+      1056,
+      1154,
+      102221,
+      102706
+    ],
+    "slopes": [
+      -24.52508938326046,
+      -7.142784530661523,
+      0.8202690239156873
+    ],
+    "sha256": "4e107c83eeb95e3deca1f4637e63c9e45128ba32f03dfd597909931781f57376",
+    "weight": 0.041,
+    "pairs": 1152,
+    "motion": 768,
+    "coherent_scale": 1.0,
+    "separate": true,
+    "projection": 0.044,
+    "recovery": 1.2,
+    "recovery_steps": 16
+  },
+  "steady": {
+    "sha256": "bf4e84470d382638282327b3bcd427fa72202333dbc779edf0a554286f8e36db",
+    "weight": 0.026,
+    "draws": 4194304,
+    "distinct": 126976,
+    "indices": "bc310f22fa2d4b3a64aa5e9b8a7d5a0951dba2cf7f1c27ab00167ce1e2fd1541",
+    "origin": "synthetic Train FK / native MPC probe, no IK solve or physics"
+  },
+  "clearance": {
+    "sha256": "2337bed8f89c6e31abf2aa445761ba6af8437d6e82c86c98fc29faaa5dffe9d7",
+    "weight": 0.00025,
+    "draws": 2097152,
+    "distinct": 45991,
+    "indices": "1dda2c25d4e76d0c18f488d42822b3b0237811b5063d7ddc92209c19bca868c4",
+    "origin": "Train Teacher measured contact onsets, auxiliary local linearization only"
+  },
+  "hands": {
+    "sha256": "a521904cf8322b73677c499d27ca181dd361fd63ccbebf841948047dc9c6c9d1",
+    "weight": 0.0004,
+    "draws": 2097152,
+    "distinct": 298,
+    "indices": "825f91f51b11f90a3be7cd89705977de56717b5ec8451e24775c8e0171bc9d2c",
+    "origin": "Train gripper proximity at contact onsets, relative motion only"
+  },
+  "nearby": {
+    "sha256": "2e07c897c740774b3426a8ebab21f1613ecbe16bdf2e2428ca4a84946feba21f",
+    "weight": 0.0024,
+    "draws": 2097152,
+    "distinct": 9071,
+    "indices": "a02931b5fd7c7a0d5f18caeb9c156dc555875ae13c890dffd6b8caf27aa588e6",
+    "origin": "Train gripper approach, separation up to 50 mm"
+  }
+}

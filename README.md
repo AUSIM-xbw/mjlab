@@ -1,4 +1,4 @@
-> **MZ2603 V1.1** · [遥操 Policy 训练目标、闭环评测与开发约定](AGENTS.md)
+> **MZ2603 V1.1** · [遥操 Policy 训练目标、闭环评测与开发约定](AGENTS.md) · [实验与报告](reports/README.md) · [独立教师 A1](teacher_a1/README.md) · [模型与回放](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed)
 
 ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
 

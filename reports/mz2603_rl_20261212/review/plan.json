@@ -1,0 +1,17 @@
+{
+  "baseline": "H50, Phase 0 and archived reduced/H50",
+  "task": "Mjlab-Teleop-MZ2603",
+  "clock_ns":5000000, "dt_physics_ns":1000000,
+  "train_only":true, "test":"sealed","phases":[
+    "1 validate PPO and motion, stop if excessive KL",
+    "2 train from fresh H50, 32 PPO rollouts, inspect short paired training-only windows vs H50",
+    "3 stop and diagnose; if PPO lacks gain, try protected policy search with the same host, physical reward and H50 anchor",
+    "4 compare fixed 31 and business 29 independent closed-loop recordings at original timestamps, export deterministic MLP and verify"
+  ],
+  "screen": {"seed":87204,"window_ticks":800,"cohorts":"Train only, duration and device stratified"},
+  "primary":"smaller mean of the two cohort same-timestamp positions; require improvement on both to promote",
+  "conservative_guards": {"failure":0,"joint_excess":0,"detach":0,"jumps":0,"position_p95_p99_relative_to_H50":1.0,"same_time_rotation_relative_to_H50":1.0,"no_lag_increase":true,"aligned_position_mm_max":6.2,"report_all_contact":true},
+  "stretch_targets": {"fixed_mm":20,"new_mm":18,"lag_ms":42,"aligned_position_mm":6.2},
+  "baseline_fallback":"retain H50 and report tradeoffs if constraints fail",
+  "stop_if_no_improvement":"explicitly diagnose instead of unbounded PPO"
+}

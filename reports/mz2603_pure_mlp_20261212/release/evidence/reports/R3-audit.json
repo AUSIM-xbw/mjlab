@@ -1,0 +1,109 @@
+{
+  "config": "a415533c188772c24f9eda7403df23b89adb567575bac7a822c334029ecc7515",
+  "model": [
+    {
+      "path": "step-006144.pt",
+      "sha256": "abf2931568ca84768673739f25faa323ab09b8919f379a4fba2adddfaaf566d9",
+      "policy_parameters": 5568528,
+      "step": 6144,
+      "policy_norm": 76.0119400024414,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-012288.pt",
+      "sha256": "fad715a145e18ea5c1dafd1218fc76ab85553d094f3efee5dbf7f8e4619bfd52",
+      "policy_parameters": 5568528,
+      "step": 12288,
+      "policy_norm": 76.35504913330078,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-018432.pt",
+      "sha256": "99bbd571a76d0e08f9e2254f9eaa8dbacd763967a0c9fe0a5a5f1c44f6ffeda6",
+      "policy_parameters": 5568528,
+      "step": 18432,
+      "policy_norm": 76.5270004272461,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    },
+    {
+      "path": "step-024576.pt",
+      "sha256": "a8950ecc35459afdac7abc9ff206a6a7fb4be315f66010caf3cb44d172e73ec8",
+      "policy_parameters": 5568528,
+      "step": 24576,
+      "policy_norm": 76.59571838378906,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "4de4de385e809635d680882c66205727dde39328e55e138a55e54e4a78c0eb3b",
+      "updates": 24576,
+      "clip_fraction": 0.0,
+      "first_128": {
+        "loss": 0.01284749289334286,
+        "action": 0.005464313004267751,
+        "mae_rad_s2": 0.49663505144417286,
+        "gradient_norm": 0.12231230025645345,
+        "parameter_step": 0.0037915778279966617,
+        "supervised_axes": 32768.0
+      },
+      "last_128": {
+        "loss": 0.010818304079293739,
+        "action": 0.0036337737747089704,
+        "mae_rad_s2": 0.31542840460315347,
+        "gradient_norm": 0.10257565131178126,
+        "parameter_step": 0.0027671202333294787,
+        "supervised_axes": 32768.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "indices_sha256": "3dea17cc83267a5c79403b0881cd2564ec1d22e9f6ee40fcb98c377266274151",
+      "groups": {
+        "base": {
+          "available": 18217913,
+          "distinct": 18217913,
+          "draws": 50331648,
+          "recordings": 2204
+        }
+      },
+      "max_repeat": 3,
+      "draws": 50331648,
+      "distinct": 18217913
+    }
+  ],
+  "updates": 24576
+}

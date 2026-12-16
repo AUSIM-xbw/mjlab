@@ -1,0 +1,74 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+row 2840000 steps 14189 s 70.945
+row 2660000 steps 14217 s 71.085
+row 1520000 steps 13269 s 66.345
+row 2560000 steps 13809 s 69.045
+row 2790000 steps 14093 s 70.465
+row 2430000 steps 13797 s 68.985
+row 1770000 steps 13349 s 66.745
+row 3050000 steps 18925 s 94.625
+row 2620000 steps 14001 s 70.005
+row 2220000 steps 13669 s 68.345
+row 2310000 steps 13189 s 65.945
+row 2860000 steps 14237 s 71.185
+row 1350000 steps 13057 s 65.285
+row 2250000 steps 13785 s 68.925
+row 2500000 steps 13845 s 69.225
+row 2340000 steps 13673 s 68.365
+row 1730000 steps 13289 s 66.445
+row 2030000 steps 13309 s 66.545
+row 2120000 steps 13489 s 67.445
+row 1480000 steps 13173 s 65.865
+row 2080000 steps 13445 s 67.225
+row 1990000 steps 13445 s 67.225
+row 2180000 steps 13625 s 68.125
+row 2950000 steps 14617 s 73.085
+row 1950000 steps 13397 s 66.985
+row 1790000 steps 13357 s 66.785
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/diagnose/trace_all.py", line 103, in one
+    x,m,q,l,rc=run(row)
+               ^^^^^^^^
+  File "/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/diagnose/trace_all.py", line 94, in run
+    np.testing.assert_allclose(iq[0],saved['ik_q'][:n],atol=2e-7,rtol=1e-7,equal_nan=True)
+  File "/home/admins/mjlab_mz2603/.venv/lib/python3.12/site-packages/numpy/testing/_private/utils.py", line 1780, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/home/admins/mjlab_mz2603/.venv/lib/python3.12/site-packages/numpy/testing/_private/utils.py", line 852, in assert_array_compare
+    flagged = func_assert_same_pos(x, y, func=isnan, hasval='nan')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/admins/mjlab_mz2603/.venv/lib/python3.12/site-packages/numpy/testing/_private/utils.py", line 795, in func_assert_same_pos
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=1e-07, atol=2e-07
+
+nan location mismatch:
+ ACTUAL: array([[-8.000000e-04,  1.525963e-03, -1.113738e-02, ...,  1.896945e+00,
+        -4.399687e-01,  3.473245e-01],
+       [-9.999999e-04,  1.525963e-03, -1.100636e-02, ...,  1.896920e+00,...
+ DESIRED: array([[-8.000000e-04,  1.525963e-03, -1.113738e-02, ...,  1.896945e+00,
+        -4.399687e-01,  3.473245e-01],
+       [-9.999999e-04,  1.525963e-03, -1.100636e-02, ...,  1.896920e+00,...
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/diagnose/trace_all.py", line 115, in <module>
+    list(pool.imap_unordered(one,rows))
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+AssertionError: 
+Not equal to tolerance rtol=1e-07, atol=2e-07
+
+nan location mismatch:
+ ACTUAL: array([[-8.000000e-04,  1.525963e-03, -1.113738e-02, ...,  1.896945e+00,
+        -4.399687e-01,  3.473245e-01],
+       [-9.999999e-04,  1.525963e-03, -1.100636e-02, ...,  1.896920e+00,...
+ DESIRED: array([[-8.000000e-04,  1.525963e-03, -1.113738e-02, ...,  1.896945e+00,
+        -4.399687e-01,  3.473245e-01],
+       [-9.999999e-04,  1.525963e-03, -1.100636e-02, ...,  1.896920e+00,...

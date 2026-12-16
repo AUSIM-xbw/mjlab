@@ -1,0 +1,62 @@
+{
+  "name": "I3",
+  "input": [
+    1,
+    384
+  ],
+  "output": [
+    1,
+    16
+  ],
+  "units": "rad/s^2",
+  "dt_ns": 5000000,
+  "weights": {
+    "path": "/data/mz2603_pure_mlp_20261212/training/screen/I3/step-008192.pt",
+    "sha256": "80b5f0b19a70f30f7efde495b08d24f1e4bf71afdc87f28f843cb29e4e3f63ef"
+  },
+  "ops": {
+    "Constant": 8,
+    "Slice": 2,
+    "Gemm": 16,
+    "Relu": 15,
+    "Add": 5,
+    "Concat": 1
+  },
+  "parameters": 5568528,
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "graph_verified": true,
+  "cases": 768,
+  "max_onnx_torch": 0.0001087188720703125,
+  "max_onnx_waveform": 9.1552734375e-05,
+  "mean_onnx_waveform": 6.154124548629625e-06,
+  "cpu_latency_ms_p50_p95_p99": [
+    1.2316505,
+    1.5469017999999999,
+    1.6701832300000001
+  ],
+  "elapsed_s": 0.974805145,
+  "files": {
+    "observer.so": "649e47a0f9decb78ed4ee587873b81f1bf474e1e495a957ce959c33a501a800d",
+    "samples.json": "72cffc58414e772d33c5fa07b4d4e9aa73b84fb065e5d552d305a950fa433b81",
+    "parity.npz": "2a1e226d745524670341daf696d71995f2f8fff96828fe5213977df4ccd97848",
+    "normalization.npz": "f7a8e75e4356131b60530ccc552d8f69b898fca7215d9d1e29b1815faf5abe68",
+    "policy.onnx": "15735bb42fba98f71ca46269c46ed44dd9044b3d81c73002b958b9379a558f30"
+  }
+}

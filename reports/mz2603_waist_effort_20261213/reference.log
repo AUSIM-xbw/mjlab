@@ -1,0 +1,313 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Setting seed: 42
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/admins/.cache/warp/1.19.0
+WARNING: Attach conflict when attaching 'MZ2603_V1.1', policy is 'warning'
+Module mujoco_warp._src.smooth 4ec3724 load on device 'cuda:0' took 1.13 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 0.61 ms  (cached)
+Module _spatial_site_tendon__locals__kernel_7d9b5308 7d9b530 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 17dac62 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 9e70910 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_5d335d82 5d335d8 load on device 'cuda:0' took 0.72 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _equality_joint__locals__kernel_9605c1df 9605c1d load on device 'cuda:0' took 0.61 ms  (cached)
+Module _equality_tendon__locals__kernel_d40d04fc d40d04f load on device 'cuda:0' took 0.67 ms  (cached)
+Module _friction_dof__locals__kernel_8d743cee 8d743ce load on device 'cuda:0' took 0.58 ms  (cached)
+Module _friction_tendon__locals__kernel_36dd2ac0 36dd2ac load on device 'cuda:0' took 0.52 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_a8b181d7 a8b181d load on device 'cuda:0' took 1.41 ms  (cached)
+Module _limit_tendon__locals__kernel_04ec93c6 04ec93c load on device 'cuda:0' took 0.58 ms  (cached)
+Module _efc_contact_init__locals__kernel_b2210558 b221055 load on device 'cuda:0' took 0.57 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_74474105 68bcf4f load on device 'cuda:0' took 0.75 ms  (cached)
+Module _efc_contact_update__locals__kernel_ed8d75cc ed8d75c load on device 'cuda:0' took 0.50 ms  (cached)
+Module _crb_subtree__locals__kernel_623f0140 623f014 load on device 'cuda:0' took 0.54 ms  (cached)
+Module _M__locals__kernel_6b146674 6b14667 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _tendon_armature__locals__kernel_a10fcab2 a10fcab load on device 'cuda:0' took 0.56 ms  (cached)
+Module _transmission__locals__kernel_ae8ab845 ae8ab84 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _contact_match_builder__locals___contact_match_08492ce3 08492ce load on device 'cuda:0' took 1.37 ms  (cached)
+Module _contact_sort__locals__contact_sort_1dbb9fb1 e520e9c load on device 'cuda:0' took 0.62 ms  (cached)
+Module mujoco_warp._src.sensor 6ca6fb0 load on device 'cuda:0' took 1.09 ms  (cached)
+Module mujoco_warp._src.history 28fda3d load on device 'cuda:0' took 0.98 ms  (cached)
+Module mujoco_warp._src.forward e579b71 load on device 'cuda:0' took 1.75 ms  (cached)
+Module _comvel_branch__locals__kernel_3986872d 3986872 load on device 'cuda:0' took 0.58 ms  (cached)
+Module mujoco_warp._src.passive df0bc90 load on device 'cuda:0' took 0.81 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_e3fbb01d e3fbb01 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_b4e42e33 b4e42e3 load on device 'cuda:0' took 0.60 ms  (cached)
+Module _tendon_bias__locals__kernel_37fd293b 37fd293 load on device 'cuda:0' took 0.55 ms  (cached)
+Module mujoco_warp._src.derivative 3b7097a load on device 'cuda:0' took 1.13 ms  (cached)
+Module _eff_tendon_shift__locals__kernel_dd749655 dd74965 load on device 'cuda:0' took 0.63 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 0.81 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _eff_actuator_actuation__locals__kernel_97029f96 97029f9 load on device 'cuda:0' took 0.62 ms  (cached)
+Module _eff_add_tendon_qH_diag__locals__kernel_117adab5 117adab load on device 'cuda:0' took 0.59 ms  (cached)
+Module _eff_add_actuator_qH_diag__locals__kernel_3b07787f 3b07787 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_c186b651 7ee0393 load on device 'cuda:0' took 26.26 ms  (cached)
+Module _regularize_constraint__locals__kernel_f85ca188 f85ca18 load on device 'cuda:0' took 0.69 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4258d405 4258d40 load on device 'cuda:0' took 1.34 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 0.57 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_524ab72c c6a17b2 load on device 'cuda:0' took 28.35 ms  (cached)
+Module _pcg_init_tiled_58130169 7b2679f load on device 'cuda:0' took 0.68 ms  (cached)
+Module mul_m_kernel__locals___mul_m_6031c7ac 6031c7a load on device 'cuda:0' took 1.09 ms  (cached)
+Module _eff_mul_diag__locals__kernel_3c43977a 3c43977 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_c9561a65 c9561a6 load on device 'cuda:0' took 1.01 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_52e3798d 52e3798 load on device 'cuda:0' took 0.57 ms  (cached)
+Module _pcg_pAp_step_and_check_tiled_bdea393f 396ff49 load on device 'cuda:0' took 0.57 ms  (cached)
+Module _pcg_beta_and_p_update_tiled_0df94509 e59119c load on device 'cuda:0' took 0.70 ms  (cached)
+Module _pcg_check_convergence_warning__locals__kernel_1a7632be 1a7632b load on device 'cuda:0' took 0.64 ms  (cached)
+Module mujoco_warp._src.solver 40f445e load on device 'cuda:0' took 0.67 ms  (cached)
+Module _solve_init_dof__locals__kernel_4325d1f1 4325d1f load on device 'cuda:0' took 1.07 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_1c11c672 1c11c67 load on device 'cuda:0' took 1.67 ms  (cached)
+Module mul_m_kernel__locals___mul_m_d2a0548f d2a0548 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _eff_mul_diag__locals__kernel_23a82363 23a8236 load on device 'cuda:0' took 0.54 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_b39ec10a b39ec10 load on device 'cuda:0' took 0.75 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_404f4b6b 404f4b6 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _warmstart_cost_3e32d890 3e32d89 load on device 'cuda:0' took 1.35 ms  (cached)
+Module _inertia_scale__locals__kernel_f88d65bd f88d65b load on device 'cuda:0' took 0.62 ms  (cached)
+Module _update_constraint_efc__locals__kernel_1ad8379a 1ad8379 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_dc2a1093 dc2a109 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ac53feb7 ac53feb load on device 'cuda:0' took 0.57 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.52 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_6d7d305e ff52451 load on device 'cuda:0' took 1.12 ms  (cached)
+Module _add_tendon_metric_dense__locals__kernel_0e06fc84 0e06fc8 load on device 'cuda:0' took 1.34 ms  (cached)
+Module _add_actuator_metric_dense__locals__kernel_b44203d6 b44203d load on device 'cuda:0' took 0.57 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4bfc1723 cdf3b7d load on device 'cuda:0' took 47.98 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_da81abb4 5a92999 load on device 'cuda:0' took 1.65 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b5d2a9ff b5d2a9f load on device 'cuda:0' took 0.88 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_c9a429ec c9a429e load on device 'cuda:0' took 1.88 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_d748dfc6 d748dfc load on device 'cuda:0' took 0.57 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.54 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_57b0585f 5131a47 load on device 'cuda:0' took 49.20 ms  (cached)
+Module _solve_done__locals__kernel_3c8d4e70 3c8d4e7 load on device 'cuda:0' took 2.12 ms  (cached)
+Module _next_velocity__locals__kernel_c719b060 c719b06 load on device 'cuda:0' took 0.56 ms  (cached)
+Module _next_position__locals__kernel_31258ec2 31258ec load on device 'cuda:0' took 0.64 ms  (cached)
+Module _next_time_builder__locals___next_time_362dd14b 362dd14 load on device 'cuda:0' took 0.55 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fa66aaf1 fa66aaf load on device 'cuda:0' took 1.12 ms  (cached)
+Module reset_data__locals__reset_M_a63080fa a63080f load on device 'cuda:0' took 0.67 ms  (cached)
+Module reset_data__locals__reset_mocap_3106e936 3106e93 load on device 'cuda:0' took 0.74 ms  (cached)
+Module reset_data__locals__reset_contact_960ffeb8 960ffeb load on device 'cuda:0' took 0.73 ms  (cached)
+Module reset_data__locals__reset_sleep_f1d78fb1 f1d78fb load on device 'cuda:0' took 1.97 ms  (cached)
+Module reset_data__locals__reset_nworld_95181980 9518198 load on device 'cuda:0' took 0.81 ms  (cached)
+
++---------------------------------+
+|         Base Environment        |
++------------------------+--------+
+| Property               | Value  |
++------------------------+--------+
+| Number of environments | 360    |
+| Environment device     | cuda:0 |
+| Environment seed       | 42     |
+| Physics step-size      | 0.001  |
+| Environment step-size  | 0.005  |
++------------------------+--------+
+
+[INFO] <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++-------+-----------------------------+
+| Index | Name                        |
++-------+-----------------------------+
+|   0   | reset_scene_to_default      |
+|   1   | episode_initial_state       |
++-------+-----------------------------+
+
+[INFO] <NullCommandManager> (inactive)
+[INFO] <ActionManager> contains 1 active terms.
++----------------------------------------+
+|    Active Action Terms (shape: 16)     |
++-------+--------------------+-----------+
+| Index | Name               | Dimension |
++-------+--------------------+-----------+
+|   0   | joint_acceleration |        16 |
++-------+--------------------+-----------+
+
+[INFO] <ObservationManager> contains 1 groups.
++-----------------------------------------------------------+
+| Active Observation Terms in Group: 'actor' (shape: (59,)) |
++--------------+---------------------------+----------------+
+|    Index     | Name                      |     Shape      |
++--------------+---------------------------+----------------+
+|      0       | body_state                |     (59,)      |
++--------------+---------------------------+----------------+
+
+[INFO] <TerminationManager> contains 0 active terms.
++--------------------------+
+| Active Termination Terms |
++-------+------+-----------+
+| Index | Name |  Time Out |
++-------+------+-----------+
++-------+------+-----------+
+
+[INFO] <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] <NullCurriculumManager> (inactive)
+[INFO] <NullMetricsManager> (inactive)
+[INFO] <NullRecorderManager> (inactive)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ('actor',)
+	 critic :  ('critic',)
+--------------------------------------------------------------------------------
+Actor Model: H50Actor(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (spatial): Sequential(
+      (0): Linear(in_features=70, out_features=512, bias=True)
+      (1): ReLU()
+      (2): ResidualBlock(
+        (first): Linear(in_features=512, out_features=512, bias=True)
+        (second): Linear(in_features=512, out_features=512, bias=True)
+        (relu): ReLU()
+      )
+      (3): ResidualBlock(
+        (first): Linear(in_features=512, out_features=512, bias=True)
+        (second): Linear(in_features=512, out_features=512, bias=True)
+        (relu): ReLU()
+      )
+    )
+    (history): Sequential(
+      (0): Linear(in_features=314, out_features=256, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): ReLU()
+    )
+    (merge): Sequential(
+      (0): Linear(in_features=768, out_features=768, bias=True)
+      (1): ReLU()
+      (2): ResidualBlock(
+        (first): Linear(in_features=768, out_features=768, bias=True)
+        (second): Linear(in_features=768, out_features=768, bias=True)
+        (relu): ReLU()
+      )
+    )
+    (middle): ResidualBlock(
+      (first): Linear(in_features=768, out_features=768, bias=True)
+      (second): Linear(in_features=768, out_features=768, bias=True)
+      (relu): ReLU()
+    )
+    (control): Sequential(
+      (0): ResidualBlock(
+        (first): Linear(in_features=768, out_features=768, bias=True)
+        (second): Linear(in_features=768, out_features=768, bias=True)
+        (relu): ReLU()
+      )
+      (1): Linear(in_features=768, out_features=256, bias=True)
+      (2): ReLU()
+      (3): Linear(in_features=256, out_features=16, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=384, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+tick 1000/15864 completed 0/360 elapsed 38.06s
+tick 2000/15864 completed 0/360 elapsed 76.63s
+tick 3000/15864 completed 6/360 elapsed 114.08s
+tick 4000/15864 completed 6/360 elapsed 152.15s
+tick 5000/15864 completed 18/360 elapsed 191.40s
+tick 6000/15864 completed 30/360 elapsed 231.03s
+tick 7000/15864 completed 120/360 elapsed 271.64s
+tick 8000/15864 completed 162/360 elapsed 311.29s
+tick 9000/15864 completed 174/360 elapsed 351.90s
+tick 10000/15864 completed 180/360 elapsed 386.39s
+tick 11000/15864 completed 180/360 elapsed 422.07s
+tick 12000/15864 completed 180/360 elapsed 459.19s
+tick 13000/15864 completed 258/360 elapsed 500.45s
+tick 14000/15864 completed 342/360 elapsed 541.91s
+tick 15000/15864 completed 354/360 elapsed 580.47s
+tick 15864/15864 completed 360/360 elapsed 613.20s
+365 source mm {'Teacher': 20.89, 'H50': 20.67, 'PPO_08': 20.55, 'PPO_16': 20.51, 'PPO_32': 20.63, 'PPO_48': 21.13, 'PPO': 20.95}
+1029 source mm {'Teacher': 27.06, 'H50': 26.87, 'PPO_08': 26.82, 'PPO_16': 27.27, 'PPO_32': 27.0, 'PPO_48': 26.03, 'PPO': 26.21}
+1028 source mm {'Teacher': 23.19, 'H50': 22.44, 'PPO_08': 22.49, 'PPO_16': 22.55, 'PPO_32': 22.62, 'PPO_48': 22.41, 'PPO': 22.43}
+467 source mm {'Teacher': 22.03, 'H50': 21.72, 'PPO_08': 21.7, 'PPO_16': 21.6, 'PPO_32': 21.44, 'PPO_48': 21.46, 'PPO': 21.5}
+862 source mm {'Teacher': 27.01, 'H50': 26.1, 'PPO_08': 26.1, 'PPO_16': 26.07, 'PPO_32': 26.06, 'PPO_48': 26.52, 'PPO': 26.68}
+106 source mm {'Teacher': 21.3, 'H50': 20.82, 'PPO_08': 20.8, 'PPO_16': 20.79, 'PPO_32': 20.93, 'PPO_48': 21.01, 'PPO': 21.17}
+1069 source mm {'Teacher': 27.83, 'H50': 27.33, 'PPO_08': 27.35, 'PPO_16': 27.44, 'PPO_32': 27.66, 'PPO_48': 28.8, 'PPO': 29.27}
+799 source mm {'Teacher': 19.89, 'H50': 19.13, 'PPO_08': 19.17, 'PPO_16': 19.18, 'PPO_32': 19.21, 'PPO_48': 19.5, 'PPO': 19.88}
+940 source mm {'Teacher': 23.88, 'H50': 23.69, 'PPO_08': 23.62, 'PPO_16': 23.64, 'PPO_32': 23.71, 'PPO_48': 23.83, 'PPO': 23.91}
+140 source mm {'Teacher': 23.99, 'H50': 23.44, 'PPO_08': 23.51, 'PPO_16': 23.56, 'PPO_32': 23.62, 'PPO_48': 23.39, 'PPO': 23.52}
+976 source mm {'Teacher': 23.34, 'H50': 22.83, 'PPO_08': 22.82, 'PPO_16': 22.81, 'PPO_32': 22.75, 'PPO_48': 22.73, 'PPO': 22.78}
+836 source mm {'Teacher': 18.65, 'H50': 18.27, 'PPO_08': 18.25, 'PPO_16': 18.21, 'PPO_32': 18.23, 'PPO_48': 18.41, 'PPO': 18.64}
+162 source mm {'Teacher': 20.75, 'H50': 20.52, 'PPO_08': 20.5, 'PPO_16': 20.46, 'PPO_32': 20.52, 'PPO_48': 20.68, 'PPO': 20.82}
+6 source mm {'Teacher': 24.58, 'H50': 24.37, 'PPO_08': 24.41, 'PPO_16': 24.52, 'PPO_32': 24.65, 'PPO_48': 25.16, 'PPO': 25.65}
+934 source mm {'Teacher': 25.7, 'H50': 24.72, 'PPO_08': 24.97, 'PPO_16': 24.71, 'PPO_32': 24.73, 'PPO_48': 25.08, 'PPO': 25.12}
+788 source mm {'Teacher': 18.82, 'H50': 17.97, 'PPO_08': 18.01, 'PPO_16': 18.05, 'PPO_32': 18.14, 'PPO_48': 18.06, 'PPO': 18.19}
+204 source mm {'Teacher': 23.67, 'H50': 23.28, 'PPO_08': 23.21, 'PPO_16': 23.1, 'PPO_32': 23.05, 'PPO_48': 23.65, 'PPO': 23.86}
+673 source mm {'Teacher': 19.67, 'H50': 19.33, 'PPO_08': 19.26, 'PPO_16': 19.19, 'PPO_32': 19.13, 'PPO_48': 19.57, 'PPO': 19.95}
+716 source mm {'Teacher': 17.46, 'H50': 17.09, 'PPO_08': 17.07, 'PPO_16': 17.05, 'PPO_32': 17.07, 'PPO_48': 17.34, 'PPO': 17.51}
+1114 source mm {'Teacher': 36.62, 'H50': 36.73, 'PPO_08': 36.73, 'PPO_16': 36.62, 'PPO_32': 36.61, 'PPO_48': 37.01, 'PPO': 37.53}
+809 source mm {'Teacher': 19.65, 'H50': 18.99, 'PPO_08': 19.01, 'PPO_16': 19.01, 'PPO_32': 19.07, 'PPO_48': 19.1, 'PPO': 19.29}
+871 source mm {'Teacher': 21.77, 'H50': 21.59, 'PPO_08': 21.58, 'PPO_16': 21.61, 'PPO_32': 21.56, 'PPO_48': 21.71, 'PPO': 21.82}
+200 source mm {'Teacher': 21.8, 'H50': 20.99, 'PPO_08': 20.97, 'PPO_16': 20.93, 'PPO_32': 20.99, 'PPO_48': 21.28, 'PPO': 21.51}
+304 source mm {'Teacher': 20.08, 'H50': 20.16, 'PPO_08': 20.17, 'PPO_16': 20.23, 'PPO_32': 20.32, 'PPO_48': 20.33, 'PPO': 20.39}
+364 source mm {'Teacher': 20.18, 'H50': 19.84, 'PPO_08': 19.82, 'PPO_16': 19.8, 'PPO_32': 19.84, 'PPO_48': 19.81, 'PPO': 19.9}
+796 source mm {'Teacher': 19.05, 'H50': 18.72, 'PPO_08': 18.69, 'PPO_16': 18.73, 'PPO_32': 18.64, 'PPO_48': 18.9, 'PPO': 19.01}
+595 source mm {'Teacher': 24.47, 'H50': 23.59, 'PPO_08': 23.56, 'PPO_16': 23.57, 'PPO_32': 23.71, 'PPO_48': 23.9, 'PPO': 24.15}
+625 source mm {'Teacher': 25.63, 'H50': 25.01, 'PPO_08': 25.09, 'PPO_16': 25.21, 'PPO_32': 25.25, 'PPO_48': 24.87, 'PPO': 25.15}
+726 source mm {'Teacher': 19.22, 'H50': 18.37, 'PPO_08': 18.37, 'PPO_16': 18.39, 'PPO_32': 18.54, 'PPO_48': 18.97, 'PPO': 18.84}
+250 source mm {'Teacher': 19.89, 'H50': 19.22, 'PPO_08': 19.06, 'PPO_16': 18.97, 'PPO_32': 18.97, 'PPO_48': 19.48, 'PPO': 19.74}
+90 source mm {'Teacher': 19.84, 'H50': 19.43, 'PPO_08': 19.39, 'PPO_16': 19.35, 'PPO_32': 19.39, 'PPO_48': 19.52, 'PPO': 19.61}
+fixed Teacher 47.887 22.484 3.153 7.192 1.03 337
+fixed H50 47.5 22.008 3.117 6.262 0.968 137
+fixed PPO_08 47.452 22.003 3.114 6.26 0.964 135
+fixed PPO_16 47.452 22.004 3.11 6.32 0.963 131
+fixed PPO_32 47.355 22.033 3.113 6.46 0.977 144
+fixed PPO_48 47.371 22.214 3.155 7.043 1.04 157
+fixed PPO 47.452 22.388 3.182 7.478 1.098 181
+101492 source mm {'Teacher': 28.35, 'H50': 28.09, 'PPO_08': 28.1, 'PPO_16': 28.23, 'PPO_32': 28.42, 'PPO_48': 28.19, 'PPO': 28.74}
+101472 source mm {'Teacher': 21.9, 'H50': 21.84, 'PPO_08': 21.78, 'PPO_16': 21.79, 'PPO_32': 21.8, 'PPO_48': 21.72, 'PPO': 21.75}
+102372 source mm {'Teacher': 20.93, 'H50': 20.78, 'PPO_08': 20.71, 'PPO_16': 20.7, 'PPO_32': 20.75, 'PPO_48': 22.04, 'PPO': 23.35}
+100934 source mm {'Teacher': 23.63, 'H50': 24.32, 'PPO_08': 24.34, 'PPO_16': 24.94, 'PPO_32': 25.49, 'PPO_48': 24.57, 'PPO': 23.46}
+100661 source mm {'Teacher': 19.14, 'H50': 18.41, 'PPO_08': 18.35, 'PPO_16': 18.29, 'PPO_32': 18.37, 'PPO_48': 18.44, 'PPO': 19.98}
+100737 source mm {'Teacher': 29.8, 'H50': 29.59, 'PPO_08': 29.82, 'PPO_16': 29.81, 'PPO_32': 29.57, 'PPO_48': 30.08, 'PPO': 31.97}
+103004 source mm {'Teacher': 17.54, 'H50': 17.78, 'PPO_08': 17.74, 'PPO_16': 17.75, 'PPO_32': 17.72, 'PPO_48': 18.2, 'PPO': 18.37}
+100875 source mm {'Teacher': 23.83, 'H50': 22.47, 'PPO_08': 22.4, 'PPO_16': 22.45, 'PPO_32': 22.58, 'PPO_48': 22.44, 'PPO': 22.67}
+100077 source mm {'Teacher': 26.4, 'H50': 20.2, 'PPO_08': 24.14, 'PPO_16': 23.84, 'PPO_32': 22.89, 'PPO_48': 18.64, 'PPO': 17.97}
+100002 source mm {'Teacher': 19.12, 'H50': 19.77, 'PPO_08': 19.78, 'PPO_16': 19.79, 'PPO_32': 19.81, 'PPO_48': 19.72, 'PPO': 19.67}
+102956 source mm {'Teacher': 16.56, 'H50': 16.56, 'PPO_08': 16.5, 'PPO_16': 16.52, 'PPO_32': 16.54, 'PPO_48': 16.98, 'PPO': 17.22}
+103060 source mm {'Teacher': 16.99, 'H50': 16.82, 'PPO_08': 16.83, 'PPO_16': 16.83, 'PPO_32': 16.87, 'PPO_48': 16.85, 'PPO': 16.84}
+102866 source mm {'Teacher': 19.87, 'H50': 19.87, 'PPO_08': 19.87, 'PPO_16': 19.94, 'PPO_32': 20.06, 'PPO_48': 20.46, 'PPO': 20.39}
+102172 source mm {'Teacher': 17.23, 'H50': 16.56, 'PPO_08': 16.35, 'PPO_16': 16.28, 'PPO_32': 16.19, 'PPO_48': 18.22, 'PPO': 18.93}
+100978 source mm {'Teacher': 23.12, 'H50': 22.95, 'PPO_08': 22.85, 'PPO_16': 22.91, 'PPO_32': 22.9, 'PPO_48': 22.71, 'PPO': 22.65}
+100008 source mm {'Teacher': 18.35, 'H50': 18.53, 'PPO_08': 18.55, 'PPO_16': 18.5, 'PPO_32': 18.47, 'PPO_48': 18.68, 'PPO': 18.67}
+100011 source mm {'Teacher': 18.08, 'H50': 18.15, 'PPO_08': 18.19, 'PPO_16': 18.17, 'PPO_32': 18.15, 'PPO_48': 18.28, 'PPO': 18.28}
+102567 source mm {'Teacher': 27.73, 'H50': 27.69, 'PPO_08': 27.79, 'PPO_16': 27.78, 'PPO_32': 28.49, 'PPO_48': 28.26, 'PPO': 28.43}
+100016 source mm {'Teacher': 15.81, 'H50': 15.88, 'PPO_08': 15.86, 'PPO_16': 15.89, 'PPO_32': 15.94, 'PPO_48': 15.84, 'PPO': 16.1}
+101555 source mm {'Teacher': 20.39, 'H50': 20.0, 'PPO_08': 20.0, 'PPO_16': 20.01, 'PPO_32': 20.07, 'PPO_48': 20.04, 'PPO': 20.19}
+101951 source mm {'Teacher': 27.15, 'H50': 26.62, 'PPO_08': 26.54, 'PPO_16': 26.46, 'PPO_32': 26.52, 'PPO_48': 26.54, 'PPO': 26.81}
+102201 source mm {'Teacher': 12.72, 'H50': 13.17, 'PPO_08': 13.4, 'PPO_16': 13.33, 'PPO_32': 13.0, 'PPO_48': 12.72, 'PPO': 12.92}
+101998 source mm {'Teacher': 16.84, 'H50': 16.0, 'PPO_08': 16.12, 'PPO_16': 16.66, 'PPO_32': 17.9, 'PPO_48': 20.47, 'PPO': 20.95}
+100906 source mm {'Teacher': 27.49, 'H50': 25.45, 'PPO_08': 25.52, 'PPO_16': 25.43, 'PPO_32': 25.32, 'PPO_48': 25.39, 'PPO': 25.67}
+102236 source mm {'Teacher': 21.6, 'H50': 21.74, 'PPO_08': 21.74, 'PPO_16': 21.71, 'PPO_32': 21.69, 'PPO_48': 21.72, 'PPO': 21.85}
+101621 source mm {'Teacher': 19.03, 'H50': 18.4, 'PPO_08': 18.45, 'PPO_16': 18.41, 'PPO_32': 18.39, 'PPO_48': 18.63, 'PPO': 19.54}
+102137 source mm {'Teacher': 20.94, 'H50': 19.86, 'PPO_08': 19.91, 'PPO_16': 20.54, 'PPO_32': 20.97, 'PPO_48': 21.84, 'PPO': 22.21}
+102199 source mm {'Teacher': 13.86, 'H50': 14.32, 'PPO_08': 14.52, 'PPO_16': 15.37, 'PPO_32': 17.65, 'PPO_48': 18.41, 'PPO': 18.52}
+100416 source mm {'Teacher': 14.52, 'H50': 14.41, 'PPO_08': 14.4, 'PPO_16': 14.53, 'PPO_32': 14.61, 'PPO_48': 14.6, 'PPO': 14.91}
+new Teacher 45.552 20.349 2.264 6.998 0.781 241
+new H50 46.276 19.907 2.304 6.155 0.821 69
+new PPO_08 46.293 20.056 2.299 6.351 0.813 74
+new PPO_16 46.259 20.143 2.296 6.489 0.811 81
+new PPO_32 46.276 20.312 2.314 6.749 0.844 114
+new PPO_48 46.207 20.46 2.335 7.162 0.882 117
+new PPO 46.241 20.737 2.385 7.75 0.967 147

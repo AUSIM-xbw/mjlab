@@ -240,9 +240,9 @@ Actor 通过 PPO 的裁剪目标提高有利动作的概率，不需要对仿真
 原轮比较 12 个保存点后选出第 288 步。**训练时使用旧观测实现**。修正目标窗口后
 沿用选定权重做 v2 复评，未重训或对 12 个保存点重新排名。
 
-[实际训练配置](/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/training/Mirror/config.json) ·
-[逐更新日志](/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/training/Mirror/metrics.jsonl) ·
-[可训练参数](/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/training/Mirror/parameters.json) ·
+[实际训练配置](reports/mz2603_mirror68_20261214/training/Mirror/config.json) ·
+[逐更新日志](reports/mz2603_mirror68_20261214/training/Mirror/metrics.jsonl) ·
+[可训练参数](reports/mz2603_mirror68_20261214/training/Mirror/parameters.json) ·
 [训练入口](scripts/mz2603_rl_train.py)
 
 ## 奖励明细
@@ -355,7 +355,7 @@ Actor 通过 PPO 的裁剪目标提高有利动作的概率，不需要对仿真
   仅换肘部判定和合并两项分别出现 0、9、8,465、20,585 个无解事件。分开用 A0
   和 A1 的反馈各复核一遍，计数一致。两项有交互影响。此处只作固定反馈诊断，
   不作为新增物理闭环结果。未放宽实际关节限位、改动执行器或重新训练。
-- 在 4 个退化段做了[上游 IK 配置对照](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/evidence/fixed_yaml.csv)。
+- 在 4 个退化段做了[上游 IK 配置对照](reports/mz2603_teacher_a1_20261214/evidence/fixed_yaml.csv)。
   固定 A1 反馈和 200 Hz 事件，直接读取上游 IK YAML 后，`1350000` 仍有
   9,799 个无解事件。`1790000` 无解由 3,919 降至 607，但 IK yaw 达 0.837 rad，
   超出当前模型范围。该诊断未向仿真或真机执行宽限位指令。
@@ -385,7 +385,7 @@ Actor 通过 PPO 的裁剪目标提高有利动作的概率，不需要对仿真
 - **构型和平稳性仍要单独看。** 相比 H50，PPO 左肘平均内收 24.4 mm、右肘
   平均外展增加 16.2 mm。整体 jerk 较低，仍有 2 次运动中近停候选。腰部低角
   占比下降，但共同可信区的 pitch 力矩仍高于 Teacher。
-- 此处沿用[既定选型](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/evidence/selection.json)。
+- 此处沿用[既定选型](reports/mz2603_buffer68_20261214/evidence/selection.json)。
   最新独立闭环用 PyTorch。两份 ONNX 分别以 4,352 个样本核对过动作，
   尚未在 RK3588 或真机验收。旧独立 Test 保持封存。
 
@@ -480,12 +480,14 @@ Actor 通过 PPO 的裁剪目标提高有利动作的概率，不需要对仿真
 
 ## 工程与证据入口
 
-- [当前 A1 本机运行包](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_union_20261215/release/manifest.json) · [两版 A1 闭环对比](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_union_20261215/evidence/comparison.csv) · [逐段明细](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_union_20261215/evidence/tracks.csv) · [790000 固定反馈](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_union_20261215/verification/790000-fixed.json)。
-- 2026-12-14 历史 A1 · [四方同步与对齐误差](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/evidence/tracking.csv) · [逐段对比](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/evidence/tracks_zh.csv) · [IK 与执行诊断](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/evidence/ik_diagnostics.csv) · [固定反馈对照](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/evidence/ik_ablation.csv) · [790000 目标与旧版回放](/home/admins/mjlab_mz2603/artifacts/mz2603_teacher_a1_20261214/diagnose/A1/replay-790000-target/Teacher-A1-790000-Target.html)。
-- [目标缓存 v2 的 68 段复评](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/README.md) · [三方回放](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/MZ2603-68.html) · [同时间戳与对齐误差](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/evidence/tracking.csv) · [逐手明细](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/evidence/hands_zh.csv)。
+[实验索引与复核方法](reports/README.md) · [独立 A1 源码与使用说明](teacher_a1/README.md) · [权重、运行包、回放与压缩日志](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed)
+
+- [12 月 15 日 A1 评测包清单](reports/mz2603_teacher_a1_union_20261215/release/manifest.json) · [两版 A1 闭环对比](reports/mz2603_teacher_a1_union_20261215/evidence/comparison.csv) · [逐段明细](reports/mz2603_teacher_a1_union_20261215/evidence/tracks.csv) · [790000 固定反馈](reports/mz2603_teacher_a1_union_20261215/verification/790000-fixed.json)。
+- 2026-12-14 历史 A1 · [四方同步与对齐误差](reports/mz2603_teacher_a1_20261214/evidence/tracking.csv) · [逐段对比](reports/mz2603_teacher_a1_20261214/evidence/tracks_zh.csv) · [IK 与执行诊断](reports/mz2603_teacher_a1_20261214/evidence/ik_diagnostics.csv) · [固定反馈对照](reports/mz2603_teacher_a1_20261214/evidence/ik_ablation.csv) · [790000 目标与旧版回放](reports/mz2603_teacher_a1_20261214/diagnose/A1/replay-790000-target/Teacher-A1-790000-Target.html)。
+- [目标缓存 v2 的 68 段复评](reports/mz2603_buffer68_20261214/README.md) · [三方回放](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed) · [同时间戳与对齐误差](reports/mz2603_buffer68_20261214/evidence/tracking.csv) · [逐手明细](reports/mz2603_buffer68_20261214/evidence/hands_zh.csv)。
   以同一版宿主和同一组目标比较 Teacher、H50 和 Mirror_288。J02_288 只作对照。
-  本机 [H50 运行包](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/bundles/H50/contract.json) 和 [Mirror_288 运行包](/home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/bundles/Mirror_288/contract.json) 均使用目标缓存 v2。
-- [镜像奖励训练审计](/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/evidence/training_audit.json) · [旧版结果偏差分析](/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214_gap_review/README.md)。
+  本机 [H50 运行包](reports/mz2603_buffer68_20261214/bundles/H50/contract.json) 和 [Mirror_288 运行包](reports/mz2603_buffer68_20261214/bundles/Mirror_288/contract.json) 均使用目标缓存 v2。
+- [镜像奖励训练审计](reports/mz2603_mirror68_20261214/evidence/training_audit.json) · [旧版结果偏差分析](reports/mz2603_mirror68_20261214_gap_review/README.md)。
   原始训练日志、权重和波形留作复核。旧 60 段结果和旧观测缓存的 68 段结果都不用于当前排名。
 - [PPO 平稳性研究](reports/mz2603_ppo_smooth_20261213/README.md) · [蒸馏基线](reports/mz2603_pure_mlp/README.md) · [RSL-RL 环境核对](reports/mz2603_rl_phase0/README.md)
 - [闭环环境](src/mjlab/tasks/mz2603_teleop/vecenv.py) · [奖励](src/mjlab/tasks/mz2603_teleop/rewards.py) · [运行入口](scripts/mz2603_rl.sh) · [E3](scripts/mz2603_rl_e3.py) · [评分](scripts/mz2603_rl_validation_score.py) · [200 Hz 目标重采样](src/mjlab/tasks/mz2603_teleop/validation.py) · [旧版选型](scripts/mz2603_rl_select.py)
@@ -493,7 +495,7 @@ Actor 通过 PPO 的裁剪目标提高有利动作的概率，不需要对仿真
 - [早期控制链构建与采集](docs/mz2603_distillation.md) · [早期蒸馏复现命令](docs/mz2603_policy_plan.md)。这些文件和 `docs/mz2603_unified_*.md` 仅支持历史报告复核。
 - 本机已有模型和仿真证据集中在 `/home/admins/mjlab_mz2603/artifacts/`。
   原始日志、波形、权重、采样清单和哈希按实验保留。重新训练或评测时使用独立输出目录。
-  历史清单记录运行时的文件。已移除的缓存和页面见[本机清理记录](/home/admins/mjlab_mz2603/artifacts/mz2603_cleanup_20261214/SUMMARY.txt)。
+  历史清单记录运行时的文件。已移除的缓存和页面见[本机清理记录](reports/mz2603_cleanup_20261214/SUMMARY.txt)。
   早期 BC 的数组由已校验的 Train 包按需展开。
   旧版特征缓存不能直接沿用，新训练从原始包和目标输入重建。
 - `reports/` 保存各轮原始结论和复现证据。旧目标、历史脚本中的预算、阈值

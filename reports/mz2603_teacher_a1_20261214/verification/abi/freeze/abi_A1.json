@@ -1,0 +1,35 @@
+{
+  "ids": [
+    736,
+    664,
+    1063,
+    336
+  ],
+  "ticks": 2048,
+  "equal": [
+    "q",
+    "v",
+    "effort",
+    "a_applied",
+    "a_raw_fp32",
+    "nominal_fp32",
+    "status",
+    "ik"
+  ],
+  "library": "a388319ee9d1db0bc5204e7961f6eb6f7db73666dac347d440e6d45bbda59f22",
+  "teacher": {
+    "sha256": {
+      "libmz2603_distillation_native.so": "aab384f367171a4fa0f6cec9890ae4b48b5f455355c4340b38efc900adc53f81",
+      "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+      "analytic_ik_service_node.yaml": "428b5f243d0c4a0f0b8470fcf39d17747ee66945bf64534d6436846580673901",
+      "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+      "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+      "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+      "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+    },
+    "measured_arm_angles_sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f",
+    "revision": "A1",
+    "base_teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+    "ik_source_commit": "bf72de4d8ab0221b8562297e6709953158321a6d"
+  }
+}

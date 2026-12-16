@@ -1,0 +1,49 @@
+{
+  "graph": "15735bb42fba98f71ca46269c46ed44dd9044b3d81c73002b958b9379a558f30",
+  "executor": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+  "validation": [
+    {
+      "id": 365,
+      "input": "/data/mz2603_timed_policy_20261212/reference/fixed/365.npz",
+      "input_sha256": "f2c7738e0d751a7aaeddce433cc75349467ddf224a26d1311391aee49085c833",
+      "ticks": 9256,
+      "source_sha256": "7a79b398e1c3628f4adac2f9c6138128effce1aca696606d58fb5b5cb59d4234",
+      "cohort": "fixed",
+      "split": "validation",
+      "steps": 128,
+      "sha256": "bcff085e25b8edcb02adec6aac4ea2be13ffbcab65be38caae88901ded8924d4",
+      "complete": false,
+      "replay_identical": true,
+      "features_identical": true,
+      "contacts_gt1": 0,
+      "metrics": {}
+    },
+    {
+      "id": 100416,
+      "input": "/data/mz2603_timed_policy_20261212/reference/new/100416.npz",
+      "input_sha256": "a4635cf3a8c404191613fa00d9e31d5a2409370b874026bced02273d58b4aeb0",
+      "ticks": 8428,
+      "source_sha256": "8cbf7049d7982664b1d26ba78efa53d6f0117cd9d7d2e82d3d5daf736f465c0c",
+      "cohort": "new",
+      "split": "validation",
+      "steps": 128,
+      "sha256": "092e0e4140bee31c7ab52f59186d5eaf00145a41f2494e3d74f52267884f03b7",
+      "complete": false,
+      "replay_identical": true,
+      "features_identical": true,
+      "contacts_gt1": 0,
+      "metrics": {}
+    }
+  ],
+  "steps": 256,
+  "teacher_queries": 0,
+  "hardware": "x86_64 single thread CPU ONNX, GPU physics",
+  "replay_scope": "observation, inference, guard, receipt and history only",
+  "replay_ms_p50_p95_p99_max": [
+    2.3723015,
+    2.6363415,
+    2.8920766999999987,
+    26.607526999999997
+  ],
+  "over_5ms": 1
+}

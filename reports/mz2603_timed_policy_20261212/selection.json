@@ -1,0 +1,102 @@
+{
+  "rule": {
+    "candidates": {
+      "shared": "axis1",
+      "V8": "visit",
+      "C32": "motion"
+    },
+    "evaluation": "paired, original timestamps, independent 31 fixed and 29 business records",
+    "eligibility": "both cohorts complete, healthy, all three objectives met",
+    "rank": "minimize maximum error divided by its goal, then the mean ratio, then contact ticks",
+    "disclosure": "Defined after the six-record screen and first shared business score, before the fixed cohort finished. No Test selection.",
+    "test": 0
+  },
+  "targets": {
+    "fixed_mm": 23,
+    "new_mm": 22,
+    "new_deg": 2.6
+  },
+  "candidates": {
+    "shared": {
+      "fixed": {
+        "position": 22.48732374251007,
+        "rotation": 3.2004284382847965,
+        "health": true,
+        "report": "fdbb0f86247fde4d7d8a40e0256b364091c1cb86b99c12c4979277d9cb6d9cb0",
+        "contact": 784,
+        "ticks": 404007
+      },
+      "new": {
+        "position": 20.61641232895241,
+        "rotation": 2.4247909188557726,
+        "health": true,
+        "report": "8f4c55d37590cb7efbf96fb7ddffdcb6cd3c390143f2818778fc3b40eab5ebf0",
+        "contact": 913,
+        "ticks": 187451
+      },
+      "checkpoint": "1c7ec99e4b24d9676b82cd47987e2f151ca3b47474d1a0cb32796e4668ed0b54",
+      "run": "axis1",
+      "eligible": true,
+      "rank": [
+        0.9777097279352205,
+        0.9491437570396147,
+        1697
+      ]
+    },
+    "V8": {
+      "fixed": {
+        "position": 22.820006309764047,
+        "rotation": 3.243379789346604,
+        "health": true,
+        "report": "e9d1be1a378106fd7c6f52b6772c2a3f947c42a9a3f0dad7eaf1bb915510ae0b",
+        "contact": 903,
+        "ticks": 404007
+      },
+      "new": {
+        "position": 20.896815796807314,
+        "rotation": 2.4646190429381614,
+        "health": true,
+        "report": "894b057f6d643f5732bf0157bfa9d5e821bb0db6363c3717aeb3be0c733aa412",
+        "contact": 816,
+        "ticks": 187451
+      },
+      "checkpoint": "61dfdd4debd7889d0d78c3c03812b560244dbffdb3c95bc803c5168c3e82e70c",
+      "run": "visit",
+      "eligible": true,
+      "rank": [
+        0.9921741873810455,
+        0.9633199506674496,
+        1719
+      ]
+    },
+    "C32": {
+      "fixed": {
+        "position": 22.312463258488577,
+        "rotation": 3.1841545734016794,
+        "health": true,
+        "report": "60bc3f25e752ab444e0b33b398cca58ae210b6868d177852bfe4c2e6de45abe6",
+        "contact": 904,
+        "ticks": 404007
+      },
+      "new": {
+        "position": 20.343841607585265,
+        "rotation": 2.424613055616221,
+        "health": true,
+        "report": "2e9094e9527b21f8897048bc80be2bf06776dcdf2a7ae20a65f192303487a16e",
+        "contact": 900,
+        "ticks": 187451
+      },
+      "checkpoint": "d54c4af8337c1742246824a0eab413338ddb4d46b42a8193217d652edcc9549c",
+      "run": "motion",
+      "eligible": true,
+      "rank": [
+        0.9701070981951555,
+        0.9424568847321763,
+        1804
+      ]
+    }
+  },
+  "selected": "C32",
+  "test": 0,
+  "training_audit": "7ba5ab72c205af2078a171a4d3a71a7a2b42a828b5889a392896dcbb96d6315b"
+}

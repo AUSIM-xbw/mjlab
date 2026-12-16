@@ -1,0 +1,35 @@
+MZ2603 本地清理记录 · 2026-12-14
+
+工作树  /home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603
+评测入口  /home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/MZ2603-68.html
+原始精度表  /home/admins/mjlab_mz2603/artifacts/mz2603_buffer68_20261214/evidence/tracking.csv
+
+物理空间
+  按 df 测得可用空间净增加 138.509 GiB，约 148.72 GB。
+  系统盘 / 增加 1.657 GiB，数据盘 /data 增加 136.853 GiB。
+  删除文件的逻辑大小为 138.347 GiB，删除前占用块为 138.520 GiB。
+  df 是全盘前后快照，含并发文件写入和目录、索引、审计记录的开销。GB 为十进制，GiB 为二进制。
+
+删除范围
+  82.355 GiB   975 个 Train 包的展开缓存。每包 59 个 .npy 和一个索引。保留全部原始压缩包和 31 个验证缓存目录。
+  54.287 GiB   4,308 份旧 MLP 特征及其配套索引，178 份 Timed 特征。保留原始输入、清单、特征生成代码。
+  1.083 GiB   8 个 make-check 临时工作副本、7 组吞吐量试跑样本，日志保留。
+  0.622 GiB   26 个旧生成页面和 5 份已过时的 Markdown 说明。检查副本内部的模板另计入临时目录。
+  实验历史表格、冻结数据清单、模型、采样记录及独立闭环波形保留。未修改训练及仿真代码，未训练，未重跑评测。
+
+验收与复用
+  8,120 个不同的输入或训练文件（75.217 GiB）实际校验 SHA-256，匹配原始记录。另抽查 3 个训练包的 177 个展开数组与源包内文件逐字节哈希相符。
+  当前目标缓存 v2 的 68 段评测 SHA256SUMS 全部 653 项已通过，核对了回放和报告的本地文件链接。未打开封存 Test 的数据，旧单条 Test 渲染页已按名称清理。
+  早期 BC 缺失的展开数组由 unified/storage.py 中 load_mapped_episode 按原始包哈希自动重建。
+  旧特征索引记录清理前状态。重新训练需要在新目录从原始包与目标输入建缓存。历史构建入口为 scripts/mz2603_timed_prepare.py 和 scripts/mz2603_mlp_cache.py。
+  当前特征要使用 target-history-v2，不能直接沿用旧版的缓存或 observer.so。旧实验的绝对路径和冻结清单保留，包含已删缓存、页面或导航修改的旧清单不能直接通过全量校验。
+  旧 68 段镜像实验保留训练审计和指标，诊断见 /home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214_gap_review/README.md。
+
+清单索引
+  removed_presentations.tsv  已删除的独立页面与说明。封存轨迹的历史渲染文件只按路径识别，未读内容。
+  removed_arrays.tsv  按目录记录的展开缓存、大小及已校验原始训练包。
+  removed_features.tsv  特征文件、配套元数据、对应输入和训练包。expected_cache_sha256 来自原清单，verified_* 为本次实际校验的原始文件。
+  removed_scratch.tsv  临时目录和保留的运行日志。
+  docs_edits.tsv  导航及说明变更的文件路径、变更前后哈希，按操作顺序记录。
+  array_index.jsonl.gz、old_feature_metadata.tar.gz  对应清理前的数组索引与特征元数据，不包含训练数组。
+  checks.tar.gz  清理前后磁盘快照、源文件校验记录、目录差异与核对日志。

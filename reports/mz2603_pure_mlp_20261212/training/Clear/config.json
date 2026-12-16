@@ -1,0 +1,88 @@
+{
+  "seed": 26121281,
+  "near_reference": {},
+  "coherent": true,
+  "parent": "/data/mz2603_pure_mlp_20261212/training/G32/step-016384.pt",
+  "parent_sha256": "55b4e4ce7575f8c5d88c92b6e6182c8db6009e810089ade46e71b4af27c51c51",
+  "sampling": {
+    "sources": [
+      "all"
+    ],
+    "counts": [
+      2048
+    ],
+    "indices": "86caf7f28039101ae53e254c01e99935d5a2d2e753baaa2c66c557eee332b10e",
+    "exposure": "4d6092c983a72cdebf4d283154ec0dbba208e701b053f50056adb0d9ef994338"
+  },
+  "layout": [
+    384,
+    768
+  ],
+  "parameters": 5568528,
+  "optimizer": {
+    "updates": 16384,
+    "batch_size": 2048,
+    "lr": 4e-05,
+    "clip": 1.0,
+    "spatial_lr_multiplier": 0.4,
+    "warmup": 360
+  },
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  },
+  "response": {
+    "ids": [
+      49,
+      130,
+      152,
+      166,
+      515,
+      583,
+      892,
+      903,
+      919,
+      1022
+    ],
+    "audit_ids": [
+      1056,
+      1154,
+      102221,
+      102706
+    ],
+    "slopes": [
+      -24.52508938326046,
+      -7.142784530661523,
+      0.8202690239156873
+    ],
+    "sha256": "4e107c83eeb95e3deca1f4637e63c9e45128ba32f03dfd597909931781f57376",
+    "weight": 0.04,
+    "pairs": 1152,
+    "motion": 768,
+    "coherent_scale": 1.0,
+    "separate": true,
+    "projection": 0.05,
+    "recovery": 0.28,
+    "recovery_steps": 32
+  },
+  "steady": {
+    "sha256": "bf4e84470d382638282327b3bcd427fa72202333dbc779edf0a554286f8e36db",
+    "weight": 0.02,
+    "draws": 8388608,
+    "distinct": 126976,
+    "indices": "558609b11cab7108dcbceb0cf2b978a13ad723054c7f1bfc43af34c17ad6788c",
+    "origin": "synthetic Train FK / native MPC probe, no IK solve or physics"
+  },
+  "clearance": {
+    "sha256": "2337bed8f89c6e31abf2aa445761ba6af8437d6e82c86c98fc29faaa5dffe9d7",
+    "weight": 0.002,
+    "draws": 4194304,
+    "distinct": 45991,
+    "indices": "34d7f5426c74ace59b87394b05ed3d4a67dc775559f508b4498d46bcac76932e",
+    "origin": "Train Teacher measured contact onsets, auxiliary local linearization only"
+  }
+}

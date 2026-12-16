@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-14T11:14:42.279485+08:00",
+  "group": "joint",
+  "candidate": "J02_288",
+  "weights": {
+    "J02_288": {
+      "path": "/data/mz2603_ppo_smooth_20261213/training/J02/step-0288.pt",
+      "sha256": "4ef4fecf4f97e3e0100ce56d439753d9481bdd172294012db68355e9fb2f26aa"
+    },
+    "H50": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt",
+      "sha256": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579"
+    }
+  },
+  "teacher": "frozen A0 per source",
+  "scope": [
+    "fixed 31",
+    "new 29"
+  ],
+  "test_opened": false,
+  "retrained": false,
+  "replacement": false,
+  "ranking": "Review groups, then worst unilateral relative increase, then mean position",
+  "passed_all": false,
+  "counts": {
+    "sound": 218,
+    "faster": 209,
+    "five_two": 168,
+    "precision": 13,
+    "motion": 7,
+    "economy": 4,
+    "no_stall": 1,
+    "isolation": 0
+  },
+  "drop_one_requirement": {
+    "isolation": [
+      "J02_288"
+    ],
+    "no_stall": [],
+    "economy": [],
+    "motion": [],
+    "precision": []
+  },
+  "isolated_no_regression_alone": 0,
+  "records": {
+    "comparison.csv": "5cb59d66e9ab90fe6699f6c947bef478af02a35861c9902bc5f30a6269718b0e",
+    "isolation_paired.csv": "99874ffd0959f2c012336842182e25db759873d884b08209f43d7b8f30618a4c",
+    "screen_218.csv": "a34872aa2711ee0a6a6b616dddccb92b2676ad5d82dfdf330821c8861ec53f5a",
+    "state_checks.csv": "1d3ba414f0cc9d0abf18213472ad677bb7d486b1d88dc41178e02b2836d847a7",
+    "audit.json": "7794530c4ff7c77e3ad24b875a994dfdb639b7495f0a9fd15923cbdaf0cdfd1f",
+    "protocol.md": "c397b592526292fa9ea347b65742b08ea4627d9ef5d5fc38c7cbd4620af3afbe",
+    "choose.py": "eba9a4ce55333b1a049aec91995c838f66d407fa6d35687f1f663e78cc707a11"
+  }
+}

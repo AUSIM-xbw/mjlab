@@ -1,0 +1,66 @@
+{
+  "seed": 26121247,
+  "parent": "/data/mz2603_pure_mlp_20261212/training/R1/step-012288.pt",
+  "parent_sha256": "2637d763aa80433c81d0cc1e159640100f1b72fa4df1da85b706f358170ffb1e",
+  "manifest": "5f0b64027f5cc92fb24ac79ce7364c38246916d8e27af665caa9237bb6ced040",
+  "sampling": {
+    "path": "/data/mz2603_pure_mlp_20261212/training/BC2/indices.npy",
+    "sha256": "503d1faca790ceb4e114a4ba9604eb9843460ea9788ea5a47a74fa34a26b09a7",
+    "distinct": 18217913,
+    "eligible": 18217913,
+    "draws": 134217728,
+    "max_repeat": 8,
+    "records": 2204,
+    "exposure_sha256": "5c91810638f34f18e89f76da837b8d9e59ca65d38d93ea0621ddda6bd3d4dece"
+  },
+  "layout": [
+    384,
+    768
+  ],
+  "parameters": 5568528,
+  "optimizer": {
+    "updates": 65536,
+    "batch_size": 2048,
+    "lr": 0.00018,
+    "clip": 1.0,
+    "spatial_lr_multiplier": 0.5,
+    "warmup": 640
+  },
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  },
+  "response": {
+    "ids": [
+      49,
+      130,
+      152,
+      166,
+      515,
+      583,
+      892,
+      903,
+      919,
+      1022
+    ],
+    "audit_ids": [
+      1056,
+      1154,
+      102221,
+      102706
+    ],
+    "slopes": [
+      -24.52508938326046,
+      -7.142784530661523,
+      0.8202690239156873
+    ],
+    "sha256": "4e107c83eeb95e3deca1f4637e63c9e45128ba32f03dfd597909931781f57376",
+    "weight": 0.18,
+    "pairs": 1152
+  },
+  "coherent": true
+}

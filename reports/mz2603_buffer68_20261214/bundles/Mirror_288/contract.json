@@ -1,0 +1,68 @@
+{
+  "name": "Mirror_288",
+  "input": [
+    1,
+    384
+  ],
+  "output": [
+    1,
+    16
+  ],
+  "units": "rad/s^2",
+  "dt_ns": 5000000,
+  "weights": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/training/Mirror/step-0288.pt",
+    "sha256": "8586e7a69c28deb7d171441a9787c11d15dda3a1df1f9f1d15f01be8d105b62f"
+  },
+  "ops": {
+    "Constant": 8,
+    "Slice": 2,
+    "Gemm": 16,
+    "Relu": 15,
+    "Add": 5,
+    "Concat": 1
+  },
+  "parameters": 5568528,
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "graph_verified": true,
+  "target_pose_buffer": "target-history-v2",
+  "cases": 4352,
+  "max_onnx_torch": 8.392333984375e-05,
+  "max_onnx_waveform": 9.1552734375e-05,
+  "mean_onnx_waveform": 5.794427124783397e-06,
+  "cpu_latency_ms_p50_p95_p99": [
+    1.108592,
+    1.1891010499999999,
+    1.2456566
+  ],
+  "elapsed_s": 4.856987490000001,
+  "files": {
+    "normalization.npz": "f7a8e75e4356131b60530ccc552d8f69b898fca7215d9d1e29b1815faf5abe68",
+    "parity.npz": "180ca5540fac7574549372d3f7ee10a934248ae0e5729034fecdec23b9f4c4a7",
+    "observer.so": "56113d27d918d20dd21ee1da91a349437486de59af939244d28c3ecb1be52b8f",
+    "samples.json": "37843b5b7bf1d64cab6f03de981c35fb2363bcdaddfb61753fb3ee5c39a8004f",
+    "policy.onnx": "3e5de8d5fd8bf61cf074c42acade72baf87cf5f45a30941464472cb0c5f5b5d5",
+    "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "libmz2603_acceleration_executor.so": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+    "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca"
+  },
+  "purpose": "validation_only",
+  "recipe_sha256": "215c6fcc22fd478c97ceb0671aee05bf9fc9a2342819e2f0835cb1dfe16ab293"
+}

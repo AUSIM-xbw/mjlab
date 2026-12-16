@@ -1,0 +1,38 @@
+{
+  "seed": 26121217,
+  "tag": "I4",
+  "optimizer": {
+    "primary": "I3",
+    "updates": 8192,
+    "batch_size": 2048,
+    "lr": 0.0003,
+    "warmup": 300,
+    "clip": 1.0,
+    "spatial_lr_multiplier": 0.1,
+    "offline_calibration_train": [
+      8,
+      4
+    ],
+    "physical_validation_per_group": 3
+  },
+  "layout": [
+    512,
+    768
+  ],
+  "parameters": 5601296,
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  },
+  "parent": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+  "sampling": {
+    "indices": "/data/mz2603_pure_mlp_20261212/training/screen/indices.npy",
+    "sha256": "4c70da58eaf1351938105b65d7b33781c75084f73640fd1e20554db4bf512891",
+    "exposure": "25dd83206ff82757b805bba55acf336618132843f712278b79f179b96c1d354a",
+    "cache": "4cee6efa379c25764ee90ae8c3b1a82ada8c01dad371ad5af669bbd7f7b69072"
+  }
+}

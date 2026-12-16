@@ -1,0 +1,60 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+bits0000 118.56 15.41 33.93 53.78 77.32
+bits0001 83.33 12.56 23.01 52.69 54.73
+bits0010 434.47 110.25 153.38 71.89 93.36
+bits0011 458.85 181.63 146.85 157.11 70.23
+bits0100 120.92 15.5 34.49 53.49 78.64
+bits0101 78.3 11.31 23.88 54.27 59.61
+bits0110 478.09 85.39 152.03 70.01 109.05
+bits0111 435.87 189.34 153.96 124.53 71.09
+bits1000 123.91 15.55 34.92 55.47 74.98
+bits1001 77.86 13.41 24.07 54.44 54.92
+bits1010 425.05 119.76 147.15 68.19 92.64
+bits1011 479.29 165.44 175.53 179.59 69.64
+bits1100 126.7 17.68 35.66 54.54 82.59
+bits1101 82.71 14.07 24.3 55.58 59.31
+bits1110 431.21 106.99 124.47 93.76 101.79
+bits1111 487.33 149.37 169.66 167.45 69.61
+H50 118.56 15.41 33.93 53.78 77.32
+PPO 118.94 17.3 35.24 52.99 75.06
+G2C17 451.73 193.14 151.54 144.02 77.87
+G2C17_resetOri 88.31 18.44 26.73 53.1 57.06
+G0C5 556.45 168.89 184.61 179.77 81.2
+G0C5_resetOri 273.98 65.25 58.62 51.94 55.26
+fast 428.95 308.44 179.84 170.02 80.84
+fast_resetOri 90.76 15.06 24.31 52.25 56.19
+G0mean 476.48 175.35 159.7 170.78 82.4
+G0mean_resetOri 92.41 16.58 27.2 52.53 59.78
+noPPO_G2C17 487.33 149.37 169.66 167.45 69.61
+noPPO_G2C17_resetOri 82.71 14.07 24.3 55.58 59.31
+noPPO_G0C5 541.6 198.24 189.67 177.36 76.52
+noPPO_G0C5_resetOri 102.56 19.86 26.26 57.46 56.81
+noPPO_fast 467.32 171.09 159.81 163.53 75.66
+noPPO_fast_resetOri 73.38 11.05 21.97 52.4 56.34
+noPPO_G0mean 440.53 190.87 156.43 156.31 74.24
+noPPO_G0mean_resetOri 85.45 13.9 24.31 54.79 59.31
+C_resetRightOri 83.52 13.51 24.41 55.57 57.87
+C_resetLeftOri 421.07 199.63 153.16 126.61 71.19
+H_onlyRightOri 489.94 108.02 159.29 73.26 95.85
+H_onlyLeftOri 115.08 14.21 33.32 54.55 76.96
+B_resetRightOri 89.73 20.24 24.96 53.51 56.37
+B_resetLeftOri 544.31 198.26 165.9 143.84 82.43
+C_resetCol1 457.26 171.17 143.77 101.47 71.01
+C_resetCol2 89.04 17.6 26.05 54.74 58.34
+C_reset17 98.45 21.19 26.0 58.58 54.3
+H_only17 211.21 20.41 61.2 53.21 98.75
+{'H50': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'PPO': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'G2C17': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'G0C5': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'fast': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'G0mean': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'noPPO_G2C17': {'first_raw_diff': 2135, 'maxdiff_before_9_mm': 0.0}, 'noPPO_G0C5': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}, 'noPPO_fast': {'first_raw_diff': 1858, 'maxdiff_before_9_mm': 0.0}, 'noPPO_G0mean': {'first_raw_diff': -1, 'maxdiff_before_9_mm': 0.0}}
+1520 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[ 14.2  14.6  13.1  13.1  15.3]
+ [-14.3 -14.6 -13.7 -13.7 -15.7]]
+1540 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[24.7 26.9 23.2 23.2 28.2]
+ [ 8.3  8.8 10.8 10.8  6.5]]
+1550 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[ 15.3  16.9  13.7  13.7  19.2]
+ [-29.1 -28.6 -27.2 -27.2 -30.6]]
+1560 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[ -2.    0.2  -3.9  -3.9   1.7]
+ [ -9.9 -12.1  -8.8  -8.8 -12.7]]
+1570 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[ 55.4  60.5  55.6  55.7  57.6]
+ [-51.7 -52.1 -51.8 -51.8 -52.4]]
+1580 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[ 49.3  59.6  55.5  55.6  54.6]
+ [-13.2 -17.1 -14.5 -14.5 -15.4]]
+1590 C-state ref/nominal/without ori/without R/only R on H. Right2,Right5 [[-10.7  -2.7  -6.5  -6.3  -7. ]
+ [-23.4 -19.5 -17.5 -17.6 -25.9]]

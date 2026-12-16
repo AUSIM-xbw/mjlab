@@ -1,0 +1,141 @@
+{
+  "contract": "mz2603_timed_25_15_v2",
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "dt_ns": 5000000,
+  "model": "/data/mz2603_timed_policy_20261212/models/C32.pt",
+  "sha256": "d54c4af8337c1742246824a0eab413338ddb4d46b42a8193217d652edcc9549c",
+  "configuration": {
+    "reference": "hybrid",
+    "increment": true,
+    "geometry": true,
+    "correction_gain": 1.0,
+    "prior_weight": 0.55,
+    "damping": 0.013,
+    "delta_gain": 0.035,
+    "reference_gain": 0.06,
+    "response": 1.0,
+    "direct_response": true,
+    "splice_only": true,
+    "motion": true
+  },
+  "onnx": "policy.onnx",
+  "graph_sha256": "68df0b900f5b9e75422a93b51f623b042877d11bc493b086ba9233676116c275",
+  "opset": 17,
+  "torch": "2.14.0+cpu",
+  "ort": "1.30.0",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "threads": 1,
+  "input": [
+    1,
+    803
+  ],
+  "outputs": {
+    "acceleration": [
+      1,
+      16
+    ],
+    "ik": [
+      1,
+      16
+    ],
+    "elbow": [
+      1,
+      4
+    ],
+    "q_ref": [
+      1,
+      4,
+      16
+    ],
+    "v_ref": [
+      1,
+      4,
+      16
+    ],
+    "probability": [
+      1,
+      4,
+      16
+    ],
+    "next_reference": [
+      1,
+      165
+    ],
+    "ready": [
+      1,
+      16
+    ]
+  },
+  "count": 2754,
+  "max_mean_vs_torch": {
+    "acceleration": {
+      "max": 0.006420135498046875,
+      "mean": 2.734719055297319e-05,
+      "limit": 0.1
+    },
+    "ik": {
+      "max": 1.3075768947601318e-05,
+      "mean": 7.553589398412441e-08,
+      "limit": 0.001
+    },
+    "elbow": {
+      "max": 6.556510925292969e-07,
+      "mean": 8.119889116642298e-08,
+      "limit": 0.001
+    },
+    "q_ref": {
+      "max": 8.925795555114746e-06,
+      "mean": 1.0667206673531382e-08,
+      "limit": 0.001
+    },
+    "v_ref": {
+      "max": 0.002536773681640625,
+      "mean": 2.9630271001224173e-06,
+      "limit": 0.03
+    },
+    "probability": {
+      "max": 3.5762786865234375e-07,
+      "mean": 3.456072406038402e-08,
+      "limit": 0.001
+    },
+    "next_reference": {
+      "max": 0.002615213394165039,
+      "mean": 1.8148144818042056e-06,
+      "limit": 0.03
+    },
+    "ready": {
+      "max": 0.0,
+      "mean": 0.0,
+      "limit": 0.0
+    }
+  },
+  "recorded_a_max": 0.0064678192138671875,
+  "recorded_a_mean": 2.8703543648589402e-05,
+  "latency_ms_p50_p95_p99_max": [
+    0.7725735,
+    0.8195095,
+    0.8576809499999994,
+    2.131555
+  ],
+  "cases_sha256": "3e7503cfd8ec448fa947a17ccef7e3f77be69fc0ba2e41767ff5ceb3bcbc1a54",
+  "passed": true
+}

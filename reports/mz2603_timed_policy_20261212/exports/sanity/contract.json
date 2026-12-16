@@ -1,0 +1,138 @@
+{
+  "contract": "mz2603_timed_25_15_v2",
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "dt_ns": 5000000,
+  "model": "/data/mz2603_timed_policy_20261212/models/geometric.pt",
+  "sha256": "408b9550707865e1c8850b27ffdbe8bd5b9c67ca715650cc965d232dfe546f7f",
+  "configuration": {
+    "reference": "spline",
+    "increment": true,
+    "geometry": true,
+    "correction_gain": 1.0,
+    "prior_weight": 0.55,
+    "damping": 0.013,
+    "delta_gain": 1.0,
+    "reference_gain": 1.0,
+    "response": 0.0
+  },
+  "onnx": "policy.onnx",
+  "graph_sha256": "c72f36d1c13da8f62f9f08dea30e35b96c14d9f8e518a034f7e3b96b46d3d21a",
+  "opset": 17,
+  "torch": "2.14.0+cpu",
+  "ort": "1.30.0",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "threads": 1,
+  "input": [
+    1,
+    803
+  ],
+  "outputs": {
+    "acceleration": [
+      1,
+      16
+    ],
+    "ik": [
+      1,
+      16
+    ],
+    "elbow": [
+      1,
+      4
+    ],
+    "q_ref": [
+      1,
+      4,
+      16
+    ],
+    "v_ref": [
+      1,
+      4,
+      16
+    ],
+    "probability": [
+      1,
+      4,
+      16
+    ],
+    "next_reference": [
+      1,
+      165
+    ],
+    "ready": [
+      1,
+      16
+    ]
+  },
+  "count": 274,
+  "max_mean_vs_torch": {
+    "acceleration": {
+      "max": 0.001739501953125,
+      "mean": 3.027330240001902e-05,
+      "limit": 0.1
+    },
+    "ik": {
+      "max": 6.961822509765625e-05,
+      "mean": 1.238238951373205e-07,
+      "limit": 0.001
+    },
+    "elbow": {
+      "max": 5.364418029785156e-07,
+      "mean": 8.314093236094777e-08,
+      "limit": 0.001
+    },
+    "q_ref": {
+      "max": 5.7034194469451904e-06,
+      "mean": 1.1868154459193647e-08,
+      "limit": 0.001
+    },
+    "v_ref": {
+      "max": 0.0016651153564453125,
+      "mean": 3.6552082747220993e-06,
+      "limit": 0.03
+    },
+    "probability": {
+      "max": 0.0,
+      "mean": 0.0,
+      "limit": 0.001
+    },
+    "next_reference": {
+      "max": 0.010802268981933594,
+      "mean": 2.663899294930161e-06,
+      "limit": 0.03
+    },
+    "ready": {
+      "max": 0.0,
+      "mean": 0.0,
+      "limit": 0.0
+    }
+  },
+  "recorded_a_max": 0.001033782958984375,
+  "recorded_a_mean": 3.111174009973183e-05,
+  "latency_ms_p50_p95_p99_max": [
+    0.9288235,
+    0.9789483499999999,
+    1.0060725400000001,
+    1.030882
+  ],
+  "cases_sha256": "221c78d352e2283c96f08c7431ea7ef9b75380542338e63145c0c51e3e74f2bd",
+  "passed": true
+}

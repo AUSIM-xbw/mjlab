@@ -1,0 +1,75 @@
+{
+  "name": "H50",
+  "input": [
+    1,
+    384
+  ],
+  "output": [
+    1,
+    16
+  ],
+  "units": "rad/s^2",
+  "dt_ns": 5000000,
+  "weights": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt",
+    "sha256": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579",
+    "file": "selected.pt"
+  },
+  "ops": {
+    "Constant": 8,
+    "Slice": 2,
+    "Gemm": 16,
+    "Relu": 15,
+    "Add": 5,
+    "Concat": 1
+  },
+  "parameters": 5568528,
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "graph_verified": true,
+  "cases": 3840,
+  "max_onnx_torch": 6.67572021484375e-05,
+  "max_onnx_waveform": 7.2479248046875e-05,
+  "mean_onnx_waveform": 3.5954690247308463e-06,
+  "cpu_latency_ms_p50_p95_p99": [
+    1.55801,
+    1.6739685,
+    1.7724464899999999
+  ],
+  "elapsed_s": 5.7441761510000005,
+  "files": {
+    "normalization.npz": "f7a8e75e4356131b60530ccc552d8f69b898fca7215d9d1e29b1815faf5abe68",
+    "parity.npz": "3732a87a9546fa005e10df76ec0cfa0de8a5d753e0791e17a31fd64f408ec023",
+    "observer.so": "649e47a0f9decb78ed4ee587873b81f1bf474e1e495a957ce959c33a501a800d",
+    "samples.json": "cc0dc41813387683a1f3dba5946171a85bada8eeb4513aa9f89fc93f7f76a56b",
+    "policy.onnx": "39e6ff2dcf0e0c6cf34526d71becf4f5022531e6bc56ae03aebe10ec29fcbe5d",
+    "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "selection.json": "7b93bd528a1c80f6dee923021a593fe5f2570bd8f57b0c24a9d62f63526c3f25",
+    "selected.pt": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579",
+    "libmz2603_acceleration_executor.so": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+    "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca"
+  },
+  "research_only": false,
+  "selected_by_plan": "H50",
+  "failed_gates": [
+    "fixed/position_mm",
+    "fixed/aligned_mm",
+    "new/position_mm"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "candidate": "Mirror_288",
+  "weights": {
+    "Teacher": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_teacher_20261208/artifacts/mz2603_teacher_20261208/native/libmz2603_distillation_native.so",
+      "sha256": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15"
+    },
+    "H50": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt",
+      "sha256": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579"
+    },
+    "Mirror_288": {
+      "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_mirror68_20261214/training/Mirror/step-0288.pt",
+      "sha256": "8586e7a69c28deb7d171441a9787c11d15dda3a1df1f9f1d15f01be8d105b62f"
+    }
+  },
+  "reference": {
+    "path": "/data/mz2603_ppo_smooth_20261213/training/J02/step-0288.pt",
+    "sha256": "4ef4fecf4f97e3e0100ce56d439753d9481bdd172294012db68355e9fb2f26aa"
+  },
+  "test_opened": false,
+  "intro": "\u4fdd\u7559\u540c\u4e00\u7ec4\u6743\u91cd\uff0c\u7edf\u4e00 25 ms \u76ee\u6807\u5386\u53f2\u3002\u4e0b\u8868\u6309\u539f\u59cb\u65f6\u95f4\u6233\u6bd4\u8f83\uff0c\u53e6\u5217\u51fa\u9010\u6bb5\u3001\u9010\u624b\u5bf9\u9f50\u540e\u7684\u6b8b\u5dee\u3002",
+  "reason": "\u6cbf\u7528\u4e0a\u8f6e\u955c\u50cf PPO \u9009\u5b9a\u6743\u91cd\u3002J02_288 \u53ea\u4f5c\u5bf9\u7167\uff0c\u65e0\u91cd\u65b0\u9009\u578b\u3002",
+  "previous_selection_sha256": "dd611a868318acebd05a0f817da6ea49e0fc2e4749d6abb79c77c4c0b926265c",
+  "validation_sessions": 67,
+  "validation_segments": 68,
+  "input_manifest": "e67955bede966208f7655aa9ea1cadf74b86146e4771ef3ba5a44d9153937a04",
+  "target_pose_buffer": "target-history-v2",
+  "observer": "56113d27d918d20dd21ee1da91a349437486de59af939244d28c3ecb1be52b8f",
+  "previous_observer": "649e47a0f9decb78ed4ee587873b81f1bf474e1e495a957ce959c33a501a800d",
+  "extra_training_runs": 0
+}

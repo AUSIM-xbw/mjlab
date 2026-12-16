@@ -1,0 +1,34 @@
+{
+  "onnx_sha256": "382c8bc0121283ac5c8826acff5b62bfeed5b467eff0a646f91143ca70073a4d",
+  "cases": [
+    {
+      "id": 101492,
+      "ticks": 2987,
+      "sha256": "b9660412878a7b67aadd9ba8a4183299d90b01cb6c25714d7eeeedc73e9718f0",
+      "max_clock_delta_ticks": 9.5367431640625e-07,
+      "max_cmd": 0.0,
+      "max_applied": 0.0
+    },
+    {
+      "id": 100906,
+      "ticks": 7227,
+      "sha256": "cd5389ab782de014eb2961b94f0177587982910a819b2687d82b731220976af4",
+      "max_clock_delta_ticks": 9.5367431640625e-07,
+      "max_cmd": 0.0,
+      "max_applied": 0.0
+    }
+  ],
+  "threads": 1,
+  "hardware": "x86_64 CPU",
+  "includes": "observation, ONNX, R3 integration, feed-forward and history",
+  "excludes": "feedback and target acquisition, physics, transport, model load",
+  "p50_p95_p99_max_ms": [
+    2.756404,
+    3.1213645,
+    3.3740498500000022,
+    5.472494
+  ],
+  "ticks": 10214,
+  "over_5ms": 4,
+  "sha256": "44d76f814e15b6754a938b6353a17ca80837987cbc9053f4d5b85409745791d9"
+}

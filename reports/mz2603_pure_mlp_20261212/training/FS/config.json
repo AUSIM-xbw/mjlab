@@ -1,0 +1,80 @@
+{
+  "seed": 26121279,
+  "near_reference": {},
+  "coherent": true,
+  "parent": "/data/mz2603_pure_mlp_20261212/training/Full/step-098304.pt",
+  "parent_sha256": "c10b2d0f996446213fb25c3db30096c716d1599ebf42802d8b1dd5ff1495f4dc",
+  "sampling": {
+    "sources": [
+      "all"
+    ],
+    "counts": [
+      2048
+    ],
+    "indices": "f935a155d7f9f20a7dc838eccbc3efcef781c4af21aa806e3845eb1aebad9300",
+    "exposure": "f4aece00089e4c1ac37e427ac94037dcb26fc55684c7a1ed27fad7243d91d8bd"
+  },
+  "layout": [
+    384,
+    768
+  ],
+  "parameters": 5568528,
+  "optimizer": {
+    "updates": 16384,
+    "batch_size": 2048,
+    "lr": 6e-05,
+    "clip": 1.0,
+    "spatial_lr_multiplier": 0.4,
+    "warmup": 360
+  },
+  "objective": {
+    "acceleration": 1.0,
+    "ik": 0.12,
+    "elbow": 0.02,
+    "reference_q": 0.12,
+    "reference_v": 0.06,
+    "reference_mask": 0.01
+  },
+  "response": {
+    "ids": [
+      49,
+      130,
+      152,
+      166,
+      515,
+      583,
+      892,
+      903,
+      919,
+      1022
+    ],
+    "audit_ids": [
+      1056,
+      1154,
+      102221,
+      102706
+    ],
+    "slopes": [
+      -24.52508938326046,
+      -7.142784530661523,
+      0.8202690239156873
+    ],
+    "sha256": "4e107c83eeb95e3deca1f4637e63c9e45128ba32f03dfd597909931781f57376",
+    "weight": 0.039,
+    "pairs": 1152,
+    "motion": 768,
+    "coherent_scale": 1.0,
+    "separate": true,
+    "projection": 0.067,
+    "recovery": 0.0,
+    "recovery_steps": 32
+  },
+  "steady": {
+    "sha256": "bf4e84470d382638282327b3bcd427fa72202333dbc779edf0a554286f8e36db",
+    "weight": 0.052,
+    "draws": 8388608,
+    "distinct": 126976,
+    "indices": "0ee304dfbb5227b93366db9f2b96ea50674204aa87cbbeea78ff76ce7afa5e40",
+    "origin": "synthetic Train FK / native MPC probe, no IK solve or physics"
+  }
+}

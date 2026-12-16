@@ -1,0 +1,54 @@
+{
+  "config": "827d769ab80122639e5b7c8f0133ed3e4da016eeedd43b3ed743b2327769d9a3",
+  "model": [
+    {
+      "path": "h64.pt",
+      "sha256": "a94cbbbc0c033c0471687bfdc43a3468cb075e278aee3ff7e430a2e4e3cab68e",
+      "policy_parameters": 5568528,
+      "step": 8192,
+      "policy_norm": 75.58592987060547,
+      "optimizer_tensors": 36,
+      "normalizers": [
+        "a_scale",
+        "pose_mean",
+        "pose_scale",
+        "q_mean",
+        "q_scale",
+        "v_scale"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_sha256": "4e210c0c99bb4780519d4ad700c2b513502a5f4220c4f96746a990e820d4bbdb",
+      "updates": 8192,
+      "clip_fraction": 1.0,
+      "first_128": {
+        "loss": 0.0396594196499791,
+        "action": 0.0038029090510462993,
+        "mae_rad_s2": 0.31632615672424436,
+        "gradient_norm": 17.222634015604854,
+        "parameter_step": 0.010262002080708044,
+        "supervised_axes": 16384.0
+      },
+      "last_128": {
+        "loss": 0.017328114983683918,
+        "action": 0.0032714928756831796,
+        "mae_rad_s2": 0.276742241345346,
+        "gradient_norm": 5.877191811800003,
+        "parameter_step": 0.0029548075272032293,
+        "supervised_axes": 16384.0
+      }
+    }
+  ],
+  "samples": [
+    {
+      "horizon": 64,
+      "anchor_draws": 8388608,
+      "window_draws": 393216,
+      "distinct_windows": 388699,
+      "indices_sha256": "bb5d4b7938bab45a52aa8829abf5a4356c364af2c6deb8c08c4371229dd6d92f"
+    }
+  ],
+  "updates": 8192
+}

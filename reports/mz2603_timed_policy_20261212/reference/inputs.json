@@ -1,0 +1,1048 @@
+{
+  "base": "45046613fdd4530e6f35560ab5ce5747cc702a0a",
+  "archive": "/data/mz2603_unified_no_ik_gate_20261212",
+  "dt_ns": 5000000,
+  "substep_ns": 1000000,
+  "native": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_teacher_20261208/artifacts/mz2603_teacher_20261208/native/libmz2603_distillation_native.so",
+    "sha256": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+    "frozen": {
+      "teacher_commit": "55af492238ad869ba2a7c7b573818cea8287bcab",
+      "sha256": {
+        "libmz2603_distillation_native.so": "ca72b72a86c43c97a308042ac9721dbf4ae8e99b9e4e1b315fe1de4040038a15",
+        "libmz2603_acceleration_executor.so": "5ae29bd99504c841ec6bd3f69a95b7e3b70776931e6c244909db9c7d951a3f20",
+        "analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+        "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+        "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+        "scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+        "geometry.json": "cd2214b958d0dbc0605bfe6ce4c5172c7ffe5f48cd32113c49101e2586f8136d"
+      }
+    }
+  },
+  "angles": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/arm-angle-build/libmz2603_measured_arm_angles.so",
+    "sha256": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "executor": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so",
+    "sha256": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3"
+  },
+  "model": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    }
+  },
+  "assets": {
+    "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_teacher_20261208/analytic_ik_service_node.yaml": "01beff843541e615781ff5bdd61cf6b069780491be26c5145eef8c31e0a9b09e",
+    "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/configs/mz2603_teacher_20261208/controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca",
+    "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/src/mjlab/asset_zoo/robots/mz2603/xmls/source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "/home/admins/.codex/worktrees/no-ik-gate-20261212/mjlab_mz2603/src/mjlab/asset_zoo/robots/mz2603/xmls/scene.xml": "2a369c36249e760e61d1ec18a95947d082b04b4ff88bb894fc472c300e5aae37",
+    "/data/mz2603_unified_dagger_corrected_20261211/native/libmz2603_acceleration_executor.so": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+    "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/arm-angle-build/libmz2603_measured_arm_angles.so": "b1823f4a769039be591c23fffc398feba24462943ea0c31cf457f586d42d338f"
+  },
+  "cohorts": {
+    "new": [
+      {
+        "id": 101492,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101492_202612080811_54B51CF3_0_0.npz",
+        "sha256": "f56f4116c309646b794e157226ab96c48c73f52d6549f6d49650e6cfba8eada6",
+        "source_sha256": "6b8c81ea84e784dc2a85a504ea6aef05315010c1b4b7e748e208db3fafd94ca6",
+        "ticks": 2987,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101492_202612080811_54B51CF3_0_0/waveform.npz",
+          "sha256": "58d8425cda4fd67e36f5cf8d8e239f8bd93ffccbee1393672400a16b640ae2cb"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101492_202612080811_54B51CF3_0_0/waveform.npz",
+          "sha256": "07cb0390ab4f4d8f3dc00aecbf4df3e57d83d074b5b20bcf49cc6512ad59490a"
+        }
+      },
+      {
+        "id": 101472,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101472_202612080749_54A14F3A_0_0.npz",
+        "sha256": "2e892d052dcae1ae2a132f0cda34a2a3d8769919ccb8531d1c86864ad5f65195",
+        "source_sha256": "73dd1d72f0988d3d37409bc0026944e9b703fa370aeef980e709f9378386de22",
+        "ticks": 4448,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101472_202612080749_54A14F3A_0_0/waveform.npz",
+          "sha256": "e63290baa72ca40a6116d55e7fb73e5adda89de36b6a688d1f4ea7d27206e0fa"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101472_202612080749_54A14F3A_0_0/waveform.npz",
+          "sha256": "5544c73a3e5fce2947f2cf2148f47e10e736402948ffcda7e3c54124cbbdc6e1"
+        }
+      },
+      {
+        "id": 102372,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102372_202612090842_59F7F53F_0_0.npz",
+        "sha256": "c74d7dd554cb22aec638ee66fac9f317696d7a56dc75bdf67c62fbb11ee95ad9",
+        "source_sha256": "c9c9a8b9d6a65cdb17205aec225f8cf9f162ee272dfe55a352ab394f5309631b",
+        "ticks": 4595,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102372_202612090842_59F7F53F_0_0/waveform.npz",
+          "sha256": "e1653d64ad216059d042ed0f2d8526324a0ce58ba28ce2da02dfdae2fe3870e8"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102372_202612090842_59F7F53F_0_0/waveform.npz",
+          "sha256": "70a77edfa798aab1f9e5fbe533cc1b1760a97a59ea7399f3236105d900cc36c6"
+        }
+      },
+      {
+        "id": 100934,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100934_202612100253_5DDEE436_0_0.npz",
+        "sha256": "59195c3995b5797c3c603c524502e056f7b732f20e97ce19d69300b99b5f55be",
+        "source_sha256": "80ddf111c81020f5a9c3edc412368f7504e0a0422c099500b00e7bfb118747c5",
+        "ticks": 5080,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100934_202612100253_5DDEE436_0_0/waveform.npz",
+          "sha256": "bf8faa5711cc28a7ac7e661f3180df56a3da1010395c6400e8d740b0640c2aea"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100934_202612100253_5DDEE436_0_0/waveform.npz",
+          "sha256": "0bd69fc21301ca9d4454aebe51408933f347411bc0db905269170348c7177e9f"
+        }
+      },
+      {
+        "id": 100661,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100661_202612091630_5BA42DB9_0_0.npz",
+        "sha256": "dd176a91b74ab260c3192e2a866befd03015248f751cf3c2e51ac8abd828fc07",
+        "source_sha256": "470ff95f55621675408305bfa07c188718914eb89f1738939d476201a9ef367c",
+        "ticks": 5239,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100661_202612091630_5BA42DB9_0_0/waveform.npz",
+          "sha256": "58dff8ec85f4bde126dd582c10e260acd4ab53495f009af287a71d7847334830"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100661_202612091630_5BA42DB9_0_0/waveform.npz",
+          "sha256": "511741934287dcd3d43586917060f437e46b3c35bcc9292eeffc09ca0f74afe5"
+        }
+      },
+      {
+        "id": 100737,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100737_202612092007_5C6B511C_0_0.npz",
+        "sha256": "9f6ed8bb582bb030a8477827b87227265e11989b3588e4dc1169524654ddc4d3",
+        "source_sha256": "5e9b206dfde21ca3d3c938e866f66e9206a331ede2442478c4be4e4f6a120ddc",
+        "ticks": 6095,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100737_202612092007_5C6B511C_0_0/waveform.npz",
+          "sha256": "2b131febe964065177f54eb60d6e688d6561db32be12e23c536a93a79cd2eb3c"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100737_202612092007_5C6B511C_0_0/waveform.npz",
+          "sha256": "51972bb46f9c9309b8f06dbfe9f4f01062e56afcdd6d2bc37905501a36aa6c17"
+        }
+      },
+      {
+        "id": 103004,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/103004_202612100209_5DB6ACB8_0_0.npz",
+        "sha256": "bdddb9831b8d7d071b8a29cb08b6d77b642c544963809730dd0c2eadf2f6d531",
+        "source_sha256": "9c1ad84b01cf97487df64a864ea0d5e959e97454b0f80e5775a53ce68244d8d2",
+        "ticks": 6231,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/103004_202612100209_5DB6ACB8_0_0/waveform.npz",
+          "sha256": "6aedc44c1ce02450000f0b0a27bd88dcc28c6fd8763b91ea3a1d6216a92693e1"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/103004_202612100209_5DB6ACB8_0_0/waveform.npz",
+          "sha256": "acb32fb9bd6def90e4385196507c84fdc45c1290729b136ec74c9f45cb016c02"
+        }
+      },
+      {
+        "id": 100875,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100875_202612100131_5D93EE32_0_0.npz",
+        "sha256": "bc33d53b0828900a5d698d72eed13e73746a400b7a98b42718068a3ea57577ea",
+        "source_sha256": "dcd602d8dff8c2a30e9b5815bcdd3dfd29aa1dfbd7a25b62da5caef51c9c0fcc",
+        "ticks": 6436,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100875_202612100131_5D93EE32_0_0/waveform.npz",
+          "sha256": "a279d028a450a59d2495baa9c42d347083c062d7d802ec2984876bdecf20e8cd"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100875_202612100131_5D93EE32_0_0/waveform.npz",
+          "sha256": "22f9f311f4b918664d3d2b58e90e8724544d86d2ac4a6617ce811a85bf3822ef"
+        }
+      },
+      {
+        "id": 100077,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100077_202612090116_585FCDEE_0_0.npz",
+        "sha256": "c89ce16d488019b344378a6621305fe5d2efa801ca0831e9df1066f692d7785f",
+        "source_sha256": "ca251b41b187d8dcd071c89b0a7e71549338093d4e9d6e89835befdab39865c4",
+        "ticks": 6203,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100077_202612090116_585FCDEE_0_0/waveform.npz",
+          "sha256": "24723e5989b3816a293b6d8e94ffc1a27de34ccf437f2343b606178388da36ef"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100077_202612090116_585FCDEE_0_0/waveform.npz",
+          "sha256": "9f4b421e44f89dc60851e646a9220d655f5293eea6b5450bb693a2413653bb0f"
+        }
+      },
+      {
+        "id": 100002,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100002_202612082329_57FDFC77_0_0.npz",
+        "sha256": "7bf663a672d8145ff2137b937423bab99f271bba516a853a856b606292dd88be",
+        "source_sha256": "c03a3dee58f65d138e4a4b4ad3175d7d753d2bc74cc5d0ef1e5bdb3509083d73",
+        "ticks": 6316,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100002_202612082329_57FDFC77_0_0/waveform.npz",
+          "sha256": "ac778249e30ab3e41d26989df268a54edfdbae41f4a6c4f67a77a4e92495a5ff"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100002_202612082329_57FDFC77_0_0/waveform.npz",
+          "sha256": "39f320eeea1ae247bc642eae32d6ff306707aa49666758529ed3f426fd9564a3"
+        }
+      },
+      {
+        "id": 102956,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102956_202612100130_5D92CCEB_0_0.npz",
+        "sha256": "70255ccd528f93a14dc9342735bc630010aa88c331e31e564c2d7e9e3e3b926b",
+        "source_sha256": "504f226973b2b721a226dab754cddda3c24f73f34984a19f7eeeceac9731b46f",
+        "ticks": 6507,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102956_202612100130_5D92CCEB_0_0/waveform.npz",
+          "sha256": "e680a9f2a8a6b6dc29cfa89156f056eb767d367f3a5103bee62247656ad550ad"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102956_202612100130_5D92CCEB_0_0/waveform.npz",
+          "sha256": "9340aed6fed6215e8faf21d94d3e00dd441946aa63a6754180b8811d29a918fe"
+        }
+      },
+      {
+        "id": 103060,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/103060_202612100324_5DFB4279_0_0.npz",
+        "sha256": "2913fda363e598a85ca46a1a82bcbb059ba54ed60920605c182be10ef3db6f40",
+        "source_sha256": "eba62c29662255e791c12dd6ccff4f2bc18d9f1dfb9abe993fef27145fe6b4f0",
+        "ticks": 6399,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/103060_202612100324_5DFB4279_0_0/waveform.npz",
+          "sha256": "17c353f5a4401aa123e22bd110e631145c467c5885a8dd790a12cca950ff77ad"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/103060_202612100324_5DFB4279_0_0/waveform.npz",
+          "sha256": "e553d719f142f19c0493eafff304923ed5b26c90b424fbc634e9db459fb6ed9c"
+        }
+      },
+      {
+        "id": 102866,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102866_202612092254_5D03D850_0_0.npz",
+        "sha256": "1c3ccc459cbe815adfbf767ac009eb914af46fd519b16bfbce5e9284ed075bad",
+        "source_sha256": "5f3348a06df18213e4ab5b8c00d22efe7eda25ba19a9a5fd17e6a721ce33ea38",
+        "ticks": 6363,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102866_202612092254_5D03D850_0_0/waveform.npz",
+          "sha256": "60f70c7d928d3a466a182d4bf4269ccb09072befbadc9109e7fb65d5498631ee"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102866_202612092254_5D03D850_0_0/waveform.npz",
+          "sha256": "0c9adbe9c9ffbbab90e90d3aab74323748992444ebbf7bc672e89320ab9496ab"
+        }
+      },
+      {
+        "id": 102172,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102172_202612100049_5D6D5063_0_0.npz",
+        "sha256": "4d373b1e59279851b765bf2fea6e9175d04b9c2c57bb99574910de1710dd63ce",
+        "source_sha256": "a2cedf98654e3580c81f09ad35cb056f639407988d4c948f0659474c1c12bcb0",
+        "ticks": 6678,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102172_202612100049_5D6D5063_0_0/waveform.npz",
+          "sha256": "4a711e9bf2d2407d6eb3d9a8bd716d3b213b570dffbdf143bd70335b2b022715"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102172_202612100049_5D6D5063_0_0/waveform.npz",
+          "sha256": "9c7d3766ec839b5adeddf9e2812af0449e45a7fca9b816e2a856612c450509b5"
+        }
+      },
+      {
+        "id": 100978,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100978_202612100353_5E16127A_0_0.npz",
+        "sha256": "eb161c54378b58b50687b6827af850509e5d358ec87e3b3b4df804921cd75d76",
+        "source_sha256": "8d1f9fa9d37b0d853cb54f41036e9f5ad98fca7c1af12ed17d7ba50b51135d65",
+        "ticks": 6731,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100978_202612100353_5E16127A_0_0/waveform.npz",
+          "sha256": "4b86f08cc71cfbee07b59e6c28092d3077a5914897c94447e821dfbbc34bd254"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100978_202612100353_5E16127A_0_0/waveform.npz",
+          "sha256": "1c87d2a0a7fa376e7ee6c903e705e768793fb025915a1e5d44e28b617d91e3db"
+        }
+      },
+      {
+        "id": 100008,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100008_202612082334_58024611_0_0.npz",
+        "sha256": "350debe1904bf48de3210aa165cdd200d5e95d5a22f79686053eb3f4a52e7060",
+        "source_sha256": "1eef2e3ef69173c81db7c9de3c87170cb5f33d76a7dcc88074ecd443c0d1bed1",
+        "ticks": 6672,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100008_202612082334_58024611_0_0/waveform.npz",
+          "sha256": "bcfa711efb00788a1041a3ca294d4839d22443536b923bdc604fef3269aa8d02"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100008_202612082334_58024611_0_0/waveform.npz",
+          "sha256": "457ee247ba5b7f616f47c30d16ee5cae2e48a10ddc59beb074eebd5f0b0cbb03"
+        }
+      },
+      {
+        "id": 100011,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100011_202612082336_58044CE4_0_0.npz",
+        "sha256": "e400dab019b08b0f0265896cc0ab92d223303a9db79b843d5890dc7fdb51b500",
+        "source_sha256": "934d5c534e33f288059eec43f25ec6258f0982752d8447cad787a22920ea722c",
+        "ticks": 6635,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100011_202612082336_58044CE4_0_0/waveform.npz",
+          "sha256": "9de9cb52b4fa18eb96944589696179e4b04da0661273b62d14070c3edf7af868"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100011_202612082336_58044CE4_0_0/waveform.npz",
+          "sha256": "ddc89dffc95f4881f74f2ffa5a3c0724abdee117bcfb7301f089a58eba7de31a"
+        }
+      },
+      {
+        "id": 102567,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102567_202612091613_5B951DB3_0_0.npz",
+        "sha256": "4770c49c8adb70a4355ad62a230f3fc4a9b1343b5cd0599d974b6b884051e7d3",
+        "source_sha256": "72baff2880ebfdac60daaa2124100825fbbc6b3a7d6e95c1d835658a1b934e47",
+        "ticks": 6843,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102567_202612091613_5B951DB3_0_0/waveform.npz",
+          "sha256": "8b9fb138f79ce53ede499d108f04d5fe498e9e50df3ad365deed8243993e9d6f"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102567_202612091613_5B951DB3_0_0/waveform.npz",
+          "sha256": "f5e1358acece9beb5077ae30cffed83b8a83834e991cae91059aa37bda5e6b58"
+        }
+      },
+      {
+        "id": 100016,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100016_202612082341_5808713F_0_0.npz",
+        "sha256": "e7511c58a350c8f1904dadfcf4cd3c9cda3d3e867aecedb7824f04e324be274c",
+        "source_sha256": "6354c26d9fe40b5bd30ced9d6447d9e36c92f74bda140220321b6b9d81458274",
+        "ticks": 6683,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100016_202612082341_5808713F_0_0/waveform.npz",
+          "sha256": "dd595122ad7fc7951d1c1cdf69361f3182182a69e4a50b985e3d65ef88dbf203"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100016_202612082341_5808713F_0_0/waveform.npz",
+          "sha256": "22a35d0f6145352228eeb7c7c1fb9f9d74886f6795e975114ab6f678a5073bfc"
+        }
+      },
+      {
+        "id": 101555,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101555_202612081023_552E6A74_0_0.npz",
+        "sha256": "e23cbf79950a09df022e30150b179e4da3ff9f288e2782a47c9d5cb40f92819a",
+        "source_sha256": "510b23c8e5611955109e77928cc2abbf4548198c04308bb3c5375f9835cb5e6e",
+        "ticks": 6787,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101555_202612081023_552E6A74_0_0/waveform.npz",
+          "sha256": "280ebab25ca8ccc9f60087b26f7bce824b755fde71d55ee566ceda4044474cec"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101555_202612081023_552E6A74_0_0/waveform.npz",
+          "sha256": "36be459ab13dca664fc2a5f75957867d62ee4336263f938e72edc7cee4e393d1"
+        }
+      },
+      {
+        "id": 101951,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101951_202612090342_58E4FBB5_0_0.npz",
+        "sha256": "0854f04c366e2f7154e2afcae4fe7bc4451f34f918df7a72be642a919b28c2e9",
+        "source_sha256": "fcc976a307a98f7c054f0340411a08e3fb388b84e1b55218fa1b75264637c5f0",
+        "ticks": 7048,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101951_202612090342_58E4FBB5_0_0/waveform.npz",
+          "sha256": "67ac319edd1982156450aa0f37aed8717469030d6d84a3b4a4dd6368e4695b3c"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101951_202612090342_58E4FBB5_0_0/waveform.npz",
+          "sha256": "0405498d0bcd43a3ccb0509f728d0f09dd169c66fa279d185accbcc9fed37b16"
+        }
+      },
+      {
+        "id": 102201,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102201_202612100127_5D902B40_0_0.npz",
+        "sha256": "79fec29dc5e2f0e20fb2a3af96ae8afb5a4a1fd35ac24400ca1dec6d3b74dbc4",
+        "source_sha256": "5170c64c0c40a18f05d26f844b720753f82592410b9c5ae36cae3c35c061618c",
+        "ticks": 7271,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102201_202612100127_5D902B40_0_0/waveform.npz",
+          "sha256": "3cf4b427bb460169fe562fec37e67f3d430f505fec9114eab9f48ce9f2e8e056"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102201_202612100127_5D902B40_0_0/waveform.npz",
+          "sha256": "489f98dc298fef797f2225908e2e340923a8658abb5a183ff65f229ddf1064b8"
+        }
+      },
+      {
+        "id": 101998,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101998_202612091356_5B176874_0_0.npz",
+        "sha256": "b571ab1635fa6c9be47e410ded901560c8454ba667239039f44dfcccde395930",
+        "source_sha256": "ba0d56616c1d7f8b7a4ebba7e7aa9024a5402c3aff0a93802f80250fdf649b24",
+        "ticks": 7043,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101998_202612091356_5B176874_0_0/waveform.npz",
+          "sha256": "12a5ff398bd817aeafdbd1b6155a82e4c21989634ed0e7be266ed9ee390b9896"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101998_202612091356_5B176874_0_0/waveform.npz",
+          "sha256": "fcc2608c38d7e90c17dabe2718d6fe4959b5f43579607a7b1f85c70066bda31b"
+        }
+      },
+      {
+        "id": 100906,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100906_202612100205_5DB2C886_0_0.npz",
+        "sha256": "50e2eb19589c6ae6aeb8516c5522b450fbb589643bfd02b8a9a03cccbdfa9e29",
+        "source_sha256": "dc00a13cbc5947196cad70e6f774814d7a4e30a7cb813e01c9babf5a04d889d1",
+        "ticks": 7227,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100906_202612100205_5DB2C886_0_0/waveform.npz",
+          "sha256": "9a49f15da14083e62c927ff5ea85c097fa7290c09892d2be68c3713e6f2467d7"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100906_202612100205_5DB2C886_0_0/waveform.npz",
+          "sha256": "16a6fcbe543cc718c24be200f0f421fdcf7ef3be81ba97b78462b11616798cda"
+        }
+      },
+      {
+        "id": 102236,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102236_202612100740_5EE58BF3_0_0.npz",
+        "sha256": "a953cd500df74e82e194b4690274847ca7deae5bb5ea599843ba3b073b56bfc6",
+        "source_sha256": "01a6a418113f05bc2452886ffc6084f6a86de49d0a579e0719bcd05135f91d81",
+        "ticks": 7191,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102236_202612100740_5EE58BF3_0_0/waveform.npz",
+          "sha256": "a89701c4cf934483f20c49f4416fc7a6dc9407903e08732c6fc6789e4413d87d"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102236_202612100740_5EE58BF3_0_0/waveform.npz",
+          "sha256": "0ed78bd40c24dccec7f822ed98a23df9d0e8dfddd4ac088e0b0f7df5c30d9e79"
+        }
+      },
+      {
+        "id": 101621,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/101621_202612081833_56EEA879_0_0.npz",
+        "sha256": "34a97516d4f418774ad36e973b5497e6b1cf1815734423f29dbaf0616258c5d6",
+        "source_sha256": "523c313eb657b826a967639dec8b9a3cfb28cb38dc2fb0dff4dc2b6244f43b58",
+        "ticks": 7555,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/101621_202612081833_56EEA879_0_0/waveform.npz",
+          "sha256": "41a7aa750f1ac5fb6bde5062f39145d530b929a597257691259bbb7a42d83f98"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/101621_202612081833_56EEA879_0_0/waveform.npz",
+          "sha256": "eded63fbe40e2d990d73fa747863b5f6bf84dd32a957c8affb8652de8f175d8e"
+        }
+      },
+      {
+        "id": 102137,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102137_202612091635_5BA8CF93_0_0.npz",
+        "sha256": "9c10e0c2e33bdc80c9ae55ca71f99836d611598327b5fbe09f582f449604edbd",
+        "source_sha256": "2536e2ccb14efaa434f01cd23d94d5dfd74c32e3a62c9063dfa4d5e40fb8baca",
+        "ticks": 7572,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102137_202612091635_5BA8CF93_0_0/waveform.npz",
+          "sha256": "073481bb664fb8615e7b8ad4b8f446a8b90bf636b1d3970158b33158f68ce5e1"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102137_202612091635_5BA8CF93_0_0/waveform.npz",
+          "sha256": "0ddc556be84027d9fd523b676405e913db51ae5a5cb6e3b9523c0a54547ba2f9"
+        }
+      },
+      {
+        "id": 102199,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/102199_202612100122_5D8BA5EE_0_0.npz",
+        "sha256": "a1589642b288bbce75829d434f5a36b149342482f7cbc38fce88fef9d1118ca2",
+        "source_sha256": "d15419a96c0d345f7e9cf6e99146c4d31cdf75c551d0752e35626877c842547d",
+        "ticks": 8188,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/102199_202612100122_5D8BA5EE_0_0/waveform.npz",
+          "sha256": "85e485ee5bf3b2214c7c450941546ffb44fe369f519d79d5215e6074a2af9130"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/102199_202612100122_5D8BA5EE_0_0/waveform.npz",
+          "sha256": "17ba1e1e3f685a8c6759d53db4f1d16c2665ae3afb1abd3f2bdc5341f7c78497"
+        }
+      },
+      {
+        "id": 100416,
+        "input": "/data/mz2603_unified_joint_dagger_20261210/validation-inputs/inputs/validation/100416_202612091010_5A487759_0_0.npz",
+        "sha256": "a4635cf3a8c404191613fa00d9e31d5a2409370b874026bced02273d58b4aeb0",
+        "source_sha256": "8cbf7049d7982664b1d26ba78efa53d6f0117cd9d7d2e82d3d5daf736f465c0c",
+        "ticks": 8428,
+        "cohort": "new",
+        "A0": {
+          "path": "/data/mz2603_unified_dagger_iterative_20261211/phase-a-teacher/teacher/validation/100416_202612091010_5A487759_0_0/waveform.npz",
+          "sha256": "211491c0c611e44b0c3357cc4f96d7b48f28c4cc96ae9159c1f1549f9dc04878"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-new/D6-000128/100416_202612091010_5A487759_0_0/waveform.npz",
+          "sha256": "f3c4f1a67f9735ccbca4d4491ebe78974d1614767fc020ec4b5b245393424682"
+        }
+      }
+    ],
+    "fixed": [
+      {
+        "id": 365,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0365_202612020645_35806334_0_0.npz",
+        "sha256": "f2c7738e0d751a7aaeddce433cc75349467ddf224a26d1311391aee49085c833",
+        "source_sha256": "7a79b398e1c3628f4adac2f9c6138128effce1aca696606d58fb5b5cb59d4234",
+        "ticks": 9256,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0365_202612020645_35806334_0_0/waveform.npz",
+          "sha256": "2b9be17139af58e7c0ec36fac0fad61fdc735ed12f298861d55d401fd9620932"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0365_202612020645_35806334_0_0/waveform.npz",
+          "sha256": "41268a5d9e44670cb3d4b46f2c255f0b992b31e98a06b63e511c49ec751daa8c"
+        }
+      },
+      {
+        "id": 1029,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/1029_202612031955_3D7977E4_0_0.npz",
+        "sha256": "17d42a4210ed3819ac5ed549b71e71aa265aebc4c2d3582859b4399086f17930",
+        "source_sha256": "c7ea2c40d0542c67301dd5478a4d6ec3c0d7384f04d87d7e6dd85f93294d4684",
+        "ticks": 12359,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/1029_202612031955_3D7977E4_0_0/waveform.npz",
+          "sha256": "a3d7dda3ed69f1337b47620154135cfc6c7a59e63c8f6ff14cd2ce62751dd191"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/1029_202612031955_3D7977E4_0_0/waveform.npz",
+          "sha256": "0abc51db74fa48d1c9989448d380dcf5c31813ba48a37b32c26b9511f5fd1c1e"
+        }
+      },
+      {
+        "id": 1028,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/1028_202612031953_3D786B30_0_0.npz",
+        "sha256": "3b0b8baff2d041585f10f078e977b41b078448ab3556d72de1b344f5462931f6",
+        "source_sha256": "6e32767043c357b449c64efd69c81de8f07baef7bb99580243552a271df15de2",
+        "ticks": 12380,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/1028_202612031953_3D786B30_0_0/waveform.npz",
+          "sha256": "d0da1ee458273e99579ab1666b40935c131616e10039bbe4b3c4f5a9db65cfde"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/1028_202612031953_3D786B30_0_0/waveform.npz",
+          "sha256": "1013beb1fb8f942f93994b0ab84be8d2361f0d02ddb605d0595de3938cefa4c3"
+        }
+      },
+      {
+        "id": 467,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0467_202612021655_37AE8421_0_0.npz",
+        "sha256": "a6f7b22ff63c449ca42aa706f739c534a69fce4d92e8d848fc9794ac9a88e489",
+        "source_sha256": "60bcbe9654023f58326bbc7720ab669c51c9f492dafa30f072f820288500ad6c",
+        "ticks": 12328,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0467_202612021655_37AE8421_0_0/waveform.npz",
+          "sha256": "34f369a6fbe1f96b9e6b2d25d441a9cb8d4cacf4d811d769d0c7e5b5ab355aad"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0467_202612021655_37AE8421_0_0/waveform.npz",
+          "sha256": "bf0fdc00b24b467acae968e62e9a899838b5db076160c50d05f501f909c1659e"
+        }
+      },
+      {
+        "id": 862,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0862_202612031422_3C48E9CA_0_0.npz",
+        "sha256": "ad6a2ff21205a46d14d45827f4250b8d8356cfb4f6f52d758c84abdbe63f541f",
+        "source_sha256": "bb52086b039258baa3ef317c43c33be9c1e0553d2ee5dc4ee3464d5605f6dc7a",
+        "ticks": 12352,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0862_202612031422_3C48E9CA_0_0/waveform.npz",
+          "sha256": "dc91cda94f48f25c3dd68bd7e24dd6c7fd70ed72d6bdd91ed6d9291a1cae96d4"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0862_202612031422_3C48E9CA_0_0/waveform.npz",
+          "sha256": "6be2f434ce027428f1582abdd2c2b44d5b751621ab02f24e26b62861e0e4b6f1"
+        }
+      },
+      {
+        "id": 106,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0106_202612012052_33611A16_0_0.npz",
+        "sha256": "92f75ec0b5972448e50d9b481e741f05c2b303e6bcedde5a59d4ebaf1961b1c1",
+        "source_sha256": "c7dc4dd0faefa51ef38e369862592d3228983ad12d7136fdec65ceb217631d6e",
+        "ticks": 12356,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0106_202612012052_33611A16_0_0/waveform.npz",
+          "sha256": "bc50305ec062889d1538aa6321da7f2c8fcd1942ed9a483e40bc3ab9298741ef"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0106_202612012052_33611A16_0_0/waveform.npz",
+          "sha256": "41fe7f5334c1b6491b0ba84afc39f3e97f193ff08737de71766535895545dfc8"
+        }
+      },
+      {
+        "id": 1069,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/1069_202612032046_3DA8989B_0_0.npz",
+        "sha256": "fcc357a8f684bd97bf60ca5dfa38276f69f9b3baecc321ec0e71aff04cfd0743",
+        "source_sha256": "a7fe5c74fff48f6c9d9595af5216aa7a454a5ca54188cb6d32652112769884b0",
+        "ticks": 12619,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/1069_202612032046_3DA8989B_0_0/waveform.npz",
+          "sha256": "865a7a18c3c5fccb577ebb3a681241dbfc9046c0ca2c5a6f606f23b6f6aa92a8"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/1069_202612032046_3DA8989B_0_0/waveform.npz",
+          "sha256": "e2edaa22a996ad9aaed65025ba9922938e234b42529f0eb0454dee0895c2306e"
+        }
+      },
+      {
+        "id": 799,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0799_202612030659_3AB3B3A3_0_0.npz",
+        "sha256": "e6a5a689a8f94609bece4651c71dfcb88c3797a2a0d30e714d88d968af676a52",
+        "source_sha256": "86de22f3659dcd219bb0ee6013a29606079fd9ec85dfc30351296b89b0718f37",
+        "ticks": 12431,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0799_202612030659_3AB3B3A3_0_0/waveform.npz",
+          "sha256": "257d8cf56e80b10fad1be4140620f4c6dcb1bc33ed69b091ee46a31bd7b2f915"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0799_202612030659_3AB3B3A3_0_0/waveform.npz",
+          "sha256": "9c5f8f69a6146b04418b8a738167ff82404f8e96922bc9b020eb6aaf9972b247"
+        }
+      },
+      {
+        "id": 940,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0940_202612031809_3D18EFB5_0_0.npz",
+        "sha256": "37fe6dbd72fc7bd1fcc79e4ec0d33f5404903a85d34773954eba0b7dc04a97db",
+        "source_sha256": "5bd100f2a72ebb42d758a8354ab11f89ebaaa4d3ede024d4eb6ad1c12d636844",
+        "ticks": 12603,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0940_202612031809_3D18EFB5_0_0/waveform.npz",
+          "sha256": "24d53304edc39e6b16e6c2ea7360ccb90513025840c0b923a09f94875f94276c"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0940_202612031809_3D18EFB5_0_0/waveform.npz",
+          "sha256": "a5e4ce1d00fa5e4f81ad44a74f5ea88b21e3d18f5f410964890ef58dd2e4e8f4"
+        }
+      },
+      {
+        "id": 140,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0140_202612012204_33A3984C_0_0.npz",
+        "sha256": "c83e4a6cc4e059db12649bcac2441767ff21459595238e7ea42b610dfeadba9f",
+        "source_sha256": "71719696713f607a3a19e2da6bc5d955401df0e8bafcf152268f0f9663a9ca86",
+        "ticks": 12576,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0140_202612012204_33A3984C_0_0/waveform.npz",
+          "sha256": "e92458a8348c69bd29c752977522ca5b09624b9885954f4ec1e074c4cf16dbfa"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0140_202612012204_33A3984C_0_0/waveform.npz",
+          "sha256": "90b8e8142e387d6f957aab7d27e911214b6446143666633e4dcbbc0c2ccd3e9c"
+        }
+      },
+      {
+        "id": 976,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0976_202612031852_3D3FF78C_0_0.npz",
+        "sha256": "0fc352d20bbdbd217b49446f4e459d9e143ec253b5ffa383c17650fe5733150a",
+        "source_sha256": "d835913451f626bd9b1312e917009a6ae479901f55ebdd9e3d8a58c5cacead2f",
+        "ticks": 12660,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0976_202612031852_3D3FF78C_0_0/waveform.npz",
+          "sha256": "16520e1b9c8824e654ce8f4e0a483c0814d683ef781de85941eac31c2e22f36f"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0976_202612031852_3D3FF78C_0_0/waveform.npz",
+          "sha256": "0a19900439f64f2b73569cf4197a382f0a8392ce4d5f2b723ba8f40c77e1acac"
+        }
+      },
+      {
+        "id": 836,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0836_202612030829_3B0572B0_0_0.npz",
+        "sha256": "ec22983a840b31eb8d0578b31bffa4b79a014ebafdee5a4e81d48925cd5728f2",
+        "source_sha256": "6dc25046d72e6f414319634fd10fe5644d74eaab33130123ee33d69a03d123ef",
+        "ticks": 12760,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0836_202612030829_3B0572B0_0_0/waveform.npz",
+          "sha256": "59f116fc4b0c3af9b2a985714175d7378e87f0e3d9703f197f8a56f8390af4e5"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0836_202612030829_3B0572B0_0_0/waveform.npz",
+          "sha256": "4ff14f574375e2d468201672489d5eb3f1ae6e7205d77ddd6fa30fc2177c1a39"
+        }
+      },
+      {
+        "id": 162,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0162_202612012231_33BC369B_0_0.npz",
+        "sha256": "19a66de751fe057a57f20fb403c6c19a6ebc03ea86b1997e8833f9ae1bdb9f1a",
+        "source_sha256": "56e28fb7b711c0fde54a7ae812e326385e114682d969da83ecfa8e2f0c80a6b6",
+        "ticks": 12819,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0162_202612012231_33BC369B_0_0/waveform.npz",
+          "sha256": "a7b6b4e8ae9612caa72aafa9126971402371aefa26b4816aa745197d76361d6f"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0162_202612012231_33BC369B_0_0/waveform.npz",
+          "sha256": "1c20fded8f336f9b8dd6dcdae25bd39e8bde20e580dee110124468a0d38ad3e5"
+        }
+      },
+      {
+        "id": 6,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0006_202612011842_32EA76BB_0_0.npz",
+        "sha256": "3d15f3f506f9d39a4a2bdf9d23130cb1428f2839b95ea5c4df8a6a0b0f996999",
+        "source_sha256": "dc3107e814eb867818999891e073d87791b737beac8f6cc2d5d434eea48387a0",
+        "ticks": 13070,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0006_202612011842_32EA76BB_0_0/waveform.npz",
+          "sha256": "69ffb3366bb4f0b3b3440f8d40c19b2033725aa8539ba13afe6cefbbd1b64431"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0006_202612011842_32EA76BB_0_0/waveform.npz",
+          "sha256": "137ea67afe2ab42c1cba99272c2aa7acf5d5689d25876e737fb65e71a93fda1a"
+        }
+      },
+      {
+        "id": 934,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0934_202612031653_3CD38193_0_0.npz",
+        "sha256": "044c973fd1abcfa55c08deedaee732edac3958950566d0c44104bd56ae6aaa39",
+        "source_sha256": "343b017a2964c97e5dcc1288326207dbcf21651c119f9bab9ede5303e3a1feb7",
+        "ticks": 12811,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0934_202612031653_3CD38193_0_0/waveform.npz",
+          "sha256": "8f29915f3f6f8e3b5610a4ed87be4e35379bdcc53aabfce280dd0b6a325356c5"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0934_202612031653_3CD38193_0_0/waveform.npz",
+          "sha256": "98a871d19864716bcb0d6de4f630018b4f13449a0030504197cc9a94ea83f41e"
+        }
+      },
+      {
+        "id": 788,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0788_202612030637_3A9F5573_0_0.npz",
+        "sha256": "f006a80ea59ce082baff868f0e8ae26ee0010e4d50979e3443e23e11c10c803e",
+        "source_sha256": "b614ea870399ae5ba783dceb0e41a0a57213cdc7f03a5c8bcae629c4ae69485f",
+        "ticks": 13072,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0788_202612030637_3A9F5573_0_0/waveform.npz",
+          "sha256": "64d7fde9cc90096800fd6166ec60dcd42a84e9b1e9add9683bce5453bc753dc7"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0788_202612030637_3A9F5573_0_0/waveform.npz",
+          "sha256": "0ffcf8ec713e1f1937a359ca4c3ee6abcff60cb3a076a6a6bd600a6c68d2fa29"
+        }
+      },
+      {
+        "id": 204,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0204_202612012327_33EEEED4_0_0.npz",
+        "sha256": "4fbfaf6603c9b6cfe2424f45c283610078746e4423afe876d79d0866a310f301",
+        "source_sha256": "153fa57bb570d026114adb97ce3915a4292d0bdd3dd7493e31184a69dab07ff2",
+        "ticks": 13302,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0204_202612012327_33EEEED4_0_0/waveform.npz",
+          "sha256": "eef2fd05899c0f1fa6170b30673ac5ef1ef98caf3aed170e1bb4c277bc13f95f"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0204_202612012327_33EEEED4_0_0/waveform.npz",
+          "sha256": "7230dfdb8547977ae4fc58c7f33a54e54b509b94d1f3e7ec061a486d1f13e617"
+        }
+      },
+      {
+        "id": 673,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0673_202612030121_397E092B_0_0.npz",
+        "sha256": "c772c13bbe960fb8b9dcd38bae6806a773faad7d813869be3b7b26fd60743634",
+        "source_sha256": "f25282b6c241472dab0094957342efd0874b768e39de5778dfbaa8d4ce88b5ea",
+        "ticks": 13140,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0673_202612030121_397E092B_0_0/waveform.npz",
+          "sha256": "78423cc240fcc3b1beed80318f1cc47a18e12ae24358ab99d452ed1fc5d80ad5"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0673_202612030121_397E092B_0_0/waveform.npz",
+          "sha256": "3ff56724b979a364da88c4d3472aa2b9fd1b96cf71fb7e971a0b698e4bb2c387"
+        }
+      },
+      {
+        "id": 716,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0716_202612030307_39DF53E4_0_0.npz",
+        "sha256": "e1fb3733a96b9456cc297b6c905e5671bb71884f1da296131322d4b1ef70562d",
+        "source_sha256": "015424ae01f8ca26f5f9c43eb3de95c4ee91f4abac07327c97060c545c51e0f7",
+        "ticks": 13087,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0716_202612030307_39DF53E4_0_0/waveform.npz",
+          "sha256": "0ab4aa1b473630ef4ae1f3eaa8b4283158b793fc8e7401c577c94926ae4fa3c5"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0716_202612030307_39DF53E4_0_0/waveform.npz",
+          "sha256": "3d2fd910f25a502047397ca19b76c4c816b55f007c1b9c7b86e5a55246f412b7"
+        }
+      },
+      {
+        "id": 1114,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/1114_202612032144_3DDDA746_0_0.npz",
+        "sha256": "8aeea65e9fcbdaf557e4ab2c9ba3157ca9a742595014a0824a32933683fd4081",
+        "source_sha256": "2f6a57993a10744305400017ce6f62dcac9362837c979416b884085c51aa1cd2",
+        "ticks": 13456,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/1114_202612032144_3DDDA746_0_0/waveform.npz",
+          "sha256": "9e0f92a90bd2b78210f14c369564cd75e5df36eda22bbec167074a29bc827ab0"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/1114_202612032144_3DDDA746_0_0/waveform.npz",
+          "sha256": "a4952637f936eb195bb37704bf2e43518a2163eb7fff8b38e067a36335e739c4"
+        }
+      },
+      {
+        "id": 809,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0809_202612030726_3ACCA173_0_0.npz",
+        "sha256": "74257bcb42d3d093dc11023bfa77e78160af774a66f5648af4fc981f7c3bbe4f",
+        "source_sha256": "39abab46e0573229e7dcdcb66615eaa87c9fd3f87297275414ef150d8da4e6af",
+        "ticks": 13303,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0809_202612030726_3ACCA173_0_0/waveform.npz",
+          "sha256": "88a57c7291e663ce991e057bc61f066e12dc0b4acdd259702abc1397dbea346d"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0809_202612030726_3ACCA173_0_0/waveform.npz",
+          "sha256": "805657a4dd0e2c652c467d72f2c31296098e3c1e7ab858a6befbd7631c7b2d80"
+        }
+      },
+      {
+        "id": 871,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0871_202612031433_3C533C31_0_0.npz",
+        "sha256": "3dd2859af86a563f121829f84f57fc2da7cc7942e4c4f7e322851386cfea9ab4",
+        "source_sha256": "89025228d4b0c5489e04500389ae494d8448bdb7df73d2d2981b7e4d1129de2b",
+        "ticks": 13084,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0871_202612031433_3C533C31_0_0/waveform.npz",
+          "sha256": "7daab98d46877f3766a4941f64b3fbed8693e474039a9e5275836f9ebbc7983e"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0871_202612031433_3C533C31_0_0/waveform.npz",
+          "sha256": "ff90c4bcb7918aa953a67335ad67d2ae140aa52df2edf9706d338867b0d8c7a1"
+        }
+      },
+      {
+        "id": 200,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0200_202612012321_33E9897E_0_0.npz",
+        "sha256": "a1942a4331a47a228173afc15c877bc878d34c72f3eacfe74972c2f8853b5a6b",
+        "source_sha256": "3e3bf17b260ec51937e24ead51b99a54f85530088297a8254157db5cb7dc3dfd",
+        "ticks": 13511,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0200_202612012321_33E9897E_0_0/waveform.npz",
+          "sha256": "030ec8e894fdec612cafd6148580b608de3ea8c33fff972bc5a8e4da4f44c2ba"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0200_202612012321_33E9897E_0_0/waveform.npz",
+          "sha256": "f01a367dfb463b90c8717d605722cd4a5e882c65db1dff276a4a30030e511a6b"
+        }
+      },
+      {
+        "id": 304,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0304_202612020300_34B2118F_0_0.npz",
+        "sha256": "ce048171b6998bed821585d2bd3e4784b91301a2fca70eee488c3de7289f8b70",
+        "source_sha256": "f39d0b41f9d3dae593145a790799f61943205bbf0479b17cec2c7adb43210617",
+        "ticks": 13512,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0304_202612020300_34B2118F_0_0/waveform.npz",
+          "sha256": "c29690b00d98dbcb4e01a836cdb0c17098cf7ca13f070e298d3cfe9ef91d423d"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0304_202612020300_34B2118F_0_0/waveform.npz",
+          "sha256": "c09a3e1c336440cf04b465d75e316f90eb589fe87d45d64541f44ccc38de27dd"
+        }
+      },
+      {
+        "id": 364,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0364_202612020644_357F32FB_0_0.npz",
+        "sha256": "cd1287059f1ca755a07043c63f306964417d72985775c9732a0d7e49f769bcc2",
+        "source_sha256": "0df9dc689e71096b2592fb87d69edc15f4ec1257f245a4608189dca1ad0aa356",
+        "ticks": 13544,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0364_202612020644_357F32FB_0_0/waveform.npz",
+          "sha256": "85cec88be876256eca776bc7e44721628b9149dcc9d06adb0c780db14ec17609"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0364_202612020644_357F32FB_0_0/waveform.npz",
+          "sha256": "970ac63643bbf59cdfc375a5593cb4201f3e635533bad58337e1c0f3a7032163"
+        }
+      },
+      {
+        "id": 796,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0796_202612030655_3AAFBD27_0_0.npz",
+        "sha256": "26b32328e9841d79c12a39bba87f4150449b3aecc8723782d022eefc4f3be136",
+        "source_sha256": "e88fa91c67c4c209a19cf8def6bf55b0d847c4fd3c7766cd28a5110ba16f2681",
+        "ticks": 13283,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0796_202612030655_3AAFBD27_0_0/waveform.npz",
+          "sha256": "243336c70f76065b4d9e060faec4929bd2e5c6120af1e5d9a26d6070e2a96446"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0796_202612030655_3AAFBD27_0_0/waveform.npz",
+          "sha256": "9e3c581bf643c099fbbe5e4275254b260e99294c69df8876b16401074d29b8ef"
+        }
+      },
+      {
+        "id": 595,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0595_202612022139_38B2B56B_0_0.npz",
+        "sha256": "38823e8f040feb3239429ab6a079e69a3d32bdb7992bf7fcccf25bdafdd2520d",
+        "source_sha256": "a2905c2ea8c36d9b0b124b29b4cd8b55cda9c11565dc3d474598d7985542c9fd",
+        "ticks": 13583,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0595_202612022139_38B2B56B_0_0/waveform.npz",
+          "sha256": "e28c6194505b6587b86f62256b2e51e7f37a33924f03ac3a4a100f33027b1f6a"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0595_202612022139_38B2B56B_0_0/waveform.npz",
+          "sha256": "41948c701ac1467950ee9918186cd5a3889a05b026a4a7813ef906010af7cad2"
+        }
+      },
+      {
+        "id": 625,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0625_202612022310_390683DD_0_0.npz",
+        "sha256": "8ba13d6ff947dc99908bba4e45be97d5cafdb1e830ea5ac83bbfe203a7d4cbb5",
+        "source_sha256": "08f72716346b05e9ffe486c9b9920d5c8033940c9b73179bc9a80c1a8788d87e",
+        "ticks": 13896,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0625_202612022310_390683DD_0_0/waveform.npz",
+          "sha256": "d980ed23864188fb81332164e96610433207f5aa6c775b9e00059b882b96f35e"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0625_202612022310_390683DD_0_0/waveform.npz",
+          "sha256": "656cb8e6c2c79f7c131fab4d3307c0df849a891ded532e71649ddee8b0a1dec5"
+        }
+      },
+      {
+        "id": 726,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0726_202612030329_39F3650A_0_0.npz",
+        "sha256": "c26db03c792e914ab010988be13f1f43b084811944b6a217b834d42b1cd2332b",
+        "source_sha256": "5ed247ed8bf2bd92ef3824b08338f9feaaf1db0352525b581e32caafb2419fce",
+        "ticks": 14395,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0726_202612030329_39F3650A_0_0/waveform.npz",
+          "sha256": "3bf3acf84540418567a182020897ee74b7e139076e7cea07c441e03e66c682c3"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0726_202612030329_39F3650A_0_0/waveform.npz",
+          "sha256": "ac5b98e9fa81b23c1daaffbc105d7125521177b614ebc001a3ee947e408182d6"
+        }
+      },
+      {
+        "id": 250,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0250_202612020119_345623C8_0_0.npz",
+        "sha256": "80071e34a97875d0809bd08fc8277e5ed6c316d8824df342581caaf66b3fb50e",
+        "source_sha256": "6652e93654e1abc9920809b0d93699156073ef6322f5c9c7893de45eb63b39cf",
+        "ticks": 14595,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0250_202612020119_345623C8_0_0/waveform.npz",
+          "sha256": "f13b69cb8d60c30122d3109af057c686e25bbb22effeea5021bbe331f216b5db"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0250_202612020119_345623C8_0_0/waveform.npz",
+          "sha256": "a4afcb99e1996939107786c6d4d81291cb40c297c2cd5ebb96ff645ba26f470e"
+        }
+      },
+      {
+        "id": 90,
+        "input": "/home/admins/mjlab_mz2603/artifacts/worktrees/mjlab_unified_20261208/artifacts/mz2603_unified_200hz/formal_inputs/validation/inputs/validation/0090_202612012033_33501499_0_0.npz",
+        "sha256": "c0c7f649daa43356f5993f4b04c9c0623cec6639df2d0866f0b25beb7352af99",
+        "source_sha256": "67bdc5abe6cc4541fe1adbb495cde09b2d0a3036e770b2cf423b74e0437f4b15",
+        "ticks": 15864,
+        "cohort": "fixed",
+        "A0": {
+          "path": "/data/mz2603_unified_full_bc_20261209/replay-validation/teacher/validation/0090_202612012033_33501499_0_0/waveform.npz",
+          "sha256": "a7d82814dcfb198576af960fc83702341f1e8cc75f8e97d1f2446e13ff924290"
+        },
+        "D": {
+          "path": "/data/mz2603_unified_no_ik_gate_20261212/complete-fixed/D6-000128/0090_202612012033_33501499_0_0/waveform.npz",
+          "sha256": "99a7f486117e195ac5733e851586692591537884ea672a7cfddb995520d470ab"
+        }
+      }
+    ]
+  },
+  "diagnostic": [
+    162,
+    467,
+    673,
+    595,
+    1069,
+    788,
+    1028,
+    934
+  ],
+  "test_episodes": 0,
+  "optimizer_updates": 0
+}

@@ -1,0 +1,114 @@
+{
+  "parent": {
+    "path": "/data/mz2603_unified_dagger_corrected_20261211/D6-Corrected-Joint-DAgger/step-000128.pt",
+    "sha256": "6b5885e1435ca28bc31c8275b1716c807b26a710dccc5a2ff286f9a6eb9903e7",
+    "step": 128,
+    "bytes": 47383833,
+    "frozen_buffers_verified": [
+      "a_scale",
+      "pose_mean",
+      "pose_scale",
+      "q_max",
+      "q_mean",
+      "q_min",
+      "q_scale",
+      "v_max",
+      "v_scale"
+    ],
+    "adamw_parameter_tensors": 36,
+    "parameter_changes": {
+      "kinematic": {
+        "l2_from_parent": 0.03361143883642064,
+        "l2_from_previous": 0.019861083463600836
+      },
+      "reference": {
+        "l2_from_parent": 0.12848651352573465,
+        "l2_from_previous": 0.0656245047737514
+      },
+      "control": {
+        "l2_from_parent": 0.033506944938137447,
+        "l2_from_previous": 0.016824072094511134
+      }
+    }
+  },
+  "phase0": "/data/mz2603_phase0_20261212",
+  "baseline": "45046613fdd4530e6f35560ab5ce5747cc702a0a",
+  "experiment": "Timed unified 200 Hz",
+  "test": 0,
+  "tick_ns": 5000000,
+  "playback_ns": 25000000,
+  "horizon_ns": 15000000,
+  "targets": {
+    "fixed_mm": 23,
+    "new_mm": 22,
+    "new_deg": 2.6
+  },
+  "report": "original timestamps with all holds, brakes, hand-weighted, no fit",
+  "eval_sets": {
+    "new": [
+      101492,
+      101472,
+      102372,
+      100934,
+      100661,
+      100737,
+      103004,
+      100875,
+      100077,
+      100002,
+      102956,
+      103060,
+      102866,
+      102172,
+      100978,
+      100008,
+      100011,
+      102567,
+      100016,
+      101555,
+      101951,
+      102201,
+      101998,
+      100906,
+      102236,
+      101621,
+      102137,
+      102199,
+      100416
+    ],
+    "fixed": [
+      365,
+      1029,
+      1028,
+      467,
+      862,
+      106,
+      1069,
+      799,
+      940,
+      140,
+      976,
+      836,
+      162,
+      6,
+      934,
+      788,
+      204,
+      673,
+      716,
+      1114,
+      809,
+      871,
+      200,
+      304,
+      364,
+      796,
+      595,
+      625,
+      726,
+      250,
+      90
+    ]
+  },
+  "seed": 26031215
+}

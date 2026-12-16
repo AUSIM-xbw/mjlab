@@ -1,0 +1,288 @@
+warning: Using incompatible environment (`/home/admins/mjlab_mz2603/.venv`) due to `--no-sync` (The project environment's Python version does not satisfy the request: `Python 3.13`)
+/home/admins/mjlab_mz2603/artifacts/mz2603_distillation/cuda-local/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Setting seed: 42
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (47 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /home/admins/.cache/warp/1.19.0
+WARNING: Attach conflict when attaching 'MZ2603_V1.1', policy is 'warning'
+Module mujoco_warp._src.smooth 4ec3724 load on device 'cuda:0' took 0.92 ms  (cached)
+Module _joint_tendon__locals__kernel_a3fb0007 a3fb000 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _spatial_site_tendon__locals__kernel_7d9b5308 7d9b530 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 17dac62 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _nxn_broadphase__locals__kernel_17dac62c 9e70910 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_5d335d82 5d335d8 load on device 'cuda:0' took 0.55 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _equality_joint__locals__kernel_9605c1df 9605c1d load on device 'cuda:0' took 0.54 ms  (cached)
+Module _equality_tendon__locals__kernel_d40d04fc d40d04f load on device 'cuda:0' took 0.52 ms  (cached)
+Module _friction_dof__locals__kernel_8d743cee 8d743ce load on device 'cuda:0' took 0.51 ms  (cached)
+Module _friction_tendon__locals__kernel_36dd2ac0 36dd2ac load on device 'cuda:0' took 0.50 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_a8b181d7 a8b181d load on device 'cuda:0' took 0.50 ms  (cached)
+Module _limit_tendon__locals__kernel_04ec93c6 04ec93c load on device 'cuda:0' took 0.49 ms  (cached)
+Module _efc_contact_init__locals__kernel_b2210558 b221055 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_74474105 68bcf4f load on device 'cuda:0' took 0.70 ms  (cached)
+Module _efc_contact_update__locals__kernel_ed8d75cc ed8d75c load on device 'cuda:0' took 0.48 ms  (cached)
+Module _crb_subtree__locals__kernel_623f0140 623f014 load on device 'cuda:0' took 0.48 ms  (cached)
+Module _M__locals__kernel_6b146674 6b14667 load on device 'cuda:0' took 0.58 ms  (cached)
+Module _tendon_armature__locals__kernel_a10fcab2 a10fcab load on device 'cuda:0' took 0.48 ms  (cached)
+Module _transmission__locals__kernel_ae8ab845 ae8ab84 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _contact_match_builder__locals___contact_match_08492ce3 08492ce load on device 'cuda:0' took 0.51 ms  (cached)
+Module _contact_sort__locals__contact_sort_1dbb9fb1 e520e9c load on device 'cuda:0' took 0.54 ms  (cached)
+Module mujoco_warp._src.sensor 6ca6fb0 load on device 'cuda:0' took 0.71 ms  (cached)
+Module mujoco_warp._src.history 28fda3d load on device 'cuda:0' took 0.64 ms  (cached)
+Module mujoco_warp._src.forward e579b71 load on device 'cuda:0' took 1.20 ms  (cached)
+Module _comvel_branch__locals__kernel_3986872d 3986872 load on device 'cuda:0' took 0.51 ms  (cached)
+Module mujoco_warp._src.passive df0bc90 load on device 'cuda:0' took 0.77 ms  (cached)
+Module _spring_damper_tendon_passive__locals__kernel_e3fbb01d e3fbb01 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_b4e42e33 b4e42e3 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _tendon_bias__locals__kernel_37fd293b 37fd293 load on device 'cuda:0' took 0.50 ms  (cached)
+Module mujoco_warp._src.derivative 3b7097a load on device 'cuda:0' took 1.07 ms  (cached)
+Module _eff_tendon_shift__locals__kernel_dd749655 dd74965 load on device 'cuda:0' took 0.50 ms  (cached)
+Module _tendon_actuator_force__locals__kernel_5af12e9b 5af12e9 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _eff_actuator_actuation__locals__kernel_97029f96 97029f9 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _eff_add_tendon_qH_diag__locals__kernel_117adab5 117adab load on device 'cuda:0' took 0.51 ms  (cached)
+Module _eff_add_actuator_qH_diag__locals__kernel_3b07787f 3b07787 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_c186b651 7ee0393 load on device 'cuda:0' took 30.50 ms  (cached)
+Module _regularize_constraint__locals__kernel_f85ca188 f85ca18 load on device 'cuda:0' took 0.59 ms  (cached)
+Module _qfrc_smooth__locals__kernel_4258d405 4258d40 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 0.49 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_524ab72c c6a17b2 load on device 'cuda:0' took 31.84 ms  (cached)
+Module _pcg_init_tiled_58130169 7b2679f load on device 'cuda:0' took 0.65 ms  (cached)
+Module mul_m_kernel__locals___mul_m_6031c7ac 6031c7a load on device 'cuda:0' took 0.60 ms  (cached)
+Module _eff_mul_diag__locals__kernel_3c43977a 3c43977 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_c9561a65 c9561a6 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_52e3798d 52e3798 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _pcg_pAp_step_and_check_tiled_bdea393f 396ff49 load on device 'cuda:0' took 0.72 ms  (cached)
+Module _pcg_beta_and_p_update_tiled_0df94509 e59119c load on device 'cuda:0' took 0.53 ms  (cached)
+Module _pcg_check_convergence_warning__locals__kernel_1a7632be 1a7632b load on device 'cuda:0' took 0.84 ms  (cached)
+Module mujoco_warp._src.solver 40f445e load on device 'cuda:0' took 0.80 ms  (cached)
+Module _solve_init_dof__locals__kernel_4325d1f1 4325d1f load on device 'cuda:0' took 0.52 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_1c11c672 1c11c67 load on device 'cuda:0' took 0.52 ms  (cached)
+Module mul_m_kernel__locals___mul_m_d2a0548f d2a0548 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _eff_mul_diag__locals__kernel_23a82363 23a8236 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _eff_mul_add_tendon__locals__kernel_b39ec10a b39ec10 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _eff_mul_add_actuator__locals__kernel_404f4b6b 404f4b6 load on device 'cuda:0' took 0.53 ms  (cached)
+Module _warmstart_cost_3e32d890 3e32d89 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _inertia_scale__locals__kernel_f88d65bd f88d65b load on device 'cuda:0' took 0.54 ms  (cached)
+Module _update_constraint_efc__locals__kernel_1ad8379a 1ad8379 load on device 'cuda:0' took 0.51 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_dc2a1093 dc2a109 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_ac53feb7 ac53feb load on device 'cuda:0' took 0.61 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 0.50 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_6d7d305e ff52451 load on device 'cuda:0' took 1.10 ms  (cached)
+Module _add_tendon_metric_dense__locals__kernel_0e06fc84 0e06fc8 load on device 'cuda:0' took 0.52 ms  (cached)
+Module _add_actuator_metric_dense__locals__kernel_b44203d6 b44203d load on device 'cuda:0' took 0.53 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_4bfc1723 cdf3b7d load on device 'cuda:0' took 47.84 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_da81abb4 5a92999 load on device 'cuda:0' took 0.72 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b5d2a9ff b5d2a9f load on device 'cuda:0' took 0.52 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_c9a429ec c9a429e load on device 'cuda:0' took 0.68 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_d748dfc6 d748dfc load on device 'cuda:0' took 0.52 ms  (cached)
+Module _update_gradient_grad__locals__kernel_1403d5a7 1403d5a load on device 'cuda:0' took 0.50 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_57b0585f 5131a47 load on device 'cuda:0' took 48.48 ms  (cached)
+Module _solve_done__locals__kernel_3c8d4e70 3c8d4e7 load on device 'cuda:0' took 0.62 ms  (cached)
+Module _next_velocity__locals__kernel_c719b060 c719b06 load on device 'cuda:0' took 0.87 ms  (cached)
+Module _next_position__locals__kernel_31258ec2 31258ec load on device 'cuda:0' took 0.52 ms  (cached)
+Module _next_time_builder__locals___next_time_362dd14b 362dd14 load on device 'cuda:0' took 0.57 ms  (cached)
+Module reset_data__locals__reset_xfrc_applied_fa66aaf1 fa66aaf load on device 'cuda:0' took 0.72 ms  (cached)
+Module reset_data__locals__reset_M_a63080fa a63080f load on device 'cuda:0' took 0.52 ms  (cached)
+Module reset_data__locals__reset_mocap_3106e936 3106e93 load on device 'cuda:0' took 0.64 ms  (cached)
+Module reset_data__locals__reset_contact_960ffeb8 960ffeb load on device 'cuda:0' took 0.63 ms  (cached)
+Module reset_data__locals__reset_sleep_f1d78fb1 f1d78fb load on device 'cuda:0' took 0.67 ms  (cached)
+Module reset_data__locals__reset_nworld_95181980 9518198 load on device 'cuda:0' took 0.62 ms  (cached)
+
++---------------------------------+
+|         Base Environment        |
++------------------------+--------+
+| Property               | Value  |
++------------------------+--------+
+| Number of environments | 512    |
+| Environment device     | cuda:0 |
+| Environment seed       | 42     |
+| Physics step-size      | 0.001  |
+| Environment step-size  | 0.005  |
++------------------------+--------+
+
+[INFO] <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++-------+-----------------------------+
+| Index | Name                        |
++-------+-----------------------------+
+|   0   | reset_scene_to_default      |
+|   1   | episode_initial_state       |
++-------+-----------------------------+
+
+[INFO] <NullCommandManager> (inactive)
+[INFO] <ActionManager> contains 1 active terms.
++----------------------------------------+
+|    Active Action Terms (shape: 16)     |
++-------+--------------------+-----------+
+| Index | Name               | Dimension |
++-------+--------------------+-----------+
+|   0   | joint_acceleration |        16 |
++-------+--------------------+-----------+
+
+[INFO] <ObservationManager> contains 1 groups.
++-----------------------------------------------------------+
+| Active Observation Terms in Group: 'actor' (shape: (59,)) |
++--------------+---------------------------+----------------+
+|    Index     | Name                      |     Shape      |
++--------------+---------------------------+----------------+
+|      0       | body_state                |     (59,)      |
++--------------+---------------------------+----------------+
+
+[INFO] <TerminationManager> contains 0 active terms.
++--------------------------+
+| Active Termination Terms |
++-------+------+-----------+
+| Index | Name |  Time Out |
++-------+------+-----------+
++-------+------+-----------+
+
+[INFO] <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] <NullCurriculumManager> (inactive)
+[INFO] <NullMetricsManager> (inactive)
+[INFO] <NullRecorderManager> (inactive)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ('actor',)
+	 critic :  ('critic',)
+--------------------------------------------------------------------------------
+Actor Model: H50Actor(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (spatial): Sequential(
+      (0): Linear(in_features=70, out_features=512, bias=True)
+      (1): ReLU()
+      (2): ResidualBlock(
+        (first): Linear(in_features=512, out_features=512, bias=True)
+        (second): Linear(in_features=512, out_features=512, bias=True)
+        (relu): ReLU()
+      )
+      (3): ResidualBlock(
+        (first): Linear(in_features=512, out_features=512, bias=True)
+        (second): Linear(in_features=512, out_features=512, bias=True)
+        (relu): ReLU()
+      )
+    )
+    (history): Sequential(
+      (0): Linear(in_features=314, out_features=256, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): ReLU()
+    )
+    (merge): Sequential(
+      (0): Linear(in_features=768, out_features=768, bias=True)
+      (1): ReLU()
+      (2): ResidualBlock(
+        (first): Linear(in_features=768, out_features=768, bias=True)
+        (second): Linear(in_features=768, out_features=768, bias=True)
+        (relu): ReLU()
+      )
+    )
+    (middle): ResidualBlock(
+      (first): Linear(in_features=768, out_features=768, bias=True)
+      (second): Linear(in_features=768, out_features=768, bias=True)
+      (relu): ReLU()
+    )
+    (control): Sequential(
+      (0): ResidualBlock(
+        (first): Linear(in_features=768, out_features=768, bias=True)
+        (second): Linear(in_features=768, out_features=768, bias=True)
+        (relu): ReLU()
+      )
+      (1): Linear(in_features=768, out_features=256, bias=True)
+      (2): ReLU()
+      (3): Linear(in_features=256, out_features=16, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=384, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+{'reward': 0.863374, 'waist_effort_penalty': 0.020999, 'pitch_below_fraction': 0.903473, 'position_mm': 17.170814, 'guard': 125, 'policy_mismatch_ticks': 1487, 'acceleration_mismatch_penalty': 5.1e-05, 'failed': 0, 'value': 208.291004, 'surrogate': -0.005745, 'kl': 0.000961, 'clip': 0.028214, 'anchor_rms': 0.009863, 'step': 1, 'elapsed': 5.37752}
+{'reward': 0.880758, 'waist_effort_penalty': 0.022153, 'pitch_below_fraction': 0.529572, 'position_mm': 18.625658, 'guard': 87, 'policy_mismatch_ticks': 707, 'acceleration_mismatch_penalty': 2.3e-05, 'failed': 0, 'value': 212.879419, 'surrogate': -0.004082, 'kl': 0.001192, 'clip': 0.040573, 'anchor_rms': 0.015871, 'step': 2, 'elapsed': 5.084856}
+{'reward': 0.824704, 'waist_effort_penalty': 0.025718, 'pitch_below_fraction': 0.344193, 'position_mm': 19.935669, 'guard': 6, 'policy_mismatch_ticks': 624, 'acceleration_mismatch_penalty': 1.8e-05, 'failed': 0, 'value': 188.487711, 'surrogate': -0.000601, 'kl': 0.001004, 'clip': 0.030533, 'anchor_rms': 0.019447, 'step': 3, 'elapsed': 5.023826}
+{'reward': 0.785393, 'waist_effort_penalty': 0.028213, 'pitch_below_fraction': 0.257446, 'position_mm': 20.732276, 'guard': 34, 'policy_mismatch_ticks': 517, 'acceleration_mismatch_penalty': 1.5e-05, 'failed': 0, 'value': 171.76494, 'surrogate': -0.001684, 'kl': 0.000585, 'clip': 0.011017, 'anchor_rms': 0.020281, 'step': 4, 'elapsed': 5.226768}
+{'reward': 0.745929, 'waist_effort_penalty': 0.029424, 'pitch_below_fraction': 0.180908, 'position_mm': 22.760662, 'guard': 107, 'policy_mismatch_ticks': 694, 'acceleration_mismatch_penalty': 2.1e-05, 'failed': 0, 'value': 154.727543, 'surrogate': -0.003686, 'kl': 0.000875, 'clip': 0.022171, 'anchor_rms': 0.023516, 'step': 5, 'elapsed': 5.629052}
+{'reward': 0.765188, 'waist_effort_penalty': 0.028478, 'pitch_below_fraction': 0.140442, 'position_mm': 21.61289, 'guard': 9, 'policy_mismatch_ticks': 490, 'acceleration_mismatch_penalty': 1.6e-05, 'failed': 0, 'value': 160.673569, 'surrogate': -0.000459, 'kl': 0.000799, 'clip': 0.018082, 'anchor_rms': 0.024301, 'step': 6, 'elapsed': 5.592248}
+{'reward': 0.763349, 'waist_effort_penalty': 0.027611, 'pitch_below_fraction': 0.102249, 'position_mm': 22.011873, 'guard': 8, 'policy_mismatch_ticks': 643, 'acceleration_mismatch_penalty': 1.7e-05, 'failed': 0, 'value': 158.778664, 'surrogate': -0.000674, 'kl': 0.00079, 'clip': 0.018402, 'anchor_rms': 0.027675, 'step': 7, 'elapsed': 5.568041}
+{'reward': 0.778498, 'waist_effort_penalty': 0.025777, 'pitch_below_fraction': 0.081253, 'position_mm': 21.007514, 'guard': 21, 'policy_mismatch_ticks': 491, 'acceleration_mismatch_penalty': 2e-05, 'failed': 0, 'value': 163.526056, 'surrogate': -0.000682, 'kl': 0.000709, 'clip': 0.013657, 'anchor_rms': 0.02863, 'step': 8, 'elapsed': 5.59782}
+{'reward': 0.774771, 'waist_effort_penalty': 0.026357, 'pitch_below_fraction': 0.069168, 'position_mm': 21.08835, 'guard': 87, 'policy_mismatch_ticks': 622, 'acceleration_mismatch_penalty': 3.1e-05, 'failed': 0, 'value': 160.955982, 'surrogate': -0.003505, 'kl': 0.000857, 'clip': 0.02269, 'anchor_rms': 0.032013, 'step': 9, 'elapsed': 5.701439}
+{'reward': 0.776502, 'waist_effort_penalty': 0.026177, 'pitch_below_fraction': 0.067291, 'position_mm': 20.988518, 'guard': 134, 'policy_mismatch_ticks': 519, 'acceleration_mismatch_penalty': 2.8e-05, 'failed': 0, 'value': 159.80109, 'surrogate': -0.005365, 'kl': 0.00069, 'clip': 0.014557, 'anchor_rms': 0.031929, 'step': 10, 'elapsed': 5.676383}
+{'reward': 0.757407, 'waist_effort_penalty': 0.025816, 'pitch_below_fraction': 0.069931, 'position_mm': 22.079999, 'guard': 77, 'policy_mismatch_ticks': 512, 'acceleration_mismatch_penalty': 3e-05, 'failed': 0, 'value': 150.570177, 'surrogate': -0.003443, 'kl': 0.000789, 'clip': 0.019058, 'anchor_rms': 0.033102, 'step': 11, 'elapsed': 5.625659}
+{'reward': 0.764695, 'waist_effort_penalty': 0.025533, 'pitch_below_fraction': 0.063126, 'position_mm': 21.995911, 'guard': 19, 'policy_mismatch_ticks': 487, 'acceleration_mismatch_penalty': 1.3e-05, 'failed': 0, 'value': 152.809393, 'surrogate': -0.001153, 'kl': 0.001049, 'clip': 0.034134, 'anchor_rms': 0.033676, 'step': 12, 'elapsed': 5.755985}
+{'reward': 0.761238, 'waist_effort_penalty': 0.02659, 'pitch_below_fraction': 0.049072, 'position_mm': 22.534453, 'guard': 8, 'policy_mismatch_ticks': 682, 'acceleration_mismatch_penalty': 2.4e-05, 'failed': 0, 'value': 150.261581, 'surrogate': -0.000545, 'kl': 0.000818, 'clip': 0.01915, 'anchor_rms': 0.037066, 'step': 13, 'elapsed': 6.271449}
+{'reward': 0.773347, 'waist_effort_penalty': 0.024907, 'pitch_below_fraction': 0.042984, 'position_mm': 21.497616, 'guard': 59, 'policy_mismatch_ticks': 571, 'acceleration_mismatch_penalty': 2.6e-05, 'failed': 0, 'value': 152.684725, 'surrogate': -0.002736, 'kl': 0.001068, 'clip': 0.034424, 'anchor_rms': 0.036326, 'step': 14, 'elapsed': 6.051905}
+{'reward': 0.769861, 'waist_effort_penalty': 0.02515, 'pitch_below_fraction': 0.042679, 'position_mm': 21.315206, 'guard': 86, 'policy_mismatch_ticks': 499, 'acceleration_mismatch_penalty': 3.8e-05, 'failed': 0, 'value': 149.120821, 'surrogate': -0.003617, 'kl': 0.000984, 'clip': 0.028915, 'anchor_rms': 0.039006, 'step': 15, 'elapsed': 5.696289}
+{'reward': 0.773338, 'waist_effort_penalty': 0.025781, 'pitch_below_fraction': 0.038269, 'position_mm': 21.463505, 'guard': 34, 'policy_mismatch_ticks': 653, 'acceleration_mismatch_penalty': 1.5e-05, 'failed': 0, 'value': 149.766052, 'surrogate': -0.001854, 'kl': 0.000724, 'clip': 0.016037, 'anchor_rms': 0.040879, 'step': 16, 'elapsed': 5.655054}
+{'reward': 0.767956, 'waist_effort_penalty': 0.024992, 'pitch_below_fraction': 0.033569, 'position_mm': 21.254824, 'guard': 5, 'policy_mismatch_ticks': 606, 'acceleration_mismatch_penalty': 1.5e-05, 'failed': 0, 'value': 145.690779, 'surrogate': -0.000265, 'kl': 0.000591, 'clip': 0.008881, 'anchor_rms': 0.041772, 'step': 17, 'elapsed': 5.632637}
+{'reward': 0.774737, 'waist_effort_penalty': 0.025014, 'pitch_below_fraction': 0.02803, 'position_mm': 21.274862, 'guard': 66, 'policy_mismatch_ticks': 582, 'acceleration_mismatch_penalty': 2.7e-05, 'failed': 0, 'value': 147.058058, 'surrogate': -0.002449, 'kl': 0.000673, 'clip': 0.012375, 'anchor_rms': 0.043834, 'step': 18, 'elapsed': 5.705074}
+{'reward': 0.773168, 'waist_effort_penalty': 0.025441, 'pitch_below_fraction': 0.021652, 'position_mm': 21.26718, 'guard': 56, 'policy_mismatch_ticks': 584, 'acceleration_mismatch_penalty': 3.5e-05, 'failed': 0, 'value': 144.949474, 'surrogate': -0.001564, 'kl': 0.000818, 'clip': 0.019867, 'anchor_rms': 0.044903, 'step': 19, 'elapsed': 5.762423}
+{'reward': 0.775628, 'waist_effort_penalty': 0.023998, 'pitch_below_fraction': 0.019226, 'position_mm': 21.196985, 'guard': 69, 'policy_mismatch_ticks': 484, 'acceleration_mismatch_penalty': 1.4e-05, 'failed': 0, 'value': 144.71191, 'surrogate': -0.002564, 'kl': 0.000684, 'clip': 0.012283, 'anchor_rms': 0.044952, 'step': 20, 'elapsed': 5.802628}
+{'reward': 0.774758, 'waist_effort_penalty': 0.023536, 'pitch_below_fraction': 0.015945, 'position_mm': 21.328693, 'guard': 51, 'policy_mismatch_ticks': 515, 'acceleration_mismatch_penalty': 2.3e-05, 'failed': 0, 'value': 143.772343, 'surrogate': -0.002228, 'kl': 0.000653, 'clip': 0.010941, 'anchor_rms': 0.045174, 'step': 21, 'elapsed': 5.615538}
+{'reward': 0.775089, 'waist_effort_penalty': 0.024059, 'pitch_below_fraction': 0.016769, 'position_mm': 21.196078, 'guard': 25, 'policy_mismatch_ticks': 451, 'acceleration_mismatch_penalty': 3.5e-05, 'failed': 0, 'value': 142.319778, 'surrogate': -0.000675, 'kl': 0.000786, 'clip': 0.016602, 'anchor_rms': 0.047546, 'step': 22, 'elapsed': 5.718047}
+{'reward': 0.777791, 'waist_effort_penalty': 0.023695, 'pitch_below_fraction': 0.01712, 'position_mm': 21.02272, 'guard': 19, 'policy_mismatch_ticks': 453, 'acceleration_mismatch_penalty': 1.8e-05, 'failed': 0, 'value': 139.510014, 'surrogate': -0.00122, 'kl': 0.000827, 'clip': 0.020035, 'anchor_rms': 0.047549, 'step': 23, 'elapsed': 5.608549}
+{'reward': 0.775343, 'waist_effort_penalty': 0.02356, 'pitch_below_fraction': 0.015549, 'position_mm': 21.358762, 'guard': 98, 'policy_mismatch_ticks': 526, 'acceleration_mismatch_penalty': 2.9e-05, 'failed': 0, 'value': 138.195522, 'surrogate': -0.004492, 'kl': 0.00057, 'clip': 0.007538, 'anchor_rms': 0.047176, 'step': 24, 'elapsed': 5.667648}
+{'reward': 0.770679, 'waist_effort_penalty': 0.023835, 'pitch_below_fraction': 0.013992, 'position_mm': 21.453175, 'guard': 165, 'policy_mismatch_ticks': 479, 'acceleration_mismatch_penalty': 2.8e-05, 'failed': 0, 'value': 135.464222, 'surrogate': -0.006289, 'kl': 0.000694, 'clip': 0.01236, 'anchor_rms': 0.049036, 'step': 25, 'elapsed': 5.557783}
+{'reward': 0.776852, 'waist_effort_penalty': 0.023426, 'pitch_below_fraction': 0.017914, 'position_mm': 21.407642, 'guard': 163, 'policy_mismatch_ticks': 538, 'acceleration_mismatch_penalty': 1.7e-05, 'failed': 0, 'value': 137.434675, 'surrogate': -0.006731, 'kl': 0.000729, 'clip': 0.012817, 'anchor_rms': 0.052465, 'step': 26, 'elapsed': 5.633232}
+{'reward': 0.768959, 'waist_effort_penalty': 0.023882, 'pitch_below_fraction': 0.01857, 'position_mm': 21.717245, 'guard': 275, 'policy_mismatch_ticks': 543, 'acceleration_mismatch_penalty': 4.6e-05, 'failed': 0, 'value': 132.75458, 'surrogate': -0.010865, 'kl': 0.000951, 'clip': 0.027054, 'anchor_rms': 0.054161, 'step': 27, 'elapsed': 5.695088}
+{'reward': 0.775856, 'waist_effort_penalty': 0.02356, 'pitch_below_fraction': 0.02298, 'position_mm': 21.206092, 'guard': 430, 'policy_mismatch_ticks': 553, 'acceleration_mismatch_penalty': 3.6e-05, 'failed': 0, 'value': 135.22258, 'surrogate': -0.016315, 'kl': 0.000736, 'clip': 0.015488, 'anchor_rms': 0.053933, 'step': 28, 'elapsed': 5.768083}
+{'reward': 0.763768, 'waist_effort_penalty': 0.023909, 'pitch_below_fraction': 0.02446, 'position_mm': 21.254049, 'guard': 516, 'policy_mismatch_ticks': 598, 'acceleration_mismatch_penalty': 3e-05, 'failed': 0, 'value': 128.417957, 'surrogate': -0.018838, 'kl': 0.000946, 'clip': 0.026031, 'anchor_rms': 0.057399, 'step': 29, 'elapsed': 5.902003}
+{'reward': 0.76344, 'waist_effort_penalty': 0.023818, 'pitch_below_fraction': 0.020218, 'position_mm': 21.654909, 'guard': 486, 'policy_mismatch_ticks': 667, 'acceleration_mismatch_penalty': 4.1e-05, 'failed': 0, 'value': 128.678215, 'surrogate': -0.016873, 'kl': 0.001094, 'clip': 0.036942, 'anchor_rms': 0.060107, 'step': 30, 'elapsed': 5.917253}
+{'reward': 0.760328, 'waist_effort_penalty': 0.023269, 'pitch_below_fraction': 0.027145, 'position_mm': 22.108929, 'guard': 638, 'policy_mismatch_ticks': 535, 'acceleration_mismatch_penalty': 5.3e-05, 'failed': 0, 'value': 124.484877, 'surrogate': -0.02241, 'kl': 0.000508, 'clip': 0.006729, 'anchor_rms': 0.06128, 'step': 31, 'elapsed': 5.978337}
+{'reward': 0.76134, 'waist_effort_penalty': 0.022635, 'pitch_below_fraction': 0.030762, 'position_mm': 21.940833, 'guard': 430, 'policy_mismatch_ticks': 681, 'acceleration_mismatch_penalty': 3e-05, 'failed': 0, 'value': 121.898635, 'surrogate': -0.016475, 'kl': 0.000586, 'clip': 0.009567, 'anchor_rms': 0.062166, 'step': 32, 'elapsed': 5.716407}
+{'reward': 0.768696, 'waist_effort_penalty': 0.022638, 'pitch_below_fraction': 0.032898, 'position_mm': 22.023969, 'guard': 387, 'policy_mismatch_ticks': 607, 'acceleration_mismatch_penalty': 4.1e-05, 'failed': 0, 'value': 124.653549, 'surrogate': -0.014294, 'kl': 0.000724, 'clip': 0.015472, 'anchor_rms': 0.063139, 'step': 33, 'elapsed': 5.9159}
+{'reward': 0.752259, 'waist_effort_penalty': 0.022872, 'pitch_below_fraction': 0.036835, 'position_mm': 22.594755, 'guard': 512, 'policy_mismatch_ticks': 704, 'acceleration_mismatch_penalty': 4.6e-05, 'failed': 0, 'value': 118.554869, 'surrogate': -0.019169, 'kl': 0.000925, 'clip': 0.024994, 'anchor_rms': 0.065649, 'step': 34, 'elapsed': 5.977928}
+{'reward': 0.752561, 'waist_effort_penalty': 0.022629, 'pitch_below_fraction': 0.039429, 'position_mm': 22.308241, 'guard': 688, 'policy_mismatch_ticks': 571, 'acceleration_mismatch_penalty': 6e-05, 'failed': 0, 'value': 116.805637, 'surrogate': -0.023339, 'kl': 0.000647, 'clip': 0.012512, 'anchor_rms': 0.066361, 'step': 35, 'elapsed': 5.755073}
+{'reward': 0.747095, 'waist_effort_penalty': 0.023661, 'pitch_below_fraction': 0.041977, 'position_mm': 22.093878, 'guard': 799, 'policy_mismatch_ticks': 571, 'acceleration_mismatch_penalty': 5.1e-05, 'failed': 0, 'value': 114.202919, 'surrogate': -0.028034, 'kl': 0.000717, 'clip': 0.017853, 'anchor_rms': 0.067034, 'step': 36, 'elapsed': 5.911506}
+{'reward': 0.747496, 'waist_effort_penalty': 0.023598, 'pitch_below_fraction': 0.054474, 'position_mm': 21.992175, 'guard': 622, 'policy_mismatch_ticks': 492, 'acceleration_mismatch_penalty': 3.9e-05, 'failed': 0, 'value': 112.118254, 'surrogate': -0.021084, 'kl': 0.00101, 'clip': 0.031464, 'anchor_rms': 0.069376, 'step': 37, 'elapsed': 5.897797}
+{'reward': 0.743064, 'waist_effort_penalty': 0.024775, 'pitch_below_fraction': 0.05365, 'position_mm': 22.460883, 'guard': 337, 'policy_mismatch_ticks': 600, 'acceleration_mismatch_penalty': 4.5e-05, 'failed': 0, 'value': 109.639897, 'surrogate': -0.011932, 'kl': 0.000901, 'clip': 0.024826, 'anchor_rms': 0.071701, 'step': 38, 'elapsed': 5.771346}
+{'reward': 0.761374, 'waist_effort_penalty': 0.024589, 'pitch_below_fraction': 0.051025, 'position_mm': 21.541135, 'guard': 540, 'policy_mismatch_ticks': 753, 'acceleration_mismatch_penalty': 5.2e-05, 'failed': 0, 'value': 114.191121, 'surrogate': -0.019044, 'kl': 0.000744, 'clip': 0.016373, 'anchor_rms': 0.074057, 'step': 39, 'elapsed': 5.847231}
+{'reward': 0.745174, 'waist_effort_penalty': 0.024324, 'pitch_below_fraction': 0.077774, 'position_mm': 22.027045, 'guard': 813, 'policy_mismatch_ticks': 766, 'acceleration_mismatch_penalty': 6.3e-05, 'failed': 0, 'value': 107.973607, 'surrogate': -0.025941, 'kl': 0.000542, 'clip': 0.007935, 'anchor_rms': 0.077015, 'step': 40, 'elapsed': 5.979775}
+{'reward': 0.750425, 'waist_effort_penalty': 0.024721, 'pitch_below_fraction': 0.082886, 'position_mm': 21.985182, 'guard': 597, 'policy_mismatch_ticks': 564, 'acceleration_mismatch_penalty': 5.6e-05, 'failed': 0, 'value': 108.762605, 'surrogate': -0.020761, 'kl': 0.001052, 'clip': 0.035309, 'anchor_rms': 0.079907, 'step': 41, 'elapsed': 5.977841}
+{'reward': 0.749094, 'waist_effort_penalty': 0.024321, 'pitch_below_fraction': 0.092484, 'position_mm': 22.241986, 'guard': 747, 'policy_mismatch_ticks': 696, 'acceleration_mismatch_penalty': 4.9e-05, 'failed': 0, 'value': 108.540126, 'surrogate': -0.022876, 'kl': 0.000846, 'clip': 0.021362, 'anchor_rms': 0.083191, 'step': 42, 'elapsed': 6.058165}
+{'reward': 0.748728, 'waist_effort_penalty': 0.023883, 'pitch_below_fraction': 0.090622, 'position_mm': 22.190198, 'guard': 668, 'policy_mismatch_ticks': 742, 'acceleration_mismatch_penalty': 6.3e-05, 'failed': 0, 'value': 105.289016, 'surrogate': -0.022133, 'kl': 0.001065, 'clip': 0.033707, 'anchor_rms': 0.084777, 'step': 43, 'elapsed': 5.935171}
+{'reward': 0.754651, 'waist_effort_penalty': 0.024752, 'pitch_below_fraction': 0.103226, 'position_mm': 22.126889, 'guard': 307, 'policy_mismatch_ticks': 730, 'acceleration_mismatch_penalty': 3.3e-05, 'failed': 0, 'value': 106.843559, 'surrogate': -0.007275, 'kl': 0.000808, 'clip': 0.017471, 'anchor_rms': 0.087895, 'step': 44, 'elapsed': 5.80722}
+{'reward': 0.74767, 'waist_effort_penalty': 0.025544, 'pitch_below_fraction': 0.089478, 'position_mm': 22.402738, 'guard': 321, 'policy_mismatch_ticks': 766, 'acceleration_mismatch_penalty': 4.2e-05, 'failed': 0, 'value': 101.385298, 'surrogate': -0.010831, 'kl': 0.000723, 'clip': 0.014709, 'anchor_rms': 0.088917, 'step': 45, 'elapsed': 5.812505}
+{'reward': 0.758967, 'waist_effort_penalty': 0.02523, 'pitch_below_fraction': 0.102097, 'position_mm': 22.077892, 'guard': 386, 'policy_mismatch_ticks': 773, 'acceleration_mismatch_penalty': 4.9e-05, 'failed': 0, 'value': 104.72645, 'surrogate': -0.012334, 'kl': 0.000706, 'clip': 0.013809, 'anchor_rms': 0.090522, 'step': 46, 'elapsed': 5.892602}
+{'reward': 0.746899, 'waist_effort_penalty': 0.025436, 'pitch_below_fraction': 0.109299, 'position_mm': 22.523532, 'guard': 769, 'policy_mismatch_ticks': 903, 'acceleration_mismatch_penalty': 7e-05, 'failed': 0, 'value': 100.778588, 'surrogate': -0.022501, 'kl': 0.000597, 'clip': 0.010071, 'anchor_rms': 0.092915, 'step': 47, 'elapsed': 5.894983}
+{'reward': 0.753558, 'waist_effort_penalty': 0.025318, 'pitch_below_fraction': 0.131439, 'position_mm': 22.082392, 'guard': 755, 'policy_mismatch_ticks': 893, 'acceleration_mismatch_penalty': 6.2e-05, 'failed': 0, 'value': 102.534282, 'surrogate': -0.0228, 'kl': 0.000789, 'clip': 0.018005, 'anchor_rms': 0.092484, 'step': 48, 'elapsed': 6.099534}
+{'reward': 0.756494, 'waist_effort_penalty': 0.025329, 'pitch_below_fraction': 0.149475, 'position_mm': 21.623641, 'guard': 1138, 'policy_mismatch_ticks': 1058, 'acceleration_mismatch_penalty': 0.000103, 'failed': 0, 'value': 102.172717, 'surrogate': -0.035537, 'kl': 0.001194, 'clip': 0.046082, 'anchor_rms': 0.096447, 'step': 49, 'elapsed': 6.280513}
+{'reward': 0.765215, 'waist_effort_penalty': 0.025132, 'pitch_below_fraction': 0.179657, 'position_mm': 21.289578, 'guard': 1203, 'policy_mismatch_ticks': 824, 'acceleration_mismatch_penalty': 8e-05, 'failed': 0, 'value': 102.467128, 'surrogate': -0.036739, 'kl': 0.0007, 'clip': 0.01622, 'anchor_rms': 0.09754, 'step': 50, 'elapsed': 6.522074}
+{'reward': 0.758071, 'waist_effort_penalty': 0.025629, 'pitch_below_fraction': 0.232224, 'position_mm': 21.547124, 'guard': 1197, 'policy_mismatch_ticks': 989, 'acceleration_mismatch_penalty': 8.6e-05, 'failed': 0, 'value': 99.14924, 'surrogate': -0.036086, 'kl': 0.000846, 'clip': 0.021759, 'anchor_rms': 0.100439, 'step': 51, 'elapsed': 6.402583}
+{'reward': 0.746786, 'waist_effort_penalty': 0.026318, 'pitch_below_fraction': 0.262589, 'position_mm': 21.972813, 'guard': 1348, 'policy_mismatch_ticks': 1134, 'acceleration_mismatch_penalty': 0.000113, 'failed': 0, 'value': 96.53183, 'surrogate': -0.038519, 'kl': 0.001093, 'clip': 0.037354, 'anchor_rms': 0.104106, 'step': 52, 'elapsed': 6.395787}
+{'reward': 0.744141, 'waist_effort_penalty': 0.026554, 'pitch_below_fraction': 0.299026, 'position_mm': 21.965809, 'guard': 1307, 'policy_mismatch_ticks': 1192, 'acceleration_mismatch_penalty': 0.00011, 'failed': 0, 'value': 92.544046, 'surrogate': -0.038279, 'kl': 0.000867, 'clip': 0.022049, 'anchor_rms': 0.108588, 'step': 53, 'elapsed': 6.425683}
+{'reward': 0.759442, 'waist_effort_penalty': 0.026466, 'pitch_below_fraction': 0.321701, 'position_mm': 21.470476, 'guard': 1078, 'policy_mismatch_ticks': 1201, 'acceleration_mismatch_penalty': 9.9e-05, 'failed': 0, 'value': 96.954188, 'surrogate': -0.031943, 'kl': 0.000835, 'clip': 0.020828, 'anchor_rms': 0.11133, 'step': 54, 'elapsed': 6.370296}
+{'reward': 0.75874, 'waist_effort_penalty': 0.026231, 'pitch_below_fraction': 0.352371, 'position_mm': 21.41503, 'guard': 1122, 'policy_mismatch_ticks': 1215, 'acceleration_mismatch_penalty': 9.8e-05, 'failed': 0, 'value': 95.122436, 'surrogate': -0.026706, 'kl': 0.000673, 'clip': 0.013092, 'anchor_rms': 0.113144, 'step': 55, 'elapsed': 6.385484}
+{'reward': 0.766982, 'waist_effort_penalty': 0.026009, 'pitch_below_fraction': 0.340942, 'position_mm': 21.612415, 'guard': 534, 'policy_mismatch_ticks': 1293, 'acceleration_mismatch_penalty': 7e-05, 'failed': 0, 'value': 96.15514, 'surrogate': -0.013277, 'kl': 0.000827, 'clip': 0.019821, 'anchor_rms': 0.116024, 'step': 56, 'elapsed': 6.438505}
+{'reward': 0.751047, 'waist_effort_penalty': 0.02601, 'pitch_below_fraction': 0.359528, 'position_mm': 21.815391, 'guard': 1157, 'policy_mismatch_ticks': 1312, 'acceleration_mismatch_penalty': 0.000128, 'failed': 0, 'value': 90.992323, 'surrogate': -0.026427, 'kl': 0.000832, 'clip': 0.021713, 'anchor_rms': 0.116252, 'step': 57, 'elapsed': 7.975652}
+{'reward': 0.752972, 'waist_effort_penalty': 0.026708, 'pitch_below_fraction': 0.394775, 'position_mm': 21.724316, 'guard': 1001, 'policy_mismatch_ticks': 1414, 'acceleration_mismatch_penalty': 0.000101, 'failed': 0, 'value': 91.016129, 'surrogate': -0.022652, 'kl': 0.0007, 'clip': 0.013962, 'anchor_rms': 0.120334, 'step': 58, 'elapsed': 7.909869}
+{'reward': 0.749244, 'waist_effort_penalty': 0.025883, 'pitch_below_fraction': 0.423111, 'position_mm': 21.890411, 'guard': 980, 'policy_mismatch_ticks': 1324, 'acceleration_mismatch_penalty': 9.3e-05, 'failed': 0, 'value': 87.62163, 'surrogate': -0.026881, 'kl': 0.001015, 'clip': 0.030838, 'anchor_rms': 0.125311, 'step': 59, 'elapsed': 6.382419}
+{'reward': 0.738497, 'waist_effort_penalty': 0.025651, 'pitch_below_fraction': 0.47699, 'position_mm': 22.510034, 'guard': 874, 'policy_mismatch_ticks': 1627, 'acceleration_mismatch_penalty': 0.00013, 'failed': 0, 'value': 84.730843, 'surrogate': -0.021718, 'kl': 0.000843, 'clip': 0.020111, 'anchor_rms': 0.128048, 'step': 60, 'elapsed': 6.149258}
+{'reward': 0.756089, 'waist_effort_penalty': 0.024407, 'pitch_below_fraction': 0.50441, 'position_mm': 21.995157, 'guard': 429, 'policy_mismatch_ticks': 1540, 'acceleration_mismatch_penalty': 9.8e-05, 'failed': 0, 'value': 87.187587, 'surrogate': -0.01145, 'kl': 0.001062, 'clip': 0.03421, 'anchor_rms': 0.129957, 'step': 61, 'elapsed': 5.95279}
+{'reward': 0.755957, 'waist_effort_penalty': 0.024846, 'pitch_below_fraction': 0.506699, 'position_mm': 22.284825, 'guard': 495, 'policy_mismatch_ticks': 1601, 'acceleration_mismatch_penalty': 0.000107, 'failed': 0, 'value': 86.678455, 'surrogate': -0.012495, 'kl': 0.001177, 'clip': 0.043076, 'anchor_rms': 0.130673, 'step': 62, 'elapsed': 6.217307}
+{'reward': 0.753063, 'waist_effort_penalty': 0.024585, 'pitch_below_fraction': 0.540161, 'position_mm': 22.138726, 'guard': 461, 'policy_mismatch_ticks': 1707, 'acceleration_mismatch_penalty': 9.8e-05, 'failed': 0, 'value': 83.631174, 'surrogate': -0.013284, 'kl': 0.000817, 'clip': 0.019653, 'anchor_rms': 0.131214, 'step': 63, 'elapsed': 5.98995}
+{'reward': 0.747195, 'waist_effort_penalty': 0.024975, 'pitch_below_fraction': 0.540756, 'position_mm': 22.644329, 'guard': 396, 'policy_mismatch_ticks': 1866, 'acceleration_mismatch_penalty': 0.000112, 'failed': 0, 'value': 82.845423, 'surrogate': -0.009558, 'kl': 0.001114, 'clip': 0.038284, 'anchor_rms': 0.130404, 'step': 64, 'elapsed': 6.087771}
+done budget 64
