@@ -1,0 +1,68 @@
+{
+  "name": "H50",
+  "input": [
+    1,
+    384
+  ],
+  "output": [
+    1,
+    16
+  ],
+  "units": "rad/s^2",
+  "dt_ns": 5000000,
+  "weights": {
+    "path": "/home/admins/mjlab_mz2603/artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt",
+    "sha256": "47cc0c36f635c9145981d29b8eb944e78d21a96be06b3fd52d9429b4add38579"
+  },
+  "ops": {
+    "Constant": 8,
+    "Slice": 2,
+    "Gemm": 16,
+    "Relu": 15,
+    "Add": 5,
+    "Concat": 1
+  },
+  "parameters": 5568528,
+  "joints": [
+    "Waist1_Joint",
+    "Waist2_Joint",
+    "Larm1_Joint",
+    "Larm2_Joint",
+    "Larm3_Joint",
+    "Larm4_Joint",
+    "Larm5_Joint",
+    "Larm6_Joint",
+    "Larm7_Joint",
+    "Rarm1_Joint",
+    "Rarm2_Joint",
+    "Rarm3_Joint",
+    "Rarm4_Joint",
+    "Rarm5_Joint",
+    "Rarm6_Joint",
+    "Rarm7_Joint"
+  ],
+  "graph_verified": true,
+  "target_pose_buffer": "target-history-v2",
+  "cases": 4352,
+  "max_onnx_torch": 9.918212890625e-05,
+  "max_onnx_waveform": 9.5367431640625e-05,
+  "mean_onnx_waveform": 5.790573595731985e-06,
+  "cpu_latency_ms_p50_p95_p99": [
+    1.2914459999999999,
+    1.5662045,
+    1.61931619
+  ],
+  "elapsed_s": 5.764946559,
+  "files": {
+    "normalization.npz": "f7a8e75e4356131b60530ccc552d8f69b898fca7215d9d1e29b1815faf5abe68",
+    "parity.npz": "27408f1406a30c3e66c890f118e4fd908696f1b3dbc76d2f6705a3390ef8ed66",
+    "observer.so": "56113d27d918d20dd21ee1da91a349437486de59af939244d28c3ecb1be52b8f",
+    "samples.json": "c9d925210179e2cd3fff8680d98d5dfe0b1df1d7346f166235db1d355386e855",
+    "policy.onnx": "39e6ff2dcf0e0c6cf34526d71becf4f5022531e6bc56ae03aebe10ec29fcbe5d",
+    "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf": "8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f",
+    "libmz2603_acceleration_executor.so": "729ff270f2b152fdab79a2b77dfc7d14d2a4c5a7ebb815079834076dd39b51d3",
+    "controller.yaml": "2e083a5d4b96aa8b1ae1ffccdef4a7123ce7f32e4df26930bcd25f48f118e4ca"
+  },
+  "purpose": "validation_only",
+  "recipe_sha256": "215c6fcc22fd478c97ceb0671aee05bf9fc9a2342819e2f0835cb1dfe16ab293"
+}
