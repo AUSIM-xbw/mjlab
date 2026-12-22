@@ -81,3 +81,28 @@ Run `pyt -m p02t.viewer 8767` and open
 `http://127.0.0.1:8767/?tag=P02-B-BC-262144&id=S03_x_1Hz&k=520`.
 The local service reads the original targets, measured joint states and
 mesh assets. Choose an endpoint with a replay for the requested ID.
+
+## Reconcile and deliver
+
+These are read-only with respect to the models and simulations. The order
+audit can start once preflight is ready. Run the ledger and visit checks
+per group as its two continuations and terminal validation finish. After
+all fixed evaluations and pair tables are available, run the inventory,
+select clips, and build the report.
+
+```bash
+pyt -m p02t.ledger orders
+pyt -m p02t.ledger B C A D
+pyt -m p02t.visits B C A D
+pyt -m p02t.inventory
+pyt -m p02t.clips
+pyt -m p02t.report
+```
+
+For the local handoff, keep the run's METHODS.md in TR. Put a screenshot
+in TR/figures/viewer.png using viewer_check.cjs with the viewer running.
+Pass a replay URL and screenshot path to Node. The delivery script uses
+OUTBOX, the run's source/base revision, source/start.log, a list of known
+exceptions in source/exceptions.txt, and the saved command and exit logs.
+Run `pyt -m p02t.deliver` after recording the source revision. It checks
+every member against SHA256SUMS after reopening the zip.
