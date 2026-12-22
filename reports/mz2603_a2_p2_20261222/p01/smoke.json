@@ -1,0 +1,43 @@
+{
+  "config": {
+    "group": "N0L1",
+    "seed": 260301,
+    "lr": 0.0003,
+    "lambda_j": 0.3,
+    "base": 2,
+    "segment": 2,
+    "ticks": 84,
+    "batch": 2048,
+    "mix": [
+      [
+        2048,
+        0,
+        0
+      ],
+      [
+        1024,
+        1024,
+        0
+      ],
+      [
+        1024,
+        768,
+        256
+      ]
+    ],
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "schedule": "cosine",
+    "fp32": true,
+    "sampler": "CPU torch.randint replacement, BC / current / prior, manifest order then k",
+    "lock": "073edbcccbd0c07ba5f268516ce6f17f146369e03e563d3e4231eff954663135",
+    "order": "7dd33cb04792501a7233479d25da0efba020480e1904111eb372631f11dfb546",
+    "scale": "052b073f9a6153ac1f66083c130963cd4d6328faaa58751465a74e0b716051d0",
+    "samples": "445509fd014c6b9df98bf92573ae30756f4fa8ad4ee5b733c777c32e32921ec9",
+    "roster": "0ee29443a7307fd32067ba026d129976b0b4a1a318b515d5394c9c230375cd76"
+  },
+  "seconds": 17.99748321995139,
+  "peak_bytes": 6370109952,
+  "scratch_bytes": 548430577,
+  "discarded": true
+}

@@ -1,0 +1,144 @@
+{
+  "timing": {
+    "control_period_sec": 0.005,
+    "sample_time_mode": "timestamp_buffered",
+    "stamp_tolerance_sec": 0.002,
+    "missing_sample_policy": "brake",
+    "sample_wait_tolerance_sec": 0.002,
+    "input_period_sec": 0.005,
+    "prediction_period_sec": 0.005,
+    "prediction_horizon_sec": 0.015,
+    "preview_buffer_margin_sec": 0.0
+  },
+  "joints": {
+    "Waist1_Joint": {
+      "max_velocity": 4.0,
+      "max_acceleration": 30.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Waist2_Joint": {
+      "max_velocity": 4.0,
+      "max_acceleration": 30.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm1_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm2_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm3_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm4_Joint": {
+      "max_velocity": 10.0,
+      "max_acceleration": 120.0,
+      "stopping_distance_enabled": true,
+      "stopping_position_margin": 0.0
+    },
+    "Larm5_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm6_Joint": {
+      "max_velocity": 8.0,
+      "max_acceleration": 80.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Larm7_Joint": {
+      "max_velocity": 8.0,
+      "max_acceleration": 80.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm1_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm2_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm3_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm4_Joint": {
+      "max_velocity": 10.0,
+      "max_acceleration": 120.0,
+      "stopping_distance_enabled": true,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm5_Joint": {
+      "max_velocity": 6.0,
+      "max_acceleration": 60.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm6_Joint": {
+      "max_velocity": 8.0,
+      "max_acceleration": 80.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    },
+    "Rarm7_Joint": {
+      "max_velocity": 8.0,
+      "max_acceleration": 80.0,
+      "stopping_distance_enabled": false,
+      "stopping_position_margin": 0.0
+    }
+  },
+  "teacher_mode": "target_feedforward",
+  "spring": "target",
+  "velocity_mapping": false,
+  "plant_pitch": [
+    -0.01,
+    0.85
+  ],
+  "effective_pitch": [
+    -0.008988764044943821,
+    0.85
+  ],
+  "motor_limits": [
+    [
+      -1.02,
+      -0.01
+    ],
+    [
+      0.01,
+      1.02
+    ]
+  ],
+  "sampled_motor": [
+    [
+      -0.8499999999999978,
+      -0.008988764044939757
+    ],
+    [
+      0.008988764044947972,
+      0.8500000000000026
+    ]
+  ],
+  "points": 100001,
+  "valid": 100001
+}

@@ -1,0 +1,40 @@
+{
+  "nodes": {
+    "mq02_kinematics": {
+      "commit": "6deb116bd8eb453c0e0ceeacb9c3212fd67687c8",
+      "config": "mq02_kinematics/config/MZ2603_V1.1/analytic_ik_service_node.yaml",
+      "sha256": "ab28c8f82f333511b4bd62cc794bcc60c9f6225ebae650183803e638d55db2bc",
+      "patch": "38018af7338b5655f025c4daeb50e80801f453f1647af44ff1b92a786b25da75"
+    },
+    "controller": {
+      "commit": "773449a83054beb08ec7c2c72da12763fa9d2379",
+      "config": "controller/config/MZ2603_V1.1/controller.yaml",
+      "sha256": "aa5788fd75366d26e2ceb24de30fe39cfc9559ddd9401089a4e7a626c4029ffa",
+      "patch": "f2e6287ff720e7bec2dd9230c25fb523968255239e9a9523efd01e41571d0110"
+    },
+    "comm_proxy": {
+      "commit": "12f29c34cc0f3a0be1cd7ff51d9cd0af2762f7e9",
+      "config": "comm_proxy/config/MZ2603_V1.1/comm_proxy_config.yaml",
+      "sha256": "e4c8dfb4f36219db9171885577cb33ad96f010fd5206a5f761302814b8866421",
+      "patch": "d36327557c9c4e81d5a1218f4980130850f0fcbbd6e8bf17384be719ccc849e5"
+    },
+    "robot_urdf": {
+      "commit": "4022f0d6e82f4579f359599fb2a3d0b1f9cc6622",
+      "config": "robot_urdf/urdf/MZ2603_V1.1/robot_description.urdf",
+      "sha256": "9e2f69122d796f041c0a77e8fed311943a3eb430a65b6b318a26fb6365a04f9d",
+      "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "build": {
+    "libmz2603_acceleration_executor.so": "94e3270097741cc82074e8926ebdb497cb0aadc7f573338ac80a9081dc927dd2",
+    "libmz2603_distillation_native.so": "81a2489724629e4f280428c2277507799a659f2f9263e1a366101ce2e13e6ee9"
+  },
+  "assets": {
+    "analytic_ik_service_node.yaml": "6b758b0fb2293403d56933b7068c98fb9aed4ee3ef48964e02ca44830aefd2a4",
+    "controller.yaml": "cba7827dd8a6a73f39e37705481633d4edbeaa0cbdd0ad5e2af6032d80c8d62e",
+    "geometry.json": "0ead1278dd34f035fffd9a6919f1e0f5712f667b316b6a84c3be4a321c560c3d",
+    "mz2603.urdf": "ac890c5e218caffbf0bc246956b882b56092fb395bdaba42c22c476bbbb1285b",
+    "scene.xml": "df1d3016bddb6a6cde1fcc63f7d0c10ce5892c4b4c7cb8138d6d760c24ab723d",
+    "source_9e2f69122d796f041c0a77e8fed311943a3eb430a65b6b318a26fb6365a04f9d.urdf": "9e2f69122d796f041c0a77e8fed311943a3eb430a65b6b318a26fb6365a04f9d"
+  }
+}

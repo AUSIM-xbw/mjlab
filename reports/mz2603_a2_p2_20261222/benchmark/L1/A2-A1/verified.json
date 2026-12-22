@@ -1,0 +1,314 @@
+{
+  "version": "1.0.2",
+  "manifest_sha256": "9143979f47b94855a1b171ecb249efaed265efacd4f3668174f4d3851c4e58a8",
+  "L2_expected": 44,
+  "actual": 44,
+  "by_controller": [
+    {
+      "controller": "A2",
+      "suite": "B1",
+      "expected": 2,
+      "actual": 2,
+      "full": 2,
+      "ticks": 25172,
+      "target": 25172,
+      "early": 0,
+      "not_received": 0,
+      "partial": 1
+    },
+    {
+      "controller": "A2",
+      "suite": "B2",
+      "expected": 6,
+      "actual": 6,
+      "full": 6,
+      "ticks": 8720,
+      "target": 8720,
+      "early": 0,
+      "not_received": 1,
+      "partial": 0
+    },
+    {
+      "controller": "A2",
+      "suite": "B3",
+      "expected": 4,
+      "actual": 4,
+      "full": 4,
+      "ticks": 8440,
+      "target": 8440,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    },
+    {
+      "controller": "A2",
+      "suite": "B4",
+      "expected": 2,
+      "actual": 2,
+      "full": 2,
+      "ticks": 3120,
+      "target": 3120,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    },
+    {
+      "controller": "A2",
+      "suite": "Calibration8",
+      "expected": 8,
+      "actual": 8,
+      "full": 8,
+      "ticks": 16480,
+      "target": 16480,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    },
+    {
+      "controller": "A1",
+      "suite": "B1",
+      "expected": 2,
+      "actual": 2,
+      "full": 2,
+      "ticks": 25172,
+      "target": 25172,
+      "early": 0,
+      "not_received": 0,
+      "partial": 1
+    },
+    {
+      "controller": "A1",
+      "suite": "B2",
+      "expected": 6,
+      "actual": 6,
+      "full": 6,
+      "ticks": 8720,
+      "target": 8720,
+      "early": 0,
+      "not_received": 1,
+      "partial": 0
+    },
+    {
+      "controller": "A1",
+      "suite": "B3",
+      "expected": 4,
+      "actual": 4,
+      "full": 4,
+      "ticks": 8440,
+      "target": 8440,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    },
+    {
+      "controller": "A1",
+      "suite": "B4",
+      "expected": 2,
+      "actual": 2,
+      "full": 2,
+      "ticks": 3120,
+      "target": 3120,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    },
+    {
+      "controller": "A1",
+      "suite": "Calibration8",
+      "expected": 8,
+      "actual": 8,
+      "full": 8,
+      "ticks": 16480,
+      "target": 16480,
+      "early": 0,
+      "not_received": 0,
+      "partial": 0
+    }
+  ],
+  "states": {
+    "A2": {
+      "B1": {
+        "partial_admission": 1,
+        "complete": 1
+      },
+      "B2": {
+        "complete": 5,
+        "not_received": 1
+      },
+      "B3": {
+        "complete": 4
+      },
+      "B4": {
+        "complete": 2
+      }
+    },
+    "A1": {
+      "B1": {
+        "partial_admission": 1,
+        "complete": 1
+      },
+      "B2": {
+        "complete": 5,
+        "not_received": 1
+      },
+      "B3": {
+        "complete": 4
+      },
+      "B4": {
+        "complete": 2
+      }
+    }
+  },
+  "locks": {
+    "A2": {
+      "controller": "A2",
+      "signature": "5a6af5eebec0e650ca871e976636af202de30049b0269771957d3c52deb1cf98",
+      "source": {
+        "C01_translation": "2cbcfdbe237470352ea1ebe95914456a5dd263509bd1f2d7080d0c9f25915877",
+        "C02_translation": "c6ccc151585386b4606e1af6000888729e9b4bb31295e16e7a8d6b98d90e2409",
+        "C03_rotation": "a83b5e8a80abebb29ded58c1a32f15d1cf71c356b02acf2b103d2c9316eb6d7c",
+        "C04_rotation": "107a9c61fc02e48400f791dfe12c2b31a4a84e3399796a45bea7021bda39b533",
+        "C05_pose": "6b7336e1540a207a564b7c373db8c12f33745ac093df1600b2023438605379d8",
+        "C06_pose": "9666689b6e6bfbb945416b944eafacd47f58d1ab132727c58a447cc60f8f17b6",
+        "C07_async": "e8b0761f44f284b8035383a6262047046577d2f64732368eb8bc6217440142d9",
+        "C08_async": "aa02d46e7c3502d6780c95d9e073ba1e0c33d9987fe8d4b1ea2aa96e7d468383"
+      },
+      "hands": {
+        "left_p": 45.833333333333336,
+        "left_r": 46.166666666666664,
+        "right_p": 45.833333333333336,
+        "right_r": 46.0
+      },
+      "modalities": {
+        "p": 45.833333333333336,
+        "r": 46.08333333333333
+      },
+      "raw_ms": 45.95833333333333,
+      "tau_ms": 45.95833333333333
+    },
+    "A1": {
+      "controller": "A1",
+      "signature": "b6c73134a634bc108764cb02103fdd419d5a254c8112fbe0b3e7f1b3183a8200",
+      "source": {
+        "C01_translation": "93b856d5cc6663d2d77976e944e943090b2eb4670f74bad326e877ffb5b38868",
+        "C02_translation": "2db66d003e8cd47b34cf9788475b1669d80199d0fcf777510076375279a9c658",
+        "C03_rotation": "03c9b00530aeb02c4bd051d3197cc859e1faf2d1de4d69f1c6aa3ecfa5cff93b",
+        "C04_rotation": "812dc72564809949528c572bd1800931928fb632b2cea3f117efd703c705f4a5",
+        "C05_pose": "9cefa510257c3370d13a2c3f33edfccf82c4c0beb76b49344c9f90b78943415f",
+        "C06_pose": "c076589d748bea9b5da77ec97e57d71ca3e5a26c2b139e9baa5ca809e5bb08d8",
+        "C07_async": "0186a5da229a112baa2706f7e0fbd1cb10df13b43cc88640d26e502121c7b9af",
+        "C08_async": "b9ef6806a0941bdd1c85135fe8e734fc42c409af86abc0d14acfbc8fa567b286"
+      },
+      "hands": {
+        "left_p": 45.666666666666664,
+        "left_r": 46.0,
+        "right_p": 45.833333333333336,
+        "right_r": 46.0
+      },
+      "modalities": {
+        "p": 45.75,
+        "r": 46.0
+      },
+      "raw_ms": 45.875,
+      "tau_ms": 45.875
+    }
+  },
+  "counts": {
+    "events": 238,
+    "P0_P1": 28,
+    "P4": 28,
+    "admission": 86,
+    "axes": 448,
+    "Q9": 224,
+    "matrix": 28,
+    "lag_curves": 240,
+    "hands": 256,
+    "local": 4312,
+    "windows": 228,
+    "Q2_Q3": 110,
+    "Q5": 6,
+    "Q6": 42,
+    "bins": 926,
+    "workspace": 362,
+    "Q1": 24,
+    "Q8": 16,
+    "recovery_own": 12,
+    "Q7": 4,
+    "Q4": 4,
+    "boundary": 72,
+    "stalls": 4,
+    "local_cases": 112,
+    "M4": 24,
+    "cases": 128,
+    "suite": 56,
+    "hand_role": 208,
+    "behavior_status": 24,
+    "paired": 128,
+    "reference": 28,
+    "reference_summary": 10,
+    "changes": 357,
+    "summary_deltas": 96
+  },
+  "hand_primary": 56,
+  "S05_turns": 24,
+  "spot_checks": 40,
+  "spot_cases": [
+    "570000",
+    "B3_01_base",
+    "B3_05_speed",
+    "B3_random1",
+    "B4_dynamic_L_stress",
+    "B4_far_R",
+    "S01_control",
+    "S03_r_Z_1Hz",
+    "S05_1.25Hz",
+    "S08_100mm"
+  ],
+  "max_recomputed_mm": 2.0317081350640365e-14,
+  "max_recomputed_deg": 4.884981308350689e-15,
+  "max_integrator_q": 4.404029224636119e-16,
+  "max_integrator_v": 4.440892098500626e-16,
+  "max_reset_delta_q": 4.8098762306381104e-08,
+  "max_reset_delta_v": 0.0,
+  "isolation": {
+    "training_rows": 3812,
+    "H50_train_index": 4112,
+    "known_train_sessions": 4105,
+    "overlap": [],
+    "Test_opened": false,
+    "blind": false,
+    "limitations": "仅核对可见训练清单的会话、源摘要、文件摘要。不能排除 H50 历史派生样本或类似运动。所有对照家族及组合整体留开发集。"
+  },
+  "H50_teacher_calls": 0,
+  "old_wave_reads": 0,
+  "source": "new physics with signed current run only",
+  "future_reads": 0,
+  "training": false,
+  "randomization": false,
+  "normalization_updates": 0,
+  "test_opened": false,
+  "python": "3.12.3",
+  "packages": {
+    "numpy": {
+      "version": "2.5.1"
+    },
+    "scipy": {
+      "version": "1.16.2"
+    },
+    "torch": {
+      "version": "2.14.0+cu130"
+    },
+    "mujoco": {
+      "version": "4.0.1"
+    },
+    "mujoco-warp": {
+      "version": "4.0.1"
+    },
+    "rosbags": {
+      "version": "0.11.11"
+    },
+    "matplotlib": {
+      "version": "3.10.8"
+    }
+  }
+}

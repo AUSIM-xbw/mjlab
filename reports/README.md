@@ -1,6 +1,12 @@
-# MZ2603 实验归档 · 2026-12-16
+# MZ2603 实验归档 · 2026-12-22
 
 [代码与实验约定](../AGENTS.md) · [独立 A1 教师](../teacher_a1/README.md) · [PPO 奖励对照](../docs/mz2603_ppo_reward_comparison.md) · [下载模型、日志和动画](https://github.com/AUSIM-xbw/mjlab/tree/9c9c13678ec1d511e690862bc2561e33a5e315ed)
+
+## A2 与 P2 离线复评
+
+[汇总报告](mz2603_a2_p2_20261222/README.md) · [A2 教师](../teacher_a2/README.md) · [P2 资产](../configs/mz2603_p2/) · [复现步骤](../scripts/a2/README.md)
+
+同环境 Benchmark、Validation68、标准动作、Train68、06 Pilot、P01-A 及 T02–T06 历史配对。原有 A1 与 P1 保留。
 
 ## Validation68 整机与双腕复评
 

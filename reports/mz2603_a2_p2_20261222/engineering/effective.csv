@@ -1,0 +1,30 @@
+field,A1_P1,A2_P2,scope
+step_s,0.005,0.005,rate=200 Hz
+solver_buffer_s,0.025,0.025,preview=0.015 s
+waist_yaw_rad,"[-1.047,1.047]","[-1.04719755,1.04719755]",URDF
+pitch_rad,"[0,0.8]","[-0.01,0.85]","P2 roll=0, coupled lower=-0.008/0.89"
+pitch_ik_rad,"[0,0.8]","[0,0.8]",search domain
+jump_m_deg,0.09 / 30,0.0225 / 7.5,"trusted reference, keep adjacent check"
+yaw_search_rad,±0.00155,±0.0045,Express
+pitch_search_rad,"[-0.04,0.006]","[-0.04,0.004]",Express
+rightThetaTarget_rad,2.0943951023931953,2.6243951023931953,Express
+force,target_feedforward,target_feedforward,"command q,v,a"
+spring_compensation,target,target,physical spring uses actual configuration
+parallel_motor_velocity_target,off,off,held velocities=0
+MIT_kp_kd,"3000/50,500/10,200/5","3000/50,500/10,200/5","waist, arm1–4, arm5–7"
+Waist1_Joint,4.0/30.0,4.0/30.0,"rad/s,rad/s²,stopping_distance=False"
+Waist2_Joint,4.0/30.0,4.0/30.0,"rad/s,rad/s²,stopping_distance=False"
+Larm1_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Larm2_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Larm3_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Larm4_Joint,6.0/60.0,10.0/120.0,"rad/s,rad/s²,stopping_distance=True"
+Larm5_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Larm6_Joint,8.0/80.0,8.0/80.0,"rad/s,rad/s²,stopping_distance=False"
+Larm7_Joint,8.0/80.0,8.0/80.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm1_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm2_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm3_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm4_Joint,6.0/60.0,10.0/120.0,"rad/s,rad/s²,stopping_distance=True"
+Rarm5_Joint,6.0/60.0,6.0/60.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm6_Joint,8.0/80.0,8.0/80.0,"rad/s,rad/s²,stopping_distance=False"
+Rarm7_Joint,8.0/80.0,8.0/80.0,"rad/s,rad/s²,stopping_distance=False"
