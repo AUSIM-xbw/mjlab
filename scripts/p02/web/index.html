@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>MZ2603 · P02 闭环回放</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 38 38" fill="none"><path d="M5 26V11L12 7L19 15L26 7L33 11V26L26 30L19 22L12 30Z" stroke="#77f1cf" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="18.5" r="2" fill="#77f1cf"/></svg><b>MZ2603</b><span> P02</span></div>
+<nav><button data-ref="coverage" class="active">空间覆盖</button><button data-ref="native">A2 评测</button><button data-ref="forks">纠偏分析</button><button data-ref="player">三维回放</button></nav>
+<span class="status">● &nbsp; A2 @ P2 &nbsp; / &nbsp; 200 Hz</span>
+</header>
+<main>
+<div id="notice">正在读取本地汇总…</div>
+<section id="coverage">
+<div class="head"><div><small>01　/　WORKSPACE</small><h1>双手工作空间</h1></div><div class="strip" id="hours"></div></div>
+<div class="split">
+<article class="controls"><h2>覆盖条件</h2><div id="filters"></div><div class="buttons"><button id="resetFilter">重置</button><button id="refresh" class="primary">应用筛选</button></div><p>方向按工具 +Z 分为 48 格，绕轴角分为 12 格。目标采用起始构型分层，FK 采用实测构型。</p></article>
+<article class="cloud"><div class="toolbar"><select id="layer"></select><select id="hand"><option value="0">左手</option><option value="1">右手</option></select><select id="resolution"><option>100 mm</option><option>50 mm</option><option>25 mm</option></select><button id="fitCloud">复位视角</button></div><div id="gridKpi" class="metrics"></div><canvas id="space"></canvas><div class="foot" id="hint">拖动旋转，滚轮缩放，悬停读数</div></article>
+</div><article class="below"><h2>累计覆盖增长</h2><div id="growth"></div></article>
+</section>
+<section id="reports" hidden>
+<div class="head"><div><small id="subtitle"></small><h1 id="title"></h1></div><div id="reportTop" class="strip"></div></div>
+<div class="metrics" id="cards"></div>
+<article><div class="toolbar"><h2 id="tableTitle"></h2><div id="searchFields"></div><input id="query" placeholder="输入案例或母轨迹 ID"><button id="search" class="primary">筛选</button></div>
+<div class="scroll"><table id="records"></table></div><div class="toolbar"><span id="page"></span><button id="prevPage">上一页</button><button id="nextPage">下一页</button></div></article>
+<article class="below"><h2>分层汇总</h2><div id="stats" class="scroll"></div></article>
+</section>
+<section id="player" hidden>
+<div class="head"><div><small>04　/　MEASURED JOINTS</small><h1 id="clipTitle">实测整机回放</h1></div>
+<div class="toolbar"><select id="picks"></select><input id="jumpId" placeholder="按 ID 跳转"><button id="open" class="primary">载入</button></div></div>
+<div id="family" class="toolbar"></div>
+<div class="split playarea"><article>
+<div class="toolbar"><div id="layers"></div><button id="fit">适配视角</button><label><input type="checkbox" id="targets" checked>目标</label><label><input type="checkbox" id="trail" checked>轨迹</label></div>
+<canvas id="scene"></canvas>
+<div class="toolbar"><button id="back">−1 拍</button><button id="play" class="primary">播放</button><button id="next">+1 拍</button><select id="speed"><option value=".05">0.05×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select><span id="clock"></span></div><input id="timeline" type="range" min="0" max="1" value="0"><div class="foot" id="stageText"></div>
+</article>
+<article id="detail"><div class="toolbar"><h2>同步信号</h2><select id="joint"></select></div>
+<div class="legend">相对零支 / 目标 · 位置偏差 mm</div><canvas id="tracking" class="chart"></canvas>
+<div class="legend">A2 请求 · rad/s²</div><canvas id="request" class="chart"></canvas>
+<div class="legend">加扰请求（虚线）与实际采用（实线）· rad/s²</div><canvas id="accel" class="chart"></canvas><div id="values"></div>
+<div class="foot" id="criterion"></div></article></div>
+<article class="below"><h2>当前拍 · 双手 FK 与监督掩码</h2><div id="poses" class="scroll"></div></article>
+</section>
+<footer>固定底座　·　空载　·　结构 Roll 锁定　·　每拍 5 ms　·　显示基座系实测反馈</footer>
+</main><script src="spatial.js"></script><script src="robot-view.js"></script><script src="app.js"></script><script src="targets.js"></script>
+</body></html>

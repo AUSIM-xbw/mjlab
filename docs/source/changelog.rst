@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added the MZ2603 P02 simulation data pipeline with paired A2 recovery
+  windows, supervision checks, and a local 3D replay viewer.
 - Added the MZ2603 P01-B imitation study with matched BC and online
   DAgger continuations, P2 replay, and paired source-time metrics.
 - Added an isolated MZ2603 A2 teacher, frozen P2 simulation assets and a
