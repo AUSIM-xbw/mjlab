@@ -369,6 +369,49 @@ def per_group(g, curves, values, changes, metrics, tests, rounds):
   return content
 
 
+def calibration_table():
+  result = []
+  for scope in ("quick", "full"):
+    records = rows(OUT / "benchmark" / (scope + "-lag-status.csv"))
+    selected = [r for r in records if r["endpoint"].startswith("P02-")]
+    for label, group in [
+      (scope, selected),
+      *((r["endpoint"], [r]) for r in records if not r["endpoint"].startswith("P02-")),
+    ]:
+      result.append(
+        [
+          label,
+          len(group),
+          sum(bool(r["tau_ms"]) for r in group),
+          *[
+            sum(int(r.get(k) or "0") for r in group)
+            for k in (
+              "identified",
+              "edge_zero",
+              "edge_150",
+              "unexcited",
+              "flat_or_multimodal",
+              "no_support",
+            )
+          ],
+        ]
+      )
+  return md(
+    [
+      "独立标定",
+      "端点",
+      "获得统一时延",
+      "可辨通道",
+      "0 ms 边界",
+      "150 ms 边界",
+      "激励不足",
+      "平坦或多峰",
+      "无支持",
+    ],
+    result,
+  )
+
+
 def main():
   curves = tracks()
   metrics = global_deltas()
@@ -395,10 +438,9 @@ def main():
     "各组内在三终点共同支持上比较完整 162 项，单元格为同步位置 mm / 姿态 °。末段判断来自初始 BC 的三个晚期检查点。未追加训练。",
     md(["组", "BC", "DA", "BC+", "是否值得后续加长 BC"], overview),
     f"共 {updates['updates']:,} 次有效更新，{updates['positions']:,} 个样本位置。在线 {live['records']:,} 条，实际执行主段 {live['main']:,} 拍，提前终止 {live['terminal']} 条。固定评测 {b['endpoints']} 个端点，标定 {b['calibration']} 次，开发回放 {b['development']:,} 次，提前终止 {b['terminal']} 次。学生固定回放教师调用 {b['teacher_calls']} 次。",
-    "无法标定的端点共 "
-    + str(len(b["tau_na"]))
-    + " 个。"
-    + ("、".join(b["tau_na"]) if b["tau_na"] else "各端点均获得独立标定。"),
+    f"有 {len(b['tau_na'])} 个学生端点无法确定统一时延。以下各栏按 8 条标定任务 × 双手 × 位置及旋转统计，每个端点 32 条曲线。",
+    calibration_table(),
+    "从原始波形重新计算每个端点 151 个网格位置并核对判据。必须在两手的位置、姿态四类中各有可辨结果才合成统一时延。搜索边界不作为时延估计。NA 项仍保留同步误差和开发任务可辨的 M1。逐条曲线见 benchmark 下的 lag-grid 表。",
     "![训练与独立验证](figures/training.png)",
     "![共同支持的闭环轨迹](figures/benchmark.png)",
     "## 读表",

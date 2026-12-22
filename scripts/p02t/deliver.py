@@ -87,6 +87,13 @@ def provenance():
   )
   now = time.time()
   review = read(PROV / "execution.json")
+  grids = {
+    s: read(OUT / "benchmark" / (s + "-lag-recheck.json")) for s in ("quick", "full")
+  }
+  assert (
+    sum(sum(x["statuses"].values()) for x in grids.values())
+    == 32 * review["benchmark"]["endpoints"]
+  )
   review.update(
     root=TT,
     cache=SSD,
@@ -150,6 +157,8 @@ def provenance():
       ),
     ),
     command_failures=errors,
+    calibration_recheck=grids,
+    missing_metrics=dict(unified_lag_M2_M3_M4=review["benchmark"]["tau_na"]),
     comparisons=read(OUT / "contrasts/counts.json"),
     clips=len(rows(OUT / "clips/index.csv")),
     notes=(SRC / "exceptions.txt").read_text().splitlines(),

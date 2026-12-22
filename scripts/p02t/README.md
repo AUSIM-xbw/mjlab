@@ -95,6 +95,8 @@ pyt -m p02t.ledger orders
 pyt -m p02t.ledger B C A D
 pyt -m p02t.visits B C A D
 pyt -m p02t.evidence
+pyt -m p02t.calibration quick
+pyt -m p02t.calibration full
 pyt -m p02t.inventory
 pyt -m p02t.clips
 pyt -m p02t.report
