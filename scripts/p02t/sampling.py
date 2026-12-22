@@ -150,7 +150,11 @@ def report(key, arm, tag, x, pool, counts, rows, prior=None):
     count = int(cum[t - 1 if arm == "BC" else t - BC - 1])
     tail = x[:count]
     full, extra = divmod(count, len(pool))
-    unique = min(count, len(pool)) if prior is None else len(np.unique(tail))
+    unique = (
+      min(count, len(pool))
+      if prior is None
+      else int(tail.size > 0) + np.count_nonzero(np.diff(np.sort(tail)))
+    )
     actual = np.bincount(trajectories(tail), minlength=28800 if base else 57600)
     unseen = int((actual[cohort] == 0).sum())
     rows.append(
@@ -182,9 +186,12 @@ def report(key, arm, tag, x, pool, counts, rows, prior=None):
     ].astype("i4")
   )
   for i in range(0, len(stream), len(pool)):
-    v = stream[i : i + len(pool)]
-    assert len(np.unique(v)) == len(v)
-    assert np.isin(v, pool, kind="table").all()
+    v = np.sort(stream[i : i + len(pool)])
+    assert (v[1:] > v[:-1]).all()
+    if len(v) == len(pool):
+      assert np.array_equal(v, pool)
+    else:
+      assert np.isin(v, pool, kind="table").all()
   return hash_array(x)
 
 

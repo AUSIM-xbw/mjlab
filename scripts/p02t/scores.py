@@ -52,6 +52,12 @@ def plans():
         )
   for g in ORDER:
     parent = name(g, "BC", BC)
+    add("late_BC", [name(g, "BC", step) for step in STEPS[-3:]], ())
+    add(
+      "five_endpoints",
+      [parent] + [name(g, a, n) for a in ("DA", "BCplus") for n in ENDS],
+      (),
+    )
     for lo, hi in zip(STEPS, STEPS[1:], strict=False):
       add("learning", [name(g, "BC", hi), name(g, "BC", lo)])
     for a in ("DA", "BCplus"):
