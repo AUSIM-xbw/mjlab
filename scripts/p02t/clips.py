@@ -31,6 +31,8 @@ def compare(tag, ref, cases):
     sel = np.flatnonzero(
       np.convolve(good.astype("i4"), np.ones(width, "i4"), "valid") == width
     )
+    # A final B1 phase can be complete while the 200 Hz tail is short.
+    sel = sel[source[sel] + 100 <= len(valid)]
     if not len(sel):
       continue
     for h, hand in enumerate(HANDS):
@@ -90,7 +92,7 @@ def failure(tags, cases):
       id=uid,
       hand=HANDS[h],
       start=max(0, pivot - 80),
-      end=min(cases[uid]["samples"], pivot + 20),
+      end=min(cases[uid]["samples"], max(100, pivot + 20)),
       primary_hz=50 if cases[uid]["suite"] == "B1" else 200,
       tag=tag,
       other=next(t for t in tags if t != tag),
