@@ -14,6 +14,7 @@ from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
 from mjlab.tasks.mz2603_distillation.commands import AXES
 from mjlab.utils.spaces import Box, Dict, batch_space
 
+from . import b0_track, t03
 from .commands import Sampler, h50_root, perturb_start
 from .native import NativeBatch
 from .posture import elbow_width, shoulder_centers
@@ -68,6 +69,17 @@ class TeleopVecEnv(RslRlVecEnvWrapper):
     if not isinstance(term, JointAcceleration):
       raise TypeError("Missing acceleration action")
     self.term = term
+    self.track = cfg.b0_track
+    self.recipe = cfg.t03_recipe
+    if self.recipe is not None and (
+      t03.profile.PHYSICS != "P1"
+      or self.recipe not in t03.TABLE
+      or not self.track
+      or cfg.recording_order is None
+    ):
+      raise ValueError("T03 needs P1, B0_TRACK and the locked Train order")
+    if self.track and (cfg.weights != b0_track.weights() or fixed is not None):
+      raise ValueError("B0_TRACK requires frozen weights and Train lanes")
     self.weights = cfg.weights
     self.yaw_scale_nm = cfg.yaw_scale_nm
     for name in (
@@ -91,8 +103,8 @@ class TeleopVecEnv(RslRlVecEnvWrapper):
       raise ValueError("Stopping error cost is for training only")
     self.velocity_history = VelocityHistory(n) if self.weights.velocity_bend else None
     self.reach_ids = None
-    if self.weights.radial_margin:
-      if fixed is not None:
+    if self.weights.radial_margin or fixed is not None:
+      if self.weights.radial_margin and fixed is not None:
         raise ValueError("Arm reach cost is for training only")
       names = ["base_link", "Larm02_Link", "Rarm02_Link"]
       ids, found = base.scene["robot"].find_bodies(names, preserve_order=True)
@@ -127,7 +139,12 @@ class TeleopVecEnv(RslRlVecEnvWrapper):
       [model.joint("robot/" + name).range for name in PUBLIC_JOINT_NAMES]
     )
     self.sampler = Sampler(
-      h50_root(), limits, cfg.seed, fixed, train_pauses=cfg.train_pauses
+      h50_root(),
+      limits,
+      cfg.seed,
+      fixed,
+      train_pauses=cfg.train_pauses,
+      order=cfg.recording_order,
     )
     self.q0 = np.empty((n, 19), np.float64)
     self.v0 = np.empty_like(self.q0)
@@ -146,6 +163,11 @@ class TeleopVecEnv(RslRlVecEnvWrapper):
       self.batch = NativeBatch(
         h50_root(), n, cfg.executor_threads, stack, train_reacquire=cfg.train_reacquire
       )
+      if self.track:
+        faces = np.column_stack((self.batch.rule.lower, self.batch.rule.upper))
+        np.testing.assert_array_equal(limits[AXES[2:]], faces[2:])
+        if self.recipe:
+          np.testing.assert_allclose(limits[AXES], faces, rtol=0, atol=1e-7)
       self._prepare(range(n))
       with self._initial_state():
         super().__init__(env, clip_actions)
@@ -293,36 +315,46 @@ class TeleopVecEnv(RslRlVecEnvWrapper):
         ]
       )
       past_ref[self.steps < self.path_age, :, 7] = 0
-    terms = continuous_terms(
-      self.state,
-      state,
-      ref,
-      cmd,
-      rule,
-      self.batch.max_acceleration,
-      elbow_width(xyz.cpu().numpy()),
-      waist_effort_nm=waist_effort_nm,
-      yaw_scale_nm=self.yaw_scale_nm,
-      state_jerk=jerk,
-      past_ref=past_ref,
-      velocity_bend=bend,
-      shoulders=shoulders,
-      slow_tracking=bool(self.weights.slow_tracking),
-      stopping_error=bool(self.weights.stopping_error),
-    )
-    score, pos, rot, valid = reward(
-      self.weights,
-      self.state,
-      state,
-      ref,
-      self.receipt,
-      cmd,
-      flags,
-      rule,
-      failed,
-      mismatch=mismatch,
-      extra=terms,
-    )
+    self.shoulders = shoulders
+    if self.track:
+      score, pos, rot, valid, terms = b0_track.score(
+        self.state, state, ref, rule, failed, mismatch, jerk, bend, shoulders
+      )
+      if self.recipe:
+        self.ref = ref
+        self.geom = t03.geometry(state, ref)
+        score, terms = t03.apply(self.recipe, terms, self.geom, failed)
+    else:
+      terms = continuous_terms(
+        self.state,
+        state,
+        ref,
+        cmd,
+        rule,
+        self.batch.max_acceleration,
+        elbow_width(xyz.cpu().numpy()),
+        waist_effort_nm=waist_effort_nm,
+        yaw_scale_nm=self.yaw_scale_nm,
+        state_jerk=jerk,
+        past_ref=past_ref,
+        velocity_bend=bend,
+        shoulders=shoulders if self.weights.radial_margin else None,
+        slow_tracking=bool(self.weights.slow_tracking),
+        stopping_error=bool(self.weights.stopping_error),
+      )
+      score, pos, rot, valid = reward(
+        self.weights,
+        self.state,
+        state,
+        ref,
+        self.receipt,
+        cmd,
+        flags,
+        rule,
+        failed,
+        mismatch=mismatch,
+        extra=terms,
+      )
     self.last = Transition(
       state,
       cmd,

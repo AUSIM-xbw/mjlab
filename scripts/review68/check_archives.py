@@ -8,7 +8,7 @@ import numpy as np
 from .shared import ROLES, check, names, read, sealed, sha, table, wave_path
 
 
-def compare(x, home, repeat, dest):
+def compare(x, home, repeat, dest, *, references_only=False):
   m = sealed(x / "manifest.json")
   if repeat:
     other = sealed(home / "manifest.json")
@@ -16,6 +16,8 @@ def compare(x, home, repeat, dest):
       raise ValueError("Different waves contract")
   items = []
   for role, name in zip(ROLES, names(m), strict=True):
+    if references_only and role == "candidate":
+      continue
     folder = home / (
       "mz2603_teacher_a1_union_20261215/validation68/A1/Teacher"
       if role == "teacher"
@@ -80,5 +82,8 @@ if __name__ == "__main__":
   p.add_argument("archive", type=Path)
   p.add_argument("dest", type=Path)
   p.add_argument("--repeat", action="store_true")
+  p.add_argument("--references-only", action="store_true")
   args = p.parse_args()
-  compare(args.run, args.archive, args.repeat, args.dest)
+  compare(
+    args.run, args.archive, args.repeat, args.dest, references_only=args.references_only
+  )

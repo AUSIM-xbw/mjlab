@@ -5,6 +5,7 @@ import gzip
 from collections import defaultdict
 
 import numpy as np
+from mz2603_candidate import verify_binding
 from mz2603_mlp_score import measure
 from scipy.spatial.transform import Rotation, Slerp
 
@@ -141,6 +142,7 @@ def verify(run, out):
   for mdl in manifest["models"].values():
     check(mdl["path"], mdl["sha256"])
   proof = info["proof"]
+  verify_binding(manifest["models"]["candidate"], proof)
   while proof:
     if (
       proof["before"] != proof["after"]

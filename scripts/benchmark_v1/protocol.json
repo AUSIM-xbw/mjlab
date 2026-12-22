@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "training": false,
+  "L3": false,
+  "dr": false,
+  "period_ms": 5,
+  "preview_ms": 25,
+  "jump_mm": 22.5,
+  "delay_ms": [
+    0,
+    150,
+    1
+  ],
+  "calibration": "3D or geodesic mean, recording->hand->modality; fractional lock",
+  "excitation_mm": 10,
+  "excitation_deg": 2,
+  "local": {
+    "duration_ms": 800,
+    "stride_ms": 400,
+    "excursion_mm": 40,
+    "excursion_deg": 8,
+    "separation_ms": 20,
+    "relative": 0.01
+  },
+  "settle": [
+    10,
+    3,
+    20,
+    10,
+    100
+  ],
+  "near_stop": [
+    0.25,
+    25,
+    150
+  ],
+  "turn_ms": [
+    100,
+    250,
+    25
+  ],
+  "pitch": [
+    0,
+    0.025
+  ],
+  "near_zero": [
+    0.2,
+    0.1
+  ],
+  "comparison": "common source, same full shift support, role and feasibility stratified. S03 frequency only for lag.",
+  "axes": "base_link xyz, radians internally, mm/deg scores, time ms",
+  "seed": 42
+}

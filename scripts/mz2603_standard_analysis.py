@@ -18,7 +18,7 @@ from mjlab.tasks.mz2603_teleop.standard_motion.audit import (
   status_intervals,
 )
 from mjlab.tasks.mz2603_teleop.standard_motion.benchmark import SIDES, evaluate, pairs
-from mjlab.tasks.mz2603_teleop.standard_motion.cases import MODELS
+from mjlab.tasks.mz2603_teleop.standard_motion.cases import controller_names
 from mjlab.tasks.mz2603_teleop.standard_motion.inputs import load_synthetic
 from mjlab.tasks.mz2603_teleop.standard_motion.metrics import MS, runs
 
@@ -42,7 +42,7 @@ def csv_file(path, rows):
 def collect(root, spec, manifest, cfg, rule, matrix):
   ep = load_synthetic(root / spec["input"])
   group = {}
-  for tag in MODELS:
+  for tag in controller_names(manifest):
     path = root / "waves" / tag / (spec["id"] + ".npz")
     key = dict(scenario=spec["scenario"], case=spec["id"], controller=tag)
     info: dict = dict(
@@ -176,7 +176,7 @@ def analyze(root, out, stage):
       if not mask[:m].any():
         coverage.append(dict(base, subset=field, n=0, total=m, fraction=0))
     rows = []
-    for tag in MODELS:
+    for tag in controller_names(manifest):
       record = group.get(tag)
       if record is None:
         rows.append(

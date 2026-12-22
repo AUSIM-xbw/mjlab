@@ -13,6 +13,17 @@ HZ = 200
 MODELS = ("A1", "H50", "Mirror_288")
 
 
+def controller_names(manifest):
+  ids = manifest["controllers"]
+  candidate = ids.get("candidate")
+  names = (*MODELS[:2], candidate["name"]) if candidate else MODELS
+  if len(set(names)) != 3 or set(names) != set(ids["models"]):
+    raise ValueError("Inconsistent standard replay roles")
+  if candidate and ids["models"][names[2]] != candidate["sha256"]:
+    raise ValueError("Inconsistent candidate digest")
+  return names
+
+
 def smooth(x):
   u = np.clip(x, 0, 1)
   return u**3 * (10 - 15 * u + 6 * u**2)

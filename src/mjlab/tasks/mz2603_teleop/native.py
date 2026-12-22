@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.asset_zoo.robots.mz2603.mz2603_constants import MZ2603_XML
 from mjlab.tasks.mz2603_distillation.commands import JOINT_NAMES
 from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
@@ -20,7 +21,7 @@ from mjlab.tasks.mz2603_distillation.unified.pure_mlp.features import (
 from mjlab.tasks.mz2603_distillation.unified.pure_mlp.observer_build import observer_dir
 from mjlab.tasks.mz2603_distillation.unified.timed.corpus import read
 
-from .commands import ARTIFACTS, REPO, checked
+from .commands import ARTIFACTS, checked
 
 PTR = C.c_void_p
 
@@ -37,9 +38,9 @@ def assets(root):
   name = "libmz2603_acceleration_executor.so"
   digest = read(release / "bundle.json")["files"][name]
   exe = checked(os.getenv("MZ2603_EXECUTOR", release / name), digest)
-  hashes = plan["teacher"]["sha256"]
+  hashes = profile.expected(plan["teacher"]["sha256"])
   urdf = MZ2603_XML.with_name(next(k for k in hashes if k.endswith(".urdf")))
-  cfg = REPO / "configs/mz2603_teacher_20261208/controller.yaml"
+  cfg = profile.CONTROLLER
   for path in (urdf, cfg, MZ2603_XML):
     checked(path, hashes[path.name])
   return exe, cfg, urdf

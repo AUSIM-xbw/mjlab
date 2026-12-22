@@ -9,6 +9,9 @@ from .rewards import WAIST_EFFORT_SCALE_NM, Weights
 @dataclass(kw_only=True)
 class TeleopCfg(ManagerBasedRlEnvCfg):
   weights: Weights = field(default_factory=Weights)
+  b0_track: bool = False
+  t03_recipe: str | None = None
+  recording_order: str | None = None
   executor_threads: int = 12
   train_reacquire: bool = False
   train_pauses: bool = False

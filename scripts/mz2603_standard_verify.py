@@ -9,6 +9,7 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+from mz2603_candidate import verify_binding
 
 
 def sha(path):
@@ -44,7 +45,16 @@ def verify(out, raw=None):
   require(sha(out / "manifest.json") == verify["manifest_sha256"], "verification")
   fields = read(out / "b0_recipe.json")["weights"]
   enabled = {k for k, x in fields.items() if x}
-  tags = ("A1", "H50", "Mirror_288")
+  controllers = manifest["controllers"]
+  candidate = controllers.get("candidate")
+  tags = ("A1", "H50", candidate["name"] if candidate else "Mirror_288")
+  require(
+    set(tags) == set(controllers["models"]) and len(set(tags)) == 3, "controller names"
+  )
+  if candidate:
+    require(controllers["models"][tags[-1]] == candidate["sha256"], "candidate SHA")
+    if raw:
+      verify_binding(candidate, verify["policy_frozen"])
   specs = {row["id"]: row for row in manifest["cases"]}
   expected = {(name, m) for name in specs for m in tags}
   matrix = table(out / "matrix.csv")
@@ -62,6 +72,12 @@ def verify(out, raw=None):
     for row in runs:
       require(int(row["dropped"]) + int(row["accepted"]) == spec["samples"], name)
       if raw:
+        meta = read((raw / row["raw_path"]).with_suffix(".json"))
+        require(
+          meta["model"] == row["controller"]
+          and meta["model_sha256"] == controllers["models"][row["controller"]],
+          name,
+        )
         require(sha(raw / row["raw_path"]) == row["raw_sha256"], row["raw_path"])
   groups = defaultdict(list)
   for row in table(out / "reward_terms.csv"):
@@ -130,7 +146,7 @@ def compare(original, repeat, out):
     require(first[field] == next_run[field], field)
   rows = []
   for spec in first["cases"]:
-    for tag in ("A1", "H50", "Mirror_288"):
+    for tag in first["controllers"]["models"]:
       name = Path("waves") / tag / (spec["id"] + ".npz")
       with np.load(original / name) as a, np.load(repeat / name) as b:
         require(set(a.files) == set(b.files), name)

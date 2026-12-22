@@ -8,9 +8,10 @@ from time import monotonic
 
 import numpy as np
 import torch
-from mz2603_collect import ASSET_URDF, read_feedback
-from mz2603_teacher_acceptance import CONFIG, TAIL_NS, initial_conditions
+from mz2603_collect import read_feedback
+from mz2603_teacher_acceptance import TAIL_NS, initial_conditions
 
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.mz2603_distillation import make_mz2603_distillation_env_cfg
 from mjlab.tasks.mz2603_distillation.actions import JointAcceleration
@@ -26,7 +27,8 @@ from mjlab.tasks.mz2603_distillation.native import (
 from mjlab.tasks.mz2603_distillation.teacher import ik_diagnostics, teacher_files
 from mjlab.tasks.mz2603_distillation.unified.timed.corpus import dump, read, sha
 
-CFG = CONFIG / "controller.yaml"
+CFG = profile.CONTROLLER
+ASSET_URDF = profile.URDF
 DT = 5_000_000
 PTR = C.c_void_p
 WIDTH = 274

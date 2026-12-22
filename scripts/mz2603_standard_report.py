@@ -6,7 +6,6 @@ import numpy as np
 from matplotlib.figure import Figure
 
 from mjlab.tasks.mz2603_distillation.commands import JOINT_NAMES
-from mjlab.tasks.mz2603_teleop.standard_motion.cases import MODELS
 from mjlab.tasks.mz2603_teleop.standard_motion.metrics import (
   MS,
   angle,
@@ -119,7 +118,7 @@ def curves(spec, ep, group, events, out, write, *, single=False):
       for ax in axs:
         ax.axvline(t, color="#64748b", lw=0.75, alpha=0.6, ls=":", zorder=0)
   rows = []
-  for color, tag in zip(COLORS, MODELS, strict=True):
+  for color, tag in zip(COLORS, group, strict=True):
     rec = group[tag]
     p = rec["fk"][:, h]
     v, omega = velocity(p)
@@ -198,7 +197,7 @@ def curves(spec, ep, group, events, out, write, *, single=False):
     unit,
     "Projected (mm/s)" if projected else "Speed (mm/s)",
     label,
-    "B0 / step",
+    "K00 / step",
   ]
   for ax, title in zip(axs, titles, strict=True):
     ax.set_ylabel(title, size=9, color="#22394d")
@@ -226,7 +225,7 @@ def aggregate(rows):
       for k in valid
       if all(r.get("case_lag_ms") is not None for r in selected if r["case"] == k)
     ]
-    for tag in MODELS:
+    for tag in dict.fromkeys(r["controller"] for r in rows):
       group_rows = [r for r in selected if r["controller"] == tag]
       result = dict(
         scenario=group,
@@ -265,9 +264,9 @@ def report(out, totals, summary, figures, comparisons):
     "",
     f"完整回放 {totals['completed']} / {totals['expected']}，任务未达标 {totals['task_failures']}。"
     "同步统计按整例双手等权，时延及对齐只比较三方均可辨识的同一批案例。"
-    "B0 为各例主窗口每拍均值再等权平均。失败的有限反馈保留。",
+    "旧 B0、reward_terms.csv 与 common8 使用历史 K00。B0 为各例主窗口每拍均值再等权平均。失败的有限反馈保留。",
     "",
-    "|组|控制器|例数|同步 mm|同步 °|可辨例|时延 ms|对齐 mm|主窗 B0|",
+    "|组|控制器|例数|同步 mm|同步 °|可辨例|时延 ms|对齐 mm|主窗 K00|",
     "|---|---|---:|---:|---:|---:|---:|---:|---:|",
   ]
   for r in summary:

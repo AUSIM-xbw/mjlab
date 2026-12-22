@@ -179,7 +179,7 @@ def reference_grid(stamp, poses, ticks):
 class Sampler:
   """Shuffled Train epochs or replay one fixed recording on each lane."""
 
-  def __init__(self, root, limits, seed, fixed=None, *, train_pauses=False):
+  def __init__(self, root, limits, seed, fixed=None, *, train_pauses=False, order=None):
     if fixed is not None and train_pauses:
       raise ValueError("Fixed replays cannot use Train pauses")
     self.pause_seed = seed if train_pauses else None
@@ -187,6 +187,11 @@ class Sampler:
     self.limits, self.fixed = limits, fixed
     self.rng = np.random.default_rng(seed)
     self.pool = train_rows(root) if fixed is None else fixed
+    self.order = None
+    if order is not None:
+      if fixed is not None or seed != 42 or train_pauses:
+        raise ValueError("Frozen permutations are restricted to the T03 Train pool")
+      self.order = iter(np.load(order, allow_pickle=False))
     self.pending = []
     self.active: dict[int, Recording] = {}
     self._fixed_inputs: dict[int, Recording] = {}
@@ -194,7 +199,12 @@ class Sampler:
   def draw(self, i):
     if self.fixed is None:
       if not self.pending:
-        self.pending = list(self.rng.permutation(len(self.pool)))
+        permutation = self.rng.permutation(len(self.pool))
+        if self.order is not None:
+          locked = next(self.order)
+          np.testing.assert_array_equal(locked, permutation)
+          permutation = locked
+        self.pending = list(permutation)
       row = self.pool[self.pending.pop()]
       if row.get("split") == "synthetic":
         raise ValueError("Synthetic motions cannot enter Train")

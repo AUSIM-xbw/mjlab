@@ -6,6 +6,8 @@ import torch
 import yaml
 from torch import nn
 
+from mjlab.asset_zoo.robots.mz2603 import profile
+
 from ...detachment import DetachmentRule
 from ..observation import DT, JOINT_NAMES
 
@@ -25,10 +27,7 @@ class ConstrainedStep(nn.Module):
 
   def __init__(self, controller=None):
     super().__init__()
-    path = controller or (
-      Path(__file__).resolve().parents[6]
-      / "configs/mz2603_teacher_20261208/controller.yaml"
-    )
+    path = controller or profile.CONTROLLER
     params = yaml.safe_load(Path(path).read_text())["/**"]["ros__parameters"][
       "trajectory_mpc"
     ]

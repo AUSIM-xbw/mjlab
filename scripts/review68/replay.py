@@ -13,6 +13,7 @@ from time import monotonic
 
 import numpy as np
 import torch
+from mz2603_candidate import candidate_spec, verify_binding
 from mz2603_mlp_collect import WIDTH, Parallel, Physics
 from mz2603_rl_pairs import Group, actor_for
 from mz2603_rl_phase0 import metadata, session
@@ -23,9 +24,11 @@ from mz2603_standard_replay import (
   actor_digest,
   efforts,
   package_version,
+  shoulder_reader,
 )
 from mz2603_teacher_acceptance import initial_conditions
 
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.tasks.mz2603_distillation.commands import AXES, FRAME_BODIES, JOINT_NAMES
 from mjlab.tasks.mz2603_distillation.dataset import read_npz
 from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
@@ -75,6 +78,7 @@ def sources():
       "mz2603_rl_pairs.py",
       "mz2603_teacher_acceptance.py",
       "mz2603_standard_replay.py",
+      "mz2603_candidate.py",
       "mz2603_rl.sh",
       "review68/replay.py",
       "review68/shared.py",
@@ -94,7 +98,7 @@ def assets(revision):
   files = teacher_files(root, revision)
   policy, release, info = read(POLICY_RECIPE), read(TEACHER), metadata()
   if (
-    info["assets"] != policy["assets"]
+    info["assets"] != profile.expected(policy["assets"])
     or info["target_pose_buffer"] != "target-history-v2"
   ):
     raise ValueError("Changed E3 host or execution assets")
@@ -102,7 +106,7 @@ def assets(revision):
     if files.provenance["ik_source_commit"] != IK or release["ik_commit"] != IK:
       raise ValueError("Wrong A1 solver")
     for path in (files.native, files.ik, files.controller, files.executor, files.urdf):
-      check(path, release["files"][path.name])
+      check(path, profile.expected(release["files"])[path.name])
   bridge = check(root / "lanes.so", read(root / "freeze/abi.json")["library"])
   return dict(
     teacher=files.provenance,
@@ -128,13 +132,15 @@ def model(name, path):
   return dict(name=name, path=str(Path(path).resolve()), sha256=sha(path))
 
 
-def prepare(run, teacher, baseline, candidate, reuse):
+def prepare(run, teacher, baseline, candidate, reuse, expected=None):
   files = teacher_files(h50_root(), teacher)
   models = {"teacher": model(teacher, files.native)}
   recipe = read(POLICY_RECIPE)
   for role, spec in (("baseline", baseline), ("candidate", candidate)):
     tag, p = spec.split("=", 1)
     models[role] = m = model(tag, p)
+    if role == "candidate" and (expected or tag == "RL_B0_0512"):
+      models[role] = candidate_spec(spec, expected)
     if tag == "H50" and m["sha256"] not in (
       recipe["assets"]["selected.pt"],
       recipe["models"]["H50"]["sha256"],
@@ -281,6 +287,7 @@ def store(dest, m, role, row, data, reason):
 def buffers(n, t):
   return dict(
     body_state=np.empty((t + 1, n, 59), np.float32),
+    shoulders=np.empty((t, n, 2, 3)),
     receipt=np.empty((t, n, 4, 16)),
     contact=np.empty((t, n), np.float32),
     waist_effort_nm=np.empty((t, n, 5), np.float32),
@@ -305,6 +312,7 @@ def teacher(dest, m, rows):
     batch = Parallel(h50_root(), stack, eps, 12, files=files)
     sim = Physics(stack, eps)
     motor = efforts(sim)
+    centers = shoulder_reader(sim)
     buf["body_state"][0] = sim.state
     start = monotonic()
     for i in range(t):
@@ -314,6 +322,7 @@ def teacher(dest, m, rows):
       buf["receipt"][i] = commands
       buf["contact"][i] = contact
       buf["waist_effort_nm"][i] = motor()
+      buf["shoulders"][i] = centers()
       for j in sorted(live):
         lane = batch.lanes[j]
         if not lane.error and not done[j] and i + 1 < lane.ticks:
@@ -380,6 +389,7 @@ def policies(dest, m, rows, roles):
         raise ValueError("H50 export mismatch")
       actors.append(actor)
     proof["roles"] = roles
+    proof["mlp_before"] = [actor_digest(a.mlp) for a in actors]
     proof["inference_before"] = [actor_digest(a) for a in actors]
     policy = Group(actors, BATCH)
     obs = env.get_observations()
@@ -396,6 +406,7 @@ def policies(dest, m, rows, roles):
       obs, _, done, extra = env.step(a)
       x = env.last
       buf["body_state"][i + 1] = x.state
+      buf["shoulders"][i] = env.shoulders
       for key in ("receipt", "host", "contact", "waist_effort_nm", "failed"):
         buf[key][i] = getattr(x, key)
       buf["selected_acceleration"][i] = x.request
@@ -423,9 +434,11 @@ def policies(dest, m, rows, roles):
         break
     if live:
       raise RuntimeError("Missing episode boundaries")
+    proof["mlp_after"] = [actor_digest(a.mlp) for a in actors]
     proof["inference_after"] = [actor_digest(a) for a in actors]
     if proof["inference_after"] != proof["inference_before"]:
       raise RuntimeError("Inference actor changed")
+  verify_binding(m["models"]["candidate"], proof)
   save(dest / "frozen.json", proof)
 
 
@@ -461,7 +474,14 @@ def audit(run, m):
 
 def replay(run, args):
   run.mkdir(parents=True, exist_ok=False)
-  m = prepare(run, args.teacher, args.baseline, args.candidate, args.reuse_references)
+  m = prepare(
+    run,
+    args.teacher,
+    args.baseline,
+    args.candidate,
+    args.reuse_references,
+    args.candidate_sha256,
+  )
   smoke = min(m["rows"], key=lambda x: x["ticks"])
   modes = ["teacher", "policy"]
   if args.reuse_references:

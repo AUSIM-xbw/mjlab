@@ -6,9 +6,11 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .shared import ROOT, encode, read, sha
+from mjlab.asset_zoo.robots.mz2603 import profile
 
-SCENE = ROOT / "src/mjlab/asset_zoo/robots/mz2603/xmls/scene.xml"
+from .shared import encode, read, sha
+
+SCENE = profile.ACTIVE / "scene.xml"
 
 
 def vec(node, key, fallback="0 0 0"):

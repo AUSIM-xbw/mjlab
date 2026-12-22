@@ -2,11 +2,11 @@
 
 import xml.etree.ElementTree as ET
 from functools import partial
-from pathlib import Path
 
 import mujoco
 
 from mjlab.actuator.actuator import TransmissionType
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.asset_zoo.robots.mz2603.actuators import (
   WAIST_NAMES,
   GasSpringActuatorCfg,
@@ -17,7 +17,7 @@ from mjlab.asset_zoo.robots.mz2603.collisions import load_collision_capsules
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
 from mjlab.sim import MujocoCfg, SimulationCfg
 
-MZ2603_XML = Path(__file__).parent / "xmls" / "scene.xml"
+MZ2603_XML = profile.ACTIVE / "scene.xml"
 POLICY_JOINT_NAMES = (
   "Waist1_Joint",
   "Waist2_Joint",

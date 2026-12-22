@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mjlab.asset_zoo.robots.mz2603.mz2603_constants import MZ2603_XML
+from mjlab.asset_zoo.robots.mz2603 import profile
 
 from .executor_native import NativeAccelerationExecutor
 from .native import NativeController
@@ -109,8 +109,14 @@ def teacher_files(root: Path | None = None, revision: str = "A1") -> TeacherFile
     hashes[ik.name] = "428b5f243d0c4a0f0b8470fcf39d17747ee66945bf64534d6436846580673901"
   elif revision != "A0":
     raise ValueError(f"Unknown Teacher revision {revision}")
-  urdf = MZ2603_XML.with_name(next(k for k in hashes if k.endswith(".urdf")))
-  controller = CONFIG / "controller.yaml"
+  if profile.PHYSICS == "P1":
+    if revision != "A1":
+      raise ValueError("P1 requires A1")
+    ik = profile.A1_IK
+    provenance["physics"] = "P1"
+    provenance["label"] = "A1@P1"
+    hashes = provenance["sha256"] = profile.expected(hashes)
+  urdf, controller = profile.URDF, profile.CONTROLLER
   for f in (path, exe, ik, controller, urdf):
     if sha(f) != hashes[f.name]:
       raise ValueError(f"Changed teacher asset {f}")

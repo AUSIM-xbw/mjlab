@@ -75,6 +75,27 @@ fs.mkdirSync(out, { recursive: true });
       source: MZ2603.source,
       models: lastRobot.length,
     }));
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+    const expected = ["teacher", "baseline", "candidate"].map((role) => manifest.models[role].name);
+    report.controllerLayers = await page.evaluate(() =>
+      lastRobot.map(({ role, color }) => {
+        const key = document.querySelector('#roles [data-role="' + role + '"]');
+        const legend = key.querySelector(".swatch");
+        return {
+          role,
+          color,
+          legendColor: getComputedStyle(legend).getPropertyValue("--color").trim(),
+          label: key.innerText.trim(),
+        };
+      }),
+    );
+    assert.deepEqual(report.controllerLayers.map((r) => r.label), expected);
+    assert.deepEqual(report.controllerLayers.map((r) => r.color), [
+      "#00845b",
+      "#2463d3",
+      "#ed532d",
+    ]);
+    for (const r of report.controllerLayers) assert.equal(r.color, r.legendColor);
     assert.equal(report.mesh.models, 3);
     assert.equal(report.mesh.nodes, 24);
     assert.equal(report.mesh.files, 22);
@@ -410,6 +431,45 @@ fs.mkdirSync(out, { recursive: true });
       report.tracks.push(id);
       if (report.tracks.length % 10 === 0)
         console.log(tag, "checked", report.tracks.length);
+    }
+    const landing = path.join(root, "matched_windows/index.html");
+    if (fs.existsSync(landing)) {
+      const index = JSON.parse(
+        fs.readFileSync(path.join(root, "reward_reconciliation.json"), "utf8"),
+      ).matched_windows;
+      assert.equal(index.length, 5);
+      report.fixed = [];
+      for (const row of index) {
+        await page.goto(pathToFileURL(path.resolve(landing)).href);
+        const link = page.locator(`a[data-window="${row.event_id}"]`);
+        assert.equal(await link.getAttribute("href"), row.replay);
+        if (row.coverage < 1 || !row.full_context) continue;
+        await Promise.all([
+          page.waitForURL((u) => u.href.split("#")[0] === url),
+          link.click(),
+        ]);
+        await page.waitForFunction(() => !initial && !!file);
+        assert.deepEqual(
+          await page.evaluate(() => [
+            track.id, side, tick * 5, start * 5, end * 5, file.key,
+          ]),
+          [
+            row.id, row.hand, row.start_ms, row.context_start_ms,
+            row.context_end_ms, config.lite ? row.event_id : String(row.id),
+          ],
+        );
+        await observe();
+        await click("#next");
+        await observe();
+        assert.equal(report.observations.at(-1).tick * 5, row.start_ms + 5);
+        report.fixed.push(row.event_id);
+        if (report.fixed.length === 1) {
+          await view.screenshot({ path: name(tag + "-fixed.png") });
+          await page.reload();
+          await page.waitForFunction(() => !initial && !!file);
+          assert.equal(await page.evaluate(() => tick * 5), row.start_ms + 5);
+        }
+      }
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(100);

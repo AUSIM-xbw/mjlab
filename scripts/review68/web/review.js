@@ -78,7 +78,7 @@ const labels = {
   behavior: "行为诊断",
   all: "全部",
   total: "总分",
-  common8: "共同八项",
+  common8: "历史 K00 共同八项",
   position: "位置",
   rotation: "旋转",
   velocity: "速度",
@@ -246,6 +246,7 @@ function syncHash() {
     tab: mode,
   });
   if (active) p.set("event", active.event_id);
+  if (file?.key.startsWith("fixed-")) p.set("fixed", file.key);
   for (const k of [
     "scope",
     "side",
@@ -606,7 +607,7 @@ function eventList() {
     pool.sort((x, y) => (reverse ? -1 : 1) * (x.rank - y.rank));
   return (
     eventTable(pool, pool.length) +
-    `<p class="hint">共 ${pool.length} 个代表片段。定长窗取均值，J5、B30 取 RMS。状态行显示该窗发生比例，近停行显示向前速度。候选减基线，时延与误差负值为改善。筛选独立于 B0。${lite ? "仅标记回放的片段有逐拍信号。" : "点击下方本段事件可查全部窗口。"}</p>`
+    `<p class="hint">共 ${pool.length} 个代表片段。定长窗取均值，J5、B30 取 RMS。状态行显示该窗发生比例，近停行显示向前速度。候选减基线，时延与误差负值为改善。筛选独立于历史 K00。${lite ? "仅标记回放的片段有逐拍信号。" : "点击下方本段事件可查全部窗口。"}</p>`
   );
 }
 function dashboard(configure = false) {
@@ -720,14 +721,15 @@ function setAligned(q) {
 function useScript(name) {
   return new Promise((resolve, reject) => {
     const tag = document.createElement("script");
-    tag.src = `data/${name}.js`;
+    const dir = name.startsWith("fixed-") ? "matched_windows/data" : "data";
+    tag.src = `${dir}/${name}.js`;
     tag.onload = () => {
       tag.remove();
       resolve();
     };
     tag.onerror = () => {
       tag.remove();
-      reject(new Error(`data/${name}.js`));
+      reject(new Error(`${dir}/${name}.js`));
     };
     document.head.appendChild(tag);
   });
@@ -934,11 +936,17 @@ async function navigate(id, event = null, group = null, restore = false) {
   if (event && event.hand !== "both") setSide(event.hand);
   $("track").value = row.id;
   $("session").textContent = row.session + " · " + fmt(row.seconds, 2) + " s";
-  const key = lite
-    ? event?.preview
-      ? event.event_id
-      : `${row.id}-overview`
-    : String(row.id);
+  // Fixed historical windows have independent 200 Hz packets in the preview.
+  // Only a validated key for the current recording can select a local script.
+  let key = String(row.id);
+  if (lite) {
+    key = event?.preview ? event.event_id : `${row.id}-overview`;
+    const fixed = restore && !event ? params.get("fixed") : null;
+    if (fixed && /^fixed-[0-9]+-(left|right)-[0-9]+$/.test(fixed) &&
+        fixed.startsWith(`fixed-${row.id}-`)) {
+      key = fixed;
+    }
+  }
   const token = (request = key);
   $("error").hidden = true;
   $("message").textContent = "正在读取 #" + row.id + " …";
@@ -1221,7 +1229,7 @@ const signalNames = {
   x: "腕 X · mm",
   y: "腕 Y · mm",
   z: "腕 Z · mm",
-  reward: "离线 B0",
+  reward: "历史 K00",
 };
 const groupAxes = {
   waist: [0, 1],
@@ -1634,7 +1642,9 @@ function render() {
         : "")
     : (active
         ? `${active.event_id}　${title(active.category || active.kind)} · ${title(active.metric)}　${active.start_ms} – ${active.end_ms} ms　定位 ${active.worst_ms} ms　窗内 ${D.models[2]} − ${D.models[1]} = ${fmt(active.delta, 3)}　共同有效 ${fmt(100 * active.coverage, 1)}%`
-        : "整段回放 · 目标深灰虚线，双腕共享同一个基座坐标系。") +
+        : file.key.startsWith("fixed-")
+          ? "固定时窗 · 200 Hz 整机回放，保留原时间与上下文。"
+          : "整段回放 · 目标深灰虚线，双腕共享同一个基座坐标系。") +
       (lite ? "　·　精简版仅含此片段及上下文" : "");
   drawSpace();
   card();

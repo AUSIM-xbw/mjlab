@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src data:"
+    />
+    <title>MZ2603 · T03 闭环回放</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i>Μ</i> MZ2603</strong><b>T03</b><span>闭环回放</span
+      ><small id="rig">加载整机网格</small>
+    </header>
+    <main>
+      <section class="toolbar">
+        <label>数据集<select id="kind" aria-label="数据集"></select></label>
+        <label class="grow"
+          >片段<select id="clip" aria-label="片段"></select
+        ></label>
+        <button id="prev" title="上一条">上一条</button
+        ><button id="next" title="下一条">下一条</button>
+      </section>
+      <section class="frame">
+        <div class="stage">
+          <canvas id="scene" aria-label="三台机器人三维叠加回放"></canvas>
+          <div class="views">
+            <select id="view" aria-label="视角">
+              <option value="iso">斜视</option>
+              <option value="front">正视</option>
+              <option value="side">侧视</option>
+              <option value="top">俯视</option>
+            </select>
+            <button id="fit">复位</button
+            ><button id="focusArms">双臂特写</button
+            ><label><input type="checkbox" id="trail" checked />腕迹</label>
+          </div>
+          <div class="hint">拖动旋转　滚轮缩放　Shift 拖动平移</div>
+          <div role="alert" id="message"></div>
+        </div>
+        <aside>
+          <h1>控制器对照</h1>
+          <p>勾选图层叠加查看。全部使用实测关节反馈。</p>
+          <div id="layers"></div>
+          <div class="readout">
+            <span>网格不透明度</span
+            ><input
+              id="opacity"
+              type="range"
+              min="25"
+              max="100"
+              value="83"
+              aria-label="网格不透明度"
+            />
+          </div>
+        </aside>
+      </section>
+      <section class="controls">
+        <div class="marks">
+          <b id="time">—</b><span id="focus"></span><span id="total">—</span>
+        </div>
+        <div class="seek">
+          <div id="region"></div>
+          <input
+            aria-label="源时间"
+            id="slider"
+            type="range"
+            value="0"
+            step="1"
+            min="0"
+            max="1"
+          />
+        </div>
+        <div class="row">
+          <button id="play">播放</button><button id="back">−5 ms</button
+          ><button id="forward">+5 ms</button
+          ><button id="jump">主窗起点</button>
+          <label><input type="checkbox" id="loop" checked />循环</label>
+          <select id="speed" aria-label="速度">
+            <option>0.1×</option>
+            <option selected>0.25×</option>
+            <option>0.5×</option>
+            <option>1×</option>
+            <option>2×</option>
+          </select>
+          <small id="step"></small>
+        </div>
+      </section>
+      <footer>
+        <div id="source"></div>
+        位置为两手 Arm09 同步误差。修正为前一拍 16 轴加速度修正的均方根，A1
+        的请求已含原生保护。
+      </footer>
+    </main>
+    <script src="spatial.js"></script>
+    <script src="robot.js"></script>
+    <script src="robot-view.js"></script>
+    <script src="catalog.js"></script>
+    <script src="player.js"></script>
+  </body>
+</html>

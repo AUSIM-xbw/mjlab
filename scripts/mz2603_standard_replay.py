@@ -10,11 +10,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from mz2603_candidate import verify_binding
 from mz2603_mlp_collect import Physics
 from mz2603_mlp_run import audit
 from mz2603_rl_pairs import Group, actor_for
 from mz2603_rl_phase0 import metadata, session
 
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.asset_zoo.robots.mz2603.actuators import ParallelWaistActuator
 from mjlab.tasks.mz2603_distillation.commands import (
   AXES,
@@ -27,7 +29,12 @@ from mjlab.tasks.mz2603_distillation.teacher import teacher_files
 from mjlab.tasks.mz2603_distillation.unified.timed.corpus import dump, read, sha
 from mjlab.tasks.mz2603_teleop.b0 import recipe
 from mjlab.tasks.mz2603_teleop.commands import REPO, TAIL_NS, checked, h50_root
-from mjlab.tasks.mz2603_teleop.standard_motion.cases import MODELS, Geometry, motions
+from mjlab.tasks.mz2603_teleop.posture import shoulder_centers
+from mjlab.tasks.mz2603_teleop.standard_motion.cases import (
+  Geometry,
+  controller_names,
+  motions,
+)
 from mjlab.tasks.mz2603_teleop.standard_motion.inputs import SOURCE, load_synthetic
 
 INFERENCE_BATCH = 25
@@ -38,7 +45,12 @@ TEACHER = REPO / "reports/mz2603_teacher_a1_union_20261215/release/manifest.json
 MIRROR = REPO / "reports/mz2603_mirror68_20261214/training/Mirror/config.json"
 
 
-def models():
+def models(candidate=None):
+  if candidate:
+    return {
+      "H50": h50_root() / "release/selected.pt",
+      candidate["name"]: checked(candidate["path"], candidate["sha256"]),
+    }
   home = Path(os.getenv("MZ2603_LAB_HOME", Path.home() / "mjlab_mz2603"))
   mirror = home / "artifacts/mz2603_mirror68_20261214/training/Mirror/step-0288.pt"
   return dict(
@@ -47,26 +59,32 @@ def models():
   )
 
 
-def identities():
+def identities(candidate=None):
   baseline, release, info = read(POLICY_RECIPE), read(TEACHER), metadata()
   if (
-    info["assets"] != baseline["assets"]
+    info["assets"] != profile.expected(baseline["assets"])
     or info["target_pose_buffer"] != "target-history-v2"
   ):
     raise ValueError("Policy host, controller or H50 asset mismatch")
-  checked(models()["Mirror_288"], baseline["models"]["Mirror_288"]["sha256"])
+  paths = models(candidate)
+  if not candidate:
+    checked(paths["Mirror_288"], baseline["models"]["Mirror_288"]["sha256"])
   files = teacher_files()
   if files.provenance["ik_source_commit"] != release["ik_commit"]:
     raise ValueError("A1 revision mismatch")
   for path in (files.native, files.ik, files.controller, files.executor, files.urdf):
-    checked(path, release["files"][path.name])
+    checked(path, profile.expected(release["files"])[path.name])
   return dict(
+    **({"candidate": candidate} if candidate else {}),
     teacher=files.provenance,
     assets=info["assets"],
-    models={"A1": sha(files.native), **{k: sha(p) for k, p in models().items()}},
+    models={"A1": sha(files.native), **{k: sha(p) for k, p in paths.items()}},
     target_pose_buffer=info["target_pose_buffer"],
     references={
-      str(p.relative_to(REPO)): sha(p) for p in (POLICY_RECIPE, TEACHER, MIRROR)
+      str(p.relative_to(REPO)): sha(p)
+      for p in (
+        (POLICY_RECIPE, TEACHER) if candidate else (POLICY_RECIPE, TEACHER, MIRROR)
+      )
     },
   )
 
@@ -79,8 +97,8 @@ def package_version(name):
     return getattr(module, "__version__", "module-sha256-" + sha(module.__file__))
 
 
-def generate(root, case=None):
-  ids = identities()
+def generate(root, case=None, candidate=None):
+  ids = identities(candidate)
   if (root / "manifest.json").exists():
     raise FileExistsError("Generate into a fresh directory")
   (root / "inputs").mkdir(parents=True, exist_ok=False)
@@ -137,6 +155,8 @@ def generate(root, case=None):
   sources = [
     Path(__file__),
     PACKAGE / "commands.py",
+    PACKAGE / "posture.py",
+    REPO / "scripts/mz2603_candidate.py",
     PACKAGE / "rewards.py",
     PACKAGE / "vecenv.py",
     PACKAGE / "native.py",
@@ -156,7 +176,7 @@ def generate(root, case=None):
     version=1,
     source=SOURCE,
     seed=42,
-    base_commit="41efeb4c7072b3fa2eb3328f35b0bebaf0409f1b",
+    base_commit="72df24886256ea4bbbc6febdf95e6e68c007e41f",
     source_sha256={str(p.relative_to(REPO)): sha(p) for p in sources},
     environment=dict(
       python=platform.python_version(),
@@ -242,6 +262,21 @@ def write_wave(dest, row, tag, model_hash, data, reason=None):
   print(row["id"], tag, n, reason or "complete", flush=True)
 
 
+def shoulder_reader(sim):
+  robot = sim.env.scene["robot"]
+  names = ["base_link", "Larm02_Link", "Rarm02_Link"]
+  ids, found = robot.find_bodies(names, preserve_order=True)
+  if names != found:
+    raise ValueError("Missing shoulder frames")
+  idx = torch.as_tensor(ids, device=sim.env.device)
+
+  def centers():
+    poses = robot.data.body_link_pose_w.index_select(1, idx)
+    return shoulder_centers(poses.cpu().numpy())
+
+  return centers
+
+
 def efforts(sim):
   model = sim.env.sim.mj_model
   yaw = model.actuator("robot/motor_Waist1_Joint")
@@ -293,6 +328,7 @@ def teacher_replay(rows, dest, hashes):
   with ExitStack() as stack:
     sim = Physics(stack, eps)
     motor = efforts(sim)
+    centers = shoulder_reader(sim)
     contexts = [
       (*stack.enter_context(files.open(origin_ns=e.origin_ns)), e.buffer()) for e in eps
     ]
@@ -307,6 +343,7 @@ def teacher_replay(rows, dest, hashes):
         previous_acceleration=[],
         contact=[],
         waist_effort_nm=[],
+        shoulders=[],
         failed=[],
         ik_stamp=[],
         ik_result=[],
@@ -362,6 +399,7 @@ def teacher_replay(rows, dest, hashes):
       try:
         state, contact, done = sim.advance(commands)
         tau = motor()
+        shoulders = centers()
       except (RuntimeError, ValueError, FloatingPointError) as exc:
         for j in sorted(live):
           finish(j, f"physics batch aborted at tick {k}: {exc}")
@@ -375,6 +413,7 @@ def teacher_replay(rows, dest, hashes):
         log["body_state"].append(state[j].copy())
         log["contact"].append(contact[j])
         log["waist_effort_nm"].append(tau[j].copy())
+        log["shoulders"].append(shoulders[j].copy())
         log["failed"].append(
           bool(done[j] or (detached[j] >= rule.sustained_ticks).any())
         )
@@ -396,12 +435,15 @@ def actor_digest(actor):
   return h.hexdigest()
 
 
-def policy_replay(rows, dest, hashes):
+def policy_replay(rows, dest, hashes, manifest):
+  names = controller_names(manifest)
+  candidate = manifest["controllers"].get("candidate")
   lanes = rows * 2
   n = len(rows)
   with session(len(lanes), lanes) as (env, runner, proof), torch.inference_mode():
     base = runner.get_inference_policy()
-    actors = [actor_for(base, None), actor_for(base, models()["Mirror_288"])]
+    actors = [actor_for(base, None), actor_for(base, models(candidate)[names[2]])]
+    proof["mlp_before"] = [actor_digest(a.mlp) for a in actors]
     proof["inference_before"] = [actor_digest(actor) for actor in actors]
     # The same FP32 network may use different GEMM kernels for a singleton.
     # Duplicate observations only inside inference, never simulate extra cases.
@@ -420,7 +462,11 @@ def policy_replay(rows, dest, hashes):
     )
     logs = [
       dict(
-        body_state=[s.copy()], pre=[], raw_acceleration=[], **{f: [] for f in fields}
+        body_state=[s.copy()],
+        shoulders=[],
+        pre=[],
+        raw_acceleration=[],
+        **{f: [] for f in fields},
       )
       for s in env.state
     ]
@@ -428,7 +474,7 @@ def policy_replay(rows, dest, hashes):
 
     def finish(j, reason):
       live.remove(j)
-      tag = MODELS[1 + j // n]
+      tag = names[1 + j // n]
       data = {f: np.asarray(v) for f, v in logs[j].items()}
       data["selected_acceleration"] = data.pop("request")
       data["constraint_flags"] = data.pop("flags")
@@ -457,6 +503,7 @@ def policy_replay(rows, dest, hashes):
         log = logs[j]
         log["body_state"].append(x.state[j].copy())
         log["raw_acceleration"].append(raw[j])
+        log["shoulders"].append(env.shoulders[j].copy())
         log["pre"].append(prev[j])
         for name in fields:
           log[name].append(getattr(x, name)[j].copy())
@@ -470,9 +517,12 @@ def policy_replay(rows, dest, hashes):
           finish(j, reason)
       if not live:
         break
+    proof["mlp_after"] = [actor_digest(a.mlp) for a in actors]
     proof["inference_after"] = [actor_digest(actor) for actor in actors]
     if proof["inference_before"] != proof["inference_after"]:
       raise RuntimeError("Inference actor changed")
+  if candidate:
+    verify_binding(candidate, proof)
   dump(dest / "policy_frozen.json", proof)
 
 
@@ -480,7 +530,8 @@ def replay(root, smoke=False):
   obj = frozen(root)
   for path, digest in obj["source_sha256"].items():
     checked(REPO / path, digest)
-  if obj["controllers"] != identities():
+  candidate = obj["controllers"].get("candidate")
+  if obj["controllers"] != identities(candidate):
     raise ValueError("Replay assets changed")
   rows = [dict(r, input=str(root / r["input"])) for r in obj["cases"]]
   dest = root / ("smoke" if smoke else "waves")
@@ -491,14 +542,14 @@ def replay(root, smoke=False):
   torch.manual_seed(42)
   np.random.seed(42)
   teacher_replay(rows, dest, hashes)
-  policy_replay(rows, dest, hashes)
+  policy_replay(rows, dest, hashes, obj)
   for row in rows:
-    records = [read(dest / m / (row["id"] + ".json")) for m in MODELS]
+    records = [read(dest / m / (row["id"] + ".json")) for m in controller_names(obj)]
     for key in ("input_sha256", "first_feedback_sha256"):
       if len({info[key] for info in records}) != 1:
         raise ValueError(f"{row['id']} mismatch: {key}")
     if smoke and not all(x["complete"] for x in records):
       raise RuntimeError("Smoke incomplete")
-  if identities() != obj["controllers"]:
+  if identities(candidate) != obj["controllers"]:
     raise ValueError("Assets changed during replay")
   print("Verified", len(rows) * 3, "rollouts", flush=True)

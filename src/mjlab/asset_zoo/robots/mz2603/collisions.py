@@ -11,9 +11,10 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from mjlab.asset_zoo.robots.mz2603 import profile
 from mjlab.sensor import ContactMatch, ContactSensorCfg
 
-MZ2603_URDF = Path(__file__).parent / "xmls" / "mz2603.urdf"
+MZ2603_URDF = profile.ACTIVE / "mz2603.urdf"
 CAPSULE_NAMES = (
   "upper_body",
   "lower_body",

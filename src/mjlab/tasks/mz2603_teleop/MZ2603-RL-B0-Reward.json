@@ -1,0 +1,61 @@
+{
+  "name": "B0_TRACK",
+  "revision": 1,
+  "status": "frozen_design",
+  "date": "2026-12-17",
+  "baseline": "MZ2603 RL-B0",
+  "format": "Design specification only. Requires a new named recipe in mjlab.",
+  "reference_commit": "72df24886256ea4bbbc6febdf95e6e68c007e41f",
+  "legacy_recipes_unchanged": ["B0", "K00"],
+  "control_period_s": 0.005,
+  "multiply_score_by_dt": false,
+  "coefficient_convention": "Signed contributions. Convert to magnitudes if the evaluator already supplies the sign.",
+  "signed_coefficients": {
+    "position": 1.0,
+    "rotation": 0.35,
+    "velocity": 0.08,
+    "large_error": -0.18,
+    "state_jerk": -0.12,
+    "velocity_bend": -0.25,
+    "acceleration_mismatch": -12.0,
+    "waist_effort": 0.0,
+    "low_pitch": -0.02,
+    "radial_margin": -0.03,
+    "joint_margin": -0.01,
+    "failure": -10.0
+  },
+  "unlisted_terms": "zero",
+  "disabled": [
+    "hold", "tail", "delta_a", "magnitude", "constraint", "boundary", "recovery",
+    "swivel", "swivel_rate", "elbow", "braking", "waist_effort", "path_fidelity",
+    "slow_tracking", "stopping_error", "lateral_error", "slow_along_velocity_error", "holding_hand_speed_error"
+  ],
+  "scoring": {
+    "time": "Source timestamp in (t,t+5ms]. Interpolate measured FK between physical states using linear translation and shortest-arc SLERP before reset.",
+    "hand_terms": ["position", "rotation", "velocity", "large_error", "radial_margin", "joint_margin"],
+    "hand_reduction": "Mean over valid hands. Zero if none. Apply velocity_valid inside the hand mean.",
+    "non_hand_terms": "Compute once per control step including steps without valid hands.",
+    "G": "exp(-x^2)",
+    "phi": "sqrt(1+x^2)-1",
+    "failure": "Replace all ordinary contributions by -10, then subtract 12*mismatch once.",
+    "position": {"feature": "sum_i mix[i]*G(position_error_mm/scales_mm[i])", "scales_mm": [10,30,80], "mix": [0.5,0.3,0.2]},
+    "rotation": {"feature": "sum_i mix[i]*G(shortest_SO3_angle_rad/radians(scales_deg[i]))", "scales_deg": [2,6,15], "mix": [0.25,0.55,0.20]},
+    "velocity": {"feature": "velocity_valid*G(norm(v_fk-v_target)/scale_m_s)", "scale_m_s": 0.30, "requires_adjacent_valid_target_stamps_ms": 5},
+    "large_error": {"feature": "phi(max(position_error_mm-60,0)/120)"},
+    "smoothness_reduction": "0.25*mean(phi(x_waist)) + 0.75*mean(phi(x_arms))",
+    "state_jerk": {"feature": "Measured velocity second difference with 5ms spacing, divided by dt^2 and the group scale. Zero first step.", "scale_waist_arm_rad_s3": [150,500]},
+    "velocity_bend": {"feature": "Measured velocity second difference with 30ms spacing divided by the group scale. Zero until 60ms of episode history.", "scale_waist_arm_rad_s": [0.034,0.28], "lag_ticks": 6},
+    "acceleration_mismatch": {"feature": "mean_16(((a_sample-a_applied)/axis_max_acceleration)^2)", "includes_guard_overrides": true},
+    "low_pitch": {"feature": "clip(1-measured_pitch_rad/0.025,0,1)^2"},
+    "radial_margin": {
+      "distance_m": "D = norm(target wrist center from Arm09 pose - measured shoulder center) in base_link per posture.py",
+      "x": "(D-clip(D,0.30,0.57))/0.04",
+      "feature": "x^2/(1+x^2)"
+    },
+    "joint_margin": {
+      "axes": "Seven measured arm joints per valid hand, no waist. Use corresponding frozen robot model joint ranges.",
+      "m": "min_j(min(q_j-lower_j,upper_j-q_j)/(upper_j-lower_j))",
+      "feature": "clip(1-m/0.08,0,1)^2"
+    }
+  }
+}
