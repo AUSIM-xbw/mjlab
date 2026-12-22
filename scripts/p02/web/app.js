@@ -50,7 +50,7 @@ async function refresh(){
  if(token!==loading)return;
  grid=data;
  const r=grid.rows;
- metrics("gridKpi",[["命中网格",fmt(data.total)],["相对上批新增",layer==="bank"?"—":fmt(data.new)],[layer==="bank"?"格内最多构型":"格内最多母族",fmt(Math.max(0,...r.map(x=>x[3])))],["画面点数",fmt(r.length)]]);
+ metrics("gridKpi",[["命中网格",fmt(data.total)],["相对上批新增",layer==="bank"?"—":fmt(data.new)],[layer==="bank"?"格内最多构型":"格内最多母族",fmt(data.max_count)],["画面点数",fmt(r.length)]]);
  const rows=info.growth.filter(x=>x.grid==="h"+h+"_"+mm&&x.layer==="target");
  $("growth").innerHTML="<table>"+table(["全量 · "+mm+" mm","目标格","本批新增","构型库交集","库外命中","无监督格","空洞拍数"],rows.map(x=>[x.batch,fmt(x.cumulative),fmt(x.new),fmt(x.bank_intersection)+" / "+fmt(x.bank_cells),fmt(x.outside_bank),fmt(x.no_supervision),fmt(x.hole_ticks)]))+"</table>";
  $("hint").textContent=layer==="bank"?"构型库只按手别、方向、绕轴角和 pitch 筛选":"拖动旋转，滚轮缩放，悬停读数。最多绘制 50,000 格，统计使用全部记录。";
@@ -90,7 +90,7 @@ async function view(name){
  for(const b of document.querySelectorAll("nav button"))b.classList.toggle("active",b.dataset.ref===name);
  $("coverage").hidden=name!=="coverage";$("player").hidden=name!=="player";$("reports").hidden=!["native","forks"].includes(name);
  if(name==="coverage"){if(grid)drawCloud();else await refresh();return}
- if(name==="player"){if(!clip)await openClip($("picks").value);else drawSpace();return}
+ if(name==="player"){if(!clip)await openClip($("picks").options[1].value);else drawSpace();return}
  const f=name==="forks";
  offset=0;sort="";asc=false;filterBatch="";$("query").value="";
  $("title").textContent=f?"受控纠偏":"A2 原生闭环";
@@ -165,6 +165,11 @@ async function openClip(uid,t){
  TARGETS=Array.from({length:clip.n},(_,i)=>[0,1].map(h=>Array.from(targetAt(first,i,h))));
  cursor=Math.min(clip.n-1,t??(clip.pulse?clip.pulse+12:clip.source.includes("C6")?535:clip.source.includes("D4")?1500:400));
  $("jumpId").value=id;
+ const picks=$("picks");
+ if(picks.value!==id){
+   const match=Array.from(picks.options).find(x=>x.value===id);
+   picks.value=match?match.value:"";
+ }
  $("clipTitle").textContent=id+"　"+label(clip.caption);
  $("timeline").max=clip.n-1;
  $("family").replaceChildren();
@@ -235,6 +240,7 @@ function drawSpace(){
  if(clip.pulse){
    phase=cursor<clip.pulse?"注入中 · 不监督":cursor===clip.pulse+200?"第 200 拍后反馈 · 不监督":"恢复 "+(cursor-clip.pulse)*5+" ms　"+clip.phase.map((p,i)=>(i?"−":"+")+" "+state[p[cursor-clip.pulse]]).join("　");
  }else if(clip.windows)phase=Object.entries(clip.windows).filter(([,v])=>v[0]<=cursor&&cursor<v[1]).map(([k])=>({enter:"进入",dwell:"受限",back:"返回",recovery:"恢复",moving_return:"跟踪验证",hold:"保持",active:"活动",cruise:"匀速"}[k]||k)).join(" · ");
+ if(clip.termination)phase+="　提前终止 · "+clip.termination+"　缺 "+fmt(clip.missing)+" 主拍";
  $("stageText").textContent=clip.source+"　/　"+phase+"　/　"+MZ2603.meshCount+" STL　·　拖动旋转，滚轮缩放";
  graph("tracking",lines);graph("request",req);graph("accel",app);
 }
@@ -274,6 +280,7 @@ async function init(){
  for(const [key,text] of Object.entries({target:"目标位置",bank:"候选构型",accepted:"入口接收",FK:"实测 FK",supervised:"有效监督",error:"A2 位置误差",holes:"监督空洞"}))$("layer").add(new Option(text,key));
  controls("filters",["suite","group","kind","difficulty","axis","twist","yaw","pitch","arm","linear","spin"]);
  info.axes.forEach((x,i)=>$("joint").add(new Option(x,i)));
+ const prompt=new Option("选择代表片段…","");prompt.disabled=true;$("picks").add(prompt);
  for(const row of info.clips.filter(x=>x.id)){
    const el=new Option(label(row.event)+" · "+label(row.selection)+"　"+row.id,row.id);el.dataset.tick=row.tick;$("picks").add(el);
  }

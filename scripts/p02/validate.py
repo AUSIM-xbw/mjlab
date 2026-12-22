@@ -113,6 +113,8 @@ def main(key, part):
         ("P0_P1", ("not_received", "state_limit", "ik_failed")),
       ]:
         entries = list(records(root, "native", col))
+        if col == "P0_P1":
+          chosen_ids.update(r["id"] for r in entries if int(r["missing"]))
         for field in columns:
 
           def count(r, field=field):
@@ -139,8 +141,9 @@ def main(key, part):
         8,
         40,
         n - 1,
-        *np.random.default_rng(c["seed"]).integers(5, n, size=4),
+        *np.random.default_rng(c["seed"]).integers(min(5, n - 1), n, size=4),
       }
+      sample = {t for t in sample if t < n}
       for mask in (
         ~w["admitted"],
         ~w["ik_admitted"],

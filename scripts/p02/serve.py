@@ -19,7 +19,7 @@ from .base import LIBRARY, ROOT, N, Z, cases_of, stage, target, xyzcode
 from .cells import cfg
 from .coverage import combine, indexed, summary
 from .forks import extract
-from .records import branch, load, read_wave
+from .records import branch, load, read_wave, wave
 from .review import groups
 
 BATCH_KEYS: list[str]
@@ -108,17 +108,20 @@ def replay(uid):
       source=c["suite"] + " · " + c["group"],
     )
   c = CASES[uid]
+  meta = read(wave(c).with_suffix(".json"))
   members = FAMILIES[c["family_id"]]
   pair = [c] + [u for u in members if u["id"] != uid][:1]
   return dict(
     id=uid,
     caption=c["kind"],
-    source=c["suite"] + " · " + c["group"] + " · " + c["pair"],
+    source=" · ".join(v for v in [c["suite"], c["group"], c["pair"]] if v),
     start=0,
     pulse=0,
     windows=c["windows"],
     members=[dict(id=v["id"], kind=v["kind"]) for v in members],
-    n=N,
+    n=min(N, meta["ticks"] + 1),
+    termination=meta["reason"],
+    missing=max(0, N - meta["main"]),
     layers=[layer(v["id"], read_wave(v), target(v).poses[:, :2]) for v in pair],
   )
 
@@ -204,10 +207,16 @@ def grid_cached(options):
       a = a[a[:, 5] == 0]
     if kind == "error":
       a = a[a[:, 7] > 0]
-    gain = (
-      len(a) if last == 0 else len(np.setdiff1d(a[:, 0], combine(parts[:-1])[:, 0]))
-    )
+    gain = len(a)
+    if last:
+      prior = combine(parts[:-1])
+      if kind == "error":
+        prior = prior[prior[:, 7] > 0]
+      if kind == "holes":
+        prior = prior[prior[:, 5] == 0]
+      gain = len(np.setdiff1d(a[:, 0], prior[:, 0]))
   total = len(a)
+  max_count = int(a[:, 1].max(initial=0))
   if total > 50000:
     a = a[np.random.default_rng(7).choice(total, 50000, replace=False)]
   v = a[:, 0].astype("i8")
@@ -215,6 +224,7 @@ def grid_cached(options):
   e = a[:, 8:10] / np.maximum(a[:, 7, None], 1)
   return dict(
     total=total,
+    max_count=max_count,
     new=gain,
     rows=np.round(np.c_[(xyz + 0.5) * step * 25, a[:, 1:8], e], 4).tolist(),
   )

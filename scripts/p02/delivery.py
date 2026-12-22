@@ -7,6 +7,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
 from benchmark_v1.common import read, rows, sha, table
 
 from .base import BATCHES, OUT, ROOT
@@ -51,6 +52,59 @@ def caveats(batches, out, v):
     for name in ["q", "v", "raw", "receipt"]
   }
   return f"""B01 最初没有在候选拍额外落物理快照。GPU 从相同初态重放时，即使提交相同的实际回执也可能出现反馈末位差异。对未能取得三份完全相同原前缀的 {len(details):,} 个锚点，保留了原基础波形，并在同一母 ID、同一拍号、同一输入下单独重跑原生前缀、留存完整物理快照。三支均从对应重跑状态分叉。首次基础回放至重跑前缀的最大关节角、速度偏差分别为 {peak["q"]:.6g} rad 和 {peak["v"]:.6g} rad/s，原始请求最大差 {peak["raw"]:.6g} rad/s²，回执各字段最大绝对差 {peak["receipt"]:.6g}。该差值表见 `manifests/B01-same-input-replay.csv`。这批重跑不另计时长，跨原生轨迹比较时可按 `history.csv.gz` 的 `repeat` 分层。B02 起原生基础运行直接保存候选拍的积分快照。"""
+
+
+def terminations(out, failures):
+  from benchmark_v1.runtime import DetachmentRule
+  from p01.base import JOINTS
+
+  from .base import AX
+  from .records import load, wave
+
+  events = []
+  traces = []
+  rule = DetachmentRule.from_config()
+  for item in failures:
+    uid = item["id"]
+    if item["pool"] != "native":
+      events.append(
+        f"{uid} {item['sign']} 在第 {item['ticks']} 次推进后停止，原始原因 {item['reason']}。"
+      )
+      continue
+    w = load(wave(dict(id=uid, batch_id=uid.split("-")[0])), check=True)
+    q = w["receipt"][:, 0]
+    v = w["receipt"][:, 1]
+    feedback = w["body_state"][1:, AX]
+    mask = rule.axis_mask(q, v, feedback)
+    reason = item["reason"]
+    info = f"{uid} 实际推进 {len(q)} 次，保留 {int(w['axis'].any(1).sum())} 拍有效监督，原因 {reason}。"
+    if reason == "detachment":
+      active = np.flatnonzero(rule.sustained(mask)[-1])
+      assert len(active)
+      for j in active:
+        info += f" {JOINTS[j]} 连续 {rule.sustained_ticks} 拍满足脱离条件。最后一次命令位置 {q[-1, j]:.6f} rad，实测 {feedback[-1, j]:.6f} rad，命令速度 {v[-1, j]:.6f} rad/s。"
+        for k in range(len(q)):
+          traces.append(
+            dict(
+              id=uid,
+              k=k,
+              axis=JOINTS[j],
+              q_cmd=q[k, j],
+              v_cmd=v[k, j],
+              q_meas=feedback[k, j],
+              gap=q[k, j] - feedback[k, j],
+              axis_trigger=mask[k, j],
+              low=rule.lower[j],
+              high=rule.upper[j],
+              overshoot=rule.overshoot_rad,
+              band=rule.boundary_band_rad,
+              required=rule.sustained_ticks,
+            )
+          )
+    events.append(info)
+  if traces:
+    table(out / "teacher/detachment.csv.gz", traces)
+  return "\n\n".join(events)
 
 
 def report(out, v, batches):
@@ -271,12 +325,15 @@ def report(out, v, batches):
   delta = n["planned"] + f["planned"] - total
   severity = read(OUT / "recovery/severity.json")
   message = caveats(batches, out, v)
+  terminal = terminations(out, v["failures"])
   decisions = "需在训练前另定新 Val 规模与采样、四档数据预算、基础与纠偏比例、恢复阶段权重、各轴及 Jacobian 尺度、低覆盖与失效状态的采样口径，以及是否将同输入重跑的前缀单列。"
   body = f"""# MZ2603 P02 数据交接
 
 {("本次四批生产和验收完成。" if v["complete"] else "仅独立开发样本。")}实有 {total:,} 主拍，共 {total / 720000:.4f} h。其中 {usable:,} 拍至少一轴有合法请求，折合 {usable / 720000:.4f} h。未执行后缀 {delta:,} 拍。独立的 A2@P2 固定开发参考复用 8 条标定和 162 条评测，锁定时延 {v["teacher_reference"]["tau_ms"]:.6f} ms。训练更新和学生网络调用均为 0。
 
 {volume}
+
+{terminal}
 
 主拍按 200 Hz 折算。基础含尾拍的实推进量 {n["physical"]:,}，正负支含脉冲的实推进量 {f["physical"]:,}。其中注入 {v["pulse_ticks"]:,} 拍，另有零参照 {v["reference_ticks"]:,} 拍。全部排除在候选时长之外。运行终止记录 {len(v["failures"])} 条，见 `verification.json` 和 `manifests/denominators.csv`。按拍或按窗统计时，零标签独立保留。
 

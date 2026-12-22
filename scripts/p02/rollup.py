@@ -373,7 +373,7 @@ def clips(base, anchors):
       else [("event", -1)]
     ):
       r = valid[i]
-      tick = int(r["length"]) if group == "fork" else locate(t, r)
+      tick = int(r["length"]) if group == "fork" else min(locate(t, r), r["ticks"] - 1)
       choices.append(
         dict(
           pool=group,
@@ -386,7 +386,10 @@ def clips(base, anchors):
           score=metric,
           value=r[metric],
           start=max(0, tick - 30),
-          end=min(4000 if group == "native" else r["length"] + 200, tick + 160),
+          end=min(
+            min(N, r["ticks"] + 1) if group == "native" else r["physical"] + 1,
+            tick + 160,
+          ),
           tick=tick,
         )
       )

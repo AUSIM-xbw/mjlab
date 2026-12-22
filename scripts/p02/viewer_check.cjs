@@ -56,8 +56,23 @@ fs.mkdirSync(out,{recursive:true});
     await p.selectOption('#speed','.05');await p.click('#play');await p.waitForFunction(i=>+$('timeline').value>i,playback.i);
     await p.click('#play');
     await p.fill('#jumpId',uid);await p.click('#open');await p.waitForFunction(id=>clip.id===id,uid);
+    const failure=await p.evaluate(()=>info.clips.find(x=>x.event==="failure"&&x.id));
+    if(failure){
+      await p.fill('#jumpId',failure.id);await p.click('#open');
+      await p.waitForFunction(id=>clip.id===id&&!!clip.termination,failure.id);
+      const terminal=await p.evaluate(()=>{
+        seek(clip.n-1);
+        return {n:clip.n,missing:clip.missing,ticks:clip.layers[0].ticks,cursor,text:$('stageText').textContent,robots:+$('scene').dataset.robots};
+      });
+      assert.equal(terminal.n,terminal.ticks+1);
+      assert.equal(terminal.ticks+terminal.missing,4000);
+      assert.equal(terminal.cursor,terminal.ticks);
+      assert(terminal.robots>0&&terminal.text.includes("提前终止"));
+      failure.terminal=terminal;
+      await capture("termination");
+    }
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(out+'/browser.json',JSON.stringify({filtered,uid,playback,errors},null,2));
+    fs.writeFileSync(out+'/browser.json',JSON.stringify({filtered,uid,playback,errors,failure},null,2));
     console.log('BROWSER PASS');
   }catch(e){
     console.error(await p.locator('#notice').innerText());await capture("error");throw e;
