@@ -74,7 +74,13 @@ def collect(root, spec, manifest, cfg, rule, matrix):
     if not n:
       info["reason"] = meta["failure"] or "no finite transitions"
       continue
-    record = diagnostics(ep, wave, rule, manifest, cfg)
+    if tag in manifest.get("reference_P1", []):
+      from a2.historical import original
+
+      old_rule, _ = original()
+      record = diagnostics(ep, wave, old_rule, read(manifest["parent_manifest"]), cfg)
+    else:
+      record = diagnostics(ep, wave, rule, manifest, cfg)
     record["complete"] = complete
     info.update(record["info"])
     if info["first_feedback_sha256"] != meta["first_feedback_sha256"]:

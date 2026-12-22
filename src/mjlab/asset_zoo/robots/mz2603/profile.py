@@ -12,8 +12,8 @@ CONFIG = REPO / "configs/mz2603_teacher_20261208"
 IK = CONFIG.parent / "mz2603_teacher_a1/analytic_ik_service_node.yaml"
 URDF0 = "source_8bb48fbbefb0152869187336a8f2e1db63cf2fff0c07d82d5267b6a88de9e80f.urdf"
 PHYSICS = os.environ.get("MZ2603_PHYSICS", "P0")
-if PHYSICS not in ("P0", "P1"):
-  raise ValueError("MZ2603_PHYSICS must be P0 or P1")
+if PHYSICS not in ("P0", "P1", "P2"):
+  raise ValueError("MZ2603_PHYSICS must be P0, P1 or P2")
 
 
 def replace_once(text, key, value, count=1):
@@ -87,6 +87,28 @@ if PHYSICS == "P1":
   A1_IK = ACTIVE / IK.name
   if not (ACTIVE / "meshes").samefile(P0 / "meshes"):
     raise ValueError("Wrong mesh origin")
+
+
+if PHYSICS == "P2":
+  import json
+
+  ACTIVE = Path(os.environ["MZ2603_P2_ASSETS"]).resolve(strict=True)
+  NEW = json.loads((ACTIVE / "sha.json").read_text())
+  for key, digest in NEW.items():
+    if hashlib.sha256((ACTIVE / key).read_bytes()).hexdigest() != digest:
+      raise ValueError(f"Unverified P2 file {key}")
+  URDF = ACTIVE / next(k for k in NEW if k.startswith("source_"))
+  CONTROLLER = ACTIVE / "controller.yaml"
+  if not (ACTIVE / "meshes").samefile(P0 / "meshes"):
+    raise ValueError("Wrong P2 mesh origin")
+
+
+def fixed_p1():
+  root = Path(os.environ["MZ2603_P1_ASSETS"])
+  for key, data in definitions().items():
+    if (root / key).read_bytes() != data:
+      raise ValueError(f"Changed P1 asset {key}")
+  return root, next(root.glob("source_*.urdf"))
 
 
 def expected(previous):

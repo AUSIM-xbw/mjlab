@@ -32,6 +32,12 @@ def select(m, level, ids):
   return cases
 
 
+def h50_runtime(dest, model):
+  if model == "H50" and dest.name == "L2" and os.getenv("MZ2603_PHYSICS") == "P2":
+    return Path(os.environ["Z"]) / "runtime/h50_hold.py"
+  return None
+
+
 def signature(folder, dest, model):
   from .runtime import (
     A1,
@@ -47,11 +53,20 @@ def signature(folder, dest, model):
 
   for p, h in read(P1)["paths"].items():
     checked(p, h)
+  from mjlab.asset_zoo.robots.mz2603 import profile
+  from mjlab.tasks.mz2603_distillation.teacher import teacher_files
+
   code = {p: sha(HERE / p) for p in ["common.py", "runtime.py", "protocol.json"]}
+  if path := h50_runtime(dest, model):
+    code["h50_hold.py"] = sha(path)
   libs = {
     str(p): sha(p)
     for p in (bridge_path(), *assets(h50_root()), observer_dir() / "observer.so", P1)
   }
+  if profile.PHYSICS == "P2":
+    libs["P2"] = digest(profile.NEW)
+    if model != "H50":
+      libs[model] = digest(teacher_files(revision=model).provenance)
   return digest(
     [
       str(dest.resolve()),
@@ -95,6 +110,14 @@ def rollout(folder, dest, model, cases, resume):
   if todo:
     start = time.time()
     print("begin", model, dest, todo[0]["suite"], len(todo), sig, flush=True)
+    if path := h50_runtime(dest, model):
+      from importlib.util import module_from_spec, spec_from_file_location
+
+      spec = spec_from_file_location("benchmark_v1.h50_hold", path)
+      assert spec is not None and spec.loader is not None
+      runtime = module_from_spec(spec)
+      spec.loader.exec_module(runtime)
+      batch = runtime.batch
     config = batch(folder, dest, model, todo, sig)
     save(dest / "runtime" / f"{model}.json", config)
     print("elapsed", time.time() - start, flush=True)

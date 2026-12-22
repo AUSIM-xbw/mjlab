@@ -66,9 +66,15 @@ def single(task):
   partial = defaultdict(list)
   arrays: dict[str, Any] = {}
   for role in ROLES:
-    info = verify_record(run / "waves", m, role, row)
-    w = load(wave_path(run / "waves", role, row))
-    records.append(scoring.lane(w, info, row, poses, c, *parameters()))
+    if m.get("source_roles"):
+      from a2.historical import record
+
+      info, w, args = record(m, role, row)
+    else:
+      info = verify_record(run / "waves", m, role, row)
+      w = load(wave_path(run / "waves", role, row))
+      args = parameters()
+    records.append(scoring.lane(w, info, row, poses, c, *args))
   raw, common, trusted = scoring.common_masks(records, len(poses))
   arrays.update(common=common, safe=raw, trusted=trusted)
   for h, hand in enumerate(hands):
@@ -86,7 +92,7 @@ def single(task):
       common_n=int(raw[1:].sum()),
       yaw_rms=scoring.rms(tau[good, 0]),
       pitch_rms=scoring.rms(tau[good, 1]),
-      wave=str(wave_path(run / "waves", role, row).relative_to(run)),
+      wave=info.get("path", str(wave_path(run / "waves", role, row).relative_to(run))),
     )
     partial["matrix"].append(health)
     partial["tracks"].extend(scoring.tracks(row, rec, common))

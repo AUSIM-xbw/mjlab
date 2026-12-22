@@ -19,7 +19,7 @@ CSV_SHA = "ef187bbef1beab0480002f1977ca7e41bb383bab3db5863d94670e330b0d57a0"
 LIMITS = read(ROOT / "bank.json")
 AX = np.array(LIMITS["axes"])
 LO, HI, V, A = (np.array(LIMITS[k]) for k in ("lower", "upper", "vmax", "amax"))
-JOINTS = read(ROOT / "runtime-0.json")["axes"]
+JOINTS = list(read(Path(os.environ["Z"]) / "review/plant.json")["joints"])
 DEPS = np.array([[0, 1, *range(2, 9)], [0, 1, *range(9, 16)]])
 
 

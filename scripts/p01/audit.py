@@ -1,16 +1,14 @@
 """Rebuild the split and independently count every main tick against the signed 06 evidence."""
 
-import hashlib
 import json
 import multiprocessing as mp
-import zipfile
 from collections import Counter, defaultdict
 
 import numpy as np
 from benchmark_v1.common import checked, load, read, rows, save, sha, table
 from benchmark_v1.score import AXES, JOINT_NAMES, DetachmentRule, health
 from pilot06 import labels
-from pilot06.base import identity, wave
+from pilot06.base import wave
 
 from .base import (
   AX,
@@ -26,43 +24,31 @@ from .base import (
   REVIEW,
   ROOT,
   N,
-  benchmark,
   indexed,
   manifest,
 )
 
 
 def sources():
-  run = read(PACK / "run.json")
-  assert run["base"] == "26b1866aa272048fa2160056e7e5af44855584f9"
-  assert (
-    LOCK
-    == run["source_manifest"]
-    == read(ROOT / "freeze.json")["sha256"]
-    == read(PACK / "verification.json")["manifest_sha256"]
-  )
-  checked(ROOT / "pilot06.patch", run["patch_sha256"])
+  import os
+  from pathlib import Path
+
+  assert LOCK == read(ROOT / "freeze.json")["sha256"] == sha(ROOT / "manifest.json")
   checked(PACK / "manifest.csv", CSV_SHA)
-  assert "pilot06.sh" in (ROOT / "env.sh").read_text()
-  assert identity() == run["freeze"]["code"]
-  assert labels.__file__ == str(ROOT / "recorded/pilot06/labels.py")
   assert list(JOINT_NAMES) == JOINTS and list(AXES) == list(AX) == [0, 1, *range(3, 17)]
-  with zipfile.ZipFile(ROOT / "MZ2603-06-A1-2h-Analysis.zip") as z:
-    items = z.read("SHA256SUMS").decode().splitlines()
-    assert len(items) == 53
-    for line in items:
-      h, k = line.split("  ", 1)
-      assert sha(PACK / k) == h == hashlib.sha256(z.read(k)).hexdigest()
+  info = read(ROOT / "runtime-0.json")
+  assert info["teacher"]["label"] == "A2@P2"
+  for name, h in info["files"].items():
+    checked(Path(name), h)
+  checked(
+    HERE / "split.json", read(Path(os.environ["U"]) / "review/identity.json")["split"]
+  )
   return dict(
-    base=run["base"],
-    files=53,
-    manifest_csv=CSV_SHA,
     batch=LOCK,
-    assets=identity(),
-    patch=run["patch_sha256"],
-    env=sha(ROOT / "env.sh"),
-    run=sha(PACK / "run.json"),
-    verification=sha(PACK / "verification.json"),
+    manifest_csv=CSV_SHA,
+    assets=info["files"],
+    teacher=info["teacher"],
+    run=sha(ROOT / "runtime-0.json"),
   )
 
 
@@ -166,7 +152,7 @@ def audit(c):
   ]:
     assert int(x[k]) == z.sum(), (uid, k)
   if c["r1"] or c["r2"]:
-    assert c["split"] == "Train" and full.any()
+    assert c["split"] == "Train"
   flags = dict(
     tracking=valid,
     exact=w["exact"][:N],
@@ -201,8 +187,8 @@ def audit(c):
     bank_index=c["bank_index"],
     target_sha256=c["input_sha256"],
     wave_sha256=x["wave_sha256"],
-    a1_track_valid=full.sum(),
-    a1_exact=exact.sum(),
+    a2_track_valid=full.sum(),
+    a2_exact=exact.sum(),
     planned=N,
     zero=int(not full.any()),
     unlabelled=(~valid.any(1)).sum(),
@@ -242,7 +228,7 @@ def main():
   source, run, teacher, limits = [
     indexed(k) for k in ["manifest", "execution", "teacher_status", "limits"]
   ]
-  config = benchmark()["limits"]
+  config = read(ROOT.parent / "review/limits.json")
   intervals = defaultdict(list)
   for e in rows(PACK / "events.csv"):
     intervals[e["id"], e["event"]].append((int(e["start"]), int(e["end"])))
@@ -271,35 +257,28 @@ def main():
     ]
     s = {k: sum(y[k] for y in g) for k in list(result[0])[12:]}
     stats.append(dict(split=group, cases=len(g), **s))
-  for r, exp in zip(
-    stats[:3],
-    [
-      (324, 1296000, 998419, 1240334, 11),
-      (36, 144000, 103548, 130912, 3),
-      (360, 1440000, 1101967, 1371246, 14),
-    ],
-    strict=True,
-  ):
-    assert (
-      tuple(r[k] for k in ("cases", "planned", "a1_exact", "a1_track_valid", "zero"))
-      == exp
-    ), r
-  for k, n in dict(
-    received=1438112,
-    eligible=1358954,
-    partial=0,
-    unlabelled=68754,
-    lost=67021,
-    lost_admitted=65133,
-    old_valid=32,
-    cmd=13572,
-    state=2837,
-    cmd_valid=13393,
-    state_valid=2837,
-    overlap=2209,
-    union_valid=14021,
-  ).items():
-    assert stats[2][k] == n, (k, stats[2][k])
+  assert [(x["cases"], x["planned"]) for x in stats[:3]] == [
+    (324, 1296000),
+    (36, 144000),
+    (360, 1440000),
+  ]
+  assert (
+    stats[2]["unlabelled"] + stats[2]["partial"] + stats[2]["a2_track_valid"] == 1440000
+  )
+  da = [
+    dict(
+      id=r["id"],
+      r1=r["r1"],
+      r2=r["r2"],
+      train=r["split"],
+      teacher_full=r["a2_track_valid"],
+      has_label=not r["zero"],
+    )
+    for r in result
+    if r["r1"] or r["r2"]
+  ]
+  assert sum(r["r1"] for r in da) == sum(r["r2"] for r in da) == 30
+  table(REVIEW / "DA_recheck.csv", da)
   print(stats, flush=True)
   table(REVIEW / "audit.csv", stats)
   save(

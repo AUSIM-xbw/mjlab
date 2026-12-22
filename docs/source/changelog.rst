@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added an isolated MZ2603 A2 teacher, frozen P2 simulation assets and a
+  200 Hz replay with native receipt checks and A1 and H50 comparisons.
+
 - Added a repeatable Validation68 evaluation with paired motion diagnostics,
   synchronized robot meshes, four-way 3D wrist playback and checkpoint comparisons.
 

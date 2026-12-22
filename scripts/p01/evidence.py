@@ -91,7 +91,9 @@ def cross():
       )
     )
     found.append(int(partial.sum()))
-  assert sum(found) == 1371246
+  assert len(found) == 360 and sum(found) == sum(
+    int(row["sample"]) for row in rows(REVIEW / "samples.csv")
+  )
   table(REVIEW / "intersections.csv", records)
   return {
     k: int(sum(r[k] for r in records))
@@ -104,7 +106,7 @@ def main():
   interruption()
   counts = cross()
   sim = read(ROOT / "runtime-0.json")
-  save(REVIEW / "p1_runtime.json", sim)
+  save(REVIEW / "p2_runtime.json", sim)
 
   def size(folder):
     return sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())

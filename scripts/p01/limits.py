@@ -1,4 +1,4 @@
-"""Prefix replay of original requests on an independent P1 student plant (no learning)."""
+"""Prefix replay of original requests on an independent P2 student plant (no learning)."""
 
 import numpy as np
 from benchmark_v1.behavior import spans

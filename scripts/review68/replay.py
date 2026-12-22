@@ -303,6 +303,18 @@ def cut(buf, j, k):
 def teacher(dest, m, rows):
   files = teacher_files(h50_root(), names(m)[0])
   eps = [read_npz(check(r["input"], r["input_sha256"])) for r in rows]
+  if m.get("use_manifest_initial_state"):
+    from dataclasses import replace
+
+    ep0 = [
+      dict(id=r["id"], raw_q=e.q0, raw_v=e.v0, q0=r["q0"], v0=r["v0"])
+      for e, r in zip(eps, rows, strict=True)
+    ]
+    save(dest.parent / "initial_states.json", ep0)
+    eps = [
+      replace(e, q0=np.array(r["q0"]), v0=np.array(r["v0"]))
+      for e, r in zip(eps, rows, strict=True)
+    ]
   n, t = len(rows), max(r["ticks"] for r in rows)
   buf = buffers(n, t)
   labels = np.empty((t, n, WIDTH), np.float32)

@@ -144,9 +144,12 @@ def contribution():
 
   full = vector("all")
   compressed = vector("compressed")
-  assert abs(compressed[:, 0].sum() - 158768202.85) < 0.01
-  assert abs(full[:, 0].sum() - 207829635.41) < 0.01
-  assert (compressed[:, 1] == 23970).all() and (full[:, 1] == 1371246).all()
+  audit = {r["split"]: r for r in rows(REVIEW / "audit.csv")}
+  for values, name in [(compressed, "compressed"), (full, "All")]:
+    np.testing.assert_allclose(
+      values[:, 0].sum(), float(audit[name]["sum_sq"]), rtol=1e-10
+    )
+    assert (values[:, 1] == int(audit[name]["a2_track_valid"])).all()
   base = [
     r
     for r in rows(PACK / "baselines.csv")

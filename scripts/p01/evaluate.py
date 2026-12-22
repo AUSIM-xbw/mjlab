@@ -1,6 +1,7 @@
-"""Use the frozen V1.0.2 inputs, P1 physics, eligibility, lag and scoring implementation."""
+"""Use the frozen V1.0.2 inputs, P2 physics, eligibility, lag and scoring implementation."""
 
 import argparse
+import os
 from collections import defaultdict
 from pathlib import Path
 from time import monotonic
@@ -37,6 +38,9 @@ SOURCE = BV / "manifests"
 MODEL = "P01"
 
 
+RESULTS = Path(os.environ["Z"]) / "benchmark"
+
+
 def plan(m):
   assert m["version"] == "1.0.2"
   rows = []
@@ -58,7 +62,7 @@ def plan(m):
 
 def record(folder, c, lane, key, g):
   w = lane.w
-  # Never pass unqueried, empty IK fields to A1-specific support tests.
+  # Never pass unqueried, empty IK fields to A2-specific support tests.
   fields = "body_state receipt failed request flags admitted outer_reason host bypass guard contact_mm shoulders waist_nm pre ready source"
   w = {k: w[k] for k in fields.split()}
   p = wavepath(folder, MODEL, c)
@@ -120,13 +124,18 @@ def calibration(folder, cases, dev):
 
 def paired(folder, c, limits, tau, dev, tables):
   w, z = wave(folder, MODEL, c)
-  a, orig = wave(BV / "L2", "A1", c)
+  a, orig = wave(RESULTS / "L2", "A2", c)
   rule = DetachmentRule.from_config()
   n = c["samples"]
   key = dict(suite=c["suite"], id=c["id"])
   mask, _ = health(w, dict(key, controller=MODEL), limits, n, rule, tables)
   am, _ = health(
-    a, dict(key, controller="A1"), benchmark()["limits"], n, rule, defaultdict(list)
+    a,
+    dict(key, controller="A2"),
+    read(RESULTS.parent / "review/limits.json"),
+    n,
+    rule,
+    defaultdict(list),
   )
   m = min(len(am), len(mask))
   use = am[:m] & mask[:m]
@@ -142,13 +151,13 @@ def paired(folder, c, limits, tau, dev, tables):
       executed=z["ticks"],
       failed=bool(z["reason"]),
       status=z["reason"] or ("short" if dev else "complete"),
-      A1_status=orig["reason"] or "complete",
+      A2_status=orig["reason"] or "complete",
       common=use.sum(),
       tau_student_ms=tau[MODEL],
       aligned="NA" if tau[MODEL] is None or not use.any() else "ok",
     )
     r = ep.poses[:m, j]
-    for name, u in [("A1", a), (MODEL, w)]:
+    for name, u in [("A2", a), (MODEL, w)]:
       y = u["body_state"][:, 38:52].reshape(-1, 2, 7)[:, j]
       for domain, dt in [("sync", 0), ("aligned", tau[name])]:
         for ch in ["mm", "deg"]:
@@ -200,9 +209,11 @@ def main():
       record(dest, c, lane, key, g)
   tau = {
     MODEL: calibration(dest, cal, dev),
-    "A1": read(BV / "L2/calibration/A1.json")["tau_ms"],
+    "A2": read(RESULTS / "L2/calibration/A2.json")["tau_ms"],
   }
-  limits = dict(m["limits"], acceleration_rad_s2=[120.0] * 16)
+  limits = dict(
+    read(RESULTS.parent / "review/limits.json"), acceleration_rad_s2=[120.0] * 16
+  )
   tables = defaultdict(list)
   pairs = [row for c in tests for row in paired(dest, c, limits, tau, dev, tables)]
   folder = REVIEW / "benchmark_smoke" if dev else dest
@@ -218,23 +229,23 @@ def main():
   if dev:
     (folder / "delay_fit.csv").write_bytes((dest / "fits.csv").read_bytes())
   if not dev and tau[MODEL] is not None:
-    # The A1 wave directory is only read. All original A1 accelerations lie within 30/60/80.
-    link = dest / "waves/A1"
+    # The A2 wave directory is only read. Teacher and student use separate execution limits.
+    link = dest / "waves/A2"
     if not link.exists():
-      link.symlink_to(BV / "L2/waves/A1", target_is_directory=True)
+      link.symlink_to(RESULTS / "L2/waves/A2", target_is_directory=True)
     scores = defaultdict(list)
     for c in tests:
       one_case(
         c,
         SOURCE,
         dest,
-        ["A1", MODEL],
+        ["A2", MODEL],
         tau,
         scores,
         limits,
         DetachmentRule.from_config(),
       )
-    reduce_scores(scores, ["A1", MODEL])
+    reduce_scores(scores, ["A2", MODEL])
     for tab, rows in scores.items():
       table(dest / "scores" / (tab + ".csv.gz"), rows)
   save(

@@ -70,6 +70,41 @@ class TeacherFiles:
 def teacher_files(root: Path | None = None, revision: str = "A1") -> TeacherFiles:
   """Bind solver, IK configuration and receipt executor as one versioned unit."""
   home = Path(os.getenv("MZ2603_LAB_HOME", Path.home() / "mjlab_mz2603"))
+  if revision == "A2":
+    if profile.PHYSICS != "P2":
+      raise ValueError("A2 requires P2")
+    native = Path(os.environ["MZ2603_A2_NATIVE"])
+    path = native / "libmz2603_distillation_native.so"
+    exe = native / "libmz2603_acceleration_executor.so"
+    pins = read(native / "sha.json")
+    for f in (path, exe):
+      if sha(f) != pins[f.name]:
+        raise ValueError(f"Changed A2 library {f}")
+    dll = C.CDLL(str(path))
+    commit = "6deb116bd8eb453c0e0ceeacb9c3212fd67687c8"
+    for fn, value in (
+      (dll.mz2603_teacher_revision, "A2"),
+      (dll.mz2603_teacher_ik_source_commit, commit),
+    ):
+      fn.restype = C.c_char_p
+      if fn() != value.encode():
+        raise ValueError("A2 revision mismatch")
+    provenance = dict(
+      label="A2@P2",
+      revision="A2",
+      physics="P2",
+      ik_source_commit=commit,
+      sha256=pins | profile.NEW,
+    )
+    return TeacherFiles(
+      revision,
+      path,
+      profile.ACTIVE / profile.IK.name,
+      exe,
+      profile.CONTROLLER,
+      profile.URDF,
+      provenance,
+    )
   if root is None:
     root = Path(
       os.getenv("MZ2603_H50_ROOT", home / "artifacts/mz2603_pure_mlp_20261212")
@@ -117,6 +152,18 @@ def teacher_files(root: Path | None = None, revision: str = "A1") -> TeacherFile
     provenance["label"] = "A1@P1"
     hashes = provenance["sha256"] = profile.expected(hashes)
   urdf, controller = profile.URDF, profile.CONTROLLER
+  if profile.PHYSICS == "P2":
+    if revision != "A1":
+      raise ValueError("Expected A1 or A2")
+    p1, urdf = profile.fixed_p1()
+    ik = p1 / ik.name
+    controller = p1 / "controller.yaml"
+    provenance.update(physics="P2", label="A1@P2", executor="P1")
+    hashes = provenance["sha256"] = {
+      k: v for k, v in hashes.items() if not k.startswith("source_")
+    }
+    for f in (controller, ik, urdf):
+      hashes[f.name] = sha(f)
   for f in (path, exe, ik, controller, urdf):
     if sha(f) != hashes[f.name]:
       raise ValueError(f"Changed teacher asset {f}")

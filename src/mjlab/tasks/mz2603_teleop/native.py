@@ -38,6 +38,10 @@ def assets(root):
   name = "libmz2603_acceleration_executor.so"
   digest = read(release / "bundle.json")["files"][name]
   exe = checked(os.getenv("MZ2603_EXECUTOR", release / name), digest)
+  if profile.PHYSICS == "P2":
+    frozen, urdf = profile.fixed_p1()
+    checked(MZ2603_XML, profile.NEW["scene.xml"])
+    return exe, frozen / "controller.yaml", urdf
   hashes = profile.expected(plan["teacher"]["sha256"])
   urdf = MZ2603_XML.with_name(next(k for k in hashes if k.endswith(".urdf")))
   cfg = profile.CONTROLLER

@@ -33,11 +33,11 @@ def main():
   configure()
   t = monotonic()
   cases = {c["id"]: c for c in manifest()}
-  modes = ["policy", "near", "no_solution", "over_A1", "interruption", "reconnect"]
+  modes = ["policy", "near", "no_solution", "over_A2", "interruption", "reconnect"]
   keys = ["D2_057", "D2_001", "D2_004", "D2_001", "D2_001", "D4_036"]
   batch = [
     dict(cases[uid], ticks=n)
-    for uid, n in zip(keys, [280, 80, 90, 54, 96, 1940], strict=True)
+    for uid, n in zip(keys, [280, 80, 90, 54, 96, 4000], strict=True)
     for _ in range(2)
   ]
   net = init("N0").eval()
@@ -88,15 +88,18 @@ def main():
       assert delta and delta > 1e-6 and not sh.errors
     if name == "interruption":
       assert not valid[16] and valid[17] and len(sh.errors) == 1
-    if name == "over_A1":
+    if name == "over_A2":
       assert (
         abs(w["receipt"][9, 3, 0] - 120) < 1e-8
-        and sh.unavailable
-        and not valid[10:].any()
+        and not sh.unavailable
+        and not sh.errors
+        and valid[10:].any()
+        and sh.commits == m
       )
     if name == "reconnect":
-      assert (
-        ready[0] == 1893 and w["bypass"][:1888].all() and not w["bypass"][1888:].any()
+      assert w["bypass"][0] and (
+        not len(ready)
+        or (ready[0] >= 5 and w["admitted"][ready[0] - 5 : ready[0] + 1].all())
       )
     if name == "no_solution":
       assert (w["ik_result"] == 3).any() and np.any(w["receipt"][:, 3])
@@ -120,7 +123,7 @@ def main():
       blocked_ticks=m - sh.errors[-1][0] - 1 if sh.unavailable else 0,
       ik3=(w["ik_result"] == 3).sum(),
       hold=(w["status"] == 2).all(1).sum(),
-      above_A1=(abs(w["receipt"][:, 3]) > A + 1e-8).any(1).sum(),
+      above_A2=(abs(w["receipt"][:, 3]) > A + 1e-8).any(1).sum(),
       min_margin=np.minimum(w["receipt"][:, 0] - LO, HI - w["receipt"][:, 0]).min(),
       peak_effort=abs(w["receipt"][:, 2]).max(),
       corrected=(abs(w["receipt"][:, 3] - w["request"]) > 1e-6).any(1).sum(),
@@ -131,8 +134,6 @@ def main():
     rows.append(row)
     print(name, row["first_ready"], sh.errors, row["labeled"])
     for k in range(m):
-      if name == "reconnect" and 5 < k < 1883:
-        continue
       j = (
         int(abs(w["raw"][k] - orig["raw"][k]).argmax())
         if both[k]
@@ -159,8 +160,8 @@ def main():
           else None,
           feedback=w["body_state"][k, AX[j]],
           original_feedback=orig["body_state"][k, AX[j]],
-          A1_on_student=w["raw"][k, j] if valid[k] else None,
-          A1_on_A1=orig["raw"][k, j] if both[k] else None,
+          A2_on_student=w["raw"][k, j] if valid[k] else None,
+          A2_on_A2=orig["raw"][k, j] if both[k] else None,
           request=w["request"][k, j],
           applied=w["receipt"][k, 3, j],
           q_end=w["receipt"][k, 0, j],

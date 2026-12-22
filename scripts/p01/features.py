@@ -22,7 +22,7 @@ def encode(p):
 
 
 class Kinematics:
-  """World is base_link for the fixed, roll-locked P1. Angular rows are spatial."""
+  """World is base_link for the fixed, roll-locked P2. Angular rows are spatial."""
 
   def __init__(self):
     g = self.g = Geometry()
@@ -54,6 +54,7 @@ class Window:
   def __init__(self):
     self.prev = None
     self.trust = None
+    self.arrival = None
     self.last = None
     self.buf = deque(maxlen=9)
     self.reason = "startup"
@@ -67,10 +68,6 @@ class Window:
     if self.initial is None:
       self.initial = fk.copy()
       self.held = fk.copy()
-    if self.last is not None and k - self.last > 30:
-      self.trust = None
-    if self.trust is None:
-      self.trust = fk.copy()
     self.reason = "gap"
     if p is None:
       return None
@@ -86,10 +83,15 @@ class Window:
     else:
       self.prev = p.copy()
     assert self.held is not None
+    if self.arrival is None or k <= self.arrival or k - self.arrival > 60:
+      self.trust = None
+    self.arrival = k
+    ref = fk.copy() if self.trust is None else self.trust.copy()
+    ref[~np.isfinite(ref).all(1)] = fk[~np.isfinite(ref).all(1)]
     x = p.copy()
     x[~good] = self.held[~good]
-    d2 = np.square(x[:, :3] - self.trust[:, :3]).sum(1)
-    a, b = self.trust[:, 3:6], self.trust[:, 6:9]
+    d2 = np.square(x[:, :3] - ref[:, :3]).sum(1)
+    a, b = ref[:, 3:6], ref[:, 6:9]
     u, v = x[:, 3:6], x[:, 6:9]
     # Trace(R1^T R2) from first two columns, using the Gram determinant.
     trace = (
@@ -97,12 +99,12 @@ class Window:
       + (a * u).sum(1) * (b * v).sum(1)
       - (a * v).sum(1) * (b * u).sum(1)
     )
-    if (((d2 > 0.09**2) | (trace < 1 + np.sqrt(3.0))) & good).any():
+    if (((d2 > 0.0225**2) | (trace < 1 + 2 * np.cos(np.deg2rad(7.5)))) & good).any():
       self.reason = "trusted"
       return None
     self.reason = "accepted"
     self.held[good] = x[good]
-    self.trust = x
+    self.trust = p.copy()
     if self.last != k - 1:
       self.buf.clear()
     self.last = k

@@ -6,12 +6,13 @@ Derived from robot-simulation ed95fa3; all runtime calculations stay on the devi
 """
 
 import json
-from pathlib import Path
 
 import numpy as np
 import torch
 
-GEOMETRY = Path(__file__).parent / "xmls" / "geometry.json"
+from mjlab.asset_zoo.robots.mz2603 import profile
+
+GEOMETRY = (profile.ACTIVE if profile.PHYSICS == "P2" else profile.P0) / "geometry.json"
 
 
 class WaistKinematics:

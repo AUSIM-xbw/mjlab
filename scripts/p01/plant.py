@@ -1,14 +1,11 @@
 """Only the student executor uses student.yaml. Never execute a teacher decision."""
 
-import os
 import re
-from pathlib import Path
 
 import numpy as np
 import yaml
 from benchmark_v1.common import episode, save, sha
 from benchmark_v1.runtime import command, teacher_files
-from mz2603_mlp_collect import student_executor
 from pilot06.base import ROOT
 
 from mjlab.tasks.mz2603_distillation.executor_native import NativeAccelerationExecutor
@@ -17,9 +14,9 @@ from .base import AX, DT, HI, JOINTS, LO, OUT, REVIEW, A, V, manifest
 
 
 def assets():
-  tf = teacher_files()
-  assert tf.provenance["label"] == "A1@P1"
-  lib = student_executor(Path(os.environ["MZ2603_H50_ROOT"]))
+  tf = teacher_files(revision="A2")
+  assert tf.provenance["label"] == "A2@P2"
+  lib = tf.executor
   cfg = OUT / "assets/student.yaml"
   txt = tf.controller.read_text()
   loaded = yaml.safe_load(txt)
@@ -27,7 +24,7 @@ def assets():
   for i, name in enumerate(JOINTS):
     law = j["common"]["joints"][name]
     assert law["max_acceleration"] == A[i] and law["max_velocity"] == V[i]
-    assert not law["stopping_distance_enabled"]
+    assert law["stopping_distance_enabled"] == (name in ("Larm4_Joint", "Rarm4_Joint"))
     assert "max_acceleration" not in j["teleop"].get("joints", {}).get(name, {})
     law["max_acceleration"] = 120.0
     txt, n = re.subn(
@@ -97,18 +94,64 @@ def probe():
         tick.feedback_stamp_ns[0],
         rec.acceleration[0],
       )
-      try:
-        teach.commit(rec, independent_student=True)
-      except RuntimeError as exc:
-        if k != 10 or "Execution receipt differs" not in str(exc):
-          raise
-        save(
-          REVIEW / "receipt_contract.json",
-          dict(k=k, applied=rec.acceleration[0], limit=A[0], rejection=str(exc)),
+      validate(ex, req, pre, k, k < 5, rec)
+      if k == 10:
+        assert rec.acceleration[0] == 45 and A[0] == 30
+        from dataclasses import replace
+
+        rejected = []
+        for what, bad in [
+          ("q", replace(rec, position=rec.position + 0.001)),
+          ("clock", replace(rec, endpoint_ns=rec.endpoint_ns + DT)),
+          ("nonfinite", replace(rec, velocity=rec.velocity * np.nan)),
+        ]:
+          try:
+            teach.commit(bad, independent_student=True)
+          except RuntimeError as exc:
+            rejected.append([what, str(exc)])
+          else:
+            raise AssertionError(what)
+      teach.commit(rec, independent_student=True)
+      if k == 11:
+        assert (
+          tick.previous_acceleration[0] == 45
+          and np.max(abs(tick.acceleration) - A) < 1e-7
         )
-        return
+        try:
+          teach.commit(rec, independent_student=True)
+        except ValueError as exc:
+          rejected.append(["duplicate", str(exc)])
+        else:
+          raise AssertionError("duplicate")
       pre = command(rec)[[0, 1, 3]]
-    raise AssertionError("Frozen A1 receipt validation changed")
+    save(
+      REVIEW / "receipt_contract.json",
+      dict(
+        k=10,
+        applied=45,
+        teacher_limit=A[0],
+        accepted=True,
+        continuation=3,
+        rejected=rejected,
+      ),
+    )
+
+
+def validate(ex, req, pre, k, hold, rec):
+  q = pre[0]
+  v = np.zeros(16) if hold else pre[1]
+  p = ex.preview(np.zeros(16) if hold else req, q, v, (k - 5) * DT)
+  if (
+    rec.sequence != k + 1
+    or not np.isfinite(rec.effort).all()
+    or any(
+      not np.array_equal(getattr(p, key), getattr(rec, key))
+      for key in ("position", "velocity", "acceleration", "endpoint_ns")
+    )
+  ):
+    raise ValueError(("independent receipt mismatch", k))
+  if np.any(p.endpoint_ns != (k - 4) * DT):
+    raise ValueError("receipt clock")
 
 
 if __name__ == "__main__":

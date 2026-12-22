@@ -32,7 +32,6 @@ from .behavior import (
 from .common import (
   HANDS,
   HERE,
-  MODELS,
   episode,
   load,
   norm,
@@ -434,7 +433,9 @@ def one_case(c, folder, dest, models, tau, tables, limits, rule):
     z = read(f.with_suffix(".json"))
     w = waves[model] = load(f)
     fields = dict(key, controller=model)
-    valid[model], p4[model] = health(w, fields, limits, n, rule, tables)
+    valid[model], p4[model] = health(
+      w, fields, limits.get(model, limits), n, rule, tables
+    )
     healthrow = tables["P0_P1"][-1]
     status = z["reason"] or (
       "not_received"
@@ -844,7 +845,7 @@ def reduce_scores(tables, models):
           failure_rate=1 - successes / len(eligible) if eligible else None,
         )
       )
-  if set(models) != set(MODELS):
+  if len(models) != 2:
     return
   for (name, hz), items in group(
     [x for x in tables["hands"] if x["domain"] == "common"], "id", "hz"
@@ -855,7 +856,7 @@ def reduce_scores(tables, models):
     for field in ["M2", "M3", "p_ms", "r_ms"]:
       ratios: list[dict] = []
       for h in HANDS:
-        a, b = [values[m, h].get(field) for m in MODELS]
+        a, b = [values[m, h].get(field) for m in models]
         z = dict(
           suite=s,
           id=name,
@@ -864,9 +865,8 @@ def reduce_scores(tables, models):
           primary=k["primary"],
           field=field,
           hand=h,
-          role=values["A1", h]["role"],
-          A1=a,
-          H50=b,
+          role=values[models[0], h]["role"],
+          **{models[0]: a, models[1]: b},
         )
         if field in ("M2", "M3") and s != "B4" and k["status_group"] != "pending":
           z.update(reference_ratio(a, b, 0.2 if field == "M2" else 0.1))
@@ -881,7 +881,8 @@ def reduce_scores(tables, models):
         hidden = (
           both
           and not interaction
-          and sum(v["H50"] for v in ratios) <= 1.25 * sum(v["A1"] for v in ratios)
+          and sum(v[models[1]] for v in ratios)
+          <= 1.25 * sum(v[models[0]] for v in ratios)
         )
         tables["reference"].append(
           dict(
@@ -949,7 +950,7 @@ def reduce_scores(tables, models):
       tables["changes"].append(z)
 
 
-def score(folder, dest, models, cases):
+def score(folder, dest, models, cases, *, limits=None):
   m = manifest(folder)
   tables = defaultdict(list)
   tau = {}
@@ -962,7 +963,7 @@ def score(folder, dest, models, cases):
     for c in cases:
       assert validate(folder, dest, model, c, sig), c["id"]
   for j, c in enumerate(cases):
-    one_case(c, folder, dest, models, tau, tables, m["limits"], rule)
+    one_case(c, folder, dest, models, tau, tables, limits or m["limits"], rule)
     if j % 10 == 0:
       print("scored", j + 1, c["id"], flush=True)
   reduce_scores(tables, models)
@@ -974,7 +975,7 @@ def score(folder, dest, models, cases):
     for pair in group(tables[tab], *fields).values():
       if len(pair) != 2:
         continue
-      a, b = sorted(pair, key=lambda q: q["controller"])
+      a, b = sorted(pair, key=lambda q: models.index(q["controller"]))
       out = dict(table=tab, **{k: a[k] for k in fields})
       out.update(
         {

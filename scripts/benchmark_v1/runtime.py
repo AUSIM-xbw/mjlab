@@ -55,7 +55,7 @@ def configure():
 
 def identify():
   tf = teacher_files()
-  assert tf.provenance["label"] == "A1@P1"
+  assert tf.provenance["label"] == "A1@" + os.environ["MZ2603_PHYSICS"]
   w = (
     Path(os.environ["MZ2603_LAB_HOME"])
     / "artifacts/mz2603_rl_phase0_20261212/e3/initial_h50.pt"
@@ -206,8 +206,9 @@ def batch(folder, dest, model, cases, signature, probe=False):
       native = NativeBatch(h50_root(), n, min(n, 8), stack)
 
     else:
-      tf = teacher_files()
-      checked(tf.native, A1)
+      tf = teacher_files(revision=model)
+      if model == "A1":
+        checked(tf.native, A1)
       ctx = [
         (*stack.enter_context(tf.open(origin_ns=e.origin_ns)), e.buffer())
         for e in inputs
@@ -248,6 +249,12 @@ def batch(folder, dest, model, cases, signature, probe=False):
           status=buf(16, dtype="i1"),
           reference_count=buf(16, dtype="i1"),
           playback_ns=buf(dtype="i8") - 1,
+          ik_q=buf(16) + np.nan,
+          ik_stamp=buf(dtype="i8") - 1,
+          elbow=buf(2) + np.nan,
+          residual=buf(2, 2) + np.nan,
+          sequence=buf(dtype="i8"),
+          feedback_stamp_ns=buf(16, dtype="i8"),
         )
 
     def admission(w, k, event):
@@ -343,7 +350,14 @@ def batch(folder, dest, model, cases, signature, probe=False):
               for joint in range(16)
               if tick.reference_count[joint] == count
             )
+          w["sequence"][k] = tick.sequence
+          w["feedback_stamp_ns"][k] = tick.feedback_stamp_ns
           for ev in tick.ik_events:
+            assert ev.stamp_ns <= t
+            w["ik_q"][k] = ev.position
+            w["ik_stamp"][k] = ev.stamp_ns
+            w["elbow"][k] = ev.elbow_angle
+            w["residual"][k] = ev.residual
             w["ik_result"][k] = ev.result
             w["ik_admitted"][k] = ev.admitted
             w["ik_reason"][k] = ev.reason
@@ -388,7 +402,7 @@ def batch(folder, dest, model, cases, signature, probe=False):
             id=c["id"],
             suite=c["suite"],
             controller=model,
-            model_sha256=H50 if policy else A1,
+            model_sha256=H50 if policy else sha(tf.native),
             signature=signature,
             input_sha256=c["input_sha256"],
             ticks=m,

@@ -29,8 +29,9 @@ from mjlab.tasks.mz2603_teleop.standard_motion.cases import Geometry
 from mjlab.tasks.mz2603_teleop.standard_motion.inputs import SOURCE, load_synthetic
 
 P1 = profile.PHYSICS == "P1"
-BOUND = 1.047 if P1 else 0.5
-KP = 3000 if P1 else 2000
+P2 = profile.PHYSICS == "P2"
+BOUND = 1.04719755 if P2 else 1.047 if P1 else 0.5
+KP = 3000 if P1 or P2 else 2000
 MOTORS = ["motor_" + s for s in JOINT_NAMES if s != "Waist2_Joint"] + [
   "tendon_motor_left",
   "tendon_motor_right",
@@ -60,10 +61,17 @@ def params(model, prefix):
     if name in JOINT_NAMES:
       i = JOINT_NAMES.index(name)
       np.testing.assert_allclose(
-        j.range, [rule.lower[i], rule.upper[i]], rtol=0, atol=TOL
+        j.range,
+        [-0.01, 0.85]
+        if P2 and name == "Waist2_Joint"
+        else [rule.lower[i], rule.upper[i]],
+        rtol=0,
+        atol=TOL,
       )
   np.testing.assert_array_equal(joints["Waist1_Joint"]["range"], [-BOUND, BOUND])
-  np.testing.assert_array_equal(joints["Waist2_Joint"]["range"], [0, 0.8])
+  np.testing.assert_array_equal(
+    joints["Waist2_Joint"]["range"], [-0.01, 0.85] if P2 else [0, 0.8]
+  )
   lock = model.equality(prefix + "zero_hold_Waist3")
   if not model.eq_active0[lock.id] or np.any(model.eq_data[lock.id, :5]):
     raise ValueError("Roll lock")

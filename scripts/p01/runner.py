@@ -1,4 +1,4 @@
-"""Fresh P1 lanes. The optional labeler has no access to the student executor."""
+"""Fresh P2 lanes. The optional labeler has no access to the student executor."""
 
 from contextlib import ExitStack
 from time import monotonic
@@ -14,15 +14,16 @@ from benchmark_v1.runtime import (
   gate,
   shoulder_reader,
 )
+from pilot06.base import ROOT
 from pilot06.labels import classify
 from pilot06.simulate import FIELDS, buffers
 
 from mjlab.tasks.mz2603_distillation.detachment import DetachmentRule
 from mjlab.tasks.mz2603_distillation.native import ExecutionReceipt
 
-from .base import AX, BV, DT, A
+from .base import AX, DT, A
 from .features import Kinematics, Observer, combine, packets
-from .plant import apply, assets, executor
+from .plant import apply, assets, executor, validate
 
 
 class Shadow:
@@ -123,7 +124,7 @@ class Shadow:
       self.teacher.commit(rec, independent_student=True)
       self.commits += 1
     except RuntimeError as e:
-      # Frozen A1 re-applies its own acceleration limits even in independent mode.
+      # Never synthesize a receipt after a native rejection.
       self.errors.append([k, "commit", str(e)])
       if np.any(abs(rec.acceleration) > A + 1e-10):
         self.unavailable = True
@@ -198,6 +199,7 @@ class Lane:
     if hold:
       assert np.array_equal(cmd[0], pre[0]) and not cmd[[1, 3]].any()
     if self.shadow and tick is not None:
+      validate(self.ex, pred, pre, k, hold, rec)
       self.shadow.commit(k, rec)
     return cmd
 
@@ -232,7 +234,7 @@ def run(folder, cases, net, steps=None, *, label=False, action=None, interrupt=N
   g = Kinematics()
   with ExitStack() as stack:
     sim = Physics(stack, eps)
-    assert check_runtime(sim.env) == read(BV / "L2/runtime/A1.json")
+    assert check_runtime(sim.env) == read(ROOT / "runtime-0.json")["runtime"]
     motor = efforts(sim)
     centers = shoulder_reader(sim)
     lanes = []
@@ -293,7 +295,7 @@ def run(folder, cases, net, steps=None, *, label=False, action=None, interrupt=N
           active.remove(i)
           cmd[i, 1:] = 0
   print(
-    "P1",
+    "P2",
     cases[0]["id"],
     n,
     [len(lane.w["request"]) for lane in lanes],

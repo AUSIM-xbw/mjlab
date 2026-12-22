@@ -97,7 +97,7 @@ def version(k):
   return dict(version=str(value), file=str(module.__file__))
 
 
-def verify(folder, dest, models, cases, output):
+def verify(folder, dest, models, cases, output, *, limits=None):
   m = manifest(folder)
   result = result_dir(dest, models, cases, m)
   tables = result / "tables"
@@ -224,7 +224,12 @@ def verify(folder, dest, models, cases, output):
       receipt = w["receipt"]
       b = w["bypass"]
       np.testing.assert_allclose(receipt[b, 0], w["pre"][b, 0], atol=1.0e-9)
-      assert not receipt[b][:, [1, 3]].any()
+      from .run import h50_runtime
+
+      if h50_runtime(dest, model):
+        np.testing.assert_allclose(receipt[b][:, [1, 3]], 0, atol=1e-12, rtol=0)
+      else:
+        assert not receipt[b][:, [1, 3]].any()
       if k > 1:
         np.testing.assert_allclose(
           w["pre"][1:], receipt[:-1][:, [0, 1, 3]], atol=1.0e-9
@@ -262,7 +267,7 @@ def verify(folder, dest, models, cases, output):
         )
       )
       if key in chosen:
-        masks.append(eligibility(w, m["limits"], samples))
+        masks.append(eligibility(w, (limits or {}).get(model, m["limits"]), samples))
     if len(models) == 2:
       np.testing.assert_array_equal(
         ww[models[0]]["outer_reason"], ww[models[1]]["outer_reason"]

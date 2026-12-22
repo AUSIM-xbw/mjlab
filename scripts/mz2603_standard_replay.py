@@ -320,10 +320,10 @@ def teacher_step(context, k, state):
 
 
 @torch.inference_mode()
-def teacher_replay(rows, dest, hashes):
+def teacher_replay(rows, dest, hashes, revision="A1"):
   # Keep f64 TeacherTick.acceleration, including hold and brake samples.
   eps = [load_synthetic(checked(r["input"], r["input_sha256"])) for r in rows]
-  files = teacher_files()
+  files = teacher_files(revision=revision)
   rule = DetachmentRule.from_config()
   with ExitStack() as stack:
     sim = Physics(stack, eps)
@@ -363,8 +363,8 @@ def teacher_replay(rows, dest, hashes):
       write_wave(
         dest,
         rows[j],
-        "A1",
-        hashes["A1"],
+        revision,
+        hashes[revision],
         {k: np.asarray(v) for k, v in logs[j].items()},
         reason,
       )
@@ -424,7 +424,7 @@ def teacher_replay(rows, dest, hashes):
             raise ValueError("Incomplete A1 input delivery")
           finish(j, "sustained detachment" if any(log["failed"]) else None)
       if (k + 1) % 500 == 0:
-        print("A1", k + 1, len(live), flush=True)
+        print(revision, k + 1, len(live), flush=True)
 
 
 def actor_digest(actor):

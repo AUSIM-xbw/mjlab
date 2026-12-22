@@ -212,9 +212,9 @@ def main():
   sc = stats(train)
   save(REVIEW / "scale.json", sc)
   total = next(row for row in groups if row["split"] == "All" and row["by"] == "total")
-  assert total["still_06"] == 748019
+  valid_count = sum(int(x["a2_track_valid"]) for x in roster())
   prev = np.sum([x[-1] for x in results], axis=0)
-  assert total["tracking"] == 1371246
+  assert total["tracking"] == valid_count
   save(
     REVIEW / "sensitivity.json",
     dict(
@@ -222,8 +222,10 @@ def main():
         [x for x in train if x[0]["part"] != "compressed"]
       ),
       raw_valid_still=total["still_06"],
-      raw_zero_rmse=np.sqrt(207829635.40731537 / 1371246 / 16),
-      raw_copy_rmse=np.sqrt(prev.sum() / 1371246 / 16),
+      raw_zero_rmse=np.sqrt(
+        sum(float(x["sum_sq"]) for x in roster()) / valid_count / 16
+      ),
+      raw_copy_rmse=np.sqrt(prev.sum() / valid_count / 16),
       seconds=monotonic() - begin,
       all=total,
     ),

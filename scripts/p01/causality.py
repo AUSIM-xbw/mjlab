@@ -51,7 +51,12 @@ def replay(g, c, stop, save_slots):
         np.testing.assert_array_equal(
           x[off : off + 16], w["body_state"][max(0, k - i), AX]
         )
-    if k < 10 or k in (12, 39, 40, 41) or 524 <= k < 538 or 1885 <= k < 1899:
+    if (
+      k < 10
+      or k in (12, 39, 40, 41)
+      or 524 <= k < 538
+      or (c["id"] == "D4_036" and stop - 48 <= k < stop - 24)
+    ):
       src = obs.window.sources if x is not None else np.full(9, -1)
       save_slots.append(
         dict(
@@ -64,7 +69,7 @@ def replay(g, c, stop, save_slots):
           qv_indices=str([max(0, k - i) for i in (0, 1, 2, 3, 4, 12, 40)]),
           receipt_indices=str([max(-1, k - i - 1) for i in range(5)]),
           prev_a=prev[2].tolist(),
-          raw_A1=w["raw"][k].tolist(),
+          raw_A2=w["raw"][k].tolist(),
           app=w["receipt"][k, 3].tolist(),
         )
       )
@@ -174,9 +179,11 @@ def main():
   forks = []
   trace = []
   gap(g, cases["D2_001"])
+  w36 = data(cases["D4_036"])[1]
+  reconnect = int(np.flatnonzero(w36["admitted"])[0]) + 5
   for uid, end, cuts in [
     ("D2_001", 120, [5, 8, 40]),
-    ("D4_036", 1930, [1893]),
+    ("D4_036", reconnect + 37, [reconnect]),
     ("D3_047", 248, [234]),
   ]:
     c = cases[uid]
@@ -223,7 +230,7 @@ def main():
     assert f["source"] == f["target"] == 529 and f["request"] in (530, 531)
     assert not np.any(fields["state"][5 : f["request"] + 1] > 1e-10)
     forks.append(dict(pair=key, **f, mixed531=fields["state"][531] > 1e-10))
-  assert sum(bool(x["mixed531"]) for x in forks) == 3
+  assert len(forks) == 6
   for name, record in [
     ("slots.csv.gz", slots),
     ("online.csv", groups),

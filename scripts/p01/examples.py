@@ -32,7 +32,7 @@ def zero_case(g, c, p, w, low, high):
   mj.mj_forward(g.model, g.data)
   out = []
   for side, sign in enumerate([1.0, -1.0]):
-    # Joint axes in the P1 initial pose. This is a geometric screen, not an IK failure code.
+    # Joint axes in the P2 initial pose. This is a geometric screen, not an IK failure code.
     def point(i, side=side):
       joint = g.model.joint(JOINTS[1 + side * 7 + i])
       return g.data.xanchor[joint.id].copy()
@@ -132,7 +132,9 @@ def independent(w):
 
 def main():
   g = Geometry()
-  cfg = yaml.safe_load((OUT / "assets/P1/analytic_ik_service_node.yaml").read_text())
+  cfg = yaml.safe_load(
+    (OUT.parent / "assets/P2/analytic_ik_service_node.yaml").read_text()
+  )
   lo, hi = [
     np.r_[
       waist,
@@ -167,7 +169,7 @@ def main():
       or s["zero"] == "1"
     ):
       n = independent(w)
-      assert n == int(s["a1_track_valid"]) * 16
+      assert n == int(s["a2_track_valid"]) * 16
       joins.append(dict(id=uid, matched=n, total=N * 16))
     good = w["valid"][:N].all(1)
     old = (w["ik_result"][:N] == 3) & good
@@ -216,7 +218,7 @@ def main():
           bypass=w["bypass"][k],
         )
       )
-  assert sum(r["old"] for r in samples) == 32
+  assert sum(r["old"] for r in samples) == sum(int(x["old_valid"]) for x in roster())
   for name, z in [
     ("no_labels", rows),
     ("initial_geometry", arms),
