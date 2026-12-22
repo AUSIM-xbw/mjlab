@@ -85,7 +85,7 @@ def store(root, c, lane, model, group, r):
   assert not sh.feedback_miss and not np.any(sh.diff > 1e-10)
   np.testing.assert_array_equal(w["pre"][1:], w["receipt"][:-1, [0, 1, 3]])
   assert (w["source"] <= np.arange(n)[:, None]).all()
-  ep = episode(ROOT, c)
+  ep = lane.ep if "batch_id" in c else episode(ROOT, c)
   delta = abs(w["body_state"][0, :38] - np.r_[ep.q0, ep.v0]).max()
   assert delta < 2e-6
   w["outer_teacher"] = gate(ep, n)[1]["outer_reason"][:n]

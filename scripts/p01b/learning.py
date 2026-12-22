@@ -57,7 +57,7 @@ def select(total, loss):
 class Terms:
   """Per-tick sufficient statistics. A partition uses either its own or full denominators."""
 
-  def __init__(self, net, y, b):
+  def __init__(self, net, y, b, columns=None):
     target = b[:, 514:530]
     axis = torch.isfinite(target)
     delta = torch.where(axis, y - target, 0.0)
@@ -65,7 +65,7 @@ class Terms:
     self.act = ((1 + err).sqrt() - 1 + 0.04 * err).sum(1)
     j = b[:, 530:].view(-1, 2, 6, 9)
     # Two contiguous arm slices and the same two waist columns for both hands.
-    cols = [k.tolist() for k in DEPS]
+    cols = columns if columns is not None else [k.tolist() for k in DEPS]
     m = torch.stack([axis[:, c].all(1) for c in cols], 1) & torch.isfinite(j).all(
       (2, 3)
     )

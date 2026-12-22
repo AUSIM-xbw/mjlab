@@ -121,7 +121,7 @@ def main(batch):
   eligible = [r for r in rows if not r["exclude"]]
   counts = Counter(r["exclude"] or "eligible" for r in rows)
   print("CANDIDATES", counts, Counter(r["k"] for r in eligible))
-  total = 60 if dev else 7200
+  total = 60 if dev else (720 if batch == "V99" else 7200)
   weight = {
     115: 1.3,
     228: 2.1,
@@ -158,7 +158,9 @@ def main(batch):
     trials = config["trials"]
     levels = rng.choice(3, total, p=config["probability"])
     assignments = list(
-      zip(np.repeat(PARTS, [2160, 1800, 1080, 1080, 1080]), levels, strict=True)
+      zip(
+        np.repeat(PARTS, np.array([6, 5, 3, 3, 3]) * (total // 20)), levels, strict=True
+      )
     )
   rng.shuffle(assignments)
   indices = Counter()

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MZ2603 · P02 闭环回放</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#18314a;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:auto;padding:22px}header,.bar,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}h1{font-size:22px;margin:0}small{font-size:13px;color:#567087}
+section{border-radius:16px;background:white;padding:16px;margin:10px 0;box-shadow:0 2px 6px #18314a0c}
+button,select,input{font:inherit;color:inherit}button,select{border:1px solid #cedbe5;border-radius:8px;background:#f7fafc;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:#18516b}#play{background:#145678;color:white;min-width:78px}
+canvas{display:block;width:100%;height:56vh;background:linear-gradient(#f7fbfe,#e1ecf1);touch-action:none;border-radius:12px}
+#stage{display:block;position:relative}.bar{margin:10px 0}#cursor{flex:1;min-width:160px;accent-color:#156483}
+label{white-space:nowrap}#clock{margin-left:auto}#readout{display:flex;gap:16px;flex-wrap:wrap}
+#readout div{padding:8px 12px;background:#f5f8fa;border-left:3px solid;flex:1;min-width:245px}
+#message{color:#9f4116}.swatch{font-weight:600}#layers{display:flex;gap:20px;flex-wrap:wrap}
+@media(max-width:670px){main{padding:8px}section{padding:10px}canvas{height:50vh}}
+</style>
+<main>
+<header><h1>MZ2603　P02 闭环回放</h1><small>固定底座 · P2 空载 · 200 Hz · 实测反馈</small></header>
+<section><label>端点 <select id="tag"></select></label><label>任务 <select id="case"></select></label><label>对照 <select id="other"></select></label><button id="load">载入</button><span id="message"></span></section>
+<section id="stage">
+<div class="bar"><div id="layers"></div><label style="color:#9035b2"><input id="targets" type="checkbox" checked>双手目标</label><label><input type="checkbox" id="trail" checked>近程轨迹</label><b id="clock"></b></div>
+<canvas id="scene"></canvas>
+<div class="bar"><button id="play">播放</button><button id="prev">−1 拍</button><button id="next">+1 拍</button>
+<select id="speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<input id="cursor" type="range" value="0" min="0" max="0"><button id="home">重置视角</button></div>
+<div id="readout"></div></section>
+<small>拖动旋转，滚轮缩放，按 Shift 拖动平移。按源拍同步显示，误差取同拍目标与实测手位。提前终止后隐藏对应整机。</small>
+</main>
+<script src="/spatial.js"></script><script src="/robot-view.js"></script><script src="/robot.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), query=new URLSearchParams(location.search);
+const unpack=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const stage=new Scene($("scene"),drawSpace), mesh=new MeshView(), colors=["#d06118","#0b7094","#168359"];
+let TARGETS=[],layers=[],catalog,k=0,playing=false,base=0,initial=0;
+const arm=(r,i,h)=>Array.from(r.fb.subarray(i*59+38+h*7,i*59+45+h*7));
+const joints=(r,i)=>forwardLinks(r.fb.subarray(i*59,i*59+19));
+function drawSpace(){
+ if(!TARGETS.length)return;
+ const c=stage.prepare(),robots=[];
+ $("readout").replaceChildren();
+ for(const r of layers){
+  if(!r.visible)continue;
+  const el=document.createElement("div");el.style.borderColor=r.color;
+  const title=document.createElement("b");title.textContent=r.name;title.style.color=r.color;
+  el.append(title,document.createElement("br"));
+  if(k<r.n){
+   robots.push({links:joints(r,k),color:r.color});
+   for(let h=0;h<2;h++){
+    const p=arm(r,k,h), d=Spatial.error(p,TARGETS[k][h]);
+    el.append((h?"右手　":"左手　")+d[0].toFixed(2)+" mm　"+d[1].toFixed(2)+"°",document.createElement("br"));
+    if($("trail").checked)for(let t=Math.max(1,k-64);t<=k;t++)c.line(c.project(arm(r,t-1,h)),c.project(arm(r,t,h)),r.color+"a8",2);
+   }
+   el.append(r.admit[k]?"已收包":"未收包");
+  }else el.append("已终止　"+(r.reason||"无反馈"));
+  $("readout").append(el);
+ }
+ mesh.draw(c,robots,.82);
+ if($("targets").checked)drawTargets(c,k);
+ $("scene").dataset.robots=robots.length;$("scene").dataset.tick=k;$("cursor").value=k;
+ $("clock").textContent="第 "+k+" 拍　"+(k/200).toFixed(3)+" s";
+}
+function focusScene(){
+ if(!layers.length)return;
+ stage.reset();stage.yaw=1.12;stage.pitch=.22;
+ const bounds=layers.flatMap(r=>[0,.25,.5,.75,1].flatMap(f=>boundsOf(joints(r,Math.floor((r.n-1)*f)))));
+ stage.fit(bounds);stage.zoom=1.1;drawSpace();
+}
+function pause(){playing=false;$("play").textContent="播放"}
+function seek(t){k=Math.max(0,Math.min(TARGETS.length-1,t));drawSpace()}
+function frame(t){if(!playing)return;seek(initial+Math.floor((t-base)/5*Number($("speed").value)));if(k===TARGETS.length-1)pause();else requestAnimationFrame(frame)}
+$("play").onclick=()=>{if(playing)return pause();if(!TARGETS.length)return;if(k===TARGETS.length-1)k=0;playing=true;base=performance.now();initial=k;$("play").textContent="暂停";requestAnimationFrame(frame)};
+$("prev").onclick=()=>{pause();seek(k-1)};$("next").onclick=()=>{pause();seek(k+1)};
+$("speed").onchange=pause;$("cursor").oninput=()=>{pause();seek(+$("cursor").value)};
+$("home").onclick=focusScene;$("trail").onchange=drawSpace;
+function options(id,keys,v){$(id).replaceChildren(...keys.map(x=>new Option(x,x)));if(keys.includes(v))$(id).value=v}
+function selectTask(id,other){
+ const tag=$("tag").value;
+ options("case",Object.keys(catalog.cases).filter(x=>catalog.tags[tag]||tag==="A2"||catalog.cases[x]),id);
+ options("other",["H50",...Object.keys(catalog.tags).filter(x=>x!==tag&&(catalog.cases[$("case").value]||catalog.tags[x]))],other);
+}
+$("tag").onchange=$("case").onchange=()=>selectTask($("case").value,$("other").value);
+async function loadAt(t){
+ pause();$("message").textContent="正在读取反馈…";
+ const q=new URLSearchParams({id:$("case").value});
+ for(const key of [$("tag").value,"A2",$("other").value])q.append("model",key);
+ const raw=await fetch("/api/replay?"+q);
+ if(!raw.ok)throw Error("当前组合没有完整的回放记录");
+ const d=await raw.json(),p=unpack(d.poses);
+ TARGETS=Array.from({length:d.n},(_,i)=>[0,1].map(h=>Array.from(p.subarray(14*i+7*h,14*i+7*h+7))));
+ layers=d.layers.map((x,j)=>({name:x.name,reason:x.reason,n:x.n,fb:unpack(x.feedback),admit:unpack(x.admitted),color:colors[j],visible:true}));
+ $("layers").replaceChildren();
+ for(const r of layers){
+  const label=document.createElement("label"),check=document.createElement("input");
+  label.className="swatch";label.style.color=r.color;check.type="checkbox";check.checked=true;
+  check.onchange=()=>{r.visible=check.checked;drawSpace()};label.append(check,r.name);$("layers").append(label);
+ }
+ $("message").textContent="";$("cursor").max=d.n-1;k=Math.min(d.n-1,Math.max(0,t));focusScene();
+}
+const fail=e=>$("message").textContent=e.message;
+$("load").onclick=()=>loadAt(0).catch(fail);
+</script>
+<script src="/targets.js"></script>
+<script>
+fetch("/api/catalog").then(x=>x.json()).then(d=>{
+ catalog=d;const tags=Object.keys(d.tags);
+ options("tag",tags.length?tags:["A2"],query.get("tag")||"P02-B-BC-262144");
+ selectTask(query.get("id")||"S03_x_1Hz",query.get("other")||"H50");
+ return loadAt(Number(query.get("k")||0));
+}).catch(fail);
+</script>
+</html>

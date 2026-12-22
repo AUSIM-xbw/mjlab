@@ -32,7 +32,7 @@ from .replay import FIELDS, MODEL, execute, get_net, record, schedule
 from .runtime import Lane
 
 
-def native(pipe, online=0, preview=False):
+def native(pipe, online=0, preview=False, read_episode=None, output=None):
   from .collect import store
 
   g = Kinematics()
@@ -42,7 +42,10 @@ def native(pipe, online=0, preview=False):
     if not job:
       return
     tag, key, cases, proof, initial = job
-    dest = PB / "online" / tag / f"round{online}" if online else PB / "replays" / tag
+    base = output if output is not None else PB
+    dest = (
+      base / "online" / tag / f"round{online}" if online else base / "replays" / tag
+    )
     with ExitStack() as stack:
       lanes = []
       for c, v in zip(cases, initial, strict=True):
@@ -50,7 +53,9 @@ def native(pipe, online=0, preview=False):
           stack,
           g,
           cfg,
-          episode(ROOT if online or preview else SOURCE, c),
+          read_episode(c)
+          if read_episode
+          else episode(ROOT if online or preview else SOURCE, c),
           v,
           540 if preview else proof or c["ticks"],
           bool(online),
@@ -120,13 +125,16 @@ def native(pipe, online=0, preview=False):
 
 
 @torch.no_grad()
-def batch(parties, proof, online=0, preview=False):
+def batch(parties, proof, online=0, preview=False, read_episode=None):
   t = monotonic()
   eps = []
   blocks = []
   for _pipe, _net, _tag, _key, cases in parties:
     j = len(eps)
-    eps.extend(episode(ROOT if online or preview else SOURCE, c) for c in cases)
+    if read_episode is None:
+      eps.extend(episode(ROOT if online or preview else SOURCE, c) for c in cases)
+    else:
+      eps.extend(read_episode(c) for c in cases)
     blocks.append(slice(j, len(eps)))
   count = len(eps)
   rule = DetachmentRule.from_config()
@@ -141,6 +149,9 @@ def batch(parties, proof, online=0, preview=False):
       pipe.send((tag, key, cases, proof, sim.state[s]))
       pipes.append(pipe)
     streak = np.zeros((count, 16), int)
+    shared = read_episode is not None and all(
+      item[1] is parties[0][1] for item in parties
+    )
     k = 0
     while True:
       rows = [pipe.recv() for pipe in pipes]
@@ -150,12 +161,12 @@ def batch(parties, proof, online=0, preview=False):
           pipe.send(None)
         break
       x = torch.from_numpy(np.concatenate([x for _, x in rows])).cuda()
-      pred = (
-        torch.cat([item[1](x[s]) for item, s in zip(parties, blocks, strict=True)])
-        .double()
-        .cpu()
-        .numpy()
+      output = (
+        parties[0][1](x)
+        if shared
+        else torch.cat([item[1](x[s]) for item, s in zip(parties, blocks, strict=True)])
       )
+      pred = output.double().cpu().numpy()
       for pipe, s in zip(pipes, blocks, strict=True):
         pipe.send(pred[s])
       cmd = np.concatenate([pipe.recv() for pipe in pipes])
@@ -174,13 +185,15 @@ def batch(parties, proof, online=0, preview=False):
   return monotonic() - t
 
 
-def start_workers(tags, online=0, preview=False):
+def start_workers(tags, online=0, preview=False, read_episode=None, output=None):
   ctx = mp.get_context("fork")
   actors = []
   assert not torch.cuda.is_initialized()
   for tag in tags:
     master, worker = ctx.Pipe()
-    proc = ctx.Process(target=native, args=(worker, online, preview), daemon=True)
+    proc = ctx.Process(
+      target=native, args=(worker, online, preview, read_episode, output), daemon=True
+    )
     proc.start()
     worker.close()
     actors.append((tag, master, proc))

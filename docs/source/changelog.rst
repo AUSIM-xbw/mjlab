@@ -8,6 +8,8 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added four MZ2603 P02 imitation baselines with paired sampling,
+  resumable DAgger and BC branches, and fixed A2/P2 evaluations.
 - Added the MZ2603 P02 simulation data pipeline with paired A2 recovery
   windows, supervision checks, and a local 3D replay viewer.
 - Added the MZ2603 P01-B imitation study with matched BC and online

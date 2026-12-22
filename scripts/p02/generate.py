@@ -22,6 +22,10 @@ D4 = dict.fromkeys(("reach", "orient", "conflict", "compressed", "offset"), 144)
 
 
 def plan(batch):
+  if batch == "V99":
+    from p02t.holdout import plan as holdout
+
+    return holdout()
   dev = batch == "DEV"
   specs = []
   for d, quota in [("D2", D2), ("D3", D3), ("D4", D4)]:
@@ -63,7 +67,7 @@ def roster(batch):
       blocks.append(tuple(z[k] for k in ("q", "bin", "reason", "style")))
   Q, b, why, style = (np.concatenate(x) for x in zip(*blocks, strict=True))
   weights = [Counter(), Counter()]
-  if idx > 1:
+  if 1 < idx < 99:
     for prev in BATCHES[: idx - 1]:
       assert (stage(prev) / "reviewed.json").is_file()
       with np.load(stage(prev) / "family100.npz") as x:
@@ -78,6 +82,10 @@ def roster(batch):
     if not idx
     else (ids % 37 != 0) & ((ids + ids // 1024) % 4 == idx - 1)
   )
+  if batch == "V99":
+    from p02t.holdout import unused
+
+    domain = unused(ids)
   eligible = np.flatnonzero(domain & (why == 0))
   # A random disjoint reserve for each family prevents q0 reuse even after a retry.
   sizes = len(eligible) // len(specs)
@@ -266,6 +274,8 @@ def create(job, trial, ix0):
       sampling_n=job["n"][trial],
       sampling_p=job["p"][trial],
     )
+    if job["batch"] == "V99":
+      c["split"] = "Val"
     if d == "D2":
       p, ix, y = joints(g, c, q, rng, i, trial)
     else:
