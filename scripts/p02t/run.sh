@@ -42,21 +42,15 @@ if [ ! -f "$TR/preflight/B-8192.json" ]; then
   run_step score-first scores P02-B-BC-008192
   run_step check-first train audit
 fi
-train_to B BC 262144
 series=(B C A D)
-for i in 0 1 2 3; do
-  current=${series[i]}
-  collect_round "$current" 1 & job=$!
+for current in "${series[@]}"; do
+  train_to "$current" BC 262144
+  # Native teacher contexts and pinned training buffers share host RAM.
+  # Only one of the two is resident at a time.
+  collect_round "$current" 1
   train_to "$current" BCplus 278528
-  if [ "$i" -lt 3 ]; then
-    next=${series[i+1]}
-    train_to "$next" BC 65536
-  fi
-  wait "$job"
   train_to "$current" DA 270336
-  collect_round "$current" 2 & job=$!
-  if [ "$i" -lt 3 ]; then train_to "$next" BC 262144; fi
-  wait "$job"
+  collect_round "$current" 2
   train_to "$current" DA 278528
   run_step "val-$current" offline "$current"
 done

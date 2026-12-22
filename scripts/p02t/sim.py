@@ -128,7 +128,7 @@ def collect(g, r, proof=False):
   dest.mkdir(parents=True, exist_ok=True)
   pending = [c for c in tasks if not (dest / (c["id"] + ".json")).exists()]
   actors = start_workers(
-    range(min(24, len(pending))), online=r, read_episode=target, output=home
+    range(min(20, len(pending))), online=r, read_episode=target, output=home
   )
   if proof:
     net = policy("N0", read(OUT / "preflight/trial-scale.json")).eval()
@@ -136,11 +136,17 @@ def collect(g, r, proof=False):
   else:
     net, model = load_net(checkpoint(g, *[("BC", BC), ("DA", ENDS[0])][r - 1]))
   if pending:
-    parties = [
-      (pipe, net, g, model["weights"], pending[i :: len(actors)])
-      for i, pipe, _ in actors
-    ]
-    batch(parties, 0, online=r, read_episode=target)
+    # Keep each native shadow and its 20 s timeline together. All batches
+    # use the same frozen model and the pool is assembled in roster order.
+    for begin in range(0, len(pending), 120):
+      group = pending[begin : begin + 120]
+      parties = [
+        (pipe, net, g, model["weights"], group[i :: len(actors)])
+        for i, pipe, _ in actors
+        if i < len(group)
+      ]
+      batch(parties, 0, online=r, read_episode=target)
+      gc.collect()
     stop_workers(actors)
   assert weights(net) == model["weights"]
   if proof:
