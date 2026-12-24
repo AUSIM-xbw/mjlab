@@ -1,0 +1,103 @@
+<div id="mw26" lang="zh-CN">
+  <header class="mast">
+    <div class="heading">
+      <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--ink)"/><g fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M8 15 20 8l12 7v12l-12 7-12-7z M8 15l12 7 12-7M20 34V22" stroke="#e0f0f1"/><path d="M8 21l12-7 12 7-12 7z" fill="#51d0bb" fill-opacity=".5" stroke="#57dbbf"/></g></svg>
+      <div><div class="kicker">MZ2603 <b>/</b> A2 @ P2</div><h1>腰臂工作空间</h1></div>
+    </div>
+    <div class="files">
+      <button id="info" title="查看工作空间的定义和限制"><span data-icon="about"></span>定义说明</button>
+      <span class="divide"></span>
+      <input hidden id="file" type="file" accept=".json,application/json">
+      <button id="read"><span data-icon="load"></span>载入</button>
+      <button id="export" class="solid"><span data-icon="download"></span>导出方案</button>
+    </div>
+  </header>
+  <div class="workspace">
+   <section class="left">
+    <div class="view" id="view">
+      <div id="renderer"></div><div id="marks"></div>
+      <div class="views">
+        <div class="switch cameras" id="cameras" aria-label="相机视角">
+          <button data-cam="iso" aria-pressed="true">立体</button><button data-cam="front">正视</button><button data-cam="side">侧视</button><button data-cam="top">俯视</button>
+        </div>
+        <button class="light" id="home" title="清除选点，预览最靠近复位点的有效解，保留角度设置"><span data-icon="undo"></span>清除选点</button>
+      </div>
+      <div id="lock" class="position"><span class="dot"></span><span id="mode">Reset 姿态</span></div>
+      <div class="witness" id="witness"></div>
+      <div id="computing" hidden><span></span><b>重算中</b></div>
+      <div id="triad"><canvas aria-label="基座坐标轴"></canvas></div>
+      <div class="tip" id="hint">拖动旋转 · 滚轮缩放 · 拖圆点调范围 · 点彩色区域试姿态</div>
+      <div class="sectionmap" hidden id="sectionmap">
+        <div class="row"><strong id="sectionlabel">左手 · 水平切片</strong><button id="closemap" aria-label="关闭切片" data-icon="close"></button></div>
+        <canvas id="map" aria-label="当前高度的工作空间切片，点击彩色网格预览姿态"></canvas>
+        <div class="row"><label for="level">高度 ΔZ</label><input id="level" type="range"><output id="levelval">0 mm</output></div>
+        <div id="hover" class="mini" aria-live="polite">点击保留点，查看对应的关节姿态</div>
+      </div>
+      <div class="layers">
+        <button data-layer="bounds" aria-pressed="true"><span data-icon="cube"></span>范围框</button>
+        <button data-layer="blocked" aria-pressed="true"><i class="key hit"></i>排除区</button>
+        <button data-layer="caps"><span data-icon="capsule"></span>碰撞体</button>
+        <button data-layer="solo"><span data-icon="hand"></span>单侧显示</button>
+        <button data-layer="axes" title="末端坐标轴，红 X，绿 Y，蓝 Z"><span data-icon="axes"></span>末端轴</button><button data-layer="map"><span data-icon="slice"></span>切片选点</button>
+      </div>
+      <div id="loading" role="status">正在准备 P2 网格和 A2 姿态…</div>
+    </div>
+    <div class="telemetry">
+      <button data-select="0" class="pose"><span class="pose-label"><i class="key l"></i>左手末端 <em>mm</em></span><span class="coords" id="pose0"></span></button>
+      <button data-select="1" class="pose"><span class="pose-label"><i class="key r"></i>右手末端 <em>mm</em></span><span class="coords" id="pose1"></span></button>
+      <div class="gap"><span class="pose-label">最近胶囊间距</span><div><strong id="nearest">—</strong> <em>mm</em></div><span id="pair" class="mini"></span></div>
+    </div>
+   </section>
+   <aside aria-label="调整工作空间">
+    <div class="panelhead row"><h2>范围设置</h2><button id="defaults"><span data-icon="rotate"></span>初始值</button></div>
+    <div class="sidebox row">
+     <div class="switch"><button data-select="0" aria-pressed="true"><i class="key l"></i>左手</button><button data-select="1"><i class="key r"></i>右手</button></div>
+     <button id="zero" title="锁腰并将双手朝向还原到 Reset，保留当前范围">锁腰与朝向归零</button>
+    </div>
+    <div class="paneltabs" aria-label="调节内容"><button data-panel="box">位置范围</button><button data-panel="hip">腰部角度</button><button data-panel="rot">末端朝向</button></div>
+    <div id="editors">
+     <div data-editor="box" hidden>
+      <div class="row shape"><label class="toggle"><input id="mirror" type="checkbox" checked><span></span>范围镜像</label><div class="switch"><button data-shape="box" aria-pressed="true">方盒</button><button data-shape="ellipsoid">椭球</button></div></div>
+      <div id="bounds"></div>
+     </div>
+     <div data-editor="hip">
+      <div class="row shape"><h3>腰部参与方式</h3><div class="switch"><button data-waist="fixed">固定角度</button><button data-waist="range">范围合并</button></div></div>
+      <div id="hipfixed" hidden></div>
+      <div id="hiprange"><div id="hipbounds"></div>
+        <div class="row mini" id="density"><span>每轴采样</span><div class="switch"><button data-n="3">3 点</button><button data-n="5">5 点</button></div><b id="nhips"></b></div>
+      </div>
+      <div class="mininote" id="hipnote"></div>
+     </div>
+     <div data-editor="rot" hidden>
+      <div class="row shape"><label class="toggle"><input id="linkRot" type="checkbox" checked><span></span>朝向镜像</label><div class="switch"><button data-rot="fixed">固定朝向</button><button data-rot="range">角度范围</button></div></div>
+      <div id="rpy"></div>
+      <div id="spread"></div>
+      <div class="mininote" id="rotnote"></div>
+     </div>
+    </div>
+    <div class="separator"></div>
+    <div class="row shape"><h3>另一只手</h3><div class="switch"><button data-hold="follow" title="另一臂保持复位关节角，随腰部运动">随腰转动</button><button data-hold="hold" title="保持另一手上次所选的基座位置及朝向">固定在原处</button></div></div>
+    <div id="safety"></div>
+    <div class="separator"></div>
+    <div class="row statshead"><h3 id="kepttitle">左手采样</h3><span id="kept" aria-live="polite"></span></div>
+    <div class="bar" id="bar"></div>
+    <div class="statkey" id="statkey"></div>
+    <div class="row baseline"><span id="compare"></span><button id="compareToggle" title="仅显示锁腰时无法到达的保留点">看新增点</button></div>
+    <div id="feedback" class="mini" aria-live="polite"></div>
+    <div class="row note"><label class="mini" for="grid">网格 <select id="grid"><option value="10">10 mm</option><option value="20" selected>20 mm</option><option value="40">40 mm</option></select></label><span class="mini" id="pitchlabel"></span><button id="csv">导出点表</button></div>
+   </aside>
+  </div>
+  <div class="foot"><span>坐标系 base_link　·　+X 向前　+Y 向左　+Z 向上</span><span>静态逆解采样　/　不代表连续路径无碰撞</span></div>
+  <div id="message" hidden role="status"></div>
+  <dialog id="details">
+   <div class="row"><h2>怎样理解这片工作空间</h2><button id="closeinfo" aria-label="关闭说明" data-icon="close"></button></div>
+   <p><b>位置</b>　绿、蓝分别为左、右手，原点取各自复位时的 arm09_link。范围始终固定在 base_link，腰部转动时不会连同方盒一起转。前后、内外、上下独立设置。</p>
+   <p><b>腰部</b>　固定角度直接指定偏航与前俯。范围合并包含两轴采样的全部组合，范围内有 0° 时也纳入。A2 偏航 ±60°，前俯 0 至 0.8 rad，侧倾锁为零。腰部范围的并集只要求至少有一个采样姿态可行。点选后会显示实现该点的腰角。</p>
+   <p><b>末端</b>　相对各自复位朝向，在基座轴上依次绕 X、Y、Z 旋转，即 Rz · Ry · Rx · R₀。朝向镜像会让横滚、偏航反号，俯仰同号。角度范围使用中心与每轴正负偏移的全部组合，最多 27 种。彩色短线为末端坐标轴，红 X、绿 Y、蓝 Z。</p>
+   <p><b>另一手</b>　“随腰转动”使另一臂保持复位关节角，左右空间独立计算。“固定在原处”保持另一手在基座系的位置和朝向，初始取复位点与设置的朝向中心。每次选点后另一手重新计算。同一解的双臂共用同一个腰部姿态。清除选点后从各自复位点重新尝试。</p>
+   <p><b>筛选</b>　原生 A2 精确逆解保留关节限位和肘部约束，不接受移动目标后的替代解。臂型角以复位构型为中心搜索 ±0.2518 rad，步长 0.05 rad。关节偏差是相对复位的七个臂关节角绝对偏差的最大值。最小间距额外应用于所有 12 对 A2 胶囊。</p>
+   <p><b>排除</b>　红色与橙色分别表示碰撞和净距不足，灰色表示偏角超限或未解出。只要存在一个满足条件的解，该点就计入可用区域。没有保留点时，图上只示意腰部，不把预览当作逆解。自碰撞依据 Teacher 的 6 个胶囊，不做 STL 逐三角形相交检测。</p>
+   <p><b>对照</b>　锁腰对照将偏航、前俯归零，保留相同位置网格、朝向、另一手条件和筛选阈值。净变化是两者总数之差。“看新增点”仅显示当前可用而锁腰不可用的点。若范围很大，实际网格将自动放宽并在面板显示。</p>
+   <p><b>复用</b>　导出方案可恢复设置、选点与采样明细。点表包含所有保留点及每点一组实际双臂和腰部解。静态采样无法保证连续路径安全，双手点表不能随意交叉配对。计算仅在本机执行。</p>
+  </dialog>
+</div>

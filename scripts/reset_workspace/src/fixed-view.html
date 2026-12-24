@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MZ2603 · 固定一手的腰臂工作空间</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172d3d;font:14px/1.55 system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif;background:#f2f5f7;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:2020px;padding:0 clamp(12px,2.5vw,48px)}
+header,.bar,.row,.modes,.legend,.note,.directions,.key{display:flex;align-items:center;gap:10px}
+header,.bar,.row,.note{justify-content:space-between}
+header{padding:19px 0 17px;gap:20px;flex-wrap:wrap}
+header .title{display:flex;gap:13px;align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:22px;line-height:1.35;letter-spacing:.01em}h2{font-size:16px}h3{font-size:14px}
+small,.muted,.note{font-size:12px;color:#5d7282}
+.tag{font:600 11px/1.65 ui-monospace,monospace;color:#477082;letter-spacing:.10em}
+.modes{gap:4px;padding:4px;background:#e6edf1;border-radius:11px}
+button{font:500 13px/1.5 system-ui;font-family:inherit;color:#506577;border:none;background:transparent;padding:7px 14px;cursor:pointer;border-radius:8px}
+button:hover{background:#dbe7ec}button[aria-pressed=true]{background:#193447;color:white;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(334px,26vw,398px);gap:15px}
+.left,aside{min-width:0;border:1px solid #d9e3e9;border-radius:17px;overflow:hidden;background:white;box-shadow:0 4px 13px #183d5308}
+.left{display:flex;flex-direction:column;background:radial-gradient(ellipse at 48% 23%,#fff 2%,#f2f7f9 58%,#e1ebf0)}
+.bar{padding:15px 17px 0;gap:10px;flex-wrap:wrap}
+#caseTitle{font-size:15px;font-weight:650}
+#casePose{font-size:12px;color:#536c7c;margin-top:2px}
+.cameras{background:#ffffffdb;border:1px solid #dce5ea;display:flex;gap:2px;border-radius:10px;padding:3px}
+.cameras button{padding:5px 11px;font-size:12px}
+#scene{position:relative;flex:1;min-height:clamp(492px,calc(100dvh - 293px),1010px);overflow:hidden}
+#world,#loading{position:absolute;inset:0}
+#world canvas{display:block;width:100%;height:100%}
+#loading{display:grid;place-items:center;color:#637382;background:#edf3f6}
+[hidden]{display:none!important}
+#xyz{width:76px;height:76px;position:absolute;bottom:15px;left:16px}
+.finger{position:absolute;font-size:12px;font-weight:600;color:white;background:#008775;border-radius:5px;padding:3px 9px;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 2px 6px #0002}
+#hand1{background:#4161c5}
+.legend{padding:12px 18px;justify-content:center;gap:10px 19px;font-size:12px;background:#ffffffc9;border-top:1px solid #dfe6ea;flex-wrap:wrap}
+.legend span,.key{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+i{width:10px;height:10px;display:inline-block;background:var(--color);border-radius:3px;flex:none}
+i.dash{height:1px;width:19px;border-top:1.5px dashed #657887}
+aside{padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+article{display:grid;gap:10px}article+article{border-top:1px solid #e0e8ec;padding-top:15px}
+.track{background:#e9eff3;border-radius:4px;height:5px;overflow:hidden}
+.track div{background:var(--color);height:100%}
+.row strong{font:600 18px ui-monospace,monospace;color:var(--color)}
+.row small{margin-left:5px;margin-right:auto}
+.stats{display:grid;gap:6px}
+.pct{min-width:43px;font-size:12px;text-align:right;color:#354b5d}
+.angles{display:grid;gap:4px;grid-template-columns:26px repeat(11,minmax(0,1fr));align-items:center;font:11px/1 ui-monospace,monospace;text-align:center;color:#516679}
+.cell{height:clamp(12px,1.88vh,23px);border-radius:3px;background:var(--color)}
+.angles .y{text-align:right;padding-right:4px}
+.angles .x{margin-top:2px;color:#334c5d}
+.both{--color:#436179}.zero{--color:#e1e8ed}.L{--color:#009782}.R{--color:#4c6dcf}
+.guide{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:11px;color:#445769}
+.guide .key{gap:4px}.guide i{width:9px;height:9px}
+.directions{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:#546a7b;font-size:12.5px}
+.directions b{text-align:right;font-weight:500;color:#1b3347}
+.foot{margin-top:13px;border:1px solid #dce5ea;background:#fff;border-radius:13px;padding:13px 18px;display:flex;gap:16px 30px;justify-content:space-between;flex-wrap:wrap}
+.foot div{display:flex;align-items:center;gap:9px;font-size:12px;color:#5d7282}
+.foot b{color:#223a4b;font-size:13px;font-weight:550}
+.note{padding:11px 2px 14px;flex-wrap:wrap}
+@media(max-width:1120px){main{padding-inline:13px}.layout{gap:11px}aside{padding:15px}.legend{gap:8px 13px}.foot{gap:8px 20px} .cameras button{padding:4px 9px}}
+@media(max-width:942px){.layout{grid-template-columns:1fr}#scene{min-height:clamp(350px,73vw,650px)}aside{display:grid;grid-template-columns:1fr 1fr;gap:17px}article:nth-child(2){grid-column:2;grid-row:1/3;border:0;padding-top:0;align-content:start}.cell{height:17px}header{padding:14px 0}.foot{justify-content:start}}
+@media(max-width:705px){header{gap:12px}.title svg{width:34px}h1{font-size:19px}.bar{padding:12px 14px 0}.modes{width:100%}.modes button{flex:1;white-space:nowrap;padding:7px 4px}.legend{font-size:11px;gap:7px 11px;padding:10px}aside{display:flex;gap:15px}article:nth-child(2){border-top:1px solid #e0e8ec;padding-top:13px}#scene{min-height:clamp(307px,78vw,450px)}#xyz{width:55px;height:55px;left:6px;bottom:10px}.finger{font-size:10px;padding:2px 5px}#casePose,.note{font-size:11px}.foot{gap:6px;padding:11px}.foot div{width:100%;justify-content:space-between;gap:6px}.foot b{font-size:12px}.cameras{width:100%}.cameras button{flex:1}main{padding-inline:9px}}
+</style></head>
+<body><main>
+<header><div class="title">
+<svg width="43" height="43" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#193447"/><g stroke-width="1.65" stroke-linejoin="round"><path d="M8 15 20 8l12 7v12l-12 7-12-7z M8 15l12 7 12-7M20 34V22" fill="none" stroke="#e0f0f1"/><path d="M8 21l12-7 12 7-12 7z" fill="#51d0bb" fill-opacity=".5" stroke="#57dbbf"/></g></svg>
+<div><div class="tag">MZ2603　/　TEACHER A2　·　P2</div><h1>固定一手的腰臂工作空间</h1></div></div>
+<div class="modes" aria-label="展示工况"><button data-side="2" aria-pressed="true">双侧叠加</button><button data-side="0">左手动</button><button data-side="1">右手动</button></div></header>
+<div class="layout">
+<section class="left">
+<div class="bar"><div><div id="caseTitle">双手复位</div><div id="casePose"></div></div>
+<div class="cameras" aria-label="观察方向"><button data-cam="iso" aria-pressed="true">立体</button><button data-cam="front">正视</button><button data-cam="side">侧视</button><button data-cam="top">俯视</button></div></div>
+<div id="scene"><div id="world"></div><div class="finger" id="hand0"></div><div class="finger" id="hand1"></div><canvas id="xyz"></canvas><div id="loading">正在加载三维模型…</div></div>
+<div class="legend"><span class="L"><i></i>左手可达</span><span class="R"><i></i>右手可达</span><span><i style="--color:#e45349"></i>自碰撞</span><span><i style="--color:#dd931b"></i>净距不足</span><span><i class="dash"></i>原始椭球</span></div>
+</section>
+<aside>
+<article><div class="row"><h2>椭球内可达位置</h2><small>每手 61,798 个采样点</small></div>
+<!--STATS-->
+<p class="muted">固定手的末端保持复位位置及朝向，腰和双臂关节可以联动。运动手保持复位朝向。</p></article>
+<article><div class="row"><h2>腰角可行性</h2><small>单位 rad</small></div>
+<div class="row muted"><span>↑ 前俯 Pitch</span><span>偏航 Yaw →</span></div>
+<div class="angles"><!--MAP--></div>
+<div class="guide"><span class="key both"><i></i>两侧分别可行</span><span class="key L"><i></i>仅左手动</span><span class="key R"><i></i>仅右手动</span><span class="key zero"><i></i>无解</span></div>
+<p class="muted">图中为 99 组等间隔腰角。三维空间另含原方案的 8 组非重复腰角。前俯 0.6–0.8 rad 的采样均未找到固定手的精确解。</p></article>
+<article><h3>复位点到椭球边界</h3><div class="directions"><span>向前 / 向后</span><b>650 / 330 mm</b><span>向外 / 向内</span><b>760 / 360 mm</b><span>向上 / 向下</span><b>510 / 350 mm</b></div></article>
+</aside>
+</div>
+<div class="foot"><div>腰部 Pitch <b>0 ~ 0.8 rad</b></div><div>腰部 Yaw <b>−0.5 ~ +0.5 rad</b></div><div>单关节最大偏差 <b>106°</b></div><div>胶囊最小净距 <b>3 mm</b></div><div>空间网格 <b>20 mm</b></div></div>
+<div class="note"><span id="caseDetail"></span><span>base_link　·　静态逆解采样，未验证连续轨迹</span></div>
+</main><!--BUNDLE--></body></html>

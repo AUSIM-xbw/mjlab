@@ -8,6 +8,9 @@ Upcoming version (not yet released)
 Added
 ^^^^^
 
+- Added Benchmark V2 for the MZ2603 A2 reset workspace, with verified
+  single-arm paths and paired measurements from independent P2 rollouts.
+
 - Added four MZ2603 P02 imitation baselines with paired sampling,
   resumable DAgger and BC branches, and fixed A2/P2 evaluations.
 - Added the MZ2603 P02 simulation data pipeline with paired A2 recovery

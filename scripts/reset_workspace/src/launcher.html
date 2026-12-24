@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MZ2603 · 腰臂工作空间</title>
+<style>
+body{margin:0;background:#f3f5f7;color:#162737;font:15px/1.6 system-ui,sans-serif}main{max-width:900px;padding:26px;margin:5vh auto;background:white;border:1px solid #dce3e9;border-radius:18px}h1{font-size:24px;margin:4px 0 12px}a{color:#077666}p{margin:12px 0}a.primary{padding:8px 17px;background:#193143;color:white;display:inline-block;text-decoration:none;border-radius:8px;margin-right:20px}small{color:#647487;letter-spacing:.1em}img{width:100%;border-radius:12px;margin-top:8px}code{font-size:13px;background:#f1f5f7;display:block;padding:12px;border-radius:7px;overflow-wrap:anywhere;user-select:all}
+</style></head>
+<body><main>
+<small>MZ2603 / A2 @ P2</small><h1>腰臂工作空间</h1>
+<p id="status">正在连接本机 A2 求解器…</p>
+<div id="start" hidden><p>如果本机服务已停止，请在终端运行下面的命令。</p>
+<code>bash scripts/reset_workspace/serve.sh</code></div>
+<p><a class="primary" href="http://127.0.0.1:22603/">打开可调腰臂版</a><a href="waist-ellipse/MZ2603-Waist-Fixed.html">打开已冻结的腰臂工作空间（离线）</a></p>
+<img src="waist-ellipse/preview.png" alt="MZ2603 三维腰臂工作空间预览">
+</main><script>
+const base='http://127.0.0.1:22603/';
+fetch(base+'health',{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(2800)}).then(()=>location.replace(base)).catch(()=>{
+ document.getElementById('status').textContent='未自动连接。可以直接点击“打开可调腰臂版”重试。';
+ document.getElementById('start').hidden=false;
+});
+</script></body></html>

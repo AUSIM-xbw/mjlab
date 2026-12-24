@@ -3,6 +3,15 @@
 本文件是 MZ2603 当前训练目标、评测和模型选型的统一入口。最后确认于 2026-12-15。
 旧实验文档用于复现当时的结果。变更目标或评价口径时更新这里，保留历史报告原样。
 
+**2026-12-24 · A2 Reset 日常工作空间**　[Benchmark V2 运行与数据口径](scripts/benchmark_v2/README.md)
+
+[工作空间与三维查看器](scripts/reset_workspace/) · [A2、H50、H25 评测结果](reports/mz2603_benchmark_v2_20261224/)
+
+本轮空间扩展使用 `scripts/benchmark_v2.sh`。只评单动单持的空间内任务及复位保持，
+包括 Calibration8、B2、B3、B5。保留 Teacher A2、P2、H50 和旧评测入口。
+空间内评测按共同支持、各自支持和实测范围给出逐手数据。教师对比由研究者判断。
+原 B1 完整录制保留在 V1 单独回归，暂不安排 B4。历史协议及结果不改。
+
 **2026-12-22 · P01-B 正式对照**　[运行命令](scripts/p01b/README.md) · [评测口径](scripts/p01b/METHODS.md) · [汇总报告](reports/mz2603_p01_b_20261222/README.md)
 
 复用 A2 示范、P2 仿真与 2 小时合成目标。四组 BC 在 8,192 步处分出 DA 和等预算 BC+。

@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "physics": "P2",
+  "teacher": "A2",
+  "period_ms": 5,
+  "suites": ["Calibration8", "B2", "B3", "B5"],
+  "frame": "base_link",
+  "hand_frames": ["Larm09_link", "Rarm09_link"],
+  "orientation": "reset for both hands",
+  "stationary_hand": "full reset pose",
+  "grid": "20 mm, nearest centre in the side-specific union and continuous ellipsoid",
+  "calibration": "independent position-only, mean of identifiable recordings per moving hand, hands equally weighted",
+  "targets": "5 ms source and arrival, history only, one initial reset, unscored 300 ms tail",
+  "comparison": "measured values only, independent controllers on identical inputs",
+  "training": false,
+  "seed": 26032026
+}

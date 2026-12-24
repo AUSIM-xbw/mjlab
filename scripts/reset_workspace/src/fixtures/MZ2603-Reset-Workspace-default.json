@@ -1,0 +1,377 @@
+{
+  "schema": "mz2603.reset-workspace/1",
+  "source": "A2@P2",
+  "frame": "base_link",
+  "points": [
+    "Larm09_link",
+    "Rarm09_link"
+  ],
+  "settings": {
+    "limits": [
+      [
+        160,
+        200,
+        200,
+        160,
+        140,
+        200
+      ],
+      [
+        160,
+        200,
+        200,
+        160,
+        140,
+        200
+      ]
+    ],
+    "angle": 45,
+    "margin": 5,
+    "shape": "box",
+    "mirror": true
+  },
+  "left": {
+    "origin_m": [
+      0.4415629506,
+      0.2307420075,
+      0.2258538157
+    ],
+    "extent_mm": {
+      "back": 160,
+      "forward": 200,
+      "inward": 200,
+      "outward": 160,
+      "down": 140,
+      "up": 200
+    },
+    "axis_y_outward": 1,
+    "counts": {
+      "保留点": 3755,
+      "自碰撞": 482,
+      "间距不足": 48,
+      "超出偏角": 385,
+      "未找到精确解": 1828
+    },
+    "preview": {
+      "position_m": [
+        0.4415629506,
+        0.2307420075,
+        0.2258538157
+      ],
+      "q_rad": [
+        0.09,
+        0.18,
+        0.16,
+        -1.67,
+        -1.6,
+        0.17,
+        -0.13
+      ],
+      "voxel": 42257,
+      "solution": 22554
+    }
+  },
+  "right": {
+    "origin_m": [
+      0.4416313767,
+      -0.2307851613,
+      0.2254620939
+    ],
+    "extent_mm": {
+      "back": 160,
+      "forward": 200,
+      "inward": 200,
+      "outward": 160,
+      "down": 140,
+      "up": 200
+    },
+    "axis_y_outward": -1,
+    "counts": {
+      "保留点": 3755,
+      "自碰撞": 482,
+      "间距不足": 48,
+      "超出偏角": 385,
+      "未找到精确解": 1828
+    },
+    "preview": {
+      "position_m": [
+        0.4416313767,
+        -0.2307851613,
+        0.2254620939
+      ],
+      "q_rad": [
+        -0.09,
+        -0.18,
+        -0.16,
+        1.67,
+        1.6,
+        -0.17,
+        -0.13
+      ],
+      "voxel": 42257,
+      "solution": 170070
+    }
+  },
+  "arm_extent_order": [
+    "back",
+    "forward",
+    "inward",
+    "outward",
+    "down",
+    "up"
+  ],
+  "resolution_mm": 20,
+  "reset": {
+    "names": [
+      "Waist1_Joint",
+      "Waist2_Joint",
+      "Waist3_Joint",
+      "Larm1_Joint",
+      "Larm2_Joint",
+      "Larm3_Joint",
+      "Larm4_Joint",
+      "Larm5_Joint",
+      "Larm6_Joint",
+      "Larm7_Joint",
+      "Rarm1_Joint",
+      "Rarm2_Joint",
+      "Rarm3_Joint",
+      "Rarm4_Joint",
+      "Rarm5_Joint",
+      "Rarm6_Joint",
+      "Rarm7_Joint"
+    ],
+    "q_rad": [
+      0,
+      0,
+      0,
+      0.09,
+      0.18,
+      0.16,
+      -1.67,
+      -1.6,
+      0.17,
+      -0.13,
+      -0.09,
+      -0.18,
+      -0.16,
+      1.67,
+      1.6,
+      -0.17,
+      -0.13
+    ],
+    "head_rad": [
+      -0.2,
+      0
+    ],
+    "tcp_reset_transform": [
+      [
+        [
+          0.1711022705,
+          0.02412228286,
+          0.9849579334,
+          0.4415629506
+        ],
+        [
+          0.1078731865,
+          0.9932314754,
+          -0.04306410253,
+          0.2307420075
+        ],
+        [
+          -0.9793300629,
+          0.1136189103,
+          0.1673420668,
+          0.2258538157
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.1711022705,
+          -0.02412228286,
+          0.9849579334,
+          0.4416313767
+        ],
+        [
+          -0.1078731865,
+          0.9932314754,
+          0.04306410253,
+          -0.2307851613
+        ],
+        [
+          -0.9793300629,
+          -0.1136189103,
+          0.1673420668,
+          0.2254620939
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    ]
+  },
+  "policy": {
+    "theta_rad": [
+      0.06765015423,
+      3.073942423
+    ],
+    "theta_half_range_rad": 0.2517993878,
+    "theta_step_rad": 0.05000000075,
+    "angle_from_reset_deg": 45,
+    "minimum_gap_mm": 5,
+    "orientation": "fixed at reset",
+    "waist": "fixed at reset",
+    "joint_constraint": "absolute deviation per joint",
+    "other_arm": "fixed to its selected preview when enumerating each hand",
+    "exact_only": true,
+    "allow_translated_goal": false,
+    "require_continuous_recheck": true
+  },
+  "collision": {
+    "capsule_settings": {
+      "body_capsule": {
+        "radius": 0.14
+      },
+      "lower_body_capsule": {
+        "radius": 0.14
+      },
+      "arm_capsule": {
+        "radius": 0.07
+      },
+      "gripper_capsule": {
+        "x_offset": 0.18,
+        "radius": 0.04
+      },
+      "enable_target_pushout": true,
+      "contact_aware_pushout": true,
+      "pushout_translation_limit": 0.05,
+      "collision_margin": 0.005
+    },
+    "reset_capsules_m": [
+      [
+        0.0007390900282,
+        0,
+        0.1410506368,
+        0.0007390900282,
+        0,
+        0.5320595503,
+        0.1400000006
+      ],
+      [
+        0,
+        0,
+        0,
+        0.0007390900282,
+        0,
+        0.1410506368,
+        0.1400000006
+      ],
+      [
+        0.2308161557,
+        0.2399792969,
+        0.1898467541,
+        -0.03016983904,
+        0.2797795236,
+        0.1942466497,
+        0.0700000003
+      ],
+      [
+        0.2308161557,
+        0.2399792969,
+        0.1898467541,
+        0.408108592,
+        0.2322277576,
+        0.2199683189,
+        0.03999999911
+      ],
+      [
+        0.2308161557,
+        -0.2399792969,
+        0.1898467541,
+        -0.03016983904,
+        -0.2797795236,
+        0.1942466497,
+        0.0700000003
+      ],
+      [
+        0.2308161557,
+        -0.2399792969,
+        0.1898467541,
+        0.408108592,
+        -0.2322277576,
+        0.2199683189,
+        0.03999999911
+      ]
+    ],
+    "pairs": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "clearance_tolerance_mm": 0.002,
+    "live_min_mm": 61.92217686843496
+  },
+  "fingerprints": {
+    "scene.xml": "df1d3016bddb6a6cde1fcc63f7d0c10ce5892c4b4c7cb8138d6d760c24ab723d",
+    "geometry.json": "0ead1278dd34f035fffd9a6919f1e0f5712f667b316b6a84c3be4a321c560c3d",
+    "mz2603.urdf": "ac890c5e218caffbf0bc246956b882b56092fb395bdaba42c22c476bbbb1285b",
+    "analytic_ik_service_node.yaml": "6b758b0fb2293403d56933b7068c98fb9aed4ee3ef48964e02ca44830aefd2a4",
+    "libmz2603_distillation_native.so": "81a2489724629e4f280428c2277507799a659f2f9263e1a366101ce2e13e6ee9",
+    "atlas": "bfce22c813a361ce1bef0fc980e68d812b4fba1d30d22600105300535d28e1b5",
+    "mesh": "efe4ca01ae96cdbd6c73757ca8280c3f7fc8ca0f11daf6f7e140ec4afc5bf7dd"
+  }
+}
